@@ -86,6 +86,7 @@ export default function ContactForm({
 	const [errorSummary, setErrorSummary] = useState<string | null>(null);
 	const [success, setSuccess] = useState(false);
 	const [pending, setPending] = useState(false);
+	const previousResetKey = useRef(resetKey);
 	const previousAccountEmail = useRef('');
 	const startedRef = useRef(false);
 	const formRef = useRef<HTMLFormElement>(null);
@@ -95,6 +96,8 @@ export default function ContactForm({
 	const accountName = session?.user?.name?.trim() || '';
 
 	useEffect(() => {
+		if (previousResetKey.current === resetKey) return;
+		previousResetKey.current = resetKey;
 		setForm(emptyForm(initialType));
 		setFieldErrors({});
 		setErrorSummary(null);
@@ -103,6 +106,12 @@ export default function ContactForm({
 		startedRef.current = false;
 		onDirtyChange?.(false);
 	}, [resetKey, initialType, onDirtyChange]);
+
+	useEffect(() => {
+		setForm((current) =>
+			current.inquiryType === initialType ? current : { ...current, inquiryType: initialType },
+		);
+	}, [initialType]);
 
 	useEffect(() => {
 		if (isAccount) {
@@ -262,7 +271,7 @@ export default function ContactForm({
 	}
 
 	const inputClass =
-		'premium-field mt-2 placeholder:text-ink-secondary/55 read-only:cursor-not-allowed read-only:bg-paper read-only:text-ink-secondary';
+		'premium-field mt-2 rounded-lg placeholder:text-ink-secondary/55 read-only:cursor-not-allowed read-only:bg-paper read-only:text-ink-secondary';
 	const labelClass = 'block text-sm font-semibold tracking-[0.02em] text-ink';
 
 	return (
@@ -425,11 +434,14 @@ export default function ContactForm({
 			<button
 				type="submit"
 				disabled={pending || sessionStatus === 'loading'}
-				className="group inline-flex min-h-13 w-full items-center justify-center border border-ink bg-ink px-6 text-sm font-semibold tracking-[0.01em] text-paper transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+				className="group inline-flex min-h-13 w-full items-center justify-center rounded-lg border border-ink bg-ink px-7 text-sm font-semibold tracking-[0.01em] text-paper transition-colors duration-(--dur-1) ease-(--ease-out) hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
 			>
 				{pending ? 'Đang gửi…' : 'Gửi lời nhắn'}
 				{!pending && sessionStatus !== 'loading' ? (
-					<span className="ml-3 transition-transform group-hover:translate-x-1" aria-hidden>
+					<span
+						className="ml-3 transition-transform duration-(--dur-1) ease-(--ease-out) group-hover:translate-x-1"
+						aria-hidden
+					>
 						→
 					</span>
 				) : null}
