@@ -5,6 +5,7 @@ const ICON_MAP = {
 	website: 'globe',
 	inbox: 'inbox',
 	analytics: 'bar_chart',
+	recallAnalytics: 'trending_up',
 	archive: 'archive',
 	teaching: 'school',
 	search: 'search',

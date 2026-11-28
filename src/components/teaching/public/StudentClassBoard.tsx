@@ -6,6 +6,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type Keyboa
 import { TeachingMark } from '@/components/site/TeachingMark';
 import { GroupBoardWorkspaceLoader } from '@/components/teaching/groups/GroupBoardWorkspaceLoader';
 import { Dialog, Toast } from '@/components/ui/Dialog';
+import { Icon } from '@/components/ui/Icon';
+import { routes } from '@/config/routes';
 import {
 	PUBLIC_TUTORIAL_ALL,
 	resolvePublicTutorialId,
@@ -238,6 +240,13 @@ export function StudentClassBoard({
 
 	return (
 		<div ref={boardRef} className="teaching-public-board min-w-0 space-y-4">
+			<Link
+				href={routes.classes}
+				className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-ink-secondary transition-colors hover:text-ink sm:hidden"
+			>
+				<Icon name="arrow_back" size={15} />
+				<span>Lớp học</span>
+			</Link>
 			<header className="teaching-public-header flex flex-wrap items-center justify-between gap-3 pb-1">
 				<div className="flex min-w-0 items-center gap-3">
 					<TeachingMark className="teaching-header-mark" />

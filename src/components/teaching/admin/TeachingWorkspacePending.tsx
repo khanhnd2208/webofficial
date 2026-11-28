@@ -6,6 +6,7 @@ import {
 	createContext,
 	useCallback,
 	useContext,
+	useEffect,
 	useRef,
 	useState,
 	useTransition,
@@ -128,7 +129,19 @@ export function TeachingCoreTabs({
 }) {
 	const pending = useTeachingWorkspacePending();
 	const searchParams = useSearchParams();
+	const navRef = useRef<HTMLElement>(null);
 	const week = pending?.week ?? (Number(searchParams.get('week') || '') || undefined);
+
+	useEffect(() => {
+		const bar = navRef.current;
+		const active = bar?.querySelector<HTMLElement>("[data-active='true']");
+		if (!bar || !active || typeof bar.scrollTo !== 'function') return;
+		bar.scrollTo({
+			left: Math.max(0, active.offsetLeft - (bar.clientWidth - active.clientWidth) / 2),
+			behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+		});
+	}, [activeTab]);
+
 	const tabLink = (value: TeachingWorkspaceTab) =>
 		routes.mySpaceTeachingClassTab(
 			classId,
@@ -139,7 +152,11 @@ export function TeachingCoreTabs({
 
 	return (
 		<div className="teaching-core-tabs-wrap">
-			<nav aria-label="Khu vực lớp học" className="mc-tabbar teaching-core-tabs overflow-x-auto">
+			<nav
+				ref={navRef}
+				aria-label="Khu vực lớp học"
+				className="mc-tabbar teaching-core-tabs overflow-x-auto"
+			>
 				{CORE_TABS.filter(([value]) => value !== 'groups' || groupBoardEnabled).map(
 					([value, label]) => {
 						const href = tabLink(value);

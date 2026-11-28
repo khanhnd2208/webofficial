@@ -92,10 +92,10 @@ export default function IntroLanding() {
 			data-js={ready ? 'true' : undefined}
 		>
 			<header className="cover-meta">
-				<Link href={routes.home} className="cover-brand">
+				<Link href={routes.home} className="cover-brand" aria-current="page">
 					<BrandWordmark />
 				</Link>
-				<span className="cover-colophon" aria-current="page">
+				<span className="cover-colophon">
 					{introPage.location} · {introPage.year}
 				</span>
 				<SiteAuthChip variant="chrome" />

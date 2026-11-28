@@ -75,6 +75,21 @@ describe('SiteHeader', () => {
 		expect(screen.queryByTestId('site-header')).toBeNull();
 	});
 
+	it('marks the wordmark as the current page on Mục lục', () => {
+		pathname.current = '/muc-luc';
+		render(<SiteHeader />);
+		expect(screen.getByTestId('site-header-home')).toHaveAttribute('aria-current', 'page');
+	});
+
+	it('hides the sign-in chip and leaves the divider as last-child on /dang-nhap', () => {
+		pathname.current = '/dang-nhap';
+		render(<SiteHeader />);
+		expect(screen.queryByTestId('site-auth-chip')).toBeNull();
+		const divider = screen.getByTestId('site-header-divider');
+		expect(divider.nextElementSibling).toBeNull();
+		expect(divider.className).toContain('sm:not-last:block');
+	});
+
 	it('turns the bar to glass once the sentinel leaves the viewport', () => {
 		render(<SiteHeader />);
 		expect(screen.getByTestId('site-header')).toHaveAttribute('data-scrolled', 'false');

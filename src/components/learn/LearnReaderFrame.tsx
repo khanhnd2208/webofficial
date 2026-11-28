@@ -99,7 +99,7 @@ export default function LearnReaderFrame({
 					onClick={() => (desktop ? toggleCollapsed() : setDrawerOpen(true))}
 					aria-label={outlineVisible ? 'Ẩn mục lục' : 'Hiện mục lục'}
 					aria-expanded={outlineVisible}
-					title="Mục lục · ← → chuyển mục · O về trang khóa học"
+					title={outlineVisible ? 'Ẩn mục lục' : 'Hiện mục lục'}
 				>
 					<LearnIcon name="sidebar" size={18} strokeWidth={1.6} />
 				</button>

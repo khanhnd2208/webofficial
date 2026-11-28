@@ -102,6 +102,19 @@ describe('AdminShell', () => {
 		expect(screen.getByRole('link', { name: 'Khóa học' })).toHaveAttribute('aria-current', 'page');
 	});
 
+	it('shows the active section label in the mobile bar when away from overview', () => {
+		navigation.pathname = '/admin/inquiries';
+		render(
+			<AdminShell newInquiries={2}>
+				<p>Inbox workspace</p>
+			</AdminShell>,
+		);
+
+		const mobileBar = screen.getByTestId('admin-menu-button').closest('header');
+		expect(mobileBar).toHaveTextContent('Quản trị');
+		expect(mobileBar).toHaveTextContent('Hộp thư liên hệ');
+	});
+
 	it('keeps legacy Active Recall admin URLs on the main shell', () => {
 		navigation.pathname = '/admin/tools/active-recall/new';
 		render(

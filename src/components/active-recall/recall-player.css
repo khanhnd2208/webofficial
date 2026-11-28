@@ -71,6 +71,9 @@
 
 .recall-back-label {
 	display: none;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .recall-player-titles {
@@ -765,6 +768,25 @@
 	color: var(--ink);
 }
 
+@media (max-width: 479px) {
+	.recall-bar {
+		gap: 0.35rem;
+	}
+	.recall-test-link {
+		gap: 0.25rem;
+		padding: 0 0.65rem;
+		font-size: 0.8125rem;
+	}
+}
+
+@media (hover: none) and (pointer: coarse) {
+	.recall-option-key,
+	.recall-options-keys,
+	.recall-controls kbd {
+		display: none;
+	}
+}
+
 /* ── Wider screens ───────────────────────────────────────────────────────── */
 
 @media (min-width: 640px) {
@@ -774,6 +796,7 @@
 	}
 	.recall-back-label {
 		display: inline;
+		max-width: 9.5rem;
 	}
 	.recall-player-meta {
 		display: block;
@@ -834,6 +857,9 @@
 @media (min-width: 1024px) {
 	.recall-player-inner {
 		padding-top: 1.5rem;
+	}
+	.recall-back-label {
+		max-width: 14rem;
 	}
 	.recall-card {
 		padding: 2rem 2.75rem;

@@ -75,7 +75,7 @@ export function NewTeachingClassWorkspace({
 				backLabel={lockedCourse ? lockedCourse.courseCode : 'Các môn'}
 				eyebrow="Teaching"
 				title="Tạo lớp"
-				description="Chỉ cần môn, mã lớp và học kỳ. Học viên thêm sau ở tab Học viên."
+				description="Chỉ cần môn, mã lớp và học kỳ. Sinh viên thêm sau ở tab Sinh viên."
 				actions={
 					<StudioButton variant="quiet" onClick={() => router.back()}>
 						Huỷ

@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { SurfaceTheme } from '@/components/ui/SurfaceTheme';
 import { redirect } from 'next/navigation';
@@ -5,7 +6,9 @@ import { redirect } from 'next/navigation';
 import { AdminForbidden } from '@/components/admin/AdminForbidden';
 import SiteAuthChip from '@/components/site/SiteAuthChip';
 import { TeachingPopoverRoot } from '@/components/teaching/TeachingPopover';
+import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
+import { SITE_NAME } from '@/config/site';
 import { auth } from '@/lib/auth';
 import { incomingTeachingPath } from '@/lib/auth/incomingPath';
 
@@ -22,9 +25,29 @@ export default async function MySpaceTeachingLayout({ children }: { children: Re
 	return (
 		<SurfaceTheme surface="teaching" className="mc mc-studio min-h-svh bg-canvas text-ink">
 			<TeachingPopoverRoot>
-				{/* The shared account menu (name, Admin badge, sign-out) above every Teaching screen. */}
-				<div className="mx-auto flex w-full max-w-[92rem] justify-end px-4 pt-2 sm:px-6">
-					<SiteAuthChip variant="bar" />
+				{/* Slim workspace utility bar: quiet site orientation on the left, account menu on the right. */}
+				<div className="border-b border-mc-rule/60 bg-paper/80 backdrop-blur-sm">
+					<div className="mx-auto flex min-h-12 w-full max-w-[92rem] items-center justify-between gap-3 px-4 sm:px-6">
+						<nav
+							aria-label="Không gian làm việc"
+							className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink-secondary"
+						>
+							<Link
+								href={routes.toc}
+								className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-semibold text-ink transition-colors hover:text-accent"
+							>
+								{SITE_NAME}
+							</Link>
+							<Icon name="chevron_right" size={14} className="shrink-0 opacity-45" />
+							<Link
+								href={routes.mySpaceTeaching}
+								className="inline-flex min-h-11 min-w-0 items-center truncate transition-colors hover:text-ink"
+							>
+								Giảng dạy
+							</Link>
+						</nav>
+						<SiteAuthChip variant="bar" />
+					</div>
 				</div>
 				<main className="mx-auto w-full max-w-[92rem] px-4 sm:px-6">{children}</main>
 			</TeachingPopoverRoot>

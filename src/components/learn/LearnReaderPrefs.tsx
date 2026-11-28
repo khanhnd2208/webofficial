@@ -97,6 +97,7 @@ export default function LearnReaderPrefs() {
 				className="ln-font__trigger"
 				popoverTarget="ln-font-size"
 				aria-label="Tùy chỉnh trang đọc"
+				title="Cỡ chữ và màu nền"
 			>
 				Aa
 			</button>
