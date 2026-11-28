@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { Icon } from '@/components/ui/Icon';
 import type { RecallTestDeck } from '@/features/active-recall/testYourself';
 
 import BossPicker from './BossPicker';
@@ -125,7 +126,8 @@ export default function TestYourselfSetup({
 	return (
 		<div className={styles.setup}>
 			<Link href={backHref} className={styles.back}>
-				← {backLabel}
+				<Icon name="arrow_back" size={16} aria-hidden="true" />
+				<span>{backLabel}</span>
 			</Link>
 			<header className={styles.setupHead}>
 				<p className={styles.kicker}>{title}</p>

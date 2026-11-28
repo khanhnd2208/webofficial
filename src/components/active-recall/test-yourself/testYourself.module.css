@@ -50,6 +50,7 @@
 }
 
 .back {
+	gap: 0.35rem;
 	margin-bottom: 0.25rem;
 	text-decoration: none;
 }
@@ -359,6 +360,21 @@
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
+}
+
+@media (max-width: 24rem) {
+	.topBar {
+		gap: 0.4rem;
+	}
+
+	.topTools {
+		gap: 0.35rem;
+	}
+
+	.topBar .ghostButton {
+		padding: 0.45rem 0.65rem;
+		font-size: 0.8125rem;
+	}
 }
 
 .bossColumn {

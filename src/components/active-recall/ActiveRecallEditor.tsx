@@ -6,6 +6,7 @@ import { useLeaveGuard } from '@/components/ui/useLeaveGuard';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
+import { Icon } from '@/components/ui/Icon';
 import { adminFetch } from '@/lib/admin/client';
 import type {
 	ActiveRecallDeckDTO,
@@ -383,18 +384,19 @@ export default function ActiveRecallEditor({
 								: 'Nhập tên bộ, dán nhiều Q/A hoặc thêm thẻ. Tạo bộ sẽ lưu thành bản nháp.'}
 						</p>
 					</div>
-					<div className="flex flex-wrap gap-2">
+					<div className="flex flex-wrap items-center gap-2">
 						<Link
 							href={listHref}
-							className="rounded-lg border border-border px-4 py-2 text-sm font-semibold text-foreground"
+							className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
 						>
-							Danh sách
+							<Icon name="arrow_back" size={16} />
+							<span>Danh sách</span>
 						</Link>
 						{deck && deck.status !== 'ARCHIVED' ? (
 							<button
 								type="button"
 								onClick={() => void archive()}
-								className="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700"
+								className="inline-flex min-h-11 items-center rounded-lg border border-error/40 px-3.5 text-sm font-semibold text-error transition-colors hover:bg-error-subtle disabled:opacity-50"
 								disabled={busy}
 							>
 								Lưu trữ
@@ -403,7 +405,7 @@ export default function ActiveRecallEditor({
 						<button
 							type="button"
 							onClick={() => void saveDeck()}
-							className="rounded-lg bg-foreground px-4 py-2 text-sm font-bold text-background disabled:opacity-50"
+							className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
 							disabled={busy}
 						>
 							{busy
