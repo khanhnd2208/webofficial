@@ -398,7 +398,9 @@ export default function LearnStudio({
 							</button>
 						))}
 					</div>
-					<p className="ln-studio__editing">Đang sửa: {editingLabel}</p>
+					<p className="ln-studio__editing" title={`Đang sửa: ${editingLabel}`}>
+						Đang sửa: {editingLabel}
+					</p>
 				</div>
 			)}
 

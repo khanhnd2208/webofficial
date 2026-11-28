@@ -145,33 +145,50 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
 
 	const header = (
 		<>
-			<Link href={overviewHref} className="ln-topbar__back" title="Về trang khóa học (O)">
-				<LearnIcon name="arrowLeft" size={16} />
-				<span className="ln-topbar__title">
-					{course.title}
-					{current ? <span className="ln-topbar__section"> / {current.title}</span> : null}
-				</span>
-				{current ? <span className="ln-topbar__short tabular-nums">Mục {position + 1}</span> : null}
-			</Link>
-			<span
-				className="ln-topbar__count tabular-nums"
-				aria-label={`Đã hoàn thành ${summary.completedCount} trên ${summary.totalCount} mục`}
+			<Link
+				href={overviewHref}
+				className="ln-topbar__back"
+				title="Về trang khóa học (O)"
+				aria-label={`Về trang khóa học: ${course.title}`}
 			>
-				<LearnIcon name="checkCircle" size={14} />
-				{summary.completedCount}/{summary.totalCount}
-			</span>
-			<LearnReaderPrefs />
-			{section ? (
-				<LearnNotesDrawer key={section.id} sectionId={section.id} initialNote={state?.note ?? ''} />
-			) : null}
-			{viewer.isAdmin ? (
-				<Link
-					href={routes.learnStudio(course.slug, current?.id)}
-					className="ln-btn ln-btn--ghost ln-btn--sm ln-topbar__studio"
+				<LearnIcon name="arrowLeft" size={16} className="shrink-0" />
+				<span className="ln-topbar__title">
+					<span className="ln-topbar__course">{course.title}</span>
+					{current ? (
+						<span className="ln-topbar__section">
+							<LearnIcon name="chevronRight" size={14} className="ln-topbar__sep" />
+							<span className="truncate">{current.title}</span>
+						</span>
+					) : null}
+				</span>
+				<span className="ln-topbar__short">Khóa học</span>
+			</Link>
+			<div className="ln-topbar__tools">
+				<span
+					className="ln-topbar__count tabular-nums"
+					aria-label={`Đã hoàn thành ${summary.completedCount} trên ${summary.totalCount} mục`}
 				>
-					<LearnIcon name="edit" size={14} /> Soạn bài
-				</Link>
-			) : null}
+					<LearnIcon name="checkCircle" size={14} />
+					{summary.completedCount}/{summary.totalCount}
+				</span>
+				<span className="ln-topbar__divider" aria-hidden="true" />
+				<LearnReaderPrefs />
+				{section ? (
+					<LearnNotesDrawer
+						key={section.id}
+						sectionId={section.id}
+						initialNote={state?.note ?? ''}
+					/>
+				) : null}
+				{viewer.isAdmin ? (
+					<Link
+						href={routes.learnStudio(course.slug, current?.id)}
+						className="ln-btn ln-btn--ghost ln-btn--sm ln-topbar__studio"
+					>
+						<LearnIcon name="edit" size={14} /> Soạn bài
+					</Link>
+				) : null}
+			</div>
 		</>
 	);
 
@@ -279,7 +296,11 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
 						<footer className="ln-reader__footer">
 							{previous && previousHref ? (
 								<Link href={previousHref} className="ln-pager">
-									← {previous.title}
+									<span className="ln-pager__dir">
+										<LearnIcon name="arrowLeft" size={14} />
+										Mục trước
+									</span>
+									<span className="ln-pager__title">{previous.title}</span>
 								</Link>
 							) : (
 								<span />

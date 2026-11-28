@@ -67,6 +67,10 @@ export default function LearnCourseOverview({
 			<main className="ln-page">
 				<div className="ln-overview">
 					<header className="ln-overview__header">
+						<Link href={routes.learnCourses} className="ln-overview__back">
+							<LearnIcon name="arrowLeft" size={15} />
+							<span>Học tập</span>
+						</Link>
 						{eyebrow ? <p className="ln-eyebrow">{eyebrow}</p> : null}
 						{course.status !== 'PUBLISHED' ? <p className="ln-eyebrow">Bản nháp</p> : null}
 						<h1 className="ln-page__title">{course.title}</h1>

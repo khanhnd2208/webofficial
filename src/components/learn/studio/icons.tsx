@@ -31,6 +31,7 @@ const ICON_MAP = {
 	chevron: 'chevron_right',
 	pencil: 'edit',
 	move: 'arrow_forward',
+	arrowLeft: 'arrow_back',
 	help: 'help',
 	reading: 'menu_book',
 	discussion: 'forum',
