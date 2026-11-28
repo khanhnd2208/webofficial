@@ -1670,11 +1670,19 @@ html.cover-blooming::view-transition-new(root) {
 		);
 }
 
+html:has([data-testid='about-page']) body {
+	background-color: #f8f4ea;
+}
+
 html[data-cover-atmosphere='night'] {
 	background-color: #0e1925;
 }
 
-html[data-cover-atmosphere='night']:has([data-testid='gate-home'])
+html[data-cover-atmosphere='night']:has([data-testid='about-page']) body {
+	background-color: #0e1925;
+}
+
+html[data-cover-atmosphere='night']:has([data-testid='gate-home'], [data-testid='about-page'])
 	header[data-testid='site-header'] {
 	--canvas: #0e1925;
 	--paper: #101d2b;
@@ -1689,6 +1697,11 @@ html[data-cover-atmosphere='night']:has([data-testid='gate-home'])
 	--border: rgba(226, 206, 174, 0.17);
 	--bronze: #e4ba7c;
 	color: #f4e8cd;
+}
+
+html[data-cover-atmosphere='night']:has([data-testid='about-page'])
+	header[data-testid='site-header'][data-scrolled='true'] {
+	background-color: rgba(14, 25, 37, 0.84);
 }
 
 @media (prefers-reduced-motion: reduce) {

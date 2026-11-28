@@ -16,7 +16,10 @@ export const contactPage = {
 		'Với tôi, một lớp học tốt cần kiến thức chính xác, cơ hội thực hành và sự chăm chút trong cách dẫn dắt. Tôi muốn người học hiểu được mối liên hệ giữa các ý tưởng và biết vận dụng vào tình huống của mình.',
 	],
 	channelsTitle: 'Liên hệ trực tiếp',
+	channelsLead:
+		'Chọn kênh tiện nhất với bạn — email cho công việc và lớp học, LinkedIn cho kết nối nghề nghiệp, hoặc Instagram để nhắn nhanh.',
 	collaborationTitle: 'Có thể làm cùng nhau',
+	collaborationLead: 'Bắt đầu từ người học, vấn đề thực tế và điều họ cần làm được.',
 	formTitle: 'Gửi lời nhắn',
 	formLead: 'Vài dòng là đủ. Tôi sẽ đọc và phản hồi bằng một câu hỏi hoặc bước tiếp theo.',
 } as const;

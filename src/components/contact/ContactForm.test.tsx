@@ -71,6 +71,22 @@ describe('ContactForm', () => {
 		expect(screen.getByLabelText('Lời nhắn')).toBeInTheDocument();
 	});
 
+	it('updates the selected topic without clearing typed fields when contactContext changes', async () => {
+		const user = userEvent.setup();
+		const { rerender } = render(
+			<ContactForm formEnabled contactContext={{ inquiryType: 'training' }} />,
+		);
+
+		await user.type(screen.getByLabelText('Tên'), 'Minh Anh');
+		await user.type(screen.getByLabelText('Lời nhắn'), 'Mình muốn hỏi về workshop AI.');
+
+		rerender(<ContactForm formEnabled contactContext={{ inquiryType: 'ai' }} />);
+
+		expect(screen.getByLabelText('Chủ đề')).toHaveValue('ai');
+		expect(screen.getByLabelText('Tên')).toHaveValue('Minh Anh');
+		expect(screen.getByLabelText('Lời nhắn')).toHaveValue('Mình muốn hỏi về workshop AI.');
+	});
+
 	it('submits the direct context and shows a clear confirmation', async () => {
 		const fetchMock = vi.fn().mockResolvedValue({
 			ok: true,

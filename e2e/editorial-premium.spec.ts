@@ -68,4 +68,20 @@ test.describe('Editorial premium public experience', () => {
 		await expect(page.getByLabel(/Thời gian dự kiến/)).toHaveCount(0);
 		await expect(page.getByText(/Đang kiểm tra thông tin tài khoản/i)).toHaveCount(0);
 	});
+
+	test('Về tôi exposes hero CTA, collaboration topic links, companion door, and synced atmosphere', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto('/lien-he?mode=dawn');
+		await expect(page.getByTestId('about-hero-message-cta')).toBeInViewport();
+		await expect(page.getByTestId('about-companion-courses')).toHaveAttribute('href', '/khoa-hoc');
+
+		await page.getByTestId('collab-cta-applied-ai').click();
+		await expect(page).toHaveURL(/\/lien-he\?type=ai#contact-form$/);
+		await expect(page.getByLabel('Chủ đề')).toHaveValue('ai');
+
+		await page.getByTestId('about-atmosphere-toggle').click();
+		await expect(page.getByTestId('about-page')).toHaveAttribute('data-atmosphere', 'night');
+	});
 });
