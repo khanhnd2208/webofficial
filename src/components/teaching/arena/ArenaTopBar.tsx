@@ -125,19 +125,7 @@ export function ArenaTopBar({
 					aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
 					title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
 				>
-					<svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
-						<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4Z" fill="currentColor" />
-						<path
-							d={
-								muted
-									? 'M15.5 9.5l5 5m0-5l-5 5'
-									: 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11'
-							}
-							stroke="currentColor"
-							strokeWidth="1.8"
-							strokeLinecap="round"
-						/>
-					</svg>
+					<McIcon name={muted ? 'volume_off' : 'volume_up'} size={20} />
 				</button>
 				<button
 					type="button"

@@ -7,7 +7,7 @@
  */
 
 [data-surface='teaching'] .teaching-public-board {
-	--public-nav-height: 3.3rem;
+	--public-nav-height: 2.8125rem;
 	--public-sticky-top: calc(
 		var(--site-header-height, 52px) + env(safe-area-inset-top) + var(--public-nav-height)
 	);
@@ -15,9 +15,21 @@
 
 /* ---------- Section tabs: straight underline, no pill, no rounded tab ---------- */
 
+[data-surface='teaching'] .teaching-public-nav {
+	position: sticky;
+}
 [data-surface='teaching'] .teaching-public-board .mc-tabbar {
 	gap: 1.5rem;
 	padding-block: 0;
+	scrollbar-width: none;
+	-webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+	mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 20px), transparent 100%);
+}
+[data-surface='teaching'] .teaching-public-board .mc-tabbar::-webkit-scrollbar {
+	display: none;
+}
+[data-surface='teaching'] .teaching-public-board .mc-tabbar :is(a, button):last-child {
+	padding-right: 1rem;
 }
 [data-surface='teaching'] .teaching-public-board .mc-tabbar :is(a, button) {
 	padding-inline: 0;

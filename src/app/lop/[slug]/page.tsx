@@ -60,6 +60,7 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 				trail={[
 					{ label: 'Học tập', href: routes.learnCourses },
 					{ label: 'Lớp học', href: routes.classes },
+					{ label: board.courseCode || board.title },
 				]}
 			/>
 			<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />

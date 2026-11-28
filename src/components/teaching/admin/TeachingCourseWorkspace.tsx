@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
+import { McIcon } from '@/components/myclass/ui';
 import {
 	StudioButton,
 	StudioField,
@@ -206,7 +207,9 @@ export function TeachingCourseWorkspace({
 						<Link
 							href={`${routes.mySpaceTeachingRecallAnalytics}?course=${encodeURIComponent(course.id)}`}
 						>
-							Thống kê Active Recall
+							<McIcon name="bar_chart" size={16} />
+							<span>Thống kê Active Recall</span>
+							<McIcon name="open_in_new" size={13} className="opacity-55" />
 						</Link>
 					</nav>
 				}

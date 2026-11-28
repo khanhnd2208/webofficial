@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { McIcon } from '@/components/myclass/ui';
 import { TeachingActiveClasses } from '@/components/teaching/admin/TeachingActiveClasses';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingCourseCards } from '@/components/teaching/admin/TeachingCourseCards';
@@ -25,16 +26,19 @@ export default async function MySpaceTeachingPage() {
 							href={routes.mySpaceTeachingRecallAnalytics}
 							className="teaching-icon-button min-h-11 text-xs font-semibold"
 						>
-							Thống kê Active Recall
+							<McIcon name="bar_chart" size={16} />
+							<span>Thống kê Active Recall</span>
 						</Link>
 						<Link
 							href={routes.admin.home}
 							className="teaching-icon-button min-h-11 text-xs font-semibold"
 						>
-							Quản trị
+							<McIcon name="dashboard" size={16} />
+							<span>Quản trị</span>
 						</Link>
 						<Link href={routes.mySpaceTeachingNew} className="teaching-primary-action">
-							Tạo lớp
+							<McIcon name="add" size={17} />
+							<span>Tạo lớp</span>
 						</Link>
 					</div>
 				}
