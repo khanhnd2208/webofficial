@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 
 import { routes } from '@/config/routes';
@@ -11,8 +10,6 @@ export interface TocDoor {
 	href: string;
 	label: string;
 	description: ReactNode;
-	scope: string;
-	icon: string;
 }
 
 /** The same two doors for every visitor; admin workspaces live in the account menu. */
@@ -22,18 +19,14 @@ export const TOC_DOORS: TocDoor[] = [
 		index: '01',
 		href: routes.contact,
 		label: 'Về tôi',
-		description: 'Tôi là ai, và cách liên hệ.',
-		scope: 'Giới thiệu · Hợp tác · Gửi lời nhắn',
-		icon: '/brand/toc/about-v1.webp',
+		description: 'Tôi là ai, tôi dạy gì, và cách liên hệ.',
 	},
 	{
 		id: 'learning',
 		index: '02',
 		href: routes.learnCourses,
 		label: 'Học tập',
-		description: 'Khóa học tự học và trang lớp của bạn.',
-		scope: 'Khóa học · Trang lớp · Ôn tập',
-		icon: '/brand/toc/courses-v1.webp',
+		description: 'Khóa học tự học, trang lớp và ôn tập.',
 	},
 ];
 
@@ -46,6 +39,7 @@ function Arrow({ external }: { external: boolean }) {
 	);
 }
 
+/** Typography alone carries each door: index, title with its arrow, one line of description. */
 function Door({ item, testId }: { item: TocDoor; testId: string }) {
 	return (
 		<Link href={item.href} className={styles.door} data-testid={testId}>
@@ -54,26 +48,13 @@ function Door({ item, testId }: { item: TocDoor; testId: string }) {
 					{item.index}
 				</span>
 				<span className={styles.doorRule} aria-hidden="true" />
-				<span className={styles.doorIcon} aria-hidden="true">
-					<Image
-						src={item.icon}
-						alt=""
-						width={84}
-						height={84}
-						sizes="(max-width: 640px) 58px, 84px"
-						loading="eager"
-					/>
-				</span>
 			</span>
 			<span className={styles.doorText}>
 				<span className={styles.doorTitleRow}>
 					<span className={styles.doorTitle}>{item.label}</span>
-					<span className={styles.doorCue}>
-						<Arrow external={/^https?:/.test(item.href)} />
-					</span>
+					<Arrow external={/^https?:/.test(item.href)} />
 				</span>
 				<span className={styles.doorDescription}>{item.description}</span>
-				<span className={styles.doorScope}>{item.scope}</span>
 			</span>
 		</Link>
 	);
