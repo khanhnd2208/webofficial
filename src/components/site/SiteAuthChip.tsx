@@ -5,12 +5,21 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { ADMIN_MENU_LINKS, USER_MENU_LINKS, afterSignOutPath } from '@/config/navigation';
 import { routes } from '@/config/routes';
 import { signOutTo } from '@/lib/auth/signOutTo';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
 import { rememberReturnPosition } from '@/lib/auth/returnPosition';
 import { startGoogleSignIn } from '@/lib/auth/startGoogleSignIn';
+
+const MENU_ICONS: Record<string, IconName> = {
+	[routes.mySpaceTeaching]: 'school',
+	[routes.myCoursesManage]: 'library_books',
+	[routes.admin.home]: 'dashboard',
+	[routes.myCourses]: 'book',
+	[routes.account]: 'person',
+};
 
 type SiteAuthChipProps = {
 	/**
@@ -24,12 +33,12 @@ type SiteAuthChipProps = {
 };
 
 const variantClass = {
-	chrome: 'text-caption tracking-[0.08em] text-ink-secondary hover:text-ink focus-visible:text-ink',
+	chrome: 'text-caption tracking-[0.06em] text-ink-secondary hover:text-ink focus-visible:text-ink',
 	intro:
 		'font-display text-subhead tracking-[0.08em] text-ink/70 hover:text-ink focus-visible:text-ink',
 	introMobile:
 		'text-footnote tracking-[0.08em] text-ink-secondary hover:text-ink focus-visible:text-ink',
-	bar: 'text-subhead whitespace-nowrap text-current opacity-80 hover:opacity-100 focus-visible:opacity-100',
+	bar: 'rounded-lg px-2 text-footnote font-medium whitespace-nowrap text-current opacity-85 hover:bg-paper/70 hover:opacity-100 focus-visible:opacity-100 sm:text-subhead sm:font-normal',
 	badge:
 		'text-caption whitespace-nowrap text-current opacity-80 hover:opacity-100 focus-visible:opacity-100',
 } as const;
@@ -123,6 +132,7 @@ export default function SiteAuthChip({
 	const base = `inline-flex min-h-11 items-center whitespace-nowrap transition-colors duration-(--dur-2) ease-(--ease-out) focus-visible:outline-none ${variantClass[variant]} ${className}`;
 
 	if (status === 'loading') {
+		if (!showSignIn) return null;
 		// Hold the space without flashing "Đăng nhập" at someone who is signed in.
 		return <span aria-hidden="true" className={`${base} invisible`} data-auth-state="loading" />;
 	}
@@ -145,7 +155,31 @@ export default function SiteAuthChip({
 
 	const isAdmin = session.user.role === 'admin';
 	const name = shortName(session.user.name, session.user.email);
-	const items = isAdmin ? [...ADMIN_MENU_LINKS, ...USER_MENU_LINKS] : USER_MENU_LINKS;
+	const hideAdminPillOnPhone = variant === 'bar' || variant === 'chrome';
+
+	function renderMenuItem(item: { href: string; label: string }) {
+		const itemPath = item.href.split('?')[0];
+		const active =
+			!item.href.includes('?') &&
+			(itemPath === routes.admin.home
+				? pathname === routes.admin.home || pathname.startsWith('/admin/')
+				: pathname === itemPath || pathname.startsWith(`${itemPath}/`));
+		const icon = MENU_ICONS[item.href] ?? 'chevron_right';
+		return (
+			<li key={item.href}>
+				<Link
+					href={item.href}
+					aria-current={active ? 'page' : undefined}
+					className={`flex min-h-11 items-center gap-2.5 px-3.5 text-sm transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper focus-visible:bg-paper focus-visible:outline-none ${
+						active ? 'bg-paper/70 font-semibold text-ink' : 'text-ink'
+					}`}
+				>
+					<Icon name={icon} size={16} className="shrink-0 text-ink-secondary" />
+					<span className="min-w-0 flex-1 truncate">{item.label}</span>
+				</Link>
+			</li>
+		);
+	}
 
 	return (
 		<div
@@ -165,16 +199,16 @@ export default function SiteAuthChip({
 				aria-controls={panelId}
 				aria-label={`Tài khoản ${session.user.name ?? name}${isAdmin ? ' (admin)' : ''}`}
 				onClick={() => setOpen((value) => !value)}
-				className={`${base} gap-2`}
+				className={`${base} gap-1.5`}
 			>
-				<span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-success" />
+				<span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" />
 				{variant === 'badge' && isAdmin ? null : (
 					<span
 						className={`truncate tracking-normal normal-case ${
 							variant === 'badge'
 								? 'max-w-[4.5rem]'
-								: variant === 'bar'
-									? 'max-w-[5.5rem] sm:max-w-[9rem]'
+								: variant === 'bar' || variant === 'chrome'
+									? 'max-w-[5rem] sm:max-w-[9rem]'
 									: 'max-w-[9rem]'
 						}`}
 					>
@@ -182,17 +216,19 @@ export default function SiteAuthChip({
 					</span>
 				)}
 				{isAdmin ? (
-					// On a phone the site header has no room for the pill next to the wordmark; the menu
-					// still says the account is an admin.
+					// On a phone the top bar has no room for the pill next to the wordmark; the menu
+					// still identifies the account as an admin.
 					<span
-						className={`rounded-full border border-current px-1.5 py-px text-caption leading-none tracking-[0.08em] uppercase ${variant === 'bar' ? 'max-sm:hidden' : ''}`}
+						className={`rounded-full border border-current/60 px-1.5 py-px text-caption leading-none tracking-[0.06em] uppercase ${hideAdminPillOnPhone ? 'max-sm:hidden' : ''}`}
 					>
 						Admin
 					</span>
 				) : null}
-				<span aria-hidden="true" className="text-caption">
-					▾
-				</span>
+				<Icon
+					name="expand_more"
+					size={15}
+					className={`shrink-0 opacity-70 transition-transform duration-(--dur-1) ease-(--ease-out) ${open ? 'rotate-180' : ''}`}
+				/>
 			</button>
 
 			{open ? (
@@ -200,37 +236,48 @@ export default function SiteAuthChip({
 					id={panelId}
 					aria-label="Tài khoản"
 					role="group"
-					className="absolute top-full right-0 z-[60] mt-2 w-60 overflow-hidden rounded-lg border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
+					className="absolute top-full right-0 z-[60] mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
 				>
-					<div className="border-b border-hairline px-4 py-3">
-						<p className="truncate font-medium">{session.user.name ?? name}</p>
-						<p className="truncate text-caption text-ink-secondary">{session.user.email}</p>
-						<p className="mt-1 text-caption text-ink-secondary">
-							{isAdmin ? 'Đang đăng nhập với quyền admin' : 'Đang đăng nhập'}
-						</p>
+					<div className="border-b border-hairline px-3.5 py-3">
+						<div className="flex items-center gap-2">
+							<p className="min-w-0 truncate text-sm font-semibold text-ink">
+								{session.user.name ?? name}
+							</p>
+							{isAdmin ? (
+								<span className="shrink-0 rounded-full border border-hairline bg-paper px-2 py-0.5 text-caption leading-none font-medium text-ink-secondary">
+									Admin
+								</span>
+							) : null}
+						</div>
+						<p className="mt-0.5 truncate text-caption text-ink-secondary">{session.user.email}</p>
 					</div>
-					<ul className="py-1">
-						{items.map((item) => (
-							<li key={item.href}>
-								<Link
-									href={item.href}
-									className="block px-4 py-2.5 hover:bg-paper focus-visible:bg-paper focus-visible:outline-none"
-								>
-									{item.label}
-								</Link>
-							</li>
-						))}
-						<li className="border-t border-hairline">
-							<button
-								type="button"
-								data-testid="site-sign-out"
-								onClick={() => void signOutTo(afterSignOutPath(currentLocation(pathname)))}
-								className="block w-full px-4 py-2.5 text-left hover:bg-paper focus-visible:bg-paper focus-visible:outline-none"
-							>
-								Đăng xuất
-							</button>
-						</li>
-					</ul>
+					{isAdmin ? (
+						<div className="py-1.5">
+							<p className="px-3.5 pb-1 pt-0.5 text-caption font-semibold text-ink-secondary">
+								Không gian quản trị
+							</p>
+							<ul>{ADMIN_MENU_LINKS.map(renderMenuItem)}</ul>
+						</div>
+					) : null}
+					<div className={isAdmin ? 'border-t border-hairline py-1.5' : 'py-1.5'}>
+						{isAdmin ? (
+							<p className="px-3.5 pb-1 pt-0.5 text-caption font-semibold text-ink-secondary">
+								Cá nhân
+							</p>
+						) : null}
+						<ul>{USER_MENU_LINKS.map(renderMenuItem)}</ul>
+					</div>
+					<div className="border-t border-hairline py-1">
+						<button
+							type="button"
+							data-testid="site-sign-out"
+							onClick={() => void signOutTo(afterSignOutPath(currentLocation(pathname)))}
+							className="flex min-h-11 w-full items-center gap-2.5 px-3.5 text-left text-sm text-ink-secondary transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper hover:text-ink focus-visible:bg-paper focus-visible:outline-none"
+						>
+							<Icon name="logout" size={16} className="shrink-0" />
+							<span>Đăng xuất</span>
+						</button>
+					</div>
 				</div>
 			) : null}
 		</div>

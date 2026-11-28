@@ -659,6 +659,16 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 	.cover-folio .cover-meta {
 		max-width: 652px;
 		min-height: 50px;
+		gap: 8px;
+	}
+	.cover-folio .cover-meta .cover-brand {
+		gap: 10px;
+		font-size: 1.125rem;
+		white-space: nowrap;
+	}
+	.cover-folio .cover-meta .cover-colophon {
+		letter-spacing: 0.08em;
+		white-space: nowrap;
 	}
 	.cover-folio .cover-book-board {
 		width: min(100%, 652px);
@@ -769,6 +779,15 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		align-self: center;
 	}
 	.cover-folio .cover-plate-status {
+		display: none;
+	}
+}
+@media (max-width: 539px) {
+	/* Narrow phones: keep the cover bar clean with brand + account, hiding colophon to avoid crowding */
+	.cover-folio .cover-meta {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+	.cover-folio .cover-meta .cover-colophon {
 		display: none;
 	}
 }

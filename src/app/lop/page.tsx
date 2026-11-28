@@ -87,7 +87,7 @@ export default async function ClassesPage() {
 	const teaching = isAdmin ? await listActiveClasses(20) : null;
 
 	return (
-		<main className="min-h-svh bg-canvas px-6 pb-16 pt-28 text-ink sm:px-10 sm:pt-36">
+		<main className="min-h-svh bg-canvas px-6 pb-16 pt-10 text-ink sm:px-10 sm:pt-14">
 			<div className="mx-auto max-w-4xl">
 				<LearningHubHeader
 					active="classes"

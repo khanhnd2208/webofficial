@@ -39,7 +39,7 @@ export const metadata: Metadata = {
 
 function Shell({ children }: { children: React.ReactNode }) {
 	return (
-		<main className="min-h-svh bg-canvas px-6 pb-16 pt-28 text-ink sm:px-10 sm:pt-36">
+		<main className="min-h-svh bg-canvas px-6 pb-16 pt-10 text-ink sm:px-10 sm:pt-14">
 			<div className="mx-auto max-w-4xl">{children}</div>
 		</main>
 	);
@@ -74,7 +74,7 @@ export default async function CoursesPage({
 	const managing = viewer.isAdmin && query.xem === 'quan-ly';
 	const firstName = session.user.name?.trim().split(/\s+/).at(-1);
 	const modeLink = (current: boolean) =>
-		`inline-flex min-h-9 items-center rounded-full px-3 text-footnote font-medium transition-colors ${
+		`inline-flex min-h-10 items-center rounded-full px-3.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) sm:min-h-9 ${
 			current ? 'bg-canvas text-ink shadow-sm' : 'text-ink-secondary hover:text-ink'
 		}`;
 	const adminActions = viewer.isAdmin ? (

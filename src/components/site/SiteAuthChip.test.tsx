@@ -84,9 +84,12 @@ describe('SiteAuthChip account menu', () => {
 			'Khóa học của tôi',
 			'Tài khoản',
 		]);
+		expect(screen.getByText('Không gian quản trị')).toBeInTheDocument();
+		expect(screen.getByText('Cá nhân')).toBeInTheDocument();
 	});
 
 	it('keeps the admin workspaces out of a learner menu', () => {
 		expect(signIn('student')).toEqual(['Khóa học của tôi', 'Tài khoản']);
+		expect(screen.queryByText('Không gian quản trị')).not.toBeInTheDocument();
 	});
 });
