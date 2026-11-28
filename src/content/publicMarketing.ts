@@ -58,6 +58,7 @@ export const introPage = {
 	location: 'Hà Nội',
 	locationLatin: 'Hanoi',
 	year: '2026',
+	role: 'Giảng viên Quản trị',
 	headline: 'Trở thành',
 	partOfSpeech: '[động từ]',
 	lines: ['Chưa xong.', 'Và có lẽ, đó mới là điều hay.'] as const,
@@ -78,23 +79,10 @@ export const introPage = {
 		src: '/brand/learning-as-becoming-mobile-night.webp',
 		alt: 'Chân dung minh họa Nguyễn Duy Khánh dưới bầu trời đêm sao',
 	},
-	/** Quiet marginalia notes revealed only if a curious reader taps "Chưa xong." */
+	/** The cover's one quiet aside, unfolded from "[động từ]". */
 	whispers: [
 		corePositioning.manifesto,
 		corePositioning.thesis,
 		corePositioning.promise,
 	] as const,
-	/** Quiet bookplate annotations anchored to natural symbols inside the cover artwork. */
-	marginalia: {
-		person: {
-			triggerLabel: 'Ghi chú về người trong tranh',
-			note: 'Người vẫn đang học cách dạy tốt hơn.',
-			linkLabel: 'Về tôi',
-		},
-		journey: {
-			triggerLabel: 'Ghi chú về con đường phía trước',
-			note: 'Những khóa học và lớp học đang mở.',
-			linkLabel: 'Học tập',
-		},
-	},
 } as const;

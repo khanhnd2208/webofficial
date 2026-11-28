@@ -348,6 +348,15 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 .cover-folio .cover-whisper {
 	left: clamp(10px, 2.4vw, 45px);
 }
+/* Desktop: lift the column a little while the note is open so it never sits on the page edge. */
+@media (min-width: 1024px) {
+	.cover-folio .cover-copy {
+		transition: transform var(--ui-duration-control) var(--ui-ease);
+	}
+	.cover-folio[data-whisper-open='true'] .cover-copy {
+		transform: translateY(clamp(-40px, -4svh, -20px));
+	}
+}
 .cover-folio .cover-author {
 	display: flex;
 	align-items: center;
@@ -364,6 +373,18 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 	width: 30px;
 	height: 1px;
 	background: currentColor;
+}
+/* The role reads as the second half of the byline: same caps, quieter ink. */
+.cover-folio .cover-author-role {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	font-weight: 500;
+	color: color-mix(in srgb, var(--folio-ink) 76%, transparent);
+}
+.cover-folio .cover-author-role::before {
+	content: '·';
+	color: var(--cover-accent);
 }
 .cover-folio .cover-title {
 	max-width: none;
@@ -641,7 +662,7 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-plate-surface-btn::after
 .cover-plate-frame[data-peeling] .cover-corner-grip {
 	cursor: grabbing;
 }
-/* Lift the peeling page flap above marginalia & celestial triggers so markers never float over the fold */
+/* Lift the peeling page flap above the celestial trigger so it never floats over the fold */
 .cover-folio[data-js] .cover-plate-frame[data-peeling] .cover-plate-surface-btn {
 	z-index: 20;
 }
@@ -735,6 +756,18 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 	}
 	.cover-folio .cover-author::before {
 		width: 18px;
+	}
+	/* Narrow pages: the role drops to its own centred line under the name. */
+	.cover-folio .cover-author {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+	.cover-folio .cover-author-role {
+		flex-basis: 100%;
+		justify-content: center;
+	}
+	.cover-folio .cover-author-role::before {
+		display: none;
 	}
 	.cover-folio .cover-title {
 		font-size: clamp(2.65rem, 10.6vw, 4.35rem);
