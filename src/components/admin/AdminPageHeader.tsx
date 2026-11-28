@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Icon } from '@/components/ui/Icon';
 import { AdminIcon, type AdminIconName } from './AdminIcon';
 import styles from './AdminStudio.module.css';
 import type { ReactNode } from 'react';
@@ -22,12 +23,14 @@ export function AdminPageHeader({
 				{breadcrumbs?.length ? (
 					<nav aria-label="Đường dẫn" className={styles.breadcrumb}>
 						{breadcrumbs.map((item) => (
-							<span key={item.href}>
+							<span key={item.href} className="inline-flex items-center gap-1">
 								<Link href={item.href}>{item.label}</Link>
-								<span aria-hidden="true"> / </span>
+								<Icon name="chevron_right" size={14} className="shrink-0 opacity-45" />
 							</span>
 						))}
-						<span aria-current="page">{title}</span>
+						<span aria-current="page" className="min-w-0 truncate font-medium text-foreground">
+							{title}
+						</span>
 					</nav>
 				) : null}
 				{eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}

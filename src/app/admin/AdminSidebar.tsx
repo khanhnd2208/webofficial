@@ -8,7 +8,11 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AdminIcon, type AdminIconName } from '@/components/admin/AdminIcon';
 import styles from '@/components/admin/AdminStudio.module.css';
 import { McIcon, type McIconName } from '@/components/myclass/ui/McIcon';
-import { getAdminNavGroupsForPath, isAdminNavActive } from '@/config/adminNavigation';
+import {
+	getAdminNavGroupsForPath,
+	isAdminNavActive,
+	resolveAdminRoute,
+} from '@/config/adminNavigation';
 import { isArchivedAdminPath } from '@/config/moduleRegistry';
 import { routes } from '@/config/routes';
 import { signOutTo } from '@/lib/auth/signOutTo';
@@ -21,7 +25,7 @@ const ADMIN_NAV_ICONS: Record<string, AdminIconName> = {
 	[routes.admin.inquiries]: 'inbox',
 	[routes.admin.learnAnalytics]: 'analytics',
 	[routes.mySpaceTeaching]: 'teaching',
-	[routes.mySpaceTeachingRecallAnalytics]: 'analytics',
+	[routes.mySpaceTeachingRecallAnalytics]: 'recallAnalytics',
 };
 
 function NavItem({
@@ -54,6 +58,7 @@ function NavItem({
 			href={href}
 			aria-label={collapsed ? (counted ? `${label}, ${counted} mới` : label) : undefined}
 			aria-current={active ? 'page' : undefined}
+			title={collapsed ? (counted ? `${label} (${counted} mới)` : label) : undefined}
 			onClick={onNavigate}
 			data-testid={testId}
 			data-collapsed={collapsed}
@@ -204,6 +209,8 @@ export default function AdminSidebar({
 	const archived = isArchivedAdminPath(pathname);
 	const brandHref = archived ? routes.admin.archive : routes.admin.home;
 	const brandLabel = archived ? 'Kho lưu trữ' : 'Quản trị';
+	const routeMeta = resolveAdminRoute(pathname);
+	const showMobileCrumb = pathname !== brandHref && routeMeta.label !== brandLabel;
 
 	useEffect(() => {
 		// Close the mobile drawer after navigation. Route is the source of truth;
@@ -273,7 +280,7 @@ export default function AdminSidebar({
 				<button
 					ref={menuButtonRef}
 					type="button"
-					className={`${styles.button} ${styles.quiet} !px-3`}
+					className={`${styles.button} ${styles.quiet} relative shrink-0 !px-3`}
 					aria-label={drawerOpen ? 'Đóng menu' : 'Mở menu'}
 					aria-expanded={drawerOpen}
 					aria-controls={drawerId}
@@ -281,9 +288,30 @@ export default function AdminSidebar({
 					onClick={() => setDrawerOpen((v) => !v)}
 				>
 					<McIcon name="menu" size={20} />
+					{newInquiries > 0 && !drawerOpen ? (
+						<span className={styles.mobileBadgeDot} aria-hidden="true" />
+					) : null}
 				</button>
-				<Link href={brandHref} className="font-semibold">
-					{brandLabel}
+				<div className="flex min-w-0 flex-1 items-center gap-1.5">
+					<Link href={brandHref} className="shrink-0 font-semibold">
+						{brandLabel}
+					</Link>
+					{showMobileCrumb ? (
+						<>
+							<McIcon name="chevron_right" size={16} className="shrink-0 text-muted opacity-55" />
+							<span className="min-w-0 truncate text-sm font-medium text-foreground-secondary">
+								{routeMeta.label}
+							</span>
+						</>
+					) : null}
+				</div>
+				<Link
+					href={routes.toc}
+					className={`${styles.button} ${styles.quiet} shrink-0 !px-2.5`}
+					aria-label="Xem website"
+					title="Xem website"
+				>
+					<AdminIcon name="toc" size={20} />
 				</Link>
 			</header>
 			{drawerOpen && (
