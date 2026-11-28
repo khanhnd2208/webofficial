@@ -198,11 +198,11 @@ describe('site header trail', () => {
 			'/my-space/tests',
 			'/my-space/tests/hrm',
 			'/khong-co-trang',
+			'/',
 		]) {
 			expect(isSiteHeaderPath(path), path).toBe(true);
 		}
 		for (const path of [
-			'/',
 			'/lop/hrm-101',
 			routes.publicCourseRecall('course-1'),
 			routes.publicCourseRecallDeck('course-1', 'lesson-9'),

@@ -97,33 +97,6 @@ html[data-cover-atmosphere='night']
 		border-color var(--ui-duration-control) var(--ui-ease);
 }
 
-.book-cover[data-atmosphere='night'] .cover-meta .cover-brand,
-html[data-cover-atmosphere='night']
-	.book-cover:not([data-atmosphere-ready='true'])
-	.cover-meta
-	.cover-brand {
-	color: var(--ink);
-}
-
-.book-cover[data-atmosphere='night'] .cover-meta :is(a:not(.cover-brand), button, .cover-colophon),
-html[data-cover-atmosphere='night']
-	.book-cover:not([data-atmosphere-ready='true'])
-	.cover-meta
-	:is(a:not(.cover-brand), button, .cover-colophon) {
-	color: var(--ink-secondary);
-}
-
-.book-cover[data-atmosphere='night'] .cover-meta :is(a, button):hover,
-.book-cover[data-atmosphere='night'] .cover-meta :is(a, button):focus-visible {
-	color: var(--ink);
-}
-
-.cover-colophon {
-	letter-spacing: 0.06em;
-	font-size: 0.8125rem;
-	color: var(--ink-secondary);
-}
-
 /* Finite 3-breath ink bar after "Chưa xong." — settles calmly instead of blinking forever */
 @keyframes cover-ink-settle {
 	0%,
@@ -759,13 +732,6 @@ html[data-cover-atmosphere='night']
 }
 
 @media (max-width: 639px) {
-	/* Clean two-item mobile header: Duy Khánh left, account chip right (zero collision) */
-	.book-cover .cover-meta {
-		grid-template-columns: 1fr auto;
-	}
-	.book-cover .cover-colophon {
-		display: none;
-	}
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {

@@ -1,15 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 
 import { useMotionTier } from '@/components/motion/MotionProvider';
-import { routes } from '@/config/routes';
-import { introPage } from '@/content/publicMarketing';
 
-import BrandWordmark from './BrandWordmark';
-import SiteAuthChip from './SiteAuthChip';
 import {
 	readInitialClientAtmosphere,
 	runAtmosphereViewTransition,
@@ -25,7 +20,7 @@ import './cover/folio.css';
 const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 /**
- * Living book cover at `/`:
+ * Living book cover at `/` (the shared SiteHeader floats above it):
  * - SSR & no-JS render warm Dawn paper (zero hidden text).
  * - Pre-paint bootstrap script sets `html[data-cover-atmosphere]` at 0ms so evening
  *   visitors land straight into serene Night indigo with zero Dawn flash.
@@ -91,15 +86,8 @@ export default function IntroLanding() {
 			data-whisper-open={whisperOpen ? 'true' : undefined}
 			data-js={ready ? 'true' : undefined}
 		>
-			<header className="cover-meta">
-				<Link href={routes.home} className="cover-brand" aria-current="page">
-					<BrandWordmark />
-				</Link>
-				<span className="cover-colophon">
-					{introPage.location} · {introPage.year}
-				</span>
-				<SiteAuthChip variant="chrome" />
-			</header>
+			{/* Room for the shared site header, which floats above the cover. */}
+			<div className="cover-meta" aria-hidden="true" />
 			<div className="cover-book-board">
 				<main className="cover-composition">
 					<div className="cover-paper-grain" aria-hidden="true" />

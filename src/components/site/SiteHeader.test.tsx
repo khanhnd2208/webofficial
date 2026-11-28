@@ -69,10 +69,14 @@ describe('SiteHeader', () => {
 		expect(screen.getByText('Học tập')).toHaveAttribute('aria-current', 'page');
 	});
 
-	it('renders nothing on the intro', () => {
+	it('floats the same header over the cover as over Mục lục', () => {
 		pathname.current = '/';
 		render(<SiteHeader />);
-		expect(screen.queryByTestId('site-header')).toBeNull();
+		const header = screen.getByTestId('site-header');
+		expect(header.className).toContain('fixed');
+		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('site-header-home')).not.toHaveAttribute('aria-current');
+		expect(screen.getByTestId('site-header-contact')).toBeInTheDocument();
 	});
 
 	it('marks the wordmark as the current page on Mục lục', () => {

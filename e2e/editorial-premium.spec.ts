@@ -20,13 +20,13 @@ test.describe('Editorial premium public experience', () => {
 		});
 	}
 
-	test('keeps the intro cover centered without contact chrome on mobile', async ({ page }) => {
+	test('keeps the intro cover centered under the shared header on mobile', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/');
 		const intro = page.getByTestId('intro-home');
 		await expect(intro).toBeVisible();
 		await expect(page.getByRole('heading', { level: 1, name: /Trở thành/i })).toBeVisible();
-		await expect(page.getByTestId('site-header')).toHaveCount(0);
+		await expect(page.getByTestId('site-header')).toBeVisible();
 		await expect(page.getByTestId('contact-fab')).toHaveCount(0);
 		const introBox = await intro.boundingBox();
 		expect(introBox).not.toBeNull();

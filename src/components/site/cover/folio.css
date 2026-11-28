@@ -60,34 +60,6 @@ html[data-cover-atmosphere='night'] .personal-book.cover-folio {
 	padding: 0 4px;
 	border: 0;
 }
-.cover-folio .cover-meta .cover-brand,
-.cover-folio .cover-meta [data-testid='site-auth-chip'],
-.cover-folio .cover-meta .cover-colophon {
-	color: #fff8e8;
-}
-.cover-folio .cover-meta .cover-brand {
-	display: inline-flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 1.23rem;
-}
-.cover-folio .cover-brand::before {
-	content: '';
-	width: 1.05rem;
-	height: 1.35rem;
-	border: 1px solid #e4c996;
-	border-left: 4px double #e4c996;
-	border-radius: 2px 0 1px 2px;
-	transform: rotate(-8deg);
-}
-.cover-folio .cover-meta .cover-colophon {
-	color: #e4e6d8;
-	letter-spacing: 0.13em;
-}
-.cover-folio .cover-meta :is(.cover-brand, [data-testid='site-auth-chip']):focus-visible {
-	outline-color: #efd49e;
-}
-
 /* Overhanging cloth-bound hardcover casing resting naturally on the desk */
 .cover-folio .cover-book-board {
 	position: relative;
@@ -682,15 +654,6 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		min-height: 50px;
 		gap: 8px;
 	}
-	.cover-folio .cover-meta .cover-brand {
-		gap: 10px;
-		font-size: 1.125rem;
-		white-space: nowrap;
-	}
-	.cover-folio .cover-meta .cover-colophon {
-		letter-spacing: 0.08em;
-		white-space: nowrap;
-	}
 	.cover-folio .cover-book-board {
 		width: min(100%, 652px);
 		padding: 5px 8px 10px 5px;
@@ -807,20 +770,7 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		justify-content: center;
 		margin-top: 6px;
 	}
-	.cover-folio .cover-plate-bar:has(.cover-docked-note) {
-		width: min(82vw, 316px);
-		align-self: center;
-	}
 	.cover-folio .cover-plate-status {
-		display: none;
-	}
-}
-@media (max-width: 539px) {
-	/* Narrow phones: keep the cover bar clean with brand + account, hiding colophon to avoid crowding */
-	.cover-folio .cover-meta {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-	.cover-folio .cover-meta .cover-colophon {
 		display: none;
 	}
 }
@@ -966,6 +916,12 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 	}
 	.cover-folio .cover-atmosphere-toggle {
 		min-height: 36px;
+	}
+}
+/* The shared SiteHeader floats above the cover; its spacer is never shorter than the bar. */
+@media (max-width: 1023px) {
+	.personal-book.cover-folio .cover-meta {
+		min-height: calc(var(--site-header-height, 52px) + env(safe-area-inset-top) + 6px);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

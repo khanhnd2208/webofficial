@@ -4,10 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COVER_ATMOSPHERE_STORAGE_KEY } from './cover/coverAtmosphere';
 import IntroLanding from './IntroLanding';
 
-vi.mock('./SiteAuthChip', () => ({
-	default: () => <button type="button">Đăng nhập</button>,
-}));
-
 vi.mock('@/components/motion/MotionProvider', () => ({
 	useMotionTier: () => ({
 		tier: 'reduced',
