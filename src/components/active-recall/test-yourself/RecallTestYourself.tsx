@@ -17,6 +17,7 @@ import {
 } from '@/components/teaching/arena/arenaSound';
 
 import { markCardKnown } from '../deckProgress';
+import { useScrollOverflow } from '../useScrollOverflow';
 
 import { splitAnswerExample } from './answerParts';
 import {
@@ -99,8 +100,19 @@ export default function RecallTestYourself({
 	const moodTimer = useRef(0);
 	const victoryTimer = useRef(0);
 	const cheerTimer = useRef(0);
+	const bubbleRef = useRef<HTMLElement>(null);
 	const muted = useSyncExternalStore(subscribeArenaMuted, isArenaMuted, () => false);
 	const bossChoice = useSyncExternalStore(subscribeBossChoice, readBossChoice, () => RANDOM_BOSS);
+	const activeCardId = session ? currentCard(session) : null;
+	const bubbleKey = `${phase}:${activeCardId ?? ''}:${revealed ? 'a' : 'q'}:${viMode ? 'vi' : 'en'}`;
+	const bubbleScroll = useScrollOverflow(bubbleRef, bubbleKey);
+
+	useEffect(() => {
+		const node = bubbleRef.current;
+		if (!node) return;
+		if (typeof node.scrollTo === 'function') node.scrollTo({ top: 0, left: 0 });
+		else node.scrollTop = 0;
+	}, [activeCardId, revealed, viMode]);
 
 	const cards = useMemo(() => {
 		const map = new Map<string, TestCard>();
@@ -378,7 +390,6 @@ export default function RecallTestYourself({
 							</div>
 							<p className={styles.hpText}>
 								Đã nhớ {session.known.length}/{session.total} câu · còn {session.queue.length} câu
-								trong lượt
 							</p>
 						</div>
 					</div>
@@ -400,28 +411,46 @@ export default function RecallTestYourself({
 				</div>
 
 				{card ? (
-					<section className={styles.bubble} aria-live="polite">
-						<p className={styles.bubbleKicker}>
-							<span>{card.deckTitle}</span>
-							{timesAgain ? <span className={styles.again}>Hỏi lại lần {timesAgain}</span> : null}
-						</p>
-						<RecallHtml html={question} />
-						{revealed && parts ? (
-							<div className={styles.answer}>
-								<p className={styles.answerLabel}>Ý cần nhớ</p>
-								<RecallHtml html={parts.main} />
-								{parts.example ? (
-									<div className={styles.example}>
-										<p className={styles.exampleLabel}>Ví dụ</p>
-										<RecallHtml html={parts.example} />
-									</div>
-								) : null}
-							</div>
+					<div
+						className={styles.bubbleWrap}
+						data-scroll-top={bubbleScroll.top || undefined}
+						data-scroll-bottom={bubbleScroll.bottom || undefined}
+					>
+						<section
+							ref={bubbleRef}
+							className={styles.bubble}
+							data-revealed={revealed || undefined}
+							aria-live="polite"
+							onScroll={bubbleScroll.sync}
+						>
+							<p className={styles.bubbleKicker}>
+								<span>{card.deckTitle}</span>
+								{timesAgain ? <span className={styles.again}>Hỏi lại lần {timesAgain}</span> : null}
+							</p>
+							<RecallHtml html={question} />
+							{revealed && parts ? (
+								<div className={styles.answer}>
+									<p className={styles.answerLabel}>Ý cần nhớ</p>
+									<RecallHtml html={parts.main} />
+									{parts.example ? (
+										<div className={styles.example}>
+											<p className={styles.exampleLabel}>Ví dụ</p>
+											<RecallHtml html={parts.example} />
+										</div>
+									) : null}
+								</div>
+							) : null}
+							{!revealed ? (
+								<p className={styles.recallPrompt}>Thử trả lời thành tiếng trước khi xem đáp án.</p>
+							) : null}
+						</section>
+						{bubbleScroll.bottom ? (
+							<span className={styles.scrollHint} aria-hidden="true">
+								<Icon name="expand_more" size={15} />
+								Cuộn xem tiếp
+							</span>
 						) : null}
-						{!revealed ? (
-							<p className={styles.recallPrompt}>Thử trả lời thành tiếng trước khi xem đáp án.</p>
-						) : null}
-					</section>
+					</div>
 				) : null}
 
 				<nav className={styles.actions} aria-label="Trả lời boss" hidden={!card}>

@@ -24,6 +24,45 @@ export type RecallIndexGroup = {
 	decks: RecallIndexDeck[];
 };
 
+const RING_RADIUS = 17;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function LessonBadge({
+	number,
+	ratio,
+	done,
+}: {
+	number: string | null;
+	ratio: number;
+	done: boolean;
+}) {
+	const showRing = !done && ratio > 0;
+	return (
+		<span className={styles.num} data-progress={showRing || undefined} aria-hidden="true">
+			{showRing ? (
+				<svg className={styles.numRing} viewBox="0 0 40 40" focusable="false">
+					<circle className={styles.numRingTrack} cx="20" cy="20" r={RING_RADIUS} />
+					<circle
+						className={styles.numRingFill}
+						cx="20"
+						cy="20"
+						r={RING_RADIUS}
+						strokeDasharray={RING_CIRCUMFERENCE}
+						strokeDashoffset={RING_CIRCUMFERENCE * (1 - ratio)}
+					/>
+				</svg>
+			) : null}
+			{done ? (
+				<Icon name="check" size={17} />
+			) : number ? (
+				<span className={styles.numValue}>{number}</span>
+			) : (
+				<Icon name="layers" size={16} />
+			)}
+		</span>
+	);
+}
+
 /**
  * Decks as numbered lesson lists with this browser's progress: where to pick
  * up, how much of each lesson is known, and (for one course) the mixed test.
@@ -52,12 +91,18 @@ export default function RecallCourseIndex({
 		const stats = progress.get(deck.id);
 		const total = deck.cardIds.length;
 		const known = Math.min(stats?.known ?? 0, total);
-		return { deck, heading, stats, total, known, done: total > 0 && known === total };
+		const ratio = total > 0 ? known / total : 0;
+		return { deck, heading, stats, total, known, ratio, done: total > 0 && known === total };
 	};
-	const sections = groups.map((group) => ({ ...group, rows: group.decks.map(toRow) }));
+	const sections = groups.map((group) => {
+		const sectionRows = group.decks.map(toRow);
+		const doneCount = sectionRows.filter((row) => row.done).length;
+		return { ...group, rows: sectionRows, doneCount };
+	});
 	const rows = sections.flatMap((section) => section.rows);
 	const totalCards = rows.reduce((sum, row) => sum + row.total, 0);
 	const knownCards = rows.reduce((sum, row) => sum + row.known, 0);
+	const knownPercent = totalCards > 0 ? Math.round((knownCards / totalCards) * 100) : 0;
 	const resume = rows
 		.filter((row) => row.stats?.started && !row.done)
 		.sort((left, right) => (right.stats?.studiedAt ?? 0) - (left.stats?.studiedAt ?? 0))[0];
@@ -73,7 +118,7 @@ export default function RecallCourseIndex({
 						lại.
 					</p>
 					<div className={styles.overall}>
-						<p>
+						<p className={styles.overallText}>
 							{sections.length > 1 ? (
 								<>
 									<span className="tabular-nums">{sections.length}</span> môn ·{' '}
@@ -84,7 +129,10 @@ export default function RecallCourseIndex({
 							{knownCards > 0 ? (
 								<>
 									{' '}
-									· <strong className="tabular-nums">Đã nhớ {knownCards}</strong>
+									·{' '}
+									<strong className="tabular-nums">
+										Đã nhớ {knownCards} ({knownPercent}%)
+									</strong>
 								</>
 							) : null}
 						</p>
@@ -103,54 +151,79 @@ export default function RecallCourseIndex({
 					</div>
 				</header>
 
-				<div className={styles.actions}>
-					{resume ? (
-						<Link href={resume.deck.href} className={styles.resume}>
-							<span className={styles.actionIcon} aria-hidden="true">
-								<Icon name="play_arrow" size={22} />
-							</span>
-							<span className={styles.actionText}>
-								<span className={styles.actionLabel}>Tiếp tục ôn</span>
-								<span className={styles.actionTitle}>
-									{resume.heading.number ? `Bài ${resume.heading.number} · ` : ''}
-									{resume.heading.title}
+				{resume || testHref ? (
+					<div className={styles.actions} data-pair={resume && testHref ? 'true' : undefined}>
+						{resume ? (
+							<Link href={resume.deck.href} className={styles.resume}>
+								<span className={styles.actionIcon} aria-hidden="true">
+									<Icon name="play_arrow" size={20} />
 								</span>
-								<span className={styles.actionMeta}>
-									{resume.stats && resume.stats.currentIndex >= 0
-										? `Đang ở thẻ ${resume.stats.currentIndex + 1}/${resume.total} · `
-										: ''}
-									Đã nhớ {resume.known}/{resume.total}
+								<span className={styles.actionText}>
+									<span className={styles.actionLabel}>Tiếp tục ôn</span>
+									<span className={styles.actionTitle}>
+										{resume.heading.number ? `Bài ${resume.heading.number} · ` : ''}
+										{resume.heading.title}
+									</span>
+									<span className={styles.actionMeta}>
+										{resume.stats && resume.stats.currentIndex >= 0
+											? `Đang ở thẻ ${resume.stats.currentIndex + 1}/${resume.total} · `
+											: ''}
+										Đã nhớ {resume.known}/{resume.total}
+									</span>
 								</span>
-							</span>
-							<Icon name="arrow_forward" size={20} aria-hidden="true" />
-						</Link>
-					) : null}
-					{testHref ? (
-						<Link href={testHref} className={styles.test}>
-							<span className={styles.actionIcon} aria-hidden="true">
-								<Icon name="quiz" size={22} />
-							</span>
-							<span className={styles.actionText}>
-								<span className={styles.actionTitle}>Test yourself</span>
-								<span className={styles.actionMeta}>
-									Trộn câu hỏi từ các bài bạn chọn và đấu với boss.
+								<Icon
+									name="arrow_forward"
+									size={18}
+									className={styles.actionArrow}
+									aria-hidden="true"
+								/>
+							</Link>
+						) : null}
+						{testHref ? (
+							<Link href={testHref} className={styles.test}>
+								<span className={styles.actionIcon} aria-hidden="true">
+									<Icon name="quiz" size={20} />
 								</span>
-							</span>
-							<Icon name="arrow_forward" size={20} aria-hidden="true" />
-						</Link>
-					) : null}
-				</div>
+								<span className={styles.actionText}>
+									<span className={styles.actionTitle}>Test yourself</span>
+									<span className={styles.actionMeta}>
+										Trộn câu hỏi từ các bài bạn chọn và đấu với boss.
+									</span>
+								</span>
+								<Icon
+									name="arrow_forward"
+									size={18}
+									className={styles.actionArrow}
+									aria-hidden="true"
+								/>
+							</Link>
+						) : null}
+					</div>
+				) : null}
 
 				{rows.length === 0 ? (
 					<p className={styles.empty}>Chưa có bộ thẻ nào được xuất bản.</p>
 				) : null}
 				{sections.map((section) => (
-					<section key={section.id} aria-labelledby={`recall-group-${section.id}`}>
-						<h2 id={`recall-group-${section.id}`} className={styles.sectionTitle}>
-							{section.title}
-						</h2>
+					<section
+						key={section.id}
+						className={styles.section}
+						aria-labelledby={`recall-group-${section.id}`}
+					>
+						<div className={styles.sectionHead}>
+							<h2 id={`recall-group-${section.id}`} className={styles.sectionTitle}>
+								{section.title}
+							</h2>
+							{section.doneCount > 0 ? (
+								<span className={styles.sectionMeta}>
+									Đã xong {section.doneCount}/{section.rows.length} bài
+								</span>
+							) : sections.length > 1 ? (
+								<span className={styles.sectionMeta}>{section.rows.length} bài</span>
+							) : null}
+						</div>
 						<ol className={styles.list}>
-							{section.rows.map(({ deck, heading, stats, total, known, done }) => {
+							{section.rows.map(({ deck, heading, stats, total, known, ratio, done }) => {
 								const status = done
 									? 'Đã nhớ hết'
 									: known > 0
@@ -161,9 +234,7 @@ export default function RecallCourseIndex({
 								return (
 									<li key={deck.id}>
 										<Link href={deck.href} className={styles.row} data-done={done || undefined}>
-											<span className={styles.num} aria-hidden="true">
-												{done ? <Icon name="check" size={18} /> : (heading.number ?? '·')}
-											</span>
+											<LessonBadge number={heading.number} ratio={ratio} done={done} />
 											<span className={styles.rowBody}>
 												<span className={styles.rowTitle}>
 													{heading.number ? (
@@ -177,20 +248,24 @@ export default function RecallCourseIndex({
 												<span className={styles.rowMeta}>
 													<span className="tabular-nums">{total} thẻ</span>
 													{status ? (
-														<span className={styles.rowStatus} data-done={done || undefined}>
+														<span
+															className={styles.rowStatus}
+															data-done={done || undefined}
+															data-active={known > 0 && !done ? 'true' : undefined}
+														>
 															{status}
 														</span>
 													) : null}
 												</span>
 												{known > 0 && !done ? (
 													<span className={styles.rowBar} aria-hidden="true">
-														<span style={{ width: `${(known / Math.max(total, 1)) * 100}%` }} />
+														<span style={{ width: `${ratio * 100}%` }} />
 													</span>
 												) : null}
 											</span>
 											<Icon
 												name="chevron_right"
-												size={20}
+												size={18}
 												className={styles.chevron}
 												aria-hidden="true"
 											/>

@@ -53,16 +53,21 @@ export default function RecallFinishPanel({
 			<h2 id="recall-finish-title" className="recall-finish-title">
 				{title}
 			</h2>
-			<div
-				className="recall-finish-meter"
-				role="meter"
-				aria-label="Thẻ đã nhớ"
-				aria-valuemin={0}
-				aria-valuemax={total}
-				aria-valuenow={known}
-				aria-valuetext={`${known}/${total} thẻ đã nhớ`}
-			>
-				<span style={{ width: `${percent}%` }} />
+			<div className="recall-finish-meter-row">
+				<div
+					className="recall-finish-meter"
+					role="meter"
+					aria-label="Thẻ đã nhớ"
+					aria-valuemin={0}
+					aria-valuemax={total}
+					aria-valuenow={known}
+					aria-valuetext={`${known}/${total} thẻ đã nhớ`}
+				>
+					<span style={{ width: `${percent}%` }} />
+				</div>
+				<span className="recall-finish-percent tabular-nums" aria-hidden="true">
+					{percent}%
+				</span>
 			</div>
 			<p className="recall-finish-copy">{copy}</p>
 			<div className="recall-finish-actions">

@@ -157,8 +157,21 @@ export default function RecallOptionsMenu({
 
 				<div className="recall-options-foot">
 					<p className="recall-options-keys">
-						<kbd>Space</kbd> lật thẻ · <kbd>1</kbd> chưa nhớ · <kbd>2</kbd> đã nhớ · <kbd>←</kbd>{' '}
-						<kbd>→</kbd> chuyển thẻ
+						<span className="recall-key-pair">
+							<kbd>Space</kbd> lật thẻ
+						</span>{' '}
+						·{' '}
+						<span className="recall-key-pair">
+							<kbd>1</kbd> chưa nhớ
+						</span>{' '}
+						·{' '}
+						<span className="recall-key-pair">
+							<kbd>2</kbd> đã nhớ
+						</span>{' '}
+						·{' '}
+						<span className="recall-key-pair">
+							<kbd>←</kbd> <kbd>→</kbd> chuyển thẻ
+						</span>
 					</p>
 					<p>{PRIVACY_NOTE}</p>
 				</div>
