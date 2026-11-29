@@ -10,7 +10,6 @@ import { McIcon } from '@/components/myclass/ui';
 import {
 	ATTENDANCE_MAX_POINTS,
 	CP_MAX_POINTS,
-	TOTAL_MAX_POINTS,
 	formatTeachingScore,
 } from '@/features/teaching/domain/cp';
 import type { SessionLifecycleAction } from '@/features/teaching/schemas';
@@ -19,6 +18,7 @@ import type { BoardGridStudent } from '../board/gridTypes';
 import type { GradebookSaveState } from './useGradebookMutations';
 
 import { useGridNotePopover } from './useGridNotePopover';
+import { isGridArrowKey, moveGridFocus } from './gridKeyboard';
 import {
 	currentWeekNumber,
 	formatDob,
@@ -34,6 +34,7 @@ export interface ParticipationGridProps {
 	totalWeeks: number;
 	attendanceMaxPoints?: number;
 	cpMaxPoints?: number;
+	giftDeductionPoints?: number;
 	selectedWeek?: number | null;
 	showExtraColumns?: boolean;
 	readOnly?: boolean;
@@ -60,6 +61,14 @@ function nextPoints(points: number | undefined): 0 | 0.5 | 1 | 2 {
 	if (points === 1) return 2;
 	if (points === 2) return 0;
 	return 0.5;
+}
+
+function pointsFromKey(key: string): 0 | 0.5 | 1 | 2 | null {
+	if (key === '0') return 0;
+	if (key === '5' || key === '.') return 0.5;
+	if (key === '1') return 1;
+	if (key === '2') return 2;
+	return null;
 }
 
 function giftLabel(deduction: number) {
@@ -166,6 +175,7 @@ export function ParticipationGrid({
 	totalWeeks,
 	attendanceMaxPoints = ATTENDANCE_MAX_POINTS,
 	cpMaxPoints = CP_MAX_POINTS,
+	giftDeductionPoints = 1,
 	selectedWeek = null,
 	showExtraColumns = false,
 	readOnly = false,
@@ -181,6 +191,7 @@ export function ParticipationGrid({
 	onRetry,
 	onWeekSelect,
 }: ParticipationGridProps) {
+	const totalMaxPoints = attendanceMaxPoints + cpMaxPoints;
 	const wrapperRef = useRef<HTMLDivElement>(null);
 	const cycleValues = useRef(new Map<string, 0 | 0.5 | 1 | 2>());
 	const [noteCell, setNoteCell] = useState<{ enrollmentId: string; sessionId: string } | null>(
@@ -378,7 +389,7 @@ export function ParticipationGrid({
 							})}
 							<th
 								aria-label="Gift"
-								title="Gift là lượt nhắc nhở/vi phạm; mỗi Gift trừ 1 điểm khỏi tổng CP, nhưng CP không thấp hơn 0"
+								title={`Gift là lượt nhắc nhở/vi phạm; mỗi Gift trừ ${giftLabel(giftDeductionPoints)} điểm khỏi tổng CP, nhưng CP không thấp hơn 0`}
 								className={`mc-grid-freeze-right mc-grid-summary-start mc-grid-gift ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
 							>
 								<span className="mc-grid-summary-heading">Gift</span>
@@ -394,23 +405,23 @@ export function ParticipationGrid({
 								</span>
 							</th>
 							<th
-								aria-label={`CP /${CP_MAX_POINTS}`}
-								title={`Điểm CP tối đa ${CP_MAX_POINTS}: tổng điểm CP theo tuần (tối đa ${CP_MAX_POINTS}) trừ số Gift`}
+								aria-label={`CP /${cpMaxPoints}`}
+								title={`Điểm CP tối đa ${cpMaxPoints}: tổng điểm CP theo tuần (tối đa ${cpMaxPoints}) trừ số Gift`}
 								className={`mc-grid-freeze-right mc-grid-cp ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
 							>
 								<span className="mc-grid-summary-heading">
 									<span>CP</span>
-									<span>/{CP_MAX_POINTS}</span>
+									<span>/{cpMaxPoints}</span>
 								</span>
 							</th>
 							<th
-								aria-label={`Tổng /${TOTAL_MAX_POINTS}`}
-								title={`Tổng điểm = Chuyên cần + CP, tối đa ${TOTAL_MAX_POINTS}`}
+								aria-label={`Tổng /${totalMaxPoints}`}
+								title={`Tổng điểm = Chuyên cần + CP, tối đa ${totalMaxPoints}`}
 								className={`mc-grid-freeze-right mc-grid-total-score ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
 							>
 								<span className="mc-grid-summary-heading">
 									<span>Tổng</span>
-									<span>/{TOTAL_MAX_POINTS}</span>
+									<span>/{totalMaxPoints}</span>
 								</span>
 							</th>
 						</tr>
@@ -426,7 +437,7 @@ export function ParticipationGrid({
 								</td>
 							</tr>
 						) : (
-							students.map((student) => (
+							students.map((student, rowIndex) => (
 								<tr
 									key={student.enrollmentId}
 									data-risk={student.cp.riskLevel}
@@ -475,13 +486,13 @@ export function ParticipationGrid({
 																	Chuyên cần {formatTeachingScore(student.cp.attendanceScore)}/
 																	{attendanceMaxPoints} · CP {formatTeachingScore(student.cp.cp)}/
 																	{cpMaxPoints} · Tổng {formatTeachingScore(student.cp.totalScore)}/
-																	{TOTAL_MAX_POINTS}
+																	{totalMaxPoints}
 																</span>
 															</>
 														) : (
 															<span className="mc-grid-public-meta-line">
 																CP {formatTeachingScore(student.cp.cp)}/{cpMaxPoints} · Tổng{' '}
-																{formatTeachingScore(student.cp.totalScore)}/{TOTAL_MAX_POINTS}
+																{formatTeachingScore(student.cp.totalScore)}/{totalMaxPoints}
 															</span>
 														)}
 													</small>
@@ -527,7 +538,7 @@ export function ParticipationGrid({
 											</td>
 										</>
 									) : null}
-									{weeks.map(({ weekNumber, session }) => {
+									{weeks.map(({ weekNumber, session }, weekIndex) => {
 										if (!session || weekNumber < student.enrolledFromWeek) {
 											return (
 												<td key={weekNumber} className="mc-grid-week" data-week={weekNumber}>
@@ -567,6 +578,8 @@ export function ParticipationGrid({
 													<button
 														type="button"
 														className="mc-grid-cell mc-grid-participation-cell"
+														data-grid-row={rowIndex}
+														data-grid-col={weekIndex}
 														data-points={started ? (points ?? 0) : ''}
 														data-flag={Boolean(mark?.note)}
 														disabled={
@@ -578,7 +591,7 @@ export function ParticipationGrid({
 																? 'Buổi đã hủy'
 																: !open
 																	? 'Mở chấm CP tuần này trước'
-																	: 'Bấm để chuyển 0,5 → 1 → 2 → 0; chuột phải để thêm ghi chú'
+																	: 'Bấm để chuyển 0,5 → 1 → 2 → 0; phím 0/5/1/2 hoặc mũi tên; chuột phải ghi chú'
 														}`}
 														onClick={() => cyclePoints(student, session)}
 														onContextMenu={(event) => {
@@ -590,6 +603,28 @@ export function ParticipationGrid({
 																});
 														}}
 														onKeyDown={(event) => {
+															if (isGridArrowKey(event.key)) {
+																if (
+																	moveGridFocus(wrapperRef.current, rowIndex, weekIndex, event.key)
+																)
+																	event.preventDefault();
+																return;
+															}
+															const directPoints = pointsFromKey(event.key);
+															if (directPoints !== null && !session.isCancelled && open) {
+																event.preventDefault();
+																cycleValues.current.set(
+																	`${student.enrollmentId}:${session.id}`,
+																	directPoints,
+																);
+																onParticipationChange?.({
+																	enrollmentId: student.enrollmentId,
+																	sessionId: session.id,
+																	points: directPoints,
+																	note: mark?.note ?? '',
+																});
+																return;
+															}
 															if (
 																(event.key === 'ContextMenu' ||
 																	(event.key === 'F10' && event.shiftKey)) &&
@@ -611,6 +646,7 @@ export function ParticipationGrid({
 													<button
 														type="button"
 														className="mc-grid-note-trigger"
+														data-has-note={Boolean(mark?.note) ? 'true' : undefined}
 														aria-label="Xem ghi chú CP"
 														onClick={(event) => {
 															event.stopPropagation();
@@ -620,7 +656,7 @@ export function ParticipationGrid({
 															});
 														}}
 													>
-														<McIcon name="forum" size={16} />
+														<McIcon name="forum" size={14} />
 													</button>
 												) : null}
 												{noteCell?.enrollmentId === student.enrollmentId &&
@@ -712,7 +748,7 @@ export function ParticipationGrid({
 									<td
 										className={`mc-grid-freeze-right mc-grid-total-score mc-num font-bold ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
 									>
-										{formatTeachingScore(student.cp.totalScore)} / {TOTAL_MAX_POINTS}
+										{formatTeachingScore(student.cp.totalScore)} / {totalMaxPoints}
 									</td>
 								</tr>
 							))
@@ -720,16 +756,26 @@ export function ParticipationGrid({
 					</tbody>
 				</table>
 			</div>
-			<p className="mc-grid-score-context">
-				Điểm chỉ tính từ các buổi đã chốt · Điểm danh:{' '}
-				{sessions.filter((s) => !s.isCancelled && s.attendanceTakenAt && !s.attendanceOpen).length}{' '}
-				buổi · CP:{' '}
-				{
-					sessions.filter((s) => !s.isCancelled && s.participationTakenAt && !s.participationOpen)
-						.length
-				}{' '}
-				buổi
-			</p>
+			<div className="mc-grid-score-context flex flex-wrap items-center justify-between gap-2">
+				<span>
+					Điểm chỉ tính từ các buổi đã chốt · Điểm danh:{' '}
+					{
+						sessions.filter((s) => !s.isCancelled && s.attendanceTakenAt && !s.attendanceOpen)
+							.length
+					}{' '}
+					buổi · CP:{' '}
+					{
+						sessions.filter((s) => !s.isCancelled && s.participationTakenAt && !s.participationOpen)
+							.length
+					}{' '}
+					buổi
+				</span>
+				{!readOnly ? (
+					<span className="hidden text-ink-tertiary lg:inline">
+						Phím nhanh: 0 · 5 (0,5) · 1 · 2 · Mũi tên di chuyển · Chuột phải ghi chú
+					</span>
+				) : null}
+			</div>
 		</>
 	);
 }

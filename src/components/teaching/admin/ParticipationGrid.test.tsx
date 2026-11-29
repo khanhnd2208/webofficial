@@ -264,4 +264,35 @@ describe('ParticipationGrid', () => {
 		fireEvent.click(screen.getAllByRole('button', { name: 'Hoàn tác Gift SV01' }).at(-1)!);
 		expect(onGiftChange).toHaveBeenCalledWith('e1', -1);
 	});
+
+	it('uses configured cpMaxPoints and totalMaxPoints in headers and supports digit shortcuts', () => {
+		const onParticipationChange = vi.fn();
+		render(
+			<ParticipationGrid
+				students={[student()]}
+				sessions={sessions()}
+				totalWeeks={1}
+				attendanceMaxPoints={7}
+				cpMaxPoints={3}
+				giftDeductionPoints={0.5}
+				onParticipationChange={onParticipationChange}
+			/>,
+		);
+
+		expect(screen.getByRole('columnheader', { name: 'Chuyên cần /7' })).toBeInTheDocument();
+		expect(screen.getByRole('columnheader', { name: 'CP /3' })).toBeInTheDocument();
+		expect(screen.getByRole('columnheader', { name: 'Tổng /10' })).toBeInTheDocument();
+		expect(screen.getByRole('columnheader', { name: 'Gift' })).toHaveAttribute(
+			'title',
+			expect.stringContaining('0,5 điểm'),
+		);
+
+		const cell = screen.getByRole('button', { name: /SV01 tuần 1 CP/ });
+		fireEvent.keyDown(cell, { key: '5' });
+		fireEvent.keyDown(cell, { key: '2' });
+		fireEvent.keyDown(cell, { key: '0' });
+		expect(onParticipationChange.mock.calls.map(([payload]) => payload.points)).toEqual([
+			0.5, 2, 0,
+		]);
+	});
 });

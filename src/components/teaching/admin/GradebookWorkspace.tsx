@@ -1,8 +1,9 @@
 'use client';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { McIcon } from '@/components/myclass/ui';
 import { Toast } from '@/components/ui/Dialog';
 import type { GroupNumbersByTutorial, TeachingGradebook } from '@/features/teaching/types';
 import type { SessionLifecycleAction } from '@/features/teaching/schemas';
@@ -32,6 +33,7 @@ export function GradebookWorkspace({
 	const {
 		gradebook,
 		persistMark,
+		persistBatchMarks,
 		persistParticipation,
 		persistGift,
 		assignTutorial,
@@ -50,6 +52,7 @@ export function GradebookWorkspace({
 		retryMark,
 	} = useGradebookMutations(initial, pending?.holdUntil);
 	const { confirm, dialog } = useAdminConfirm();
+	const searchInputRef = useRef<HTMLInputElement>(null);
 	const [tutorialId, setTutorialId] = useState(
 		initialTutorialId && initial.tutorials.some((tutorial) => tutorial.id === initialTutorialId)
 			? initialTutorialId
@@ -61,9 +64,12 @@ export function GradebookWorkspace({
 		return groupNumbersByTutorial[tutorialId] ?? {};
 	}, [groupNumbersByTutorial, tutorialId]);
 	const [query, setQuery] = useState('');
+	const [quickFilter, setQuickFilter] = useState<'all' | 'risk' | 'gifted' | 'zero_cp'>('all');
+	const [groupFilter, setGroupFilter] = useState<string>('');
 	const [selectedWeek, setSelectedWeek] = useState<number | null>(
 		initialWeek ?? pending?.week ?? null,
 	);
+	const [batchBusy, setBatchBusy] = useState(false);
 	const view = initialView;
 
 	function selectWeek(weekNumber: number) {
@@ -81,6 +87,30 @@ export function GradebookWorkspace({
 			gradebook.students.filter((student) => !tutorialId || student.tutorialClassId === tutorialId),
 		[gradebook.students, tutorialId],
 	);
+	const distinctGroups = useMemo(() => {
+		if (!groupNumberByEnrollment) return [];
+		const nums = new Set<number>();
+		for (const student of tutorialStudents) {
+			const groupNo = groupNumberByEnrollment[student.enrollmentId];
+			if (groupNo != null) nums.add(groupNo);
+		}
+		return Array.from(nums).sort((a, b) => a - b);
+	}, [groupNumberByEnrollment, tutorialStudents]);
+	const riskCount = useMemo(
+		() =>
+			tutorialStudents.filter(
+				(student) => student.cp.riskLevel === 'AT_RISK' || student.cp.riskLevel === 'BANNED',
+			).length,
+		[tutorialStudents],
+	);
+	const giftedCount = useMemo(
+		() => tutorialStudents.filter((student) => student.giftCount > 0).length,
+		[tutorialStudents],
+	);
+	const zeroCpCount = useMemo(
+		() => tutorialStudents.filter((student) => student.cp.cp === 0).length,
+		[tutorialStudents],
+	);
 	const students = useMemo(() => {
 		const q = query
 			.trim()
@@ -88,17 +118,85 @@ export function GradebookWorkspace({
 			.normalize('NFD')
 			.replace(/[\u0300-\u036f]/g, '')
 			.replace(/đ/g, 'd');
-		return tutorialStudents.filter(
-			(student) =>
-				!q ||
-				`${student.studentCode} ${student.familyName} ${student.givenName}`
+		return tutorialStudents.filter((student) => {
+			if (
+				q &&
+				!`${student.studentCode} ${student.familyName} ${student.givenName}`
 					.toLowerCase()
 					.normalize('NFD')
 					.replace(/[\u0300-\u036f]/g, '')
 					.replace(/đ/g, 'd')
-					.includes(q),
+					.includes(q)
+			) {
+				return false;
+			}
+			if (view === 'attendance') {
+				if (
+					quickFilter === 'risk' &&
+					student.cp.riskLevel !== 'AT_RISK' &&
+					student.cp.riskLevel !== 'BANNED'
+				) {
+					return false;
+				}
+				if (groupFilter && groupNumberByEnrollment) {
+					const groupNo = groupNumberByEnrollment[student.enrollmentId];
+					if (groupFilter === 'unassigned') {
+						if (groupNo != null) return false;
+					} else if (String(groupNo ?? '') !== groupFilter) {
+						return false;
+					}
+				}
+			} else {
+				if (quickFilter === 'gifted' && student.giftCount === 0) return false;
+				if (quickFilter === 'zero_cp' && student.cp.cp > 0) return false;
+			}
+			return true;
+		});
+	}, [query, tutorialStudents, view, quickFilter, groupFilter, groupNumberByEnrollment]);
+	const activeOpenAttendanceSession = useMemo(() => {
+		if (view !== 'attendance') return null;
+		const openSessions = tutorialSessions.filter(
+			(session) => !session.isCancelled && session.attendanceOpen,
 		);
-	}, [query, tutorialStudents]);
+		if (openSessions.length === 0) return null;
+		if (selectedWeek) {
+			const matching = openSessions.find((session) => session.weekNumber === selectedWeek);
+			if (matching) return matching;
+		}
+		return openSessions[openSessions.length - 1] ?? null;
+	}, [view, tutorialSessions, selectedWeek]);
+	const openSessionStats = useMemo(() => {
+		if (!activeOpenAttendanceSession) return null;
+		const eligible = tutorialStudents.filter(
+			(student) =>
+				student.status === 'ACTIVE' &&
+				student.enrolledFromWeek <= activeOpenAttendanceSession.weekNumber,
+		);
+		let presentCount = 0;
+		let lateCount = 0;
+		let absentCount = 0;
+		const unmarked: typeof eligible = [];
+		for (const student of eligible) {
+			const mark = student.marks[activeOpenAttendanceSession.id];
+			if (!mark) {
+				unmarked.push(student);
+			} else if (mark.status === 'PRESENT' || mark.status === 'MAKEUP') {
+				presentCount += 1;
+			} else if (mark.status === 'LATE') {
+				lateCount += 1;
+			} else {
+				absentCount += 1;
+			}
+		}
+		return {
+			eligibleCount: eligible.length,
+			markedCount: eligible.length - unmarked.length,
+			presentCount,
+			lateCount,
+			absentCount,
+			unmarked,
+		};
+	}, [activeOpenAttendanceSession, tutorialStudents]);
 	const unassignedCount = useMemo(
 		() =>
 			gradebook.students.filter(
@@ -106,6 +204,44 @@ export function GradebookWorkspace({
 			).length,
 		[gradebook.students],
 	);
+
+	async function markRemainingPresent() {
+		if (!activeOpenAttendanceSession || !openSessionStats || openSessionStats.unmarked.length === 0)
+			return;
+		setBatchBusy(true);
+		try {
+			await persistBatchMarks(
+				activeOpenAttendanceSession.id,
+				openSessionStats.unmarked.map((student) => ({
+					enrollmentId: student.enrollmentId,
+					status: 'PRESENT' as const,
+					note: '',
+				})),
+			);
+		} finally {
+			setBatchBusy(false);
+		}
+	}
+
+	useEffect(() => {
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return;
+			const target = event.target as HTMLElement | null;
+			if (
+				target &&
+				(target.tagName === 'INPUT' ||
+					target.tagName === 'TEXTAREA' ||
+					target.tagName === 'SELECT' ||
+					target.isContentEditable)
+			) {
+				return;
+			}
+			event.preventDefault();
+			searchInputRef.current?.focus();
+		}
+		window.addEventListener('keydown', onKeyDown);
+		return () => window.removeEventListener('keydown', onKeyDown);
+	}, []);
 
 	async function requestLifecycle(
 		kind: 'attendance' | 'participation',
@@ -179,6 +315,7 @@ export function GradebookWorkspace({
 							onChange={(id) => {
 								setTutorialId(id);
 								setSelectedWeek(null);
+								setGroupFilter('');
 								const params = new URLSearchParams(window.location.search);
 								if (id) params.set('tutorial', id);
 								else params.delete('tutorial');
@@ -220,17 +357,123 @@ export function GradebookWorkspace({
 							))}
 						</select>
 					</label>
-					<label className="teaching-toolbar-search">
+					<label className="teaching-toolbar-search relative">
 						<span className="sr-only">Tìm theo tên hoặc mã sinh viên</span>
 						<input
+							ref={searchInputRef}
 							value={query}
 							onChange={(event) => setQuery(event.target.value)}
-							placeholder="Tìm tên hoặc MSV"
-							className="mc-student-code-search"
+							placeholder="Tìm tên hoặc MSV (/)"
+							className="mc-student-code-search pr-7"
 						/>
+						{query ? (
+							<button
+								type="button"
+								aria-label="Xóa từ khóa tìm kiếm"
+								onClick={() => setQuery('')}
+								className="absolute right-1.5 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded text-ink-tertiary hover:bg-surface-hover hover:text-ink"
+							>
+								<McIcon name="close" size={14} />
+							</button>
+						) : null}
 					</label>
+					{view === 'attendance' ? (
+						<>
+							{riskCount > 0 ? (
+								<div
+									className="flex items-center gap-1"
+									role="group"
+									aria-label="Lọc nhanh điểm danh"
+								>
+									<button
+										type="button"
+										className="teaching-filter-pill"
+										data-active={quickFilter === 'all'}
+										aria-pressed={quickFilter === 'all'}
+										onClick={() => setQuickFilter('all')}
+									>
+										Tất cả
+									</button>
+									<button
+										type="button"
+										className="teaching-filter-pill"
+										data-tone="warning"
+										data-active={quickFilter === 'risk'}
+										aria-pressed={quickFilter === 'risk'}
+										onClick={() =>
+											setQuickFilter((current) => (current === 'risk' ? 'all' : 'risk'))
+										}
+									>
+										Cảnh báo ({riskCount})
+									</button>
+								</div>
+							) : null}
+							{distinctGroups.length > 1 ? (
+								<label className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
+									<span className="sr-only">Lọc theo nhóm</span>
+									<select
+										aria-label="Lọc theo nhóm"
+										className="mc-input"
+										value={groupFilter}
+										onChange={(event) => setGroupFilter(event.target.value)}
+									>
+										<option value="">Tất cả nhóm</option>
+										{distinctGroups.map((groupNo) => (
+											<option key={groupNo} value={String(groupNo)}>
+												Nhóm {groupNo}
+											</option>
+										))}
+										<option value="unassigned">Chưa có nhóm</option>
+									</select>
+								</label>
+							) : null}
+						</>
+					) : giftedCount > 0 || zeroCpCount > 0 ? (
+						<div className="flex items-center gap-1" role="group" aria-label="Lọc nhanh điểm CP">
+							<button
+								type="button"
+								className="teaching-filter-pill"
+								data-active={quickFilter === 'all'}
+								aria-pressed={quickFilter === 'all'}
+								onClick={() => setQuickFilter('all')}
+							>
+								Tất cả
+							</button>
+							{giftedCount > 0 ? (
+								<button
+									type="button"
+									className="teaching-filter-pill"
+									data-tone="warning"
+									data-active={quickFilter === 'gifted'}
+									aria-pressed={quickFilter === 'gifted'}
+									onClick={() =>
+										setQuickFilter((current) => (current === 'gifted' ? 'all' : 'gifted'))
+									}
+								>
+									Có Gift ({giftedCount})
+								</button>
+							) : null}
+							{zeroCpCount > 0 ? (
+								<button
+									type="button"
+									className="teaching-filter-pill"
+									data-active={quickFilter === 'zero_cp'}
+									aria-pressed={quickFilter === 'zero_cp'}
+									onClick={() =>
+										setQuickFilter((current) => (current === 'zero_cp' ? 'all' : 'zero_cp'))
+									}
+								>
+									Chưa có CP ({zeroCpCount})
+								</button>
+							) : null}
+						</div>
+					) : null}
 					<div className="teaching-toolbar-summary">
-						<span>{students.length} sinh viên</span>
+						<span className="tabular-nums">
+							{students.length === tutorialStudents.length
+								? `${students.length} sinh viên`
+								: `${students.length}/${tutorialStudents.length} sinh viên`}
+						</span>
 						{isSaving || hasSaveError ? (
 							<span
 								className="mc-save-status"
@@ -247,6 +490,55 @@ export function GradebookWorkspace({
 						) : null}
 					</div>
 				</TeachingToolbar>
+
+				{activeOpenAttendanceSession && openSessionStats ? (
+					<div
+						role="region"
+						aria-label="Phiên điểm danh đang mở"
+						className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent-subtle/60 px-3.5 py-2 text-xs"
+					>
+						<div className="flex flex-wrap items-center gap-2 text-ink">
+							<span className="inline-block h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+							<strong className="font-semibold text-accent">
+								Tuần {activeOpenAttendanceSession.weekNumber} đang mở
+							</strong>
+							<span className="text-ink-secondary tabular-nums">
+								· {openSessionStats.markedCount}/{openSessionStats.eligibleCount} đã chấm (
+								{openSessionStats.presentCount} có mặt
+								{openSessionStats.lateCount > 0 ? `, ${openSessionStats.lateCount} muộn` : ''}
+								{openSessionStats.absentCount > 0 ? `, ${openSessionStats.absentCount} vắng` : ''})
+							</span>
+						</div>
+						<div className="flex flex-wrap items-center gap-2">
+							{openSessionStats.unmarked.length > 0 ? (
+								<button
+									type="button"
+									disabled={batchBusy || togglingSessionId === activeOpenAttendanceSession.id}
+									onClick={() => void markRemainingPresent()}
+									className="inline-flex min-h-8 items-center gap-1.5 rounded-lg bg-accent px-3 py-1 text-xs font-semibold text-paper transition-colors hover:bg-accent-hover disabled:opacity-60"
+								>
+									<McIcon name="check_circle" size={14} />
+									<span>
+										{batchBusy
+											? 'Đang đánh dấu…'
+											: `Đánh dấu ${openSessionStats.unmarked.length} SV còn lại Có mặt`}
+									</span>
+								</button>
+							) : null}
+							<button
+								type="button"
+								disabled={batchBusy || togglingSessionId === activeOpenAttendanceSession.id}
+								onClick={() =>
+									void requestLifecycle('attendance', activeOpenAttendanceSession.id, 'finalize')
+								}
+								className="teaching-icon-button min-h-8 px-2.5 text-xs font-semibold"
+							>
+								<McIcon name="verified" size={14} />
+								<span>Chốt tuần {activeOpenAttendanceSession.weekNumber}</span>
+							</button>
+						</div>
+					</div>
+				) : null}
 
 				{unassignedCount > 0 ? (
 					<div id="teaching-students" className="mc-inline-warning" role="status">
@@ -324,6 +616,9 @@ export function GradebookWorkspace({
 							totalWeeks={gradebook.class.totalWeeks}
 							attendanceMaxPoints={gradebook.policy.attendanceMaxPoints}
 							cpMaxPoints={gradebook.policy.cpMaxPoints}
+							giftDeductionPoints={
+								gradebook.policy.giftDeductionPoints ?? gradebook.class.giftDeductionPoints
+							}
 							selectedWeek={selectedWeek}
 							publicCompact
 							scrollMode="contained"

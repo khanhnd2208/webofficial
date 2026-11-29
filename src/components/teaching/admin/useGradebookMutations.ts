@@ -650,11 +650,80 @@ export function useGradebookMutations(
 		}
 	}
 
+	async function persistBatchMarks(
+		sessionId: string,
+		marks: Array<{ enrollmentId: string; status: AttendanceStatus; note: string }>,
+	) {
+		if (lifecycleBusy.current === sessionId || marks.length === 0) return;
+		const batchKey = `attendance-batch:${sessionId}`;
+		const previousMarks = new Map<string, TeachingAttendanceMark | undefined>();
+		const markByEnrollment = new Map(marks.map((item) => [item.enrollmentId, item]));
+		pendingCount.current += 1;
+		setIsSaving(true);
+		setGradebook((current) => {
+			const next = {
+				...current,
+				students: current.students.map((student) => {
+					const incoming = markByEnrollment.get(student.enrollmentId);
+					if (!incoming) return student;
+					previousMarks.set(student.enrollmentId, student.marks[sessionId]);
+					return recomputeStudent(current, {
+						...student,
+						marks: {
+							...student.marks,
+							[sessionId]: { status: incoming.status, note: incoming.note },
+						},
+					});
+				}),
+			};
+			return { ...next, stats: summarizeGradebook(next) };
+		});
+		const task = (async () => {
+			try {
+				const result = await teachingApi<TeachingAttendanceMutationResult>(
+					`/api/admin/teaching/sessions/${sessionId}/attendance`,
+					{
+						method: 'PUT',
+						body: JSON.stringify({ marks }),
+					},
+				);
+				setGradebook((current) => mergeCellResult(current, result, 'attendance'));
+				setToast(`Đã đánh dấu ${marks.length} sinh viên Có mặt`);
+			} catch (error) {
+				setGradebook((current) => {
+					const next = {
+						...current,
+						students: current.students.map((student) => {
+							if (!markByEnrollment.has(student.enrollmentId)) return student;
+							const nextMarks = { ...student.marks };
+							const previous = previousMarks.get(student.enrollmentId);
+							if (previous) nextMarks[sessionId] = previous;
+							else delete nextMarks[sessionId];
+							return recomputeStudent(current, { ...student, marks: nextMarks });
+						}),
+					};
+					return { ...next, stats: summarizeGradebook(next) };
+				});
+				setToast(
+					error instanceof Error
+						? `Lỗi điểm danh hàng loạt: ${error.message}`
+						: 'Không thể cập nhật điểm danh hàng loạt',
+				);
+			} finally {
+				pendingCount.current = Math.max(0, pendingCount.current - 1);
+				setIsSaving(pendingCount.current > 0);
+			}
+		})();
+		holdUntil?.(task, batchKey);
+		await task;
+	}
+
 	const errorCount = Object.values(saveStates).filter((state) => state === 'error').length;
 	return {
 		gradebook,
 		setGradebook,
 		persistMark,
+		persistBatchMarks,
 		persistParticipation,
 		persistGift,
 		persistNote,

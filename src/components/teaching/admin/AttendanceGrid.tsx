@@ -29,6 +29,7 @@ import {
 } from './attendanceLabels';
 import { SessionDateInput } from './SessionDateInput';
 import { useGridNotePopover } from './useGridNotePopover';
+import { isGridArrowKey, moveGridFocus } from './gridKeyboard';
 import { scrollGridWeekIntoView, syncGridScrollState, type GridScrollMode } from './gridScroll';
 
 export interface AttendanceGridProps {
@@ -474,7 +475,7 @@ export function AttendanceGrid({
 								</td>
 							</tr>
 						) : (
-							students.map((student) => (
+							students.map((student, rowIndex) => (
 								<tr
 									key={student.enrollmentId}
 									data-risk={student.cp.riskLevel}
@@ -573,7 +574,7 @@ export function AttendanceGrid({
 											</td>
 										</>
 									) : null}
-									{weeks.map(({ weekNumber, session }) => {
+									{weeks.map(({ weekNumber, session }, weekIndex) => {
 										if (!session || weekNumber < student.enrolledFromWeek) {
 											return (
 												<td
@@ -637,10 +638,12 @@ export function AttendanceGrid({
 														id={cellId(student.enrollmentId, session.id)}
 														type="button"
 														className="mc-grid-cell"
+														data-grid-row={rowIndex}
+														data-grid-col={weekIndex}
 														data-status={status ?? ''}
 														data-flag={hasFlag}
 														disabled={disabled}
-														title={`${statusDescription}${session.isCancelled ? '' : !session.attendanceOpen && started ? '\nMở lại điểm danh để chỉnh sửa' : !started && !allowUnstartedEdit ? '\nNhấn Bắt đầu buổi trước' : '\nBấm để chuyển Có mặt → Muộn → Vắng; chuột phải để thêm ghi chú'}`}
+														title={`${statusDescription}${session.isCancelled ? '' : !session.attendanceOpen && started ? '\nMở lại điểm danh để chỉnh sửa' : !started && !allowUnstartedEdit ? '\nNhấn Bắt đầu buổi trước' : '\nBấm để chuyển Có mặt → Muộn → Vắng; phím P/L/A/E/M hoặc mũi tên; chuột phải ghi chú'}`}
 														aria-label={`${student.studentCode} tuần ${weekNumber}${session.isCancelled ? ' buổi đã hủy' : !started && !allowUnstartedEdit ? ' chưa bắt đầu' : ''}`}
 														onClick={() => cycleStatus(student, session)}
 														onContextMenu={(event) => {
@@ -652,6 +655,13 @@ export function AttendanceGrid({
 																});
 														}}
 														onKeyDown={(event) => {
+															if (isGridArrowKey(event.key)) {
+																if (
+																	moveGridFocus(wrapperRef.current, rowIndex, weekIndex, event.key)
+																)
+																	event.preventDefault();
+																return;
+															}
 															const nextStatus = statusFromKey(event.key);
 															if (nextStatus && !disabled) {
 																event.preventDefault();
@@ -682,6 +692,7 @@ export function AttendanceGrid({
 													<button
 														type="button"
 														className="mc-grid-note-trigger"
+														data-has-note={hasFlag ? 'true' : undefined}
 														aria-label="Xem ghi chú điểm danh"
 														onClick={(event) => {
 															event.stopPropagation();
@@ -691,7 +702,7 @@ export function AttendanceGrid({
 															});
 														}}
 													>
-														<McIcon name="forum" size={16} />
+														<McIcon name="forum" size={14} />
 													</button>
 												) : null}
 												{started && state === 'saving' ? (
@@ -761,16 +772,27 @@ export function AttendanceGrid({
 					</tbody>
 				</table>
 			</div>
-			<p className="mc-grid-score-context">
-				Điểm chỉ tính từ các buổi đã chốt · Điểm danh:{' '}
-				{sessions.filter((s) => !s.isCancelled && s.attendanceTakenAt && !s.attendanceOpen).length}{' '}
-				buổi · CP:{' '}
-				{
-					sessions.filter((s) => !s.isCancelled && s.participationTakenAt && !s.participationOpen)
-						.length
-				}{' '}
-				buổi
-			</p>
+			<div className="mc-grid-score-context flex flex-wrap items-center justify-between gap-2">
+				<span>
+					Điểm chỉ tính từ các buổi đã chốt · Điểm danh:{' '}
+					{
+						sessions.filter((s) => !s.isCancelled && s.attendanceTakenAt && !s.attendanceOpen)
+							.length
+					}{' '}
+					buổi · CP:{' '}
+					{
+						sessions.filter((s) => !s.isCancelled && s.participationTakenAt && !s.participationOpen)
+							.length
+					}{' '}
+					buổi
+				</span>
+				{!readOnly ? (
+					<span className="hidden text-ink-tertiary lg:inline">
+						Phím nhanh: P Có mặt · L Muộn · A Vắng · E Có phép · M Bù · Mũi tên di chuyển · Chuột
+						phải ghi chú
+					</span>
+				) : null}
+			</div>
 		</>
 	);
 }

@@ -359,4 +359,25 @@ describe('AttendanceGrid', () => {
 			}),
 		);
 	});
+
+	it('moves cell focus with ArrowDown and ArrowUp across enabled rows', () => {
+		render(
+			<AttendanceGrid
+				students={[
+					student({ enrollmentId: 'e1', studentCode: 'SV01', orderNo: 1 }),
+					student({ enrollmentId: 'e2', studentCode: 'SV02', orderNo: 2 }),
+				]}
+				sessions={sessions()}
+				totalWeeks={10}
+				onMarkChange={vi.fn()}
+			/>,
+		);
+		const first = screen.getByRole('button', { name: 'SV01 tuần 1' });
+		const second = screen.getByRole('button', { name: 'SV02 tuần 1' });
+		first.focus();
+		fireEvent.keyDown(first, { key: 'ArrowDown' });
+		expect(second).toHaveFocus();
+		fireEvent.keyDown(second, { key: 'ArrowUp' });
+		expect(first).toHaveFocus();
+	});
 });
