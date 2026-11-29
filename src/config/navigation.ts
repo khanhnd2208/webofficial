@@ -13,7 +13,32 @@ export interface NavLink {
 	label: string;
 }
 
-/** The header's contact button; leads to /ve-toi (no modal). */
+export interface PrimaryNavItem extends NavLink {
+	id: 'about' | 'learning';
+}
+
+/** Persistent top-level destinations on the public SiteHeader (one tap from any page). */
+export const PRIMARY_NAV_LINKS: readonly PrimaryNavItem[] = [
+	{ id: 'about', href: routes.contact, label: 'Về tôi' },
+	{ id: 'learning', href: routes.learnCourses, label: 'Học tập' },
+];
+
+/** Active primary section for the given pathname, or null on cover / Mục lục / utility pages. */
+export function getActivePrimaryNav(pathname: string): PrimaryNavItem['id'] | null {
+	const path = barePath(pathname);
+	if (path === routes.contact) return 'about';
+	if (
+		path === routes.learnCourses ||
+		path.startsWith(`${routes.learnCourses}/`) ||
+		path === routes.classes ||
+		path.startsWith(`${routes.classes}/`)
+	) {
+		return 'learning';
+	}
+	return null;
+}
+
+/** The header's contact button; opens the quick message sheet on desktop (hidden on /ve-toi). */
 export const CONTACT_CTA: NavLink = {
 	href: routes.contact,
 	label: 'Gửi lời nhắn',

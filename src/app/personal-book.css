@@ -1686,6 +1686,7 @@ html:has([data-testid='intro-home']) header[data-testid='site-header'] {
 	--hairline: rgba(226, 206, 174, 0.17);
 	--border: rgba(226, 206, 174, 0.17);
 	--bronze: #e4ba7c;
+	--accent: #e4ba7c;
 	color: #f4e8cd;
 }
 

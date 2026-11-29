@@ -3,11 +3,13 @@ import { describe, expect, it } from 'vitest';
 import {
 	afterSignOutPath,
 	CONTACT_CTA,
+	getActivePrimaryNav,
 	getSiteTrail,
 	isInternalChromePath,
 	isSignInRequiredPath,
 	isSiteHeaderPath,
 	isTocPath,
+	PRIMARY_NAV_LINKS,
 } from '@/config/navigation';
 import {
 	EDITORIAL_NAME,
@@ -160,6 +162,20 @@ describe('route map', () => {
 });
 
 describe('site header trail', () => {
+	it('exposes Về tôi and Học tập as persistent primary links and detects active sections', () => {
+		expect(PRIMARY_NAV_LINKS.map((item) => [item.label, item.href])).toEqual([
+			['Về tôi', '/ve-toi'],
+			['Học tập', '/khoa-hoc'],
+		]);
+		expect(getActivePrimaryNav('/')).toBeNull();
+		expect(getActivePrimaryNav('/muc-luc')).toBeNull();
+		expect(getActivePrimaryNav('/ve-toi')).toBe('about');
+		expect(getActivePrimaryNav('/khoa-hoc')).toBe('learning');
+		expect(getActivePrimaryNav('/khoa-hoc/itm')).toBe('learning');
+		expect(getActivePrimaryNav('/lop')).toBe('learning');
+		expect(getActivePrimaryNav('/lop/hrm-01')).toBe('learning');
+	});
+
 	it('names the page after Mục lục, and only the parent on a detail page', () => {
 		expect(getSiteTrail('/muc-luc')).toEqual([]);
 		expect(getSiteTrail('/khoa-hoc')).toEqual([{ label: 'Học tập' }]);

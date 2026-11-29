@@ -9,6 +9,8 @@ import SiteAuthChip from '@/components/site/SiteAuthChip';
 import { Icon } from '@/components/ui/Icon';
 import {
 	CONTACT_CTA,
+	PRIMARY_NAV_LINKS,
+	getActivePrimaryNav,
 	getSiteTrail,
 	isSiteHeaderPath,
 	isTocPath,
@@ -75,6 +77,9 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 	const onToc = isTocPath(pathname);
 	const floats = onToc || pathname === routes.home;
 	const showContact = pathname !== routes.contact;
+	const activePrimary = getActivePrimaryNav(pathname);
+	const hasDetailTrail = Boolean(pageTrail && pageTrail.length > 0);
+	const showTrail = hasDetailTrail || (trail.length > 0 && !activePrimary);
 
 	return (
 		<>
@@ -96,52 +101,76 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 						: 'border-transparent bg-transparent'
 				}`}
 			>
-				<div className="shell flex h-(--site-header-height) items-center justify-between gap-2 sm:gap-3">
-					<nav aria-label="Đường dẫn" className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+				<div className="shell flex h-(--site-header-height) items-center justify-between gap-1.5 max-[379px]:px-3 sm:gap-3">
+					<div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
 						<Link
 							href={routes.toc}
 							data-testid="site-header-home"
 							aria-current={onToc ? 'page' : undefined}
-							className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-serif text-body leading-tight tracking-[-0.015em] text-ink transition-opacity duration-(--dur-1) ease-(--ease-out) hover:opacity-80 min-[380px]:text-title-3"
+							className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-serif text-subhead leading-tight tracking-[-0.015em] text-ink transition-opacity duration-(--dur-1) ease-(--ease-out) hover:opacity-80 min-[360px]:text-body min-[420px]:text-title-3"
 						>
 							{SITE_NAME}
 						</Link>
-						{trail.length > 0 ? (
-							<ol className="hidden min-w-0 items-center gap-1 sm:flex">
-								{trail.map((crumb, index) => {
-									const last = index === trail.length - 1;
-									return (
-										<li
-											key={`${crumb.label}-${index}`}
-											className={`flex items-center gap-1 ${last ? 'min-w-0' : 'shrink-0'}`}
-										>
-											<Icon
-												name="chevron_right"
-												size={14}
-												className="shrink-0 text-ink-secondary/45"
-											/>
-											<Crumb crumb={crumb} current={last && !crumb.href} />
-										</li>
-									);
-								})}
-							</ol>
+						<nav
+							aria-label="Điều hướng chính"
+							className="flex shrink-0 items-center gap-0.5 sm:gap-1"
+						>
+							{PRIMARY_NAV_LINKS.map((item) => {
+								const isActive = activePrimary === item.id;
+								const isCurrent = isActive && !hasDetailTrail;
+								return (
+									<Link
+										key={item.id}
+										href={item.href}
+										data-testid={`site-header-nav-${item.id}`}
+										aria-current={isCurrent ? 'page' : undefined}
+										className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-1.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) min-[380px]:px-2 sm:px-2.5 sm:text-subhead ${
+											isActive
+												? 'text-ink underline decoration-accent decoration-2 underline-offset-[6px]'
+												: 'text-ink-secondary hover:bg-paper/70 hover:text-ink'
+										}`}
+									>
+										{item.label}
+									</Link>
+								);
+							})}
+						</nav>
+						{showTrail ? (
+							<nav
+								aria-label="Đường dẫn"
+								className={`min-w-0 items-center gap-1 ${hasDetailTrail ? 'hidden lg:flex' : 'hidden sm:flex'}`}
+							>
+								<ol className="flex min-w-0 items-center gap-1">
+									{trail.map((crumb, index) => {
+										const last = index === trail.length - 1;
+										return (
+											<li
+												key={`${crumb.label}-${index}`}
+												className={`flex items-center gap-1 ${last ? 'min-w-0' : 'shrink-0'}`}
+											>
+												<Icon
+													name="chevron_right"
+													size={14}
+													className="shrink-0 text-ink-secondary/45"
+												/>
+												<Crumb crumb={crumb} current={last && !crumb.href} />
+											</li>
+										);
+									})}
+								</ol>
+							</nav>
 						) : null}
-					</nav>
+					</div>
 					<div className="flex shrink-0 items-center gap-1 sm:gap-2">
 						{showContact ? (
 							<button
 								type="button"
 								data-testid="site-header-contact"
-								className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-footnote font-medium text-ink-secondary transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper/70 hover:text-ink sm:px-2.5 sm:text-subhead sm:font-normal"
+								className="hidden min-h-11 items-center gap-1.5 rounded-lg px-2.5 text-subhead font-normal text-ink-secondary transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper/70 hover:text-ink sm:inline-flex"
 								onClick={() => setPanelOpen(true)}
 							>
-								<Icon
-									name="mail"
-									size={15}
-									className="hidden shrink-0 opacity-75 min-[360px]:inline-block"
-								/>
-								<span className="sm:hidden">Nhắn tin</span>
-								<span className="hidden sm:inline">{CONTACT_CTA.label}</span>
+								<Icon name="mail" size={15} className="shrink-0 opacity-75" />
+								<span>{CONTACT_CTA.label}</span>
 							</button>
 						) : null}
 						{showContact ? (
