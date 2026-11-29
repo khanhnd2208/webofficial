@@ -135,11 +135,14 @@ test('anonymous Recall study, return visit, admin report and mobile history', as
 		await page.goto('/my-space/teaching/recall-analytics');
 		await expect(page).toHaveURL(/dang-nhap/);
 		await adminPage.goto(`/my-space/teaching/recall-analytics?course=${courseId}`);
+		await expect(adminPage).toHaveURL(/\/admin\/recall-analytics/);
 		await expect(
 			adminPage.getByRole('heading', { name: 'Thống kê Active Recall', exact: true }),
 		).toBeVisible();
+		await adminPage.getByRole('tab', { name: /Khách ẩn danh/ }).click();
 		await adminPage.getByRole('link', { name: /^Khách / }).click();
 		await expect(adminPage.getByRole('heading', { name: /^Lịch sử Khách / })).toBeVisible();
+		await adminPage.keyboard.press('Escape');
 		await adminPage.screenshot({
 			path: '/tmp/recall-analytics-desktop.png',
 			fullPage: true,

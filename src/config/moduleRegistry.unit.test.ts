@@ -81,6 +81,7 @@ describe('operating module registry', () => {
 		expect(isMainAdminPath(routes.admin.home)).toBe(true);
 		expect(isMainAdminPath(routes.admin.unreleasedQuiz)).toBe(false);
 		expect(isMainAdminPath(routes.admin.learnAnalytics)).toBe(true);
+		expect(isMainAdminPath(routes.admin.recallAnalytics)).toBe(true);
 		expect(isMainAdminPath(`${routes.admin.inquiries}/abc`)).toBe(true);
 		expect(isMainAdminPath(routes.admin.activeRecall)).toBe(true);
 		expect(isArchivedAdminPath(routes.admin.home)).toBe(false);

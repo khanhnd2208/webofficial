@@ -161,6 +161,7 @@ export const routes = {
 		messageEdit: (slug: string) => `/admin/tools/messages/${slug}` as const,
 		myspaceTests: '/admin/myspace-tests',
 		learnAnalytics: '/admin/learn-analytics',
+		recallAnalytics: '/admin/recall-analytics',
 		unreleasedQuiz: '/admin/unreleased-quiz',
 		unreleasedQuizExport: '/api/admin/unreleased-quiz/export',
 		unreleasedGift: '/admin/unreleased-gift',

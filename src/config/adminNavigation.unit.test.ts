@@ -20,7 +20,7 @@ describe('admin navigation', () => {
 			routes.mySpaceTeaching,
 			routes.myCoursesManage,
 			routes.admin.learnAnalytics,
-			routes.mySpaceTeachingRecallAnalytics,
+			routes.admin.recallAnalytics,
 		]);
 		expect(labels).toEqual([
 			'Hộp thư liên hệ',
@@ -42,7 +42,6 @@ describe('admin navigation', () => {
 		expect(outside.map((item) => item.href)).toEqual([
 			routes.mySpaceTeaching,
 			routes.myCoursesManage,
-			routes.mySpaceTeachingRecallAnalytics,
 		]);
 		expect(outside.every((item) => item.leavesAdmin)).toBe(true);
 	});
