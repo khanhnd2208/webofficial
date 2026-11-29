@@ -1,35 +1,64 @@
+import {
+	formatDateTimeVi,
+	formatDayVi,
+	formatDuration as sharedFormatDuration,
+} from '@/components/admin/analytics/format';
 import { routes } from '@/config/routes';
 
-export function formatDuration(seconds: number) {
-	const minutes = Math.floor(seconds / 60);
-	const hours = Math.floor(minutes / 60);
-	if (hours) return `${hours} giờ ${minutes % 60} phút`;
-	if (minutes) return `${minutes} phút`;
-	return `${seconds} giây`;
+export const formatDuration = sharedFormatDuration;
+export const formatDate = formatDateTimeVi;
+export const formatDay = formatDayVi;
+
+export type LearnReportUrlState = {
+	course: string;
+	days?: number | null;
+	start?: string;
+	end?: string;
+	tab?: string;
+	page?: number;
+	user?: string;
+	sessionPage?: number;
+};
+
+export function learnReportHref(state: LearnReportUrlState): string {
+	const params = new URLSearchParams();
+	if (state.course) params.set('course', state.course);
+	if (state.days) {
+		params.set('days', String(state.days));
+	} else if (state.start && state.end) {
+		params.set('start', state.start);
+		params.set('end', state.end);
+	}
+	if (state.tab && state.tab !== 'overview') params.set('tab', state.tab);
+	if (state.page && state.page > 1) params.set('page', String(state.page));
+	if (state.user) {
+		params.set('user', state.user);
+		params.set('sessionPage', String(state.sessionPage ?? 1));
+	}
+	return `${routes.admin.learnAnalytics}?${params.toString()}`;
 }
 
-export function formatDate(value: string | null) {
-	if (!value) return '—';
-	return new Date(value).toLocaleString('vi-VN', {
-		timeZone: 'Asia/Ho_Chi_Minh',
-		dateStyle: 'short',
-		timeStyle: 'short',
-	});
+export function learnExportHref(state: LearnReportUrlState, view: string): string {
+	const params = new URLSearchParams();
+	params.set('course', state.course || 'all');
+	if (state.days) {
+		params.set('days', String(state.days));
+	} else if (state.start && state.end) {
+		params.set('start', state.start);
+		params.set('end', state.end);
+	}
+	params.set('view', view);
+	return `/api/admin/learn/analytics/export?${params.toString()}`;
 }
 
-export function formatDay(value: string) {
-	return new Date(`${value}T12:00:00+07:00`).toLocaleDateString('vi-VN', {
-		timeZone: 'Asia/Ho_Chi_Minh',
-	});
-}
-
+/** Backwards-compatible signature used in existing tests and links. */
 export function reportHref(
 	course: string,
 	days: number,
 	page: number,
 	user?: string,
 	sessionPage = 1,
-) {
+): string {
 	const params = new URLSearchParams({ course, days: String(days), page: String(page) });
 	if (user) {
 		params.set('user', user);
