@@ -9,7 +9,7 @@
 
 [data-surface='teaching'] .group-list-header {
 	position: relative;
-	padding: clamp(1.25rem, 2vw, 1.8rem);
+	padding: clamp(1rem, 1.8vw, 1.4rem);
 	border: 1px solid color-mix(in srgb, var(--mc-brand) 16%, var(--mc-rule));
 	border-radius: var(--mc-r-md, 0.9rem);
 	background: var(--paper);
@@ -24,19 +24,19 @@
 }
 
 [data-surface='teaching'] .group-list-eyebrow {
-	margin: 0 0 0.35rem;
-	color: var(--mc-ink-secondary, var(--ink-secondary));
+	margin: 0 0 0.25rem;
+	color: var(--mc-brand);
 	font-size: var(--type-caption);
-	font-weight: 800;
-	letter-spacing: 0.16em;
+	font-weight: 700;
+	letter-spacing: 0.06em;
 }
 
 [data-surface='teaching'] .group-list-title {
 	margin: 0;
-	color: var(--mc-brand);
-	font-size: clamp(1.05rem, 2vw, 1.35rem);
-	font-weight: 800;
-	letter-spacing: -0.025em;
+	color: var(--mc-ink);
+	font-size: clamp(1rem, 1.6vw, 1.2rem);
+	font-weight: 750;
+	letter-spacing: -0.02em;
 }
 
 [data-surface='teaching'] .group-list-title span {
@@ -45,9 +45,9 @@
 }
 
 [data-surface='teaching'] .group-list-subtitle {
-	margin: 0.4rem 0 0;
+	margin: 0.3rem 0 0;
 	color: var(--mc-ink-secondary, var(--ink-secondary));
-	font-size: 0.84rem;
+	font-size: 0.8125rem;
 }
 
 [data-surface='teaching'] .group-list-header-actions {
@@ -61,10 +61,10 @@
 [data-surface='teaching'] .group-list-metrics {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	max-width: 34rem;
-	margin-top: 1.35rem;
+	max-width: 32rem;
+	margin-top: 1rem;
 	border-top: 1px solid var(--mc-rule);
-	padding-top: 1rem;
+	padding-top: 0.75rem;
 }
 
 [data-surface='teaching'] .group-list-metric {
@@ -112,7 +112,7 @@
 }
 
 [data-surface='teaching'] .group-list-table thead th {
-	padding: 0.55rem 1rem;
+	padding: 0.45rem 0.85rem;
 	background: var(--surface-sunken);
 	color: var(--ink-secondary);
 	font-size: var(--type-caption);
@@ -128,7 +128,7 @@
 }
 
 [data-surface='teaching'] .group-list-table tbody td {
-	padding: 0.7rem 1rem;
+	padding: 0.45rem 0.85rem;
 	border-bottom: 1px solid var(--mc-rule);
 	vertical-align: middle;
 	color: var(--ink);
@@ -149,22 +149,50 @@
 	white-space: nowrap;
 }
 
+[data-surface='teaching'] .group-list-student-cell {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.35rem 0.5rem;
+}
+
 [data-surface='teaching'] .group-list-student-name {
 	font-weight: 500;
+	font-size: 0.84rem;
+	line-height: 1.35;
 	overflow-wrap: anywhere;
 }
 
 [data-surface='teaching'] .group-list-actions {
-	display: flex;
+	display: inline-flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.25rem;
-	margin-top: 0.35rem;
+	margin-top: 0;
+	flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	[data-surface='teaching'] .group-list-actions {
+		opacity: 0.72;
+		transition: opacity var(--mc-dur-1) var(--mc-ease-standard);
+	}
+	[data-surface='teaching'] .group-list-table tbody tr:hover .group-list-actions,
+	[data-surface='teaching'] .group-list-table tbody tr:focus-within .group-list-actions {
+		opacity: 1;
+	}
+	[data-surface='teaching'] .group-list-actions .mc-button {
+		min-height: 1.75rem;
+		padding: 0 0.5rem;
+		font-size: 0.75rem;
+	}
 }
 
 [data-surface='teaching'] .group-list-grid {
 	display: grid;
 	grid-template-columns: 1fr;
-	gap: 1rem;
+	gap: 0.85rem;
 	align-items: start;
 }
 
@@ -174,8 +202,9 @@
 
 [data-surface='teaching'] .group-list-section {
 	min-width: 0;
+	overflow: hidden;
 	border: 1px solid var(--mc-rule);
-	border-radius: 1rem;
+	border-radius: 12px;
 	background: var(--paper);
 	box-shadow: var(--mc-shadow-1);
 }
@@ -199,8 +228,8 @@
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 0.65rem;
-	padding: 0.85rem 1rem;
+	gap: 0.5rem;
+	padding: 0.7rem 0.85rem;
 	border-bottom: 1px solid var(--mc-rule);
 	background: var(--paper);
 }
@@ -224,12 +253,17 @@
 [data-surface='teaching'] .group-list-capacity {
 	margin-left: auto;
 	border-radius: 999px;
-	padding: 0.2rem 0.55rem;
+	padding: 0.15rem 0.55rem;
 	background: var(--surface-sunken);
 	color: var(--ink-secondary);
 	font-size: var(--type-caption);
 	font-weight: 600;
 	font-variant-numeric: tabular-nums;
+}
+
+[data-surface='teaching'] .group-list-section[data-density='full'] .group-list-capacity {
+	background: var(--accent-subtle);
+	color: var(--accent);
 }
 
 [data-surface='teaching'] .group-list-table-wrap {

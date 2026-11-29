@@ -38,11 +38,12 @@
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 2px;
+	gap: 1px;
 }
 
 [data-surface='teaching'] .mc-grid-week-state {
 	font-size: var(--type-caption);
+	line-height: 1.2;
 	text-transform: none;
 	letter-spacing: 0;
 	white-space: nowrap;
@@ -54,16 +55,17 @@
 
 [data-surface='teaching'] .mc-grid-week-state[data-state='open'] {
 	color: var(--accent);
+	font-weight: 600;
 }
 
 [data-surface='teaching'] .mc-grid-popover-trigger {
 	display: inline-flex;
-	gap: 5px;
+	gap: 3px;
 	align-items: center;
 	justify-content: center;
-	min-height: 32px;
-	min-width: 32px;
-	padding: 4px;
+	min-height: 24px;
+	min-width: 24px;
+	padding: 2px 4px;
 	border: 0;
 	border-radius: 6px;
 	background: transparent;
@@ -228,18 +230,32 @@
 }
 
 [data-surface='teaching'] .mc-grid-note-trigger {
-	width: 32px;
-	height: 32px;
+	width: 22px;
+	height: 22px;
+	right: 2px;
+	top: 2px;
+	opacity: 0;
+	background: color-mix(in srgb, var(--paper) 92%, transparent);
+	box-shadow: 0 1px 2px rgb(25 51 47 / 0.12);
+	transition: opacity var(--mc-dur-1) var(--mc-ease-standard);
 }
 
-[data-surface='teaching'] .mc-grid-week:has(.mc-grid-note-trigger) > .mc-grid-cell {
-	transform: translateX(-12px);
+[data-surface='teaching'] .mc-grid-week:hover .mc-grid-note-trigger,
+[data-surface='teaching'] .mc-grid-week:focus-within .mc-grid-note-trigger,
+[data-surface='teaching'] .mc-grid-note-trigger[data-has-note='true'] {
+	opacity: 1;
+}
+
+[data-surface='teaching'] .mc-grid-note-trigger[data-has-note='true'] {
+	color: var(--accent);
+	background: var(--accent-subtle);
 }
 
 @media (pointer: coarse) {
 	[data-surface='teaching'] .mc-grid-note-trigger {
 		width: 44px;
 		height: 44px;
+		opacity: 0.9;
 	}
 	[data-surface='teaching'] .mc-grid-week:has(.mc-grid-note-trigger) > .mc-grid-cell {
 		transform: translateX(-20px);
@@ -256,15 +272,15 @@
 
 [data-surface='teaching'] .mc-grid-week-buttons {
 	display: flex;
-	gap: 4px;
+	gap: 2px;
 }
 
 [data-surface='teaching'] .mc-grid-week-action {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	width: 32px;
-	height: 32px;
+	width: 26px;
+	height: 26px;
 	border-radius: 6px;
 	color: var(--ink-secondary);
 	cursor: pointer;
