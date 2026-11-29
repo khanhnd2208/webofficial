@@ -128,12 +128,18 @@ test('Teaching surfaces keep their theme, overlays and responsive navigation', a
 							width < 768 ? '40px' : '48px',
 						);
 					}
-					// Student pages wear the editorial paper; the deck player has no Teaching surface.
-					if (name !== 'player')
+					// Student pages wear the unified editorial paper (Dawn or Night); teacher tools stay light.
+					if (name !== 'player') {
+						const expectedBg = ['public', 'learning'].includes(name)
+							? (await page.locator('html').getAttribute('data-cover-atmosphere')) === 'night'
+								? 'rgb(14, 25, 37)'
+								: 'rgb(248, 244, 234)'
+							: 'rgb(247, 248, 244)';
 						await expect(page.locator('[data-surface="teaching"]').first()).toHaveCSS(
 							'background-color',
-							['public', 'learning'].includes(name) ? 'rgb(248, 247, 244)' : 'rgb(247, 248, 244)',
+							expectedBg,
 						);
+					}
 					await page.screenshot({
 						path: `${directory}/${name}-${width}.png`,
 						fullPage: true,
