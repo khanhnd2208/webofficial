@@ -37,7 +37,7 @@ describe('AdminShell', () => {
 		expect(screen.queryByRole('link', { name: 'Trang công khai' })).not.toBeInTheDocument();
 		expect(screen.getByRole('link', { name: /Thống kê Recall/ })).toHaveAttribute(
 			'href',
-			'/my-space/teaching/recall-analytics',
+			'/admin/recall-analytics',
 		);
 		expect(screen.getByRole('link', { name: /Lớp & môn học/ })).toHaveAttribute(
 			'href',

@@ -108,7 +108,7 @@ export default async function LearnAnalyticsPage({ searchParams }: Props) {
 				description="Theo dõi người học thực tế, phễu hoàn thành bài giảng – câu hỏi phản biện và nhịp học theo giờ Việt Nam."
 				actions={
 					<Link
-						href={routes.mySpaceTeachingRecallAnalytics}
+						href={routes.admin.recallAnalytics}
 						className={`${adminStyles.button} ${adminStyles.secondary}`}
 					>
 						Chuyển sang Thống kê Recall →

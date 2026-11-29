@@ -255,4 +255,67 @@ describe('anonymous Recall analytics with PostgreSQL', () => {
 		authState.admin = false;
 		await expect(report(f.course.id)).rejects.toMatchObject({ status: 403 });
 	});
+
+	it('includes unused published decks, class roster coverage, rhythm, and Arena hard-card stats', async () => {
+		const f = await fixture();
+		const unusedDeck = await prisma.activeRecallDeck.create({
+			data: {
+				courseId: f.course.id,
+				slug: 'unused-' + randomUUID(),
+				title: 'Unused Deck',
+				status: 'PUBLISHED',
+				cards: { create: [{ question: 'U1', answer: 'A1', position: 0 }] },
+			},
+		});
+		const card = await prisma.activeRecallCard.findFirstOrThrow({ where: { deckId: f.deck.id } });
+		await prisma.teachingArenaTurn.createMany({
+			data: [
+				{
+					clientId: randomUUID(),
+					courseId: f.course.id,
+					playedOn: new Date('2026-10-03T00:00:00.000Z'),
+					playedAt: now,
+					playerName: 'SV 1',
+					cardId: card.id,
+					question: card.question,
+					result: 'FAIL',
+				},
+				{
+					clientId: randomUUID(),
+					courseId: f.course.id,
+					playedOn: new Date('2026-10-03T00:00:00.000Z'),
+					playedAt: now,
+					playerName: 'SV 2',
+					cardId: card.id,
+					question: card.question,
+					result: 'PASS',
+					award: 1,
+				},
+			],
+		});
+		const v = actor();
+		const i = input(f.deck.id);
+		const a = await beginRecallStudy(v, i);
+		await beat(v, a, i, 0, { interactions: 2, answerReveals: 1 });
+
+		const r = await report(f.course.id);
+		expect(r.totals.interactions).toBe(2);
+		expect(r.decks.find((d) => d.deckId === unusedDeck.id)).toMatchObject({
+			isUnused: true,
+			cardCount: 1,
+			opens: 0,
+		});
+		expect(r.arena).toMatchObject({
+			daysPlayed: 1,
+			totalTurns: 2,
+			passCount: 1,
+			failCount: 1,
+		});
+		expect(r.arena.hardCards[0]).toMatchObject({
+			cardId: card.id,
+			failRate: 50,
+			selfStudyOpens: 1,
+		});
+		expect(r.rhythm.total).toBe(1);
+	});
 });

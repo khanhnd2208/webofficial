@@ -24,6 +24,7 @@ const ADMIN_NAV_ICONS: Record<string, AdminIconName> = {
 	[routes.admin.archive]: 'archive',
 	[routes.admin.inquiries]: 'inbox',
 	[routes.admin.learnAnalytics]: 'analytics',
+	[routes.admin.recallAnalytics]: 'recallAnalytics',
 	[routes.mySpaceTeaching]: 'teaching',
 	[routes.mySpaceTeachingRecallAnalytics]: 'recallAnalytics',
 };
