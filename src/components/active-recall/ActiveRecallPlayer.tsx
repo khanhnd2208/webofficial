@@ -34,8 +34,10 @@ import {
 import RecallFinishPanel from './RecallFinishPanel';
 import RecallLanguageSwitch, { type RecallLanguage } from './RecallLanguageSwitch';
 import RecallOptionsMenu from './RecallOptionsMenu';
+import { splitAnswerExample } from './test-yourself/answerParts';
 import { usePresentationMode } from './usePresentationMode';
 import { useRecallStudy } from './useRecallStudy';
+import { useScrollOverflow } from './useScrollOverflow';
 import './recall-player.css';
 
 type CardGesture = { x: number; y: number; skip: boolean; touch: boolean };
@@ -59,12 +61,40 @@ function hasTextSelection() {
 const CARD_DRAG_PX = 8;
 const CARD_SWIPE_PX = 56;
 
-function RecallText({ children }: { children: string }) {
+function RecallText({
+	children,
+	structured = false,
+}: {
+	children: string;
+	/** Separates trailing "Example:" / "Ví dụ:" blocks into a calm editorial callout. */
+	structured?: boolean;
+}) {
+	const html = useMemo(() => recallToStoredHtml(children), [children]);
+	const parts = useMemo(() => (structured ? splitAnswerExample(html) : null), [html, structured]);
+	if (parts?.example) {
+		return (
+			<div className="recall-text">
+				<div
+					className="recall-answer-main"
+					suppressHydrationWarning
+					dangerouslySetInnerHTML={{ __html: parts.main }}
+				/>
+				<aside className="recall-example" aria-label="Ví dụ">
+					<p className="recall-example-label">Ví dụ</p>
+					<div
+						className="recall-example-body"
+						suppressHydrationWarning
+						dangerouslySetInnerHTML={{ __html: parts.example }}
+					/>
+				</aside>
+			</div>
+		);
+	}
 	return (
 		<div
 			className="recall-text"
 			suppressHydrationWarning
-			dangerouslySetInnerHTML={{ __html: recallToStoredHtml(children) }}
+			dangerouslySetInnerHTML={{ __html: html }}
 		/>
 	);
 }
@@ -73,16 +103,18 @@ function RecallSplitPane({
 	label,
 	html,
 	emptyLabel,
+	structured = false,
 }: {
 	label: string;
 	html: string;
 	emptyLabel: string;
+	structured?: boolean;
 }) {
 	return (
 		<section className="recall-split-pane" aria-label={label}>
 			<p className="recall-split-label">{label}</p>
 			{recallHasContent(html) ? (
-				<RecallText>{html}</RecallText>
+				<RecallText structured={structured}>{html}</RecallText>
 			) : (
 				<p className="recall-split-empty">{emptyLabel}</p>
 			)}
@@ -155,6 +187,8 @@ export default function ActiveRecallPlayer({
 	const language: RecallLanguage = !hasVi ? 'en' : splitView ? 'split' : viMode ? 'vi' : 'en';
 	const { presentation, fallbackPresentation, leavePresentation, togglePresentation } =
 		usePresentationMode(rootRef);
+	const contentKey = `${currentId}:${revealed ? 'a' : 'q'}:${language}:${readingSize}:${finished ? '1' : '0'}:${presentation ? '1' : '0'}`;
+	const scrollEdges = useScrollOverflow(cardBodyRef, contentKey);
 
 	useEffect(() => {
 		const stored = readDeckProgress(deck.id);
@@ -435,7 +469,10 @@ export default function ActiveRecallPlayer({
 						<span className="recall-count tabular-nums">
 							{finished ? ids.length : currentIndex + 1}/{ids.length}
 						</span>
-						<span className="recall-status-known">
+						<span
+							className="recall-status-known"
+							data-empty={known.size === 0 ? 'true' : undefined}
+						>
 							<Icon name="check" size={14} aria-hidden="true" />
 							Đã nhớ{' '}
 							<span className="tabular-nums">
@@ -500,30 +537,50 @@ export default function ActiveRecallPlayer({
 								</div>
 							) : null}
 							<div
-								className="recall-card-body"
-								ref={cardBodyRef}
-								onScrollCapture={() => {
-									cardGesture.current.skip = true;
-								}}
+								className="recall-card-body-wrap"
+								data-scroll-top={scrollEdges.top || undefined}
+								data-scroll-bottom={scrollEdges.bottom || undefined}
 							>
-								<div className="recall-card-content">
-									{splitView && hasVi ? (
-										<div className="recall-split">
-											<RecallSplitPane
-												label="EN"
-												html={revealed ? card.answer : card.question}
-												emptyLabel="Không có nội dung"
-											/>
-											<RecallSplitPane
-												label="VI"
-												html={revealed ? card.answerVi : card.questionVi}
-												emptyLabel="Chưa có bản tiếng Việt"
-											/>
-										</div>
-									) : (
-										<RecallText>{revealed ? answerText : questionText}</RecallText>
-									)}
+								<div
+									className="recall-card-body"
+									ref={cardBodyRef}
+									onScrollCapture={() => {
+										cardGesture.current.skip = true;
+										scrollEdges.sync();
+									}}
+								>
+									<div
+										key={`${card.id}-${revealed ? 'a' : 'q'}-${language}`}
+										className="recall-card-content"
+									>
+										{splitView && hasVi ? (
+											<div className="recall-split">
+												<RecallSplitPane
+													label="EN"
+													html={revealed ? card.answer : card.question}
+													emptyLabel="Không có nội dung"
+													structured={revealed}
+												/>
+												<RecallSplitPane
+													label="VI"
+													html={revealed ? card.answerVi : card.questionVi}
+													emptyLabel="Chưa có bản tiếng Việt"
+													structured={revealed}
+												/>
+											</div>
+										) : (
+											<RecallText structured={revealed}>
+												{revealed ? answerText : questionText}
+											</RecallText>
+										)}
+									</div>
 								</div>
+								{scrollEdges.bottom && !presentation ? (
+									<span className="recall-scroll-hint" aria-hidden="true">
+										<Icon name="expand_more" size={15} />
+										Cuộn xem tiếp
+									</span>
+								) : null}
 							</div>
 							{!revealed ? (
 								<p className="recall-card-cue recall-player-chrome" aria-hidden="true">

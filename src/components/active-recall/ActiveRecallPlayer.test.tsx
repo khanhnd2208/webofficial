@@ -217,6 +217,33 @@ describe('ActiveRecallPlayer', () => {
 		expect(screen.getByText('risk')).toHaveStyle({ color: 'rgb(220, 38, 38)' });
 	});
 
+	it('separates trailing examples into a calm callout inside the single recall-text container', () => {
+		render(
+			<ActiveRecallPlayer
+				deck={{
+					...deck,
+					cards: [
+						{
+							id: 'with-example',
+							question: 'What is HRM?',
+							answer:
+								'<p>HRM influences employee performance.</p><p><strong>Example:</strong> A cafe trains baristas.</p>',
+							questionVi: '',
+							answerVi: '',
+						},
+					],
+				}}
+			/>,
+		);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Hiện đáp án' }));
+		expect(document.querySelectorAll('.recall-card .recall-text')).toHaveLength(1);
+		expect(screen.getByText('HRM influences employee performance.')).toBeVisible();
+		expect(screen.getByRole('complementary', { name: 'Ví dụ' })).toHaveTextContent(
+			'A cafe trains baristas.',
+		);
+	});
+
 	it('does not render injected scripts from card HTML', () => {
 		render(
 			<ActiveRecallPlayer
