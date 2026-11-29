@@ -14,6 +14,7 @@ import {
 	getGroupBoard,
 	getGroupNumbersByEnrollment,
 	getClassNotes,
+	listActiveTeachingClassOptions,
 	listClassRecallAssignments,
 	listRoster,
 } from '@/features/teaching';
@@ -40,25 +41,40 @@ export default async function MySpaceTeachingClassPage({
 		redirect(routes.mySpaceTeachingClass(classId));
 	const tab = resolveTeachingWorkspaceTab(requestedTab, groupBoardEnabled);
 	if (tab === 'summary' && (await auth())?.user?.role !== 'admin') return null;
-	const [gradebook, board, roster, publicPage, , groupNumbersByTutorial, notes, recallAssignments] =
-		await Promise.all([
-			getGradebook(classId, { consistentSnapshot: tab === 'summary' }),
-			getAttendanceBoardConfig(classId),
-			teachingTabNeedsRoster(tab) ? listRoster(classId) : Promise.resolve(undefined),
-			teachingTabNeedsPublicPage(tab)
-				? ensureTeachingPublicDefaults(classId)
-				: Promise.resolve(undefined),
-			Promise.resolve(undefined as Awaited<ReturnType<typeof getGroupBoard>> | undefined),
-			teachingTabNeedsGroupBoard(tab, groupBoardEnabled) && tab !== 'groups'
-				? getGroupNumbersByEnrollment(classId)
-				: Promise.resolve(undefined),
-			tab === 'notes' ? getClassNotes(classId) : Promise.resolve(undefined),
-			tab === 'recall' ? listClassRecallAssignments(classId) : Promise.resolve(undefined),
-		]);
-	const initialGroupBoard =
-		tab === 'groups' && groupBoardEnabled && gradebook.tutorials.length === 1
-			? await getGroupBoard(classId, gradebook.tutorials[0]!.id)
+	const [
+		gradebook,
+		board,
+		roster,
+		publicPage,
+		activeClasses,
+		groupNumbersByTutorial,
+		notes,
+		recallAssignments,
+	] = await Promise.all([
+		getGradebook(classId, { consistentSnapshot: tab === 'summary' }),
+		getAttendanceBoardConfig(classId),
+		teachingTabNeedsRoster(tab) ? listRoster(classId) : Promise.resolve(undefined),
+		teachingTabNeedsPublicPage(tab)
+			? ensureTeachingPublicDefaults(classId)
+			: Promise.resolve(undefined),
+		listActiveTeachingClassOptions(),
+		teachingTabNeedsGroupBoard(tab, groupBoardEnabled) && tab !== 'groups'
+			? getGroupNumbersByEnrollment(classId)
+			: Promise.resolve(undefined),
+		tab === 'notes' ? getClassNotes(classId) : Promise.resolve(undefined),
+		tab === 'recall' ? listClassRecallAssignments(classId) : Promise.resolve(undefined),
+	]);
+	const preloadedGroupTutorialId =
+		tab === 'groups' && groupBoardEnabled
+			? tutorialId && gradebook.tutorials.some((item) => item.id === tutorialId)
+				? tutorialId
+				: gradebook.tutorials.length === 1
+					? gradebook.tutorials[0]!.id
+					: undefined
 			: undefined;
+	const initialGroupBoard = preloadedGroupTutorialId
+		? await getGroupBoard(classId, preloadedGroupTutorialId)
+		: undefined;
 	return (
 		<TeachingWorkspaceShell
 			gradebook={gradebook}
@@ -70,6 +86,7 @@ export default async function MySpaceTeachingClassPage({
 			groupBoardEnabled={groupBoardEnabled}
 			notes={notes}
 			recallAssignments={recallAssignments}
+			activeClasses={activeClasses}
 			tab={tab}
 			week={week}
 			tutorialId={tutorialId}

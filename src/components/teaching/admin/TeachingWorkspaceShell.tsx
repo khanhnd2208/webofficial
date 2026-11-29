@@ -23,6 +23,7 @@ import { SessionsWorkspace } from './SessionsWorkspace';
 import { SettingsForm } from './SettingsForm';
 import { TeachingArenaLauncher } from './TeachingArenaLauncher';
 import { TeachingAppHeader } from './TeachingAppHeader';
+import { TeachingClassSwitcher, type TeachingClassSwitchOption } from './TeachingClassSwitcher';
 import { TeachingManagementMenu } from './TeachingManagementMenu';
 import {
 	TeachingCoreTabs,
@@ -44,6 +45,7 @@ export function TeachingWorkspaceShell({
 	tab,
 	notes,
 	recallAssignments,
+	activeClasses = [],
 	week,
 	tutorialId,
 }: {
@@ -57,6 +59,7 @@ export function TeachingWorkspaceShell({
 	tab?: string;
 	notes?: TeachingClassNoteRecord[];
 	recallAssignments?: TeachingClassRecallAssignment[];
+	activeClasses?: TeachingClassSwitchOption[];
 	week?: number | null;
 	tutorialId?: string;
 }) {
@@ -99,6 +102,11 @@ export function TeachingWorkspaceShell({
 					}
 					actions={
 						<div className="flex items-center gap-2">
+							<TeachingClassSwitcher
+								currentClassId={gradebook.class.id}
+								activeTab={activeTab}
+								classes={activeClasses}
+							/>
 							<TeachingArenaLauncher
 								courseId={gradebook.class.courseId}
 								classId={gradebook.class.id}
@@ -162,9 +170,11 @@ export function TeachingWorkspaceShell({
 						/>
 					) : null}
 					{activeTab === 'setup' ? (
-						<div className="space-y-4">
+						<div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
 							<SettingsForm teachingClass={gradebook.class} />
-							<SessionsWorkspace classId={gradebook.class.id} tutorials={gradebook.tutorials} />
+							<div className="min-w-0 xl:sticky xl:top-6">
+								<SessionsWorkspace classId={gradebook.class.id} tutorials={gradebook.tutorials} />
+							</div>
 						</div>
 					) : null}
 					{activeTab === 'share' ? <StudentPageWorkspace page={publicPage} board={board} /> : null}

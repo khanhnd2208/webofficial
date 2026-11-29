@@ -28,11 +28,13 @@ export function AttendanceBoardPanel({
 	const [copied, setCopied] = useState(false);
 
 	const sharePath = publicPath === undefined ? config.publicPath : publicPath;
+	const rulesDirty = rules !== config.classRules;
 	const leaveDialog = useTeachingLeaveGuard({
-		dirty: () => rules !== config.classRules || busy,
+		dirty: () => rulesDirty || busy,
 		save: () => save({ shared: config.attendanceVisible, classRules: rules }),
 	});
 	const shareUrl = sharePath ? absoluteUrl(sharePath) : null;
+
 	async function save(next: { shared: boolean; classRules?: string }) {
 		if (busy) return false;
 		setBusy(true);
@@ -77,105 +79,96 @@ export function AttendanceBoardPanel({
 	}
 
 	return (
-		<div className="mt-6 space-y-5">
+		<div className="space-y-4">
 			{leaveDialog}
-			<section className="mc-surface flex flex-wrap items-center justify-between gap-4 p-4">
-				<div className="flex items-center gap-3">
-					<span className="teaching-status" data-tone={config.attendanceVisible ? 'ok' : 'muted'}>
-						{config.attendanceVisible ? 'Đã bật chia sẻ' : 'Chưa chia sẻ'}
-					</span>
-					<div>
-						<p className="text-sm font-semibold text-ink">Bảng điểm danh và CP</p>
-						<p className="mc-meta mt-0.5">
-							Ai có đường dẫn đều có thể xem điểm danh và CP của toàn bộ lớp. Trang này không được
-							lập chỉ mục trên công cụ tìm kiếm.
-						</p>
+			<section className="mc-surface space-y-4 p-4 sm:p-5" aria-label="Chia sẻ trang sinh viên">
+				<div className="flex flex-wrap items-center justify-between gap-3">
+					<div className="flex flex-wrap items-center gap-3">
+						<span className="teaching-status" data-tone={config.attendanceVisible ? 'ok' : 'muted'}>
+							{config.attendanceVisible ? 'Đang chia sẻ' : 'Chưa chia sẻ'}
+						</span>
+						<div>
+							<h2 className="text-sm font-semibold text-ink">Chia sẻ trang sinh viên</h2>
+							<p className="mc-meta mt-0.5 text-xs">
+								Sinh viên dùng đường dẫn để xem giới thiệu lớp, điểm danh, điểm CP, ghi chú và
+								Active Recall. Trang không lập chỉ mục trên công cụ tìm kiếm.
+							</p>
+						</div>
 					</div>
-				</div>
-				<div className="flex flex-wrap items-center gap-2">
-					{sharePath && config.attendanceVisible ? (
-						<Link
-							href={sharePath}
-							target="_blank"
-							className="inline-flex min-h-11 items-center gap-2 rounded-[var(--mc-r-sm)] border border-mc-rule px-4 text-sm font-semibold text-ink hover:bg-surface-sunken"
-						>
-							<McIcon name="open_in_new" size={16} />
-							Mở trang sinh viên
-						</Link>
-					) : null}
 					<StudioButton
 						variant={config.attendanceVisible ? 'secondary' : 'primary'}
 						disabled={busy}
-						onClick={() => save({ shared: !config.attendanceVisible })}
+						onClick={() => void save({ shared: !config.attendanceVisible })}
 					>
 						{config.attendanceVisible ? 'Tắt chia sẻ' : 'Chia sẻ cho sinh viên'}
 					</StudioButton>
 				</div>
+
+				<div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-mc-rule pt-3">
+					<code className="flex min-h-10 min-w-0 max-w-full flex-1 items-center overflow-x-auto rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken px-3 py-1.5 text-xs text-ink">
+						{shareUrl ?? 'Bấm Chia sẻ cho sinh viên để tạo đường dẫn công khai.'}
+					</code>
+					<StudioButton variant="secondary" disabled={!shareUrl} onClick={() => void copyLink()}>
+						<McIcon name={copied ? 'check' : 'content_copy'} size={15} />
+						{copied ? 'Đã sao chép' : 'Sao chép'}
+					</StudioButton>
+					{sharePath && config.attendanceVisible ? (
+						<Link
+							href={sharePath}
+							target="_blank"
+							className="teaching-icon-button min-h-10 px-3.5 text-xs font-semibold text-ink"
+						>
+							<McIcon name="open_in_new" size={15} />
+							Mở trang sinh viên
+						</Link>
+					) : null}
+				</div>
+
+				{!config.attendanceVisible ? (
+					<div className="mc-banner" data-tone="warning">
+						Lưu ý: khi chia sẻ, bất kỳ ai có đường dẫn đều xem được điểm danh, CP và nhóm của lớp
+						(mã sinh viên hiển thị dạng che bớt).
+					</div>
+				) : null}
+
+				{message ? (
+					<p className="mc-banner" data-tone="ok">
+						{message}
+					</p>
+				) : null}
+				{error ? (
+					<p className="mc-banner" data-tone="error">
+						{error}
+					</p>
+				) : null}
 			</section>
 
-			{!config.attendanceVisible ? (
-				<div className="mc-banner" data-tone="error">
-					Lưu ý: khi chia sẻ, bất kỳ ai có đường dẫn đều xem được mã sinh viên, tên, điểm danh và CP
-					của toàn bộ lớp.
-				</div>
-			) : null}
-
-			<section className="mc-surface space-y-4 p-5">
-				<div>
-					<p className="text-sm font-semibold text-ink">Đường dẫn lớp học</p>
-					<p className="mc-meta mt-1">
-						Gửi đường dẫn này cho sinh viên. Trang được đặt ở chế độ không lập chỉ mục.
-					</p>
-					<div className="mt-2 flex flex-wrap items-center gap-2">
-						<code className="min-h-11 flex-1 overflow-x-auto rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken px-3 py-2 text-xs text-ink">
-							{shareUrl ?? 'Bấm Chia sẻ để tạo đường dẫn.'}
-						</code>
-						<StudioButton variant="secondary" disabled={!shareUrl} onClick={copyLink}>
-							<McIcon name="content_copy" size={16} />
-							{copied ? 'Đã sao chép' : 'Sao chép'}
-						</StudioButton>
-						{sharePath ? (
-							<Link
-								href={sharePath}
-								target="_blank"
-								className="inline-flex min-h-11 items-center gap-2 rounded-[var(--mc-r-sm)] border border-mc-rule px-4 text-sm font-semibold text-ink hover:bg-surface-sunken"
-							>
-								<McIcon name="open_in_new" size={16} />
-								Mở trang
-							</Link>
-						) : null}
+			<section className="mc-surface space-y-3 p-4 sm:p-5">
+				<div className="flex flex-wrap items-center justify-between gap-2">
+					<div>
+						<h2 className="text-sm font-semibold text-ink">Quy định hiển thị cho sinh viên</h2>
+						<p className="mc-meta mt-0.5 text-xs">
+							Hiển thị trong mục Thông tin trên trang sinh viên. Mỗi nội dung một dòng.
+						</p>
 					</div>
+					<StudioButton
+						size="sm"
+						disabled={busy || !rulesDirty}
+						onClick={() => void save({ shared: config.attendanceVisible, classRules: rules })}
+					>
+						{busy ? 'Đang lưu…' : 'Lưu nội quy'}
+					</StudioButton>
 				</div>
-				<StudioField
-					label="Nội quy lớp"
-					hint="Chỉ admin được sửa. Học viên chỉ có quyền xem nội dung này trên trang lớp."
-				>
+				<StudioField label="Nội quy lớp">
 					<StudioTextarea
 						value={rules}
 						onChange={(event) => setRules(event.target.value)}
-						rows={7}
+						rows={5}
 						maxLength={2000}
 						placeholder="Nhập nội quy lớp, mỗi nội dung một dòng…"
 					/>
 				</StudioField>
-				<StudioButton
-					disabled={busy}
-					onClick={() => save({ shared: config.attendanceVisible, classRules: rules })}
-				>
-					Lưu nội quy
-				</StudioButton>
 			</section>
-
-			{message ? (
-				<p className="mc-banner" data-tone="ok">
-					{message}
-				</p>
-			) : null}
-			{error ? (
-				<p className="mc-banner" data-tone="error">
-					{error}
-				</p>
-			) : null}
 		</div>
 	);
 }

@@ -81,10 +81,10 @@
 }
 
 [data-surface='teaching'] .mc-grid[data-mode='participation'] {
-	--mc-grid-cp: 5.25rem;
-	--mc-grid-gift: 5.75rem;
-	--mc-grid-attendance-score: 9.25rem;
-	--mc-grid-total-score: 6.25rem;
+	--mc-grid-cp: 4.75rem;
+	--mc-grid-gift: 5.25rem;
+	--mc-grid-attendance-score: 7rem;
+	--mc-grid-total-score: 5.25rem;
 }
 
 [data-surface='teaching'] .mc-grid[data-mode='participation'] .mc-grid-gift {

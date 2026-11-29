@@ -11,6 +11,7 @@ import type {
 	TeachingTutorialRecord,
 } from '@/features/teaching/types';
 
+import { GroupListAddMemberDialog, type GroupMemberPreview } from './GroupListAddMemberDialog';
 import { GroupListHeader } from './GroupListHeader';
 
 export type GroupListWorkspaceProps = {
@@ -21,19 +22,6 @@ export type GroupListWorkspaceProps = {
 	admin?: boolean;
 	highlightedEnrollmentId?: string | null;
 	initialTutorialId?: string | null;
-};
-
-type PreviewResult = {
-	resolved: Array<{
-		enrollmentId: string;
-		studentCode: string;
-		familyName: string;
-		givenName: string;
-	}>;
-	errors: string[];
-	remaining: number;
-	capacity: number;
-	currentCount: number;
 };
 
 function fullName(familyName: string, givenName: string) {
@@ -77,7 +65,7 @@ export function GroupListWorkspace({
 	const [pickerQuery, setPickerQuery] = useState('');
 	const [bulkPasteOpen, setBulkPasteOpen] = useState(false);
 	const [codesDraft, setCodesDraft] = useState('');
-	const [preview, setPreview] = useState<PreviewResult | null>(null);
+	const [preview, setPreview] = useState<GroupMemberPreview | null>(null);
 	const [previewLoading, setPreviewLoading] = useState(false);
 	const [moveEnrollmentId, setMoveEnrollmentId] = useState<string | null>(null);
 	const [capacityGroupId, setCapacityGroupId] = useState<string | null>(null);
@@ -249,7 +237,7 @@ export function GroupListWorkspace({
 		const requestId = ++previewRequest.current;
 		setPreviewLoading(true);
 		try {
-			const result = await teachingApi<PreviewResult>(
+			const result = await teachingApi<GroupMemberPreview>(
 				`/api/admin/teaching/classes/${classId}/groups/members`,
 				{
 					method: 'POST',
@@ -436,7 +424,18 @@ export function GroupListWorkspace({
 				</div>
 			) : null}
 
-			{loading || loadError ? null : !tutorialId ? (
+			{loading ? (
+				<div className="group-list-grid mt-4" aria-label="Đang tải danh sách nhóm">
+					{[0, 1, 2].map((index) => (
+						<div key={index} className="group-list-section mc-surface space-y-3 p-4 animate-pulse">
+							<div className="h-5 w-24 rounded bg-surface-sunken" />
+							<div className="h-4 w-full rounded bg-surface-sunken" />
+							<div className="h-4 w-5/6 rounded bg-surface-sunken" />
+							<div className="h-4 w-4/6 rounded bg-surface-sunken" />
+						</div>
+					))}
+				</div>
+			) : loadError ? null : !tutorialId ? (
 				<p className="mt-6 text-sm text-ink-secondary">Chọn tutorial để xem danh sách nhóm.</p>
 			) : !board?.configured || board.tutorialClassId !== tutorialId ? (
 				<div className="group-list-empty mc-surface mt-4 p-6 text-sm text-ink-secondary">
@@ -480,11 +479,11 @@ export function GroupListWorkspace({
 										{sourceGroup.assignments.length}/{sourceGroup.effectiveMaxSize}
 									</span>
 									{admin ? (
-										<div className="flex flex-wrap gap-2">
+										<div className="flex flex-wrap gap-1.5">
 											<button
 												type="button"
 												disabled={saving}
-												className="mc-button mc-button-secondary text-xs"
+												className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
 												onClick={() => {
 													setCapacityGroupId(group.id);
 													setCapacityDraft(group.maxSize != null ? String(group.maxSize) : '');
@@ -495,7 +494,7 @@ export function GroupListWorkspace({
 											<button
 												type="button"
 												disabled={saving}
-												className="mc-button mc-button-primary text-xs"
+												className="mc-button mc-button-primary min-h-8 px-2.5 text-xs"
 												onClick={() => {
 													setAddGroupId(group.id);
 													setPickerQuery('');
@@ -529,32 +528,34 @@ export function GroupListWorkspace({
 														<tr key={member.enrollmentId} data-me={isMe ? 'true' : undefined}>
 															<td className="group-list-student-code">{member.studentCode}</td>
 															<td>
-																<span className="group-list-student-name inline-flex items-center gap-2">
-																	<span>{fullName(member.familyName, member.givenName)}</span>
-																	{isMe ? (
-																		<span className="rounded-full bg-accent-subtle px-2 py-0.5 text-xs font-semibold text-accent">
-																			Bạn
-																		</span>
+																<div className="group-list-student-cell">
+																	<span className="group-list-student-name inline-flex items-center gap-2">
+																		<span>{fullName(member.familyName, member.givenName)}</span>
+																		{isMe ? (
+																			<span className="rounded-full bg-accent-subtle px-2 py-0.5 text-xs font-semibold text-accent">
+																				Bạn
+																			</span>
+																		) : null}
+																	</span>
+																	{admin ? (
+																		<div className="group-list-actions">
+																			<button
+																				type="button"
+																				className="mc-button mc-button-ghost text-xs"
+																				onClick={() => setMoveEnrollmentId(member.enrollmentId)}
+																			>
+																				Chuyển nhóm
+																			</button>
+																			<button
+																				type="button"
+																				className="mc-button mc-button-ghost text-xs text-danger"
+																				onClick={() => void moveMember(member.enrollmentId, null)}
+																			>
+																				Bỏ khỏi nhóm
+																			</button>
+																		</div>
 																	) : null}
-																</span>
-																{admin ? (
-																	<div className="group-list-actions">
-																		<button
-																			type="button"
-																			className="mc-button mc-button-ghost text-xs"
-																			onClick={() => setMoveEnrollmentId(member.enrollmentId)}
-																		>
-																			Chuyển nhóm
-																		</button>
-																		<button
-																			type="button"
-																			className="mc-button mc-button-ghost text-xs text-danger"
-																			onClick={() => void moveMember(member.enrollmentId, null)}
-																		>
-																			Bỏ khỏi nhóm
-																		</button>
-																	</div>
-																) : null}
+																</div>
 															</td>
 														</tr>
 													);
@@ -589,8 +590,24 @@ export function GroupListWorkspace({
 										{filteredUnassigned.map((student) => (
 											<tr key={student.enrollmentId}>
 												<td className="group-list-student-code">{student.studentCode}</td>
-												<td className="group-list-student-name">
-													{fullName(student.familyName, student.givenName)}
+												<td>
+													<div className="group-list-student-cell">
+														<span className="group-list-student-name">
+															{fullName(student.familyName, student.givenName)}
+														</span>
+														{admin && board.groups.length > 0 ? (
+															<div className="group-list-actions">
+																<button
+																	type="button"
+																	disabled={saving}
+																	className="mc-button mc-button-secondary text-xs"
+																	onClick={() => setMoveEnrollmentId(student.enrollmentId)}
+																>
+																	Xếp vào nhóm
+																</button>
+															</div>
+														) : null}
+													</div>
 												</td>
 											</tr>
 										))}
@@ -667,197 +684,68 @@ export function GroupListWorkspace({
 				</Dialog>
 			) : null}
 
-			{admin && addGroupId ? (
-				<Dialog
-					open
-					title="Thêm sinh viên"
-					onClose={() => {
-						if (savingRef.current) return;
-						previewRequest.current += 1;
-						setAddGroupId(null);
-						setPickerQuery('');
-						setBulkPasteOpen(false);
-						setPreview(null);
-						setCodesDraft('');
-					}}
-				>
-					<div className="space-y-4">
-						{addTargetRemaining <= 0 ? (
-							<p role="alert" className="text-sm text-danger">
-								Nhóm đã đủ thành viên. Hãy tăng sức chứa nhóm trước khi thêm.
-							</p>
-						) : (
-							<label className="relative block text-sm">
-								<span className="mb-1 block font-medium">Tìm sinh viên theo mã hoặc tên</span>
-								<input
-									type="text"
-									autoComplete="off"
-									disabled={saving}
-									className="mc-input w-full"
-									value={pickerQuery}
-									onChange={(event) => setPickerQuery(event.target.value)}
-									onKeyDown={(event) => {
-										if (event.key !== 'Enter') return;
-										const first = pickerSuggestions[0];
-										if (first) void quickAddMember(addGroupId, first.studentCode);
-									}}
-									placeholder="Nhập mã sinh viên hoặc tên…"
-								/>
-								{pickerQuery.trim() ? (
-									<ul className="mc-surface absolute z-10 mt-1 max-h-64 w-full overflow-y-auto border border-mc-rule shadow-lg">
-										{pickerSuggestions.length ? (
-											pickerSuggestions.map((student) => (
-												<li key={student.enrollmentId}>
-													<button
-														type="button"
-														disabled={saving}
-														className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm hover:bg-surface-sunken disabled:opacity-50"
-														onClick={() => void quickAddMember(addGroupId, student.studentCode)}
-													>
-														<span>
-															<span className="font-medium text-ink">
-																{fullName(student.familyName, student.givenName)}
-															</span>
-															<span className="block text-xs text-ink-secondary">
-																{student.studentCode}
-															</span>
-														</span>
-														<span className="text-xs text-ink-secondary">Thêm</span>
-													</button>
-												</li>
-											))
-										) : (
-											<li className="px-3 py-2 text-sm text-ink-secondary">
-												Không tìm thấy sinh viên chưa xếp nhóm phù hợp.
-											</li>
-										)}
-									</ul>
-								) : null}
-							</label>
-						)}
-
-						<button
-							type="button"
-							className="text-xs font-medium text-ink-secondary underline"
-							onClick={() => setBulkPasteOpen((value) => !value)}
-						>
-							{bulkPasteOpen ? 'Ẩn dán nhiều mã cùng lúc' : 'Hoặc dán nhiều mã cùng lúc (Excel)'}
-						</button>
-
-						{bulkPasteOpen ? (
-							<div className="space-y-4 border-t border-mc-rule pt-4">
-								<label className="block text-sm">
-									<span className="mb-1 block font-medium">Mã sinh viên (một hoặc nhiều dòng)</span>
-									<textarea
-										disabled={saving}
-										className="mc-input min-h-32 w-full font-mono text-sm"
-										value={codesDraft}
-										onChange={(event) => {
-											previewRequest.current += 1;
-											setPreviewLoading(false);
-											setCodesDraft(event.target.value);
-											setPreview(null);
-										}}
-										placeholder="Dán từ Excel hoặc nhập từng mã…"
-									/>
-								</label>
-								{previewLoading ? (
-									<p className="text-xs text-ink-secondary">Đang kiểm tra…</p>
-								) : null}
-								{preview?.resolved.length ? (
-									<div className="rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken p-3 text-sm">
-										<p className="font-medium text-ink">
-											{preview.resolved.length} mã hợp lệ · còn {preview.remaining} chỗ
-										</p>
-										<ul className="mt-2 space-y-1 text-ink-secondary">
-											{preview.resolved.map((item) => (
-												<li key={item.enrollmentId}>
-													{item.studentCode} — {fullName(item.familyName, item.givenName)}
-												</li>
-											))}
-										</ul>
-									</div>
-								) : null}
-								{preview && preview.resolved.length > preview.remaining ? (
-									<p role="alert" className="text-sm text-danger">
-										Số sinh viên vượt {preview.remaining} chỗ còn lại. Hãy bớt mã hoặc tăng sức chứa
-										nhóm.
-									</p>
-								) : null}
-								{preview?.errors.length ? (
-									<div className="rounded-[var(--mc-r-sm)] border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
-										<p className="font-medium">Các mã sau sẽ bị bỏ qua khi lưu:</p>
-										{preview.errors.map((error) => (
-											<p key={error}>{error}</p>
-										))}
-									</div>
-								) : null}
-								<div className="flex justify-end gap-2">
-									<button
-										type="button"
-										className="mc-button mc-button-secondary"
-										onClick={() => void runPreview(addGroupId)}
-										disabled={previewLoading}
-									>
-										Kiểm tra mã
-									</button>
-									<button
-										type="button"
-										className="mc-button mc-button-primary"
-										onClick={() => void saveMembers(addGroupId)}
-										disabled={
-											saving ||
-											previewLoading ||
-											!preview?.resolved.length ||
-											preview.resolved.length > preview.remaining
-										}
-									>
-										Lưu
-									</button>
-								</div>
-							</div>
-						) : null}
-
-						<div className="flex justify-end">
-							<button
-								type="button"
-								disabled={saving}
-								className="mc-button mc-button-secondary"
-								onClick={() => {
-									previewRequest.current += 1;
-									setAddGroupId(null);
-									setPickerQuery('');
-									setBulkPasteOpen(false);
-									setPreview(null);
-									setCodesDraft('');
-								}}
-							>
-								Đóng
-							</button>
-						</div>
-					</div>
-				</Dialog>
-			) : null}
+			<GroupListAddMemberDialog
+				open={Boolean(admin && addGroupId)}
+				saving={saving}
+				remaining={addTargetRemaining}
+				pickerQuery={pickerQuery}
+				pickerSuggestions={pickerSuggestions}
+				bulkPasteOpen={bulkPasteOpen}
+				codesDraft={codesDraft}
+				preview={preview}
+				previewLoading={previewLoading}
+				onPickerQueryChange={setPickerQuery}
+				onQuickAdd={(studentCode) => {
+					if (addGroupId) void quickAddMember(addGroupId, studentCode);
+				}}
+				onToggleBulkPaste={() => setBulkPasteOpen((value) => !value)}
+				onCodesDraftChange={(value) => {
+					previewRequest.current += 1;
+					setPreviewLoading(false);
+					setCodesDraft(value);
+					setPreview(null);
+				}}
+				onRunPreview={() => {
+					if (addGroupId) void runPreview(addGroupId);
+				}}
+				onSaveBulk={() => {
+					if (addGroupId) void saveMembers(addGroupId);
+				}}
+				onClose={() => {
+					if (savingRef.current) return;
+					previewRequest.current += 1;
+					setAddGroupId(null);
+					setPickerQuery('');
+					setBulkPasteOpen(false);
+					setPreview(null);
+					setCodesDraft('');
+				}}
+			/>
 
 			{admin && moveEnrollmentId && board ? (
 				<Dialog
 					open
-					title="Chuyển nhóm"
+					title="Chọn nhóm đích"
 					onClose={() => {
 						if (!savingRef.current) setMoveEnrollmentId(null);
 					}}
 				>
 					<div className="space-y-2">
-						{board.groups.map((group) => (
-							<button
-								key={group.id}
-								type="button"
-								className="mc-button mc-button-secondary w-full justify-start"
-								onClick={() => void moveMember(moveEnrollmentId, group.id)}
-							>
-								{groupTitle(board.groups.find((item) => item.id === group.id) ?? group)}
-							</button>
-						))}
+						{board.groups.map((group) => {
+							const full = group.assignments.length >= group.effectiveMaxSize;
+							return (
+								<button
+									key={group.id}
+									type="button"
+									disabled={saving || full}
+									className="mc-button mc-button-secondary flex w-full items-center justify-between"
+									onClick={() => void moveMember(moveEnrollmentId, group.id)}
+								>
+									<span>{groupTitle(group)}</span>
+									{full ? <span className="text-xs text-ink-tertiary">Đã đầy</span> : null}
+								</button>
+							);
+						})}
 						<div className="flex justify-end pt-2">
 							<button
 								type="button"

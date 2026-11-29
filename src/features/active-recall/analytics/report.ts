@@ -275,7 +275,11 @@ export async function getRecallReport(filters: RecallReportFilters): Promise<Rec
 					) options ORDER BY id, priority, name`),
 				tx.$queryRaw<{ id: string; name: string; courseId: string }[]>(Prisma.sql`
 					SELECT DISTINCT ON (id) id, name, "courseId" FROM (
-						SELECT id, CASE WHEN "publicTitle" <> '' THEN "publicTitle" ELSE "classCode" || ' · ' || term END AS name,
+						SELECT id,
+							CASE
+								WHEN "publicTitle" <> '' THEN COALESCE(NULLIF("classCode", ''), "groupNo") || ' · ' || "publicTitle" || ' (' || term || ')'
+								ELSE COALESCE(NULLIF("classCode", ''), "groupNo") || ' · ' || term
+							END AS name,
 							"courseId", 0 AS priority
 						FROM "TeachingClass"
 						UNION ALL SELECT "classId", "className", "courseId", 1 FROM "RecallStudyVisit" WHERE "classId" <> ''

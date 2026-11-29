@@ -33,19 +33,19 @@
 }
 
 [data-surface='teaching'] .mc-grid {
-	--mc-grid-stt: 3rem;
-	--mc-grid-code: 7.25rem;
-	--mc-grid-name: 16rem;
-	--mc-grid-group: 4rem;
+	--mc-grid-stt: 2.5rem;
+	--mc-grid-code: 6.5rem;
+	--mc-grid-name: 14.5rem;
+	--mc-grid-group: 3.5rem;
 	--mc-grid-home: 5.25rem;
 	--mc-grid-major: 11rem;
 	--mc-grid-dob: 6.5rem;
-	--mc-grid-week: 2.75rem;
-	--mc-grid-abs: 7rem;
-	--mc-grid-gift: 5.75rem;
-	--mc-grid-cp: 5.25rem;
-	--mc-grid-attendance-score: 9.25rem;
-	--mc-grid-total-score: 6.25rem;
+	--mc-grid-week: 4.75rem;
+	--mc-grid-abs: 6.25rem;
+	--mc-grid-gift: 5.25rem;
+	--mc-grid-cp: 4.75rem;
+	--mc-grid-attendance-score: 7rem;
+	--mc-grid-total-score: 5.25rem;
 	--mc-grid-status: 8.5rem;
 	border-collapse: separate;
 	border-spacing: 0;
@@ -58,14 +58,14 @@
 	position: sticky;
 	top: 0;
 	z-index: 3;
-	height: 3.25rem;
-	padding: 0.35rem 0.5rem;
+	height: 2.75rem;
+	padding: 0.35rem 0.45rem;
 	border-bottom: 1px solid var(--mc-rule);
 	background: var(--surface-sunken);
 	color: var(--ink-secondary);
 	font-size: var(--type-caption);
 	font-weight: 600;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.03em;
 	text-transform: uppercase;
 	white-space: nowrap;
 	vertical-align: bottom;
@@ -92,8 +92,8 @@
 }
 
 [data-surface='teaching'] .mc-grid tbody td {
-	height: 2.75rem;
-	padding: 0.2rem 0.5rem;
+	height: 2.55rem;
+	padding: 0.15rem 0.45rem;
 	border-bottom: 1px solid color-mix(in srgb, var(--mc-rule) 45%, transparent);
 	background: var(--paper);
 	vertical-align: middle;
@@ -121,6 +121,28 @@
 [data-surface='teaching'] .mc-grid tbody tr:nth-child(even)[data-risk='BANNED'] td,
 [data-surface='teaching'] .mc-grid tbody tr:nth-child(even)[data-risk='AT_RISK'] td {
 	background: color-mix(in srgb, var(--surface-sunken) 55%, var(--paper));
+}
+
+[data-surface='teaching'] .mc-grid tbody tr[data-risk='AT_RISK'] td.mc-grid-stt {
+	box-shadow:
+		inset 3px 0 0 var(--warning),
+		1px 0 0 var(--mc-rule);
+}
+
+[data-surface='teaching'] .mc-grid tbody tr[data-risk='BANNED'] td.mc-grid-stt {
+	box-shadow:
+		inset 3px 0 0 var(--error),
+		1px 0 0 var(--mc-rule);
+}
+
+[data-surface='teaching'] .mc-grid tbody tr[data-risk='AT_RISK'] td.mc-grid-abs {
+	color: var(--warning);
+	font-weight: 600;
+}
+
+[data-surface='teaching'] .mc-grid tbody tr[data-risk='BANNED'] td.mc-grid-abs {
+	color: var(--error);
+	font-weight: 700;
 }
 
 [data-surface='teaching'] .mc-grid tbody tr[data-risk]:hover td {

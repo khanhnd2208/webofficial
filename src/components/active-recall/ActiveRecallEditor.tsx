@@ -298,15 +298,30 @@ export default function ActiveRecallEditor({
 
 	const [undoImport, setUndoImport] = useState<{ cards: EditorCard[]; text: string } | null>(null);
 	const [cardPage, setCardPage] = useState(0);
-	const pageCount = Math.max(1, Math.ceil(cards.length / 20));
+	const [cardQuery, setCardQuery] = useState('');
+	const indexedCards = useMemo(() => {
+		const keyword = cardQuery.trim().toLowerCase();
+		return cards
+			.map((card, index) => ({ card, index }))
+			.filter(
+				({ card }) =>
+					!keyword ||
+					`${card.question} ${card.answer} ${card.questionVi} ${card.answerVi}`
+						.toLowerCase()
+						.includes(keyword),
+			);
+	}, [cards, cardQuery]);
+	const pageCount = Math.max(1, Math.ceil(indexedCards.length / 20));
 	const visiblePage = Math.min(cardPage, pageCount - 1);
 	const pending = dirty || Boolean(importText.trim()) || fileLoading;
 
 	const leaveDialog = useLeaveGuard({
 		dirty: () => pending || busy,
 		save: async () => Boolean(await saveDeck()),
-		buttonClassName: 'rounded-lg border border-border px-4 py-2 text-sm font-semibold',
-		primaryButtonClassName: 'rounded-lg bg-foreground px-4 py-2 text-sm font-bold text-background',
+		buttonClassName:
+			'rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-4 py-2 text-sm font-semibold text-ink',
+		primaryButtonClassName:
+			'rounded-[var(--mc-r-sm)] bg-accent px-4 py-2 text-sm font-semibold text-paper',
 	});
 
 	async function stageImport(next: RecallImportPreview, mode: 'append' | 'replace') {
@@ -370,15 +385,15 @@ export default function ActiveRecallEditor({
 	return (
 		<>
 			<div className="mx-auto max-w-[88rem] px-0 py-6 sm:px-4 sm:py-8">
-				<div className="flex flex-wrap items-start justify-between gap-5 border-b border-border pb-6">
+				<div className="flex flex-wrap items-start justify-between gap-5 border-b border-mc-rule pb-5">
 					<div>
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">
+						<p className="text-xs font-semibold uppercase tracking-wider text-accent">
 							Teaching · Active Recall
 						</p>
-						<h1 className="mt-1 text-2xl font-black tracking-tight text-foreground">
+						<h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">
 							{deck ? 'Chỉnh sửa bộ thẻ' : 'Tạo bộ thẻ'}
 						</h1>
-						<p className="mt-2 text-sm text-muted">
+						<p className="mt-1.5 text-sm text-ink-secondary">
 							{deck
 								? 'Nhập hoặc sửa thẻ → kiểm tra → lưu. Phím tắt: Cmd/Ctrl+S.'
 								: 'Nhập tên bộ, dán nhiều Q/A hoặc thêm thẻ. Tạo bộ sẽ lưu thành bản nháp.'}
@@ -387,7 +402,7 @@ export default function ActiveRecallEditor({
 					<div className="flex flex-wrap items-center gap-2">
 						<Link
 							href={listHref}
-							className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover"
+							className="teaching-icon-button min-h-10 px-3.5 text-sm font-semibold text-ink"
 						>
 							<Icon name="arrow_back" size={16} />
 							<span>Danh sách</span>
@@ -396,7 +411,7 @@ export default function ActiveRecallEditor({
 							<button
 								type="button"
 								onClick={() => void archive()}
-								className="inline-flex min-h-11 items-center rounded-lg border border-error/40 px-3.5 text-sm font-semibold text-error transition-colors hover:bg-error-subtle disabled:opacity-50"
+								className="inline-flex min-h-10 items-center rounded-[var(--mc-r-sm)] border border-error/40 bg-paper px-3.5 text-sm font-semibold text-error transition-colors hover:bg-error-subtle disabled:opacity-50"
 								disabled={busy}
 							>
 								Lưu trữ
@@ -405,7 +420,7 @@ export default function ActiveRecallEditor({
 						<button
 							type="button"
 							onClick={() => void saveDeck()}
-							className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-sm font-bold text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+							className="inline-flex min-h-10 items-center rounded-[var(--mc-r-sm)] bg-accent px-4 text-sm font-semibold text-paper transition-colors hover:bg-accent-hover disabled:opacity-50"
 							disabled={busy}
 						>
 							{busy
@@ -419,14 +434,15 @@ export default function ActiveRecallEditor({
 					</div>
 				</div>
 				{error ? (
-					<p role="alert" className="mt-4 text-sm text-red-700">
+					<p role="alert" className="mc-banner mt-4" data-tone="error">
 						{error}
 					</p>
 				) : null}
 				{notice ? (
 					<div
 						role="status"
-						className="mt-4 flex flex-wrap items-center gap-3 text-sm text-emerald-700"
+						className="mc-banner mt-4 flex flex-wrap items-center gap-3"
+						data-tone="ok"
 					>
 						<span>{notice}</span>
 						{undoImport ? (
@@ -468,23 +484,23 @@ export default function ActiveRecallEditor({
 				) : null}
 
 				<fieldset disabled={busy} className="min-w-0">
-					<section className="mt-7 grid gap-4 border border-border bg-surface p-4 sm:p-5 md:grid-cols-2">
-						<label className="text-sm font-semibold">
+					<section className="mc-surface mt-6 grid gap-4 p-4 sm:p-5 md:grid-cols-2">
+						<label className="text-sm font-semibold text-ink">
 							Tên bộ thẻ
 							<input
 								value={title}
 								onChange={(event) => setTitle(event.target.value)}
-								className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-normal"
+								className="mc-input mt-2 w-full font-normal"
 								placeholder="HRM · Lesson 1"
 							/>
 						</label>
 						{deck ? (
-							<label className="text-sm font-semibold">
+							<label className="text-sm font-semibold text-ink">
 								Trạng thái
 								<select
 									value={status}
 									onChange={(event) => setStatus(event.target.value as ActiveRecallStatus)}
-									className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-normal"
+									className="mc-input mt-2 w-full font-normal"
 								>
 									<option value="DRAFT">Bản nháp</option>
 									<option value="PUBLISHED">Công khai</option>
@@ -492,7 +508,7 @@ export default function ActiveRecallEditor({
 										Lưu trữ
 									</option>
 								</select>
-								<p className="mt-2 text-xs font-normal text-muted">
+								<p className="mt-1.5 text-xs font-normal text-ink-secondary">
 									{status === 'PUBLISHED'
 										? 'Khi lưu, nội dung sẽ hiển thị cho học viên. Lớp học cần bật bộ này để hiện trong lớp.'
 										: status === 'ARCHIVED'
@@ -501,7 +517,7 @@ export default function ActiveRecallEditor({
 								</p>
 							</label>
 						) : (
-							<p className="self-end text-sm text-muted">
+							<p className="self-end text-sm text-ink-secondary">
 								Môn: {subject || 'đang kế thừa môn hiện tại'}
 							</p>
 						)}
@@ -509,41 +525,41 @@ export default function ActiveRecallEditor({
 
 					{deck ? (
 						<details
-							className="mt-4 border border-border bg-surface p-4 sm:p-5"
+							className="mc-surface mt-4 p-4 sm:p-5"
 							open={detailsOpen}
 							onToggle={(event) => setDetailsOpen((event.target as HTMLDetailsElement).open)}
 						>
 							<summary className="cursor-pointer text-sm font-semibold text-ink">Chi tiết</summary>
 							<div className="mt-4 grid gap-4 md:grid-cols-2">
-								<label className="text-sm font-semibold">
+								<label className="text-sm font-semibold text-ink">
 									Đường dẫn{' '}
 									{deck.status !== 'DRAFT' ? (
-										<span className="font-normal text-muted">(đã khóa sau xuất bản)</span>
+										<span className="font-normal text-ink-secondary">(đã khóa sau xuất bản)</span>
 									) : null}
 									<input
 										value={slug}
 										onChange={(event) => setSlug(event.target.value)}
 										disabled={deck.status !== 'DRAFT'}
-										className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-normal disabled:opacity-60"
+										className="mc-input mt-2 w-full font-normal disabled:opacity-60"
 										placeholder="hrm-lesson-1"
 									/>
 								</label>
-								<label className="text-sm font-semibold">
+								<label className="text-sm font-semibold text-ink">
 									Nhãn bài
 									<input
 										value={lessonLabel}
 										onChange={(event) => setLessonLabel(event.target.value)}
-										className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-normal"
+										className="mc-input mt-2 w-full font-normal"
 										placeholder="Lesson 1"
 									/>
 								</label>
-								<label className="text-sm font-semibold md:col-span-2">
+								<label className="text-sm font-semibold text-ink md:col-span-2">
 									Mô tả
 									<textarea
 										value={description}
 										onChange={(event) => setDescription(event.target.value)}
 										rows={2}
-										className="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-normal"
+										className="mc-input mt-2 w-full font-normal"
 									/>
 								</label>
 							</div>
@@ -569,34 +585,52 @@ export default function ActiveRecallEditor({
 						}}
 					/>
 
-					<section className="mt-7">
-						<div className="flex items-center justify-between gap-4">
+					<section className="mt-6">
+						<div className="flex flex-wrap items-center justify-between gap-3">
 							<div>
-								<h2 className="text-lg font-black text-foreground">
-									Thẻ <span className="text-muted">{cards.length}</span>
+								<h2 className="text-base font-bold text-ink">
+									Thẻ <span className="font-semibold text-ink-secondary">{cards.length}</span>
 								</h2>
-								<p className="mt-1 text-sm text-muted">
+								<p className="mt-0.5 text-xs text-ink-secondary">
 									Kéo nút ⠿ để sắp thứ tự. Có thể chỉnh đậm, nghiêng, gạch chân và màu trên từng mặt
 									thẻ.
 								</p>
 							</div>
-							<button
-								type="button"
-								className="rounded-lg border border-border px-4 py-2 text-sm font-semibold"
-								disabled={cards.length >= ACTIVE_RECALL_MAX_CARDS}
-								onClick={() => {
-									setUndoImport(null);
-									setCards((items) => [...items, emptyCard()]);
-									setCardPage(Math.floor(cards.length / 20));
-								}}
-							>
-								+ Thêm thẻ
-							</button>
+							<div className="flex flex-wrap items-center gap-2">
+								{cards.length > 5 ? (
+									<label className="w-56">
+										<span className="sr-only">Tìm trong danh sách thẻ</span>
+										<input
+											type="search"
+											value={cardQuery}
+											onChange={(event) => {
+												setCardQuery(event.target.value);
+												setCardPage(0);
+											}}
+											placeholder="Lọc thẻ theo nội dung…"
+											className="mc-input w-full text-xs"
+										/>
+									</label>
+								) : null}
+								<button
+									type="button"
+									className="teaching-icon-button min-h-10 px-3.5 text-sm font-semibold"
+									disabled={cards.length >= ACTIVE_RECALL_MAX_CARDS}
+									onClick={() => {
+										setCardQuery('');
+										setUndoImport(null);
+										setCards((items) => [...items, emptyCard()]);
+										setCardPage(Math.floor(cards.length / 20));
+									}}
+								>
+									+ Thêm thẻ
+								</button>
+							</div>
 						</div>
 						<div className="mt-4 space-y-3">
-							{cards.slice(visiblePage * 20, (visiblePage + 1) * 20).map((card, pageIndex) => {
-								const index = visiblePage * 20 + pageIndex;
-								return (
+							{indexedCards
+								.slice(visiblePage * 20, (visiblePage + 1) * 20)
+								.map(({ card, index }) => (
 									<article
 										key={card.localId}
 										onDragOver={(event) => event.preventDefault()}
@@ -604,11 +638,11 @@ export default function ActiveRecallEditor({
 											if (dragIndex !== null) moveCard(dragIndex, index);
 											setDragIndex(null);
 										}}
-										className={`grid gap-3 border bg-surface p-4 lg:grid-cols-[2.4rem_minmax(0,1fr)_auto] ${
-											cardErrors[card.localId] ? 'border-error' : 'border-border'
+										className={`mc-surface grid gap-3 p-4 lg:grid-cols-[2.4rem_minmax(0,1fr)_auto] ${
+											cardErrors[card.localId] ? 'border-error' : ''
 										}`}
 									>
-										<div className="flex items-start gap-1 pt-1 text-sm text-muted">
+										<div className="flex items-start gap-1 pt-1 text-xs text-ink-secondary">
 											<span
 												draggable
 												onDragStart={() => setDragIndex(index)}
@@ -617,7 +651,7 @@ export default function ActiveRecallEditor({
 											>
 												⠿
 											</span>
-											<span className="tabular-nums">{index + 1}</span>
+											<span className="tabular-nums font-medium">{index + 1}</span>
 										</div>
 										<RecallCardLanguageTabs
 											idPrefix={`recall-${card.localId}`}
@@ -636,7 +670,7 @@ export default function ActiveRecallEditor({
 												type="button"
 												onClick={() => moveCard(index, index - 1)}
 												disabled={index === 0}
-												className="rounded p-2 text-sm hover:bg-background disabled:opacity-30"
+												className="teaching-icon-button min-h-8 min-w-8 text-xs disabled:opacity-30"
 												aria-label="Di chuyển lên"
 											>
 												↑
@@ -645,7 +679,7 @@ export default function ActiveRecallEditor({
 												type="button"
 												onClick={() => moveCard(index, index + 1)}
 												disabled={index === cards.length - 1}
-												className="rounded p-2 text-sm hover:bg-background disabled:opacity-30"
+												className="teaching-icon-button min-h-8 min-w-8 text-xs disabled:opacity-30"
 												aria-label="Di chuyển xuống"
 											>
 												↓
@@ -660,7 +694,7 @@ export default function ActiveRecallEditor({
 														...items.slice(index + 1),
 													]);
 												}}
-												className="rounded p-2 text-sm hover:bg-background"
+												className="teaching-icon-button min-h-8 min-w-8 text-xs"
 												aria-label="Nhân bản thẻ"
 												disabled={cards.length >= ACTIVE_RECALL_MAX_CARDS}
 											>
@@ -669,7 +703,7 @@ export default function ActiveRecallEditor({
 											<button
 												type="button"
 												onClick={() => removeCard(card.localId)}
-												className="rounded p-2 text-sm text-red-700 hover:bg-red-50"
+												className="teaching-icon-button min-h-8 min-w-8 text-xs text-error hover:bg-error-subtle"
 												aria-label="Xóa thẻ"
 											>
 												×
@@ -681,8 +715,7 @@ export default function ActiveRecallEditor({
 											</p>
 										) : null}
 									</article>
-								);
-							})}
+								))}
 						</div>
 						{pageCount > 1 ? (
 							<nav
@@ -693,17 +726,17 @@ export default function ActiveRecallEditor({
 									type="button"
 									disabled={visiblePage === 0}
 									onClick={() => setCardPage(visiblePage - 1)}
-									className="rounded-lg border border-border px-3 py-2 disabled:opacity-40"
+									className="teaching-icon-button min-h-9 px-3 text-xs font-semibold disabled:opacity-40"
 								>
 									Trang trước
 								</button>
-								<label>
+								<label className="inline-flex items-center gap-1.5 text-xs text-ink-secondary">
 									Trang{' '}
 									<select
 										aria-label="Chọn trang thẻ"
 										value={visiblePage}
 										onChange={(event) => setCardPage(Number(event.target.value))}
-										className="rounded border border-border bg-background p-2"
+										className="mc-input min-h-9 text-xs"
 									>
 										{Array.from({ length: pageCount }, (_, page) => (
 											<option key={page} value={page}>
@@ -711,13 +744,13 @@ export default function ActiveRecallEditor({
 											</option>
 										))}
 									</select>{' '}
-									/ {pageCount} · {cards.length} thẻ
+									/ {pageCount} · {indexedCards.length} thẻ
 								</label>
 								<button
 									type="button"
 									disabled={visiblePage === pageCount - 1}
 									onClick={() => setCardPage(visiblePage + 1)}
-									className="rounded-lg border border-border px-3 py-2 disabled:opacity-40"
+									className="teaching-icon-button min-h-9 px-3 text-xs font-semibold disabled:opacity-40"
 								>
 									Trang sau
 								</button>
@@ -726,12 +759,12 @@ export default function ActiveRecallEditor({
 					</section>
 				</fieldset>
 				{dirty ? (
-					<div className="sticky bottom-4 mt-6 flex items-center justify-between gap-3 rounded-lg border border-border bg-background px-4 py-3 shadow-lg">
-						<span className="text-sm font-semibold">Bạn có thay đổi chưa lưu.</span>
+					<div className="sticky bottom-4 mt-6 flex items-center justify-between gap-3 rounded-[var(--mc-r)] border border-accent/30 bg-paper/95 px-4 py-3 shadow-[var(--mc-shadow-2)] backdrop-blur">
+						<span className="text-sm font-semibold text-ink">Bạn có thay đổi chưa lưu.</span>
 						<button
 							type="button"
 							onClick={() => void saveDeck()}
-							className="rounded-lg bg-foreground px-4 py-2 text-sm font-bold text-background disabled:opacity-50"
+							className="rounded-[var(--mc-r-sm)] bg-accent px-4 py-2 text-sm font-semibold text-paper transition-colors hover:bg-accent-hover disabled:opacity-50"
 							disabled={busy}
 						>
 							{busy

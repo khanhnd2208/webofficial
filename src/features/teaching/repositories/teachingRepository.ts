@@ -370,6 +370,23 @@ export function countActiveClasses() {
 	return prisma.teachingClass.count({ where: { status: 'ACTIVE' } });
 }
 
+export function listActiveClassSwitchRows() {
+	return prisma.teachingClass.findMany({
+		where: { status: 'ACTIVE', course: { status: 'ACTIVE' } },
+		orderBy: [{ updatedAt: 'desc' }],
+		select: {
+			id: true,
+			courseId: true,
+			courseCode: true,
+			courseName: true,
+			classCode: true,
+			groupNo: true,
+			term: true,
+			updatedAt: true,
+		},
+	});
+}
+
 export function getSession(id: string) {
 	return prisma.teachingSession.findUnique({
 		where: { id },

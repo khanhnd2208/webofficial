@@ -141,6 +141,21 @@ export function NewTeachingClassWorkspace({
 							placeholder="HỌC KỲ 1 - NĂM HỌC 2026 - 2027"
 						/>
 					</StudioField>
+					{termSuggestions.length > 0 ? (
+						<div className="flex flex-wrap items-center gap-1.5" aria-label="Chọn nhanh học kỳ">
+							{termSuggestions.slice(0, 5).map((term) => (
+								<button
+									key={term}
+									type="button"
+									className="teaching-filter-pill"
+									data-active={form.term === term}
+									onClick={() => setForm((current) => ({ ...current, term }))}
+								>
+									{term}
+								</button>
+							))}
+						</div>
+					) : null}
 					<datalist id="new-class-term-suggestions">
 						{termSuggestions.map((term) => (
 							<option key={term} value={term} />

@@ -17,10 +17,13 @@ export function SessionsWorkspace({
 	const router = useRouter();
 	const [code, setCode] = useState('');
 	const [name, setName] = useState('');
+	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 
 	async function addTutorial(event: React.FormEvent) {
 		event.preventDefault();
+		if (busy) return;
+		setBusy(true);
 		setError('');
 		try {
 			await teachingApi(`/api/admin/teaching/classes/${classId}/tutorials`, {
@@ -32,20 +35,51 @@ export function SessionsWorkspace({
 			router.refresh();
 		} catch (cause) {
 			setError(cause instanceof Error ? cause.message : 'Không thể thêm tutorial');
+		} finally {
+			setBusy(false);
 		}
 	}
 
 	return (
-		<div className="mc-surface space-y-4 p-4">
-			<div>
-				<h2 className="text-sm font-semibold text-ink">Tutorial</h2>
-				<p className="mt-1 text-xs text-ink-secondary">
-					Quản lý nhóm tutorial. Ngày và trạng thái buổi được thao tác trực tiếp trên bảng Điểm
-					danh.
-				</p>
+		<section className="mc-surface space-y-4 p-5" aria-label="Quản lý tutorial">
+			<div className="flex items-center justify-between gap-2">
+				<div>
+					<h2 className="text-base font-semibold text-ink">Tutorial</h2>
+					<p className="mt-0.5 text-xs text-ink-secondary">
+						Ngày học và chốt buổi thao tác trực tiếp trên bảng Điểm danh.
+					</p>
+				</div>
+				<span className="teaching-count shrink-0 whitespace-nowrap rounded-md bg-surface-sunken px-2 py-0.5">
+					{tutorials.length} nhóm
+				</span>
 			</div>
-			<form className="flex flex-wrap items-end gap-3" onSubmit={addTutorial}>
-				<StudioField label="Mã tutorial" className="min-w-36">
+
+			{tutorials.length > 0 ? (
+				<ul className="divide-y divide-mc-rule rounded-lg border border-mc-rule bg-paper">
+					{tutorials.map((tutorial) => (
+						<li
+							key={tutorial.id}
+							className="flex items-center justify-between gap-2 px-3 py-2.5 text-sm"
+						>
+							<div className="min-w-0">
+								<span className="font-mono text-xs font-bold text-accent">{tutorial.code}</span>
+								<p className="truncate text-xs font-medium text-ink">{tutorial.name}</p>
+							</div>
+							<span className="shrink-0 rounded-full bg-surface-sunken px-2 py-0.5 text-xs font-medium text-ink-secondary tabular-nums">
+								{tutorial.studentCount} SV
+							</span>
+						</li>
+					))}
+				</ul>
+			) : (
+				<p className="rounded-lg bg-surface-sunken px-3 py-2.5 text-xs text-ink-secondary">
+					Chưa có tutorial nào.
+				</p>
+			)}
+
+			<form className="grid gap-3 border-t border-mc-rule pt-4" onSubmit={addTutorial}>
+				<p className="text-xs font-semibold text-ink">Thêm tutorial mới</p>
+				<StudioField label="Mã tutorial">
 					<StudioInput
 						required
 						value={code}
@@ -53,30 +87,22 @@ export function SessionsWorkspace({
 						placeholder="T01"
 					/>
 				</StudioField>
-				<StudioField label="Tên tutorial" className="min-w-52">
+				<StudioField label="Tên tutorial">
 					<StudioInput
 						value={name}
 						onChange={(event) => setName(event.target.value)}
 						placeholder="Nhóm 01"
 					/>
 				</StudioField>
-				<StudioButton type="submit">Thêm tutorial</StudioButton>
-			</form>
-			{error ? (
-				<p className="text-xs font-medium text-error" role="alert">
-					{error}
-				</p>
-			) : null}
-			<div className="flex flex-wrap gap-2">
-				{tutorials.map((tutorial) => (
-					<span key={tutorial.id} className="mc-chip">
-						{tutorial.code} · {tutorial.name}
-					</span>
-				))}
-				{tutorials.length === 0 ? (
-					<span className="text-sm text-ink-secondary">Chưa có tutorial.</span>
+				{error ? (
+					<p className="text-xs font-medium text-error" role="alert">
+						{error}
+					</p>
 				) : null}
-			</div>
-		</div>
+				<StudioButton type="submit" disabled={busy || !code.trim()}>
+					{busy ? 'Đang thêm…' : 'Thêm tutorial'}
+				</StudioButton>
+			</form>
+		</section>
 	);
 }
