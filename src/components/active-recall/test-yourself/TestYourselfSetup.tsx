@@ -141,13 +141,21 @@ export default function TestYourselfSetup({
 			{linked ? (
 				<>
 					{startRow}
-					{bossSection}
 					{decks.length > 1 ? (
 						<details className={styles.moreDecks}>
-							<summary>Đổi hoặc chọn thêm bộ</summary>
+							<summary>
+								<Icon
+									name="expand_more"
+									size={18}
+									className={styles.moreDecksIcon}
+									aria-hidden="true"
+								/>
+								<span>Đổi hoặc chọn thêm bộ</span>
+							</summary>
 							{picker}
 						</details>
 					) : null}
+					{bossSection}
 				</>
 			) : (
 				<>

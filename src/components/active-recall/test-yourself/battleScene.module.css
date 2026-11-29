@@ -1,24 +1,24 @@
-/* The learner's boss stands on a small floor drawn with the site palette. */
+/* The learner's boss stands on a subtle floor drawn with the site palette. */
 .scene {
 	position: relative;
 	isolation: isolate;
 	display: grid;
 	width: 100%;
 	justify-items: center;
-	overflow: hidden;
+	overflow: visible;
 	margin: 0.75rem 0 0;
-	padding: 0.25rem 0 0.65rem;
+	padding: 0.5rem 0 0.85rem;
 	pointer-events: none;
 }
 
 .scene::before,
 .scene[data-stunned]::after {
 	position: absolute;
-	inset: auto auto 5% 50%;
+	inset: auto auto 0.25rem 50%;
 	z-index: -1;
-	width: clamp(8rem, 48%, 14rem);
-	height: 10%;
-	border: 1px solid var(--hairline);
+	width: clamp(8rem, 48%, 13.5rem);
+	height: 1.35rem;
+	border: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
 	border-radius: 50%;
 	content: '';
 	translate: -50% 0;
@@ -50,7 +50,7 @@
 	}
 	to {
 		opacity: 0;
-		scale: 1.8;
+		scale: 1.65;
 	}
 }
 

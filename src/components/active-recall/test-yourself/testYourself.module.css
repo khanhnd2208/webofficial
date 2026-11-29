@@ -1,7 +1,11 @@
 /* Editorial study surface shared by setup, battle, and summary. */
 .root {
-	--recall-question-size: clamp(1.15rem, 2.4vw, 1.6rem);
-	--recall-answer-size: clamp(1rem, 2vw, 1.2rem);
+	--ty-surface: var(--surface-elevated);
+	--ty-radius: 16px;
+	--ty-known: color-mix(in srgb, #15803d 82%, var(--ink));
+	--ty-again: color-mix(in srgb, #b45309 85%, var(--ink));
+	--recall-question-size: clamp(1.1875rem, 1.05rem + 1.1vw, 1.55rem);
+	--recall-answer-size: clamp(1.03125rem, 0.96rem + 0.3vw, 1.15625rem);
 	min-height: 100svh;
 	overflow-x: clip;
 	color: var(--ink);
@@ -16,7 +20,7 @@
 
 .root :focus-visible {
 	outline: 3px solid var(--bronze);
-	outline-offset: 4px;
+	outline-offset: 2px;
 }
 
 .kicker,
@@ -25,7 +29,7 @@
 .exampleLabel {
 	color: var(--ink-secondary);
 	font-size: 0.75rem;
-	font-weight: 600;
+	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
@@ -38,7 +42,7 @@
 .linkButton,
 .moreDecks > summary {
 	color: var(--bronze);
-	font-size: 0.8125rem;
+	font-size: 0.875rem;
 	font-weight: 600;
 }
 
@@ -51,8 +55,15 @@
 
 .back {
 	gap: 0.35rem;
-	margin-bottom: 0.25rem;
+	margin-bottom: 0.35rem;
+	margin-left: -0.5rem;
+	padding: 0 0.65rem;
+	border-radius: 999px;
+	color: var(--ink-secondary);
 	text-decoration: none;
+	transition:
+		background-color var(--ui-duration-hover) var(--ui-ease),
+		color var(--ui-duration-hover) var(--ui-ease);
 }
 
 .startButton,
@@ -63,84 +74,113 @@
 .practiceButton,
 .laterButton {
 	display: inline-flex;
-	min-height: 44px;
+	min-height: 2.75rem;
 	align-items: center;
 	justify-content: center;
-	gap: 0.5rem;
+	gap: 0.45rem;
 	border: 1px solid var(--hairline);
-	padding: 0.55rem 1rem;
+	border-radius: 999px;
+	padding: 0.55rem 1.15rem;
 	color: var(--ink);
-	background: var(--paper);
+	background: var(--ty-surface);
 	font-size: 0.875rem;
-	font-weight: 600;
+	font-weight: 650;
+	line-height: 1.2;
 	touch-action: manipulation;
 	cursor: pointer;
 	transition:
 		background-color var(--ui-duration-hover) var(--ui-ease),
 		border-color var(--ui-duration-hover) var(--ui-ease),
-		color var(--ui-duration-hover) var(--ui-ease);
+		color var(--ui-duration-hover) var(--ui-ease),
+		transform 120ms var(--ui-ease);
 }
 
 .startButton,
 .knownButton {
+	min-height: 3.15rem;
 	border-color: var(--ink);
-	color: var(--paper);
+	color: var(--ty-surface);
 	background: var(--ink);
+	font-size: 0.9375rem;
+}
+
+.againButton {
+	min-height: 3.15rem;
+	font-size: 0.9375rem;
 }
 
 .root button:disabled {
-	opacity: 0.45;
+	opacity: 0.42;
 	cursor: not-allowed;
 }
 
+.startButton:active:enabled,
+.knownButton:active:enabled,
+.againButton:active:enabled,
+.ghostButton:active:enabled,
+.practiceButton:active:enabled {
+	transform: scale(0.98);
+}
+
 .chip {
-	width: 44px;
-	height: 44px;
+	width: 2.75rem;
+	height: 2.75rem;
 	padding: 0;
 	color: var(--ink-secondary);
 }
 
 .chip[aria-pressed='true'] {
-	border-color: var(--ink);
+	border-color: color-mix(in srgb, var(--ink) 40%, var(--hairline));
 	color: var(--ink);
 }
 
 .knownButton svg {
-	color: var(--success);
+	color: var(--ty-surface);
 }
 
 .againButton svg {
-	color: var(--error);
+	color: var(--ty-again);
 }
 
 .knownButton kbd,
 .againButton kbd {
 	display: none;
-	min-width: 1.4rem;
-	border: 1px solid var(--hairline);
-	padding: 0 0.3rem;
+	min-width: 1.35rem;
+	border: 1px solid currentColor;
+	border-radius: 5px;
+	padding: 0.05rem 0.3rem;
 	font: inherit;
-	font-size: 0.75rem;
+	font-size: 0.6875rem;
+	opacity: 0.55;
 }
 
-@media (hover: hover) {
-	.back:hover,
+@media (hover: hover) and (pointer: fine) {
+	.back:hover {
+		background: color-mix(in srgb, var(--ink) 6%, transparent);
+		color: var(--ink);
+	}
+
 	.linkButton:hover,
 	.moreDecks > summary:hover {
-		text-decoration: underline;
+		color: var(--ink);
 	}
 
 	.startButton:hover:enabled,
 	.knownButton:hover {
-		border-color: var(--bronze);
-		background: var(--bronze);
+		border-color: color-mix(in srgb, var(--ink) 86%, var(--bronze));
+		background: color-mix(in srgb, var(--ink) 86%, var(--bronze));
 	}
 
 	.ghostButton:hover:enabled,
-	.againButton:hover,
 	.chip:hover,
 	.practiceButton:hover {
-		border-color: var(--bronze);
+		border-color: color-mix(in srgb, var(--ink) 32%, var(--hairline));
+		background: var(--paper);
+	}
+
+	.againButton:hover {
+		border-color: color-mix(in srgb, var(--ty-again) 50%, var(--hairline));
+		background: color-mix(in srgb, var(--ty-again) 5%, var(--ty-surface));
 	}
 
 	.laterButton:hover,
@@ -149,7 +189,7 @@
 	}
 
 	.deckOption:hover {
-		background: var(--accent-subtle);
+		background: color-mix(in srgb, var(--ink) 3%, var(--ty-surface));
 	}
 }
 
@@ -158,19 +198,20 @@
 	width: 100%;
 	max-width: 46rem;
 	margin: 0 auto;
-	padding: 1.25rem 1rem 3rem;
+	padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom));
 }
 
 .setupHead {
 	border-top: 1px solid var(--hairline);
-	padding-top: 1rem;
+	padding-top: 1.125rem;
 }
 
 .setupHead .kicker {
-	font-size: 0.875rem;
-	font-weight: 400;
-	letter-spacing: normal;
-	text-transform: none;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--bronze);
 }
 
 .setupTitle,
@@ -182,26 +223,28 @@
 }
 
 .setupTitle {
-	margin: 0.25rem 0 0;
-	font-size: clamp(2rem, 6vw, 3.25rem);
-	letter-spacing: -0.03em;
-	line-height: 1.25;
+	margin: 0.35rem 0 0;
+	font-size: clamp(2rem, 1.45rem + 2.8vw, 3.125rem);
+	letter-spacing: -0.025em;
+	line-height: 1.1;
 }
 
 .setupLead {
-	max-width: 38rem;
-	margin: 0.9rem 0 0;
+	max-width: 44rem;
+	margin: 0.75rem 0 0;
+	font-size: 0.9375rem;
 	color: var(--ink-secondary);
-	line-height: 1.6;
+	line-height: 1.65;
 }
 
 .setupLead strong {
 	color: var(--ink);
+	font-weight: 650;
 }
 
 .deckPicker {
 	min-width: 0;
-	margin: 2rem 0 0;
+	margin: 1.75rem 0 0;
 	border: 0;
 	padding: 0;
 }
@@ -212,39 +255,50 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
-	margin-bottom: 0.75rem;
-	padding: 0;
+	margin-bottom: 0.625rem;
+	padding: 0 0.125rem;
+	font-size: 0.875rem;
 	font-weight: 700;
 }
 
 .linkButton {
 	min-height: 44px;
 	border: 0;
-	padding: 0 0.25rem;
+	padding: 0 0.35rem;
 	background: none;
 	cursor: pointer;
+	font-size: 0.8125rem;
 }
 
 .deckList {
 	margin: 0;
-	border-top: 1px solid var(--hairline);
+	overflow: hidden;
+	border: 1px solid var(--hairline);
+	border-radius: var(--ty-radius);
 	padding: 0;
+	background: var(--ty-surface);
 	list-style: none;
+	box-shadow:
+		0 1px 2px rgb(23 23 23 / 0.03),
+		0 10px 24px -18px rgb(23 23 23 / 0.12);
+}
+
+.deckList > li + li {
+	border-top: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
 }
 
 .deckOption {
 	display: flex;
-	min-height: 56px;
+	min-height: 3.65rem;
 	align-items: center;
-	gap: 0.85rem;
-	border-bottom: 1px solid var(--hairline);
-	padding: 0.875rem 0;
+	gap: 0.875rem;
+	padding: 0.85rem 1.125rem;
 	cursor: pointer;
 	transition: background-color var(--ui-duration-hover) var(--ui-ease);
 }
 
 .deckOption[data-checked] {
-	background: var(--accent-subtle);
+	background: color-mix(in srgb, var(--bronze) 6%, var(--ty-surface));
 }
 
 .deckOption input {
@@ -263,66 +317,93 @@
 
 .deckLesson {
 	color: var(--ink-secondary);
-	font-size: 0.8rem;
+	font-size: 0.75rem;
 }
 
 .deckName {
-	font-weight: 650;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	overflow-wrap: anywhere;
 }
 
 .deckCount {
 	flex: none;
 	color: var(--ink-secondary);
-	font-size: 0.85rem;
+	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
 }
 
 .startRow {
 	position: sticky;
 	bottom: 0;
+	z-index: 4;
 	display: flex;
 	justify-content: center;
-	margin-top: 1.5rem;
+	margin-top: 1.75rem;
 	padding: 1rem 0 calc(0.5rem + env(safe-area-inset-bottom));
 	background: linear-gradient(transparent, var(--canvas) 35%);
 }
 
+/* Linked deck hero card: deck summary on the left, rounded pill CTA on the right. */
 .startRow[data-linked] {
 	position: static;
+	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: 0.875rem;
-	margin-top: 1.75rem;
-	padding: 0;
-	background: none;
+	align-items: stretch;
+	gap: 1rem;
+	margin-top: 1.5rem;
+	padding: 1.125rem 1.25rem;
+	border: 1px solid var(--hairline);
+	border-radius: var(--ty-radius);
+	background: var(--ty-surface);
+	box-shadow:
+		0 1px 2px rgb(23 23 23 / 0.03),
+		0 12px 28px -20px rgb(23 23 23 / 0.14);
 }
 
 .selectedDecks {
 	display: grid;
+	flex: 1 1 auto;
 	gap: 0.25rem;
-	width: 100%;
-	max-width: 32rem;
-	padding: 0.875rem 1rem;
-	border: 1px solid var(--hairline);
-	border-left: 3px solid var(--bronze);
-	border-radius: 0.75rem;
-	background: var(--paper);
+	min-width: 0;
+	margin: 0;
+}
+
+.selectedDecks .kicker {
+	color: var(--bronze);
 }
 
 .selectedNames {
-	font-size: 1rem;
-	font-weight: 650;
-	line-height: 1.4;
+	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	font-size: 1.25rem;
+	font-weight: 500;
+	line-height: 1.3;
 	overflow-wrap: anywhere;
 }
 
 .moreDecks {
-	margin-top: 1.5rem;
+	margin-top: 0.625rem;
 }
 
 .moreDecks > summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
 	cursor: pointer;
+	list-style: none;
+	font-size: 0.875rem;
+}
+
+.moreDecks > summary::-webkit-details-marker {
+	display: none;
+}
+
+.moreDecksIcon {
+	transition: transform var(--ui-duration-control) var(--ui-ease);
+}
+
+.moreDecks[open] .moreDecksIcon {
+	transform: rotate(180deg);
 }
 
 .moreDecks .deckPicker {
@@ -331,9 +412,33 @@
 
 .startRow .startButton {
 	width: 100%;
-	max-width: 22rem;
-	min-height: 52px;
+	max-width: 24rem;
+	min-height: 3.25rem;
 	font-size: 0.9375rem;
+}
+
+.startRow[data-linked] .startButton {
+	max-width: none;
+}
+
+@media (min-width: 640px) {
+	.setup {
+		padding-inline: 1.5rem;
+		padding-top: 2rem;
+	}
+	.startRow[data-linked] {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.25rem;
+		padding: 1.25rem 1.375rem;
+	}
+	.startRow[data-linked] .startButton {
+		width: auto;
+		flex: 0 0 auto;
+		min-width: 12.5rem;
+		padding-inline: 1.5rem;
+	}
 }
 
 /* Battle */
@@ -345,7 +450,7 @@
 	flex-direction: column;
 	align-items: center;
 	margin: 0 auto;
-	padding: 0.75rem 1rem 1.5rem;
+	padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0;
 }
 
 .topBar {
@@ -359,7 +464,7 @@
 .topTools {
 	display: flex;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.45rem;
 }
 
 @media (max-width: 24rem) {
@@ -372,7 +477,7 @@
 	}
 
 	.topBar .ghostButton {
-		padding: 0.45rem 0.65rem;
+		padding: 0.45rem 0.75rem;
 		font-size: 0.8125rem;
 	}
 }
@@ -387,25 +492,28 @@
 .bossHud {
 	width: 100%;
 	max-width: 26rem;
-	margin-top: 0.9rem;
+	margin-top: 0.85rem;
 	text-align: center;
 }
 
 .bossName {
 	margin: 0;
-	font-size: 1.125rem;
+	font-size: 1.15rem;
+	letter-spacing: -0.01em;
 }
 
 .hpBar {
-	height: 6px;
-	margin-top: 0.45rem;
+	height: 8px;
+	margin-top: 0.5rem;
 	overflow: hidden;
-	background: color-mix(in srgb, var(--ink) 15%, transparent);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
 
 .hpBar span {
 	display: block;
 	height: 100%;
+	border-radius: inherit;
 	background: var(--bronze);
 	transition: width var(--ui-duration-control) var(--ui-ease);
 }
@@ -415,19 +523,25 @@
 }
 
 .hpText {
-	margin: 0.4rem 0 0;
+	margin: 0.45rem 0 0;
 	color: var(--ink-secondary);
-	font-size: 0.8rem;
+	font-size: 0.8125rem;
 	font-variant-numeric: tabular-nums;
+	line-height: 1.4;
 }
 
 .bossSlot > * > * {
 	width: min(200px, 44vw) !important;
 }
 
-/* Leave the character animation in place while taking out its stage lighting. */
+/* Keep the character animation while removing dark-arena lighting & neon roar rings. */
 .root :is(.bossSlot, .miniBoss, .summaryBoss) [data-mood] {
 	filter: none;
+}
+
+.root .bossSlot [data-mood='roar']::before,
+.root .bossSlot [data-mood='roar']::after {
+	display: none;
 }
 
 .root .bossSlot [data-mood='defeated'],
@@ -435,13 +549,91 @@
 	filter: grayscale(0.7);
 }
 
+/* Question + answer card wrapper with soft scroll edge fades. */
+.bubbleWrap {
+	position: relative;
+	display: flex;
+	width: 100%;
+	min-height: 0;
+	flex-direction: column;
+	margin-top: 0.85rem;
+	margin-bottom: 1rem;
+}
+
+.bubbleWrap::before,
+.bubbleWrap::after {
+	content: '';
+	position: absolute;
+	left: 1px;
+	right: 1px;
+	z-index: 2;
+	height: 2rem;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity var(--ui-duration-hover) var(--ui-ease);
+}
+
+.bubbleWrap::before {
+	top: 1px;
+	border-radius: var(--ty-radius) var(--ty-radius) 0 0;
+	background: linear-gradient(to bottom, var(--ty-surface), transparent);
+}
+
+.bubbleWrap::after {
+	bottom: 1px;
+	height: 3.25rem;
+	border-radius: 0 0 var(--ty-radius) var(--ty-radius);
+	background: linear-gradient(to top, var(--ty-surface) 24%, transparent);
+}
+
+.bubbleWrap[data-scroll-top]::before,
+.bubbleWrap[data-scroll-bottom]::after {
+	opacity: 1;
+}
+
+.scrollHint {
+	position: absolute;
+	bottom: 0.55rem;
+	left: 50%;
+	z-index: 3;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.2rem;
+	padding: 0.2rem 0.65rem;
+	border: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
+	border-radius: 999px;
+	background: var(--ty-surface);
+	color: var(--ink-secondary);
+	font-size: 0.75rem;
+	font-weight: 600;
+	line-height: 1.25;
+	white-space: nowrap;
+	pointer-events: none;
+	box-shadow: 0 2px 8px rgb(23 23 23 / 0.08);
+	transform: translateX(-50%);
+}
+
 .bubble {
 	width: 100%;
-	margin-top: 1rem;
+	min-height: 0;
 	border: 1px solid var(--hairline);
-	padding: 1.1rem 1.2rem 1.25rem;
-	background: var(--paper);
-	box-shadow: 0 1px 0 rgb(23 23 23 / 0.04);
+	border-radius: var(--ty-radius);
+	padding: 1.25rem 1.25rem 1.6rem;
+	background: var(--ty-surface);
+	box-shadow:
+		0 1px 2px rgb(23 23 23 / 0.04),
+		0 14px 34px -22px rgb(23 23 23 / 0.16);
+	transition:
+		border-color var(--ui-duration-control) var(--ui-ease),
+		box-shadow var(--ui-duration-control) var(--ui-ease);
+}
+
+.bubble[data-revealed] {
+	border-color: color-mix(in srgb, var(--bronze) 40%, var(--hairline));
+	box-shadow:
+		inset 0 3px 0 var(--bronze),
+		0 1px 2px rgb(23 23 23 / 0.04),
+		0 14px 34px -22px rgb(23 23 23 / 0.16);
 }
 
 .bubbleKicker {
@@ -450,12 +642,12 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.4rem 1rem;
-	margin: 0 0 0.6rem;
+	margin: 0 0 0.65rem;
 }
 
 .again {
-	border-radius: 4px;
-	padding: 0.1rem 0.55rem;
+	border-radius: 999px;
+	padding: 0.15rem 0.6rem;
 	color: var(--error);
 	background: var(--error-subtle);
 	letter-spacing: normal;
@@ -468,20 +660,37 @@
 }
 
 .answer {
-	margin-top: 1rem;
-	border-top: 1px solid var(--hairline);
-	padding-top: 0.9rem;
+	margin-top: 1.1rem;
+	border-top: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
+	padding-top: 1rem;
 	animation: ty-answer var(--ui-duration-control) var(--ui-ease);
 }
 
 .answer .recallText {
 	font-size: var(--recall-answer-size);
-	font-weight: 500;
-	line-height: 1.65;
+	font-weight: 450;
+	line-height: 1.68;
+}
+
+.answer .recallText p,
+.answer .recallText ul,
+.answer .recallText ol {
+	margin: 0 0 0.65em;
+}
+
+.answer .recallText p:last-child,
+.answer .recallText ul:last-child,
+.answer .recallText ol:last-child {
+	margin-bottom: 0;
+}
+
+.answer .recallText li {
+	margin: 0.35em 0;
 }
 
 .answerLabel {
-	margin: 0 0 0.4rem;
+	margin: 0 0 0.45rem;
+	color: var(--bronze);
 }
 
 @keyframes ty-answer {
@@ -494,45 +703,51 @@
 .actions {
 	position: sticky;
 	bottom: 0;
-	z-index: 2;
+	z-index: 4;
 	display: grid;
 	width: calc(100% + 2rem);
 	gap: 0.35rem;
 	margin: auto -1rem 0;
-	border-top: 1px solid var(--hairline);
-	padding: 0.75rem 1rem calc(0.4rem + env(safe-area-inset-bottom));
-	background: var(--canvas);
+	border-top: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
+	padding: 0.75rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+	background: color-mix(in srgb, var(--canvas) 94%, transparent);
+	backdrop-filter: blur(10px);
 }
 
 .gradeRow {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0.6rem;
+	gap: 0.55rem;
 }
 
 .laterButton {
 	justify-self: center;
+	min-height: 2.35rem;
 	border-color: transparent;
 	color: var(--ink-secondary);
-	background: none;
+	background: transparent;
+	font-size: 0.8125rem;
+	font-weight: 600;
 }
 
 .recallPrompt {
-	margin: 0.9rem 0 0;
+	margin: 1rem 0 0;
 	color: var(--ink-secondary);
-	font-size: 0.9rem;
+	font-size: 0.875rem;
 }
 
 .example {
-	margin-top: 0.9rem;
+	margin-top: 1rem;
 	border-left: 3px solid var(--bronze);
-	padding: 0.6rem 0.85rem;
+	border-radius: 0 10px 10px 0;
+	padding: 0.7rem 0.95rem;
 	background: var(--accent-subtle);
 }
 
 .example .recallText {
 	color: var(--ink-secondary);
 	font-size: calc(var(--recall-answer-size) * 0.94);
+	line-height: 1.6;
 }
 
 .exampleLabel {
@@ -542,30 +757,36 @@
 
 .langSwitch {
 	display: inline-flex;
-	border: 1px solid var(--hairline);
+	padding: 0.18rem;
+	border: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
+	border-radius: 999px;
 	background: var(--paper);
 }
 
 .langSwitch button {
-	min-width: 44px;
-	min-height: 44px;
-	border: 0;
+	min-width: 2.65rem;
+	min-height: 2.2rem;
+	border: 1px solid transparent;
+	border-radius: 999px;
 	padding: 0 0.7rem;
-	color: var(--ink);
+	color: var(--ink-secondary);
 	background: transparent;
-	font-size: 0.875rem;
-	font-weight: 600;
+	font-size: 0.8125rem;
+	font-weight: 700;
 	touch-action: manipulation;
 	cursor: pointer;
-}
-
-.langSwitch button + button {
-	border-left: 1px solid var(--hairline);
+	transition:
+		background-color var(--ui-duration-hover) var(--ui-ease),
+		color var(--ui-duration-hover) var(--ui-ease),
+		border-color var(--ui-duration-hover) var(--ui-ease),
+		box-shadow var(--ui-duration-hover) var(--ui-ease);
 }
 
 .langSwitch button[aria-pressed='true'] {
-	color: var(--paper);
-	background: var(--ink);
+	border-color: color-mix(in srgb, var(--ink) 12%, transparent);
+	color: var(--ink);
+	background: var(--ty-surface);
+	box-shadow: 0 1px 3px rgb(23 23 23 / 0.1);
 }
 
 .langSwitch button:focus-visible {
@@ -590,16 +811,17 @@
 
 .cheer {
 	position: absolute;
-	top: 0.5rem;
+	top: 0.25rem;
 	left: 50%;
 	z-index: 1;
 	margin: 0;
 	border: 1px solid var(--success);
-	border-radius: 4px;
-	padding: 0.35rem 0.75rem;
+	border-radius: 999px;
+	padding: 0.3rem 0.85rem;
 	color: var(--success);
 	background: var(--success-subtle);
-	font-weight: 600;
+	font-size: 0.8125rem;
+	font-weight: 700;
 	white-space: nowrap;
 	translate: -50% 0;
 	animation: ty-cheer 1.4s ease-out forwards;
@@ -634,10 +856,10 @@
 }
 
 /* Phones: once the answer is open, the boss shrinks next to its health bar
-   so the whole answer fits above the buttons. */
+   so the whole answer fits comfortably above the sticky action bar. */
 @media (max-width: 719px) {
 	.gradeRow button {
-		padding-inline: 0.5rem;
+		padding-inline: 0.65rem;
 		gap: 0.35rem;
 	}
 
@@ -666,14 +888,14 @@
 	display: none;
 	margin: 0.5rem 0 0;
 	color: var(--ink-secondary);
-	font-size: 0.78rem;
+	font-size: 0.75rem;
 }
 
 @media (min-width: 720px) {
 	.battle {
 		display: grid;
 		max-width: 68rem;
-		grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr);
+		grid-template-columns: minmax(14.5rem, 1fr) minmax(0, 2.05fr);
 		/* One screen tall: the question box takes what it needs, up to the room
 		   left, and scrolls inside so the grading buttons never fall below the fold. */
 		height: 100svh;
@@ -686,12 +908,12 @@
 		grid-template-rows: auto minmax(0, auto) auto auto 1fr;
 		align-content: start;
 		align-items: start;
-		column-gap: clamp(1.5rem, 4vw, 3rem);
+		column-gap: clamp(1.5rem, 3.8vw, 2.75rem);
 		padding: 1.5rem;
 	}
 	.topBar {
 		grid-area: tools;
-		margin-bottom: 1.5rem;
+		margin-bottom: 1.25rem;
 	}
 	.bossColumn {
 		grid-area: boss;
@@ -700,12 +922,15 @@
 	.bossHud {
 		margin: 0;
 	}
-	.bubble {
+	.bubbleWrap {
 		grid-area: question;
-		min-height: 0;
 		max-height: 100%;
 		margin: 0;
-		padding: clamp(1.4rem, 3vw, 2.4rem);
+	}
+	.bubble {
+		flex: 0 1 auto;
+		max-height: 100%;
+		padding: clamp(1.5rem, 2.8vw, 2.25rem) clamp(1.5rem, 2.8vw, 2.25rem) 2.5rem;
 		overflow: auto;
 		overscroll-behavior: contain;
 	}
@@ -720,13 +945,19 @@
 		width: 100%;
 		margin: 1rem 0 0;
 		border-top: 0;
-		padding-inline: 0;
+		padding: 0;
 		background: transparent;
+		backdrop-filter: none;
 	}
 
 	.actions > :not(.laterButton),
 	.gradeRow {
 		justify-self: center;
+	}
+
+	.actions > .startButton {
+		min-width: 14rem;
+		padding-inline: 2rem;
 	}
 
 	.gradeRow {
@@ -739,7 +970,7 @@
 	}
 
 	.bossSlot > * > * {
-		width: min(220px, 30vw) !important;
+		width: min(220px, 28vw) !important;
 	}
 }
 
@@ -749,6 +980,7 @@
 		height: auto;
 		min-height: 100svh;
 	}
+	.bubbleWrap,
 	.bubble {
 		max-height: none;
 		overflow: visible;
@@ -763,23 +995,25 @@
 	flex-direction: column;
 	align-items: center;
 	margin: 0 auto;
-	padding: 2.5rem 1rem 3rem;
+	padding: 2.5rem 1rem 3.5rem;
 	text-align: center;
 }
 
 .summaryBoss {
-	margin-bottom: 1rem;
+	margin-bottom: 0.75rem;
 }
 
 .summaryTitle {
 	margin: 0.4rem 0 0;
 	font-size: clamp(1.75rem, 5vw, 2.5rem);
-	letter-spacing: -0.03em;
+	letter-spacing: -0.025em;
 }
 
 .summaryLead {
-	margin: 0.6rem 0 0;
+	max-width: 46ch;
+	margin: 0.65rem 0 0;
 	color: var(--ink-secondary);
+	font-size: 0.9375rem;
 	line-height: 1.6;
 }
 
@@ -788,15 +1022,21 @@
 	width: 100%;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 	margin: 1.75rem 0 0;
-	border-block: 1px solid var(--hairline);
+	border: 1px solid var(--hairline);
+	border-radius: var(--ty-radius);
+	background: var(--ty-surface);
+	overflow: hidden;
+	box-shadow:
+		0 1px 2px rgb(23 23 23 / 0.03),
+		0 10px 24px -18px rgb(23 23 23 / 0.12);
 }
 
 .stats div {
-	padding: 0.8rem 0.35rem;
+	padding: 1rem 0.5rem;
 }
 
 .stats div + div {
-	border-left: 1px solid var(--hairline);
+	border-left: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
 }
 
 .stats dt {
@@ -805,26 +1045,33 @@
 }
 
 .stats dd {
-	margin: 0.2rem 0 0;
+	margin: 0.25rem 0 0;
 	font-size: 1.5rem;
-	font-weight: 600;
+	font-weight: 650;
 	font-variant-numeric: tabular-nums;
 }
 
 .hardest {
 	width: 100%;
-	margin-top: 1.75rem;
+	margin-top: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--hairline);
+	border-radius: var(--ty-radius);
+	background: var(--ty-surface);
 	text-align: left;
+	box-shadow:
+		0 1px 2px rgb(23 23 23 / 0.03),
+		0 10px 24px -18px rgb(23 23 23 / 0.12);
 }
 
 .hardest h3 {
-	margin: 0 0 0.6rem;
-	font-size: 1.125rem;
+	margin: 0 0 0.75rem;
+	font-size: 1.15rem;
 }
 
 .hardest ol {
 	margin: 0;
-	border-top: 1px solid var(--hairline);
+	border-top: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
 	padding: 0;
 	list-style: none;
 }
@@ -833,41 +1080,56 @@
 	display: flex;
 	justify-content: space-between;
 	gap: 1rem;
-	border-bottom: 1px solid var(--hairline);
-	padding: 0.65rem 0;
+	border-bottom: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
+	padding: 0.7rem 0;
 	overflow-wrap: anywhere;
-	line-height: 1.45;
+	font-size: 0.9375rem;
+	line-height: 1.5;
 }
 
 .hardestMore {
-	margin: 0.5rem 0 0;
+	margin: 0.6rem 0 0;
 	color: var(--ink-secondary);
-	font-size: 0.85rem;
+	font-size: 0.8125rem;
 }
 
 .practiceButton {
 	width: 100%;
-	margin-top: 0.75rem;
+	margin-top: 0.9rem;
 }
 
 .hardestCount {
 	flex: none;
 	color: var(--error);
 	font-weight: 700;
+	font-variant-numeric: tabular-nums;
 }
 
 .summaryActions {
 	display: grid;
 	width: 100%;
-	max-width: 22rem;
+	max-width: 24rem;
 	gap: 0.6rem;
-	margin-top: 2rem;
+	margin-top: 1.75rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.root button,
-	.deckOption {
+	.deckOption,
+	.back,
+	.bubble,
+	.bubbleWrap::before,
+	.bubbleWrap::after,
+	.moreDecksIcon {
 		transition: none;
+	}
+
+	.startButton:active,
+	.knownButton:active,
+	.againButton:active,
+	.ghostButton:active,
+	.practiceButton:active {
+		transform: none;
 	}
 
 	.answer,
