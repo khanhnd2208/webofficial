@@ -1,5 +1,6 @@
 import Link from 'next/link';
 
+import { analyticsStyles, computeDelta, formatDuration } from '@/components/admin/analytics';
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { AdminIcon } from '@/components/admin/AdminIcon';
 import { AdminCard, AdminLink } from '@/components/admin/AdminPrimitives';
@@ -9,6 +10,7 @@ import { routes } from '@/config/routes';
 import { INQUIRY_TYPE_LABELS } from '@/features/inquiries/constants';
 import {
 	countFailedNotifications,
+	getAdminLearningPulse,
 	getAdminOverviewStats,
 	listActiveClasses,
 } from '@/services/adminDashboardService';
@@ -19,14 +21,17 @@ export const dynamic = 'force-dynamic';
 const vi = (value: number) => value.toLocaleString('vi-VN');
 
 export default async function AdminHomePage() {
-	const [stats, recent, failedNotifications, activeClasses] = await Promise.all([
+	const [stats, recent, failedNotifications, activeClasses, pulse] = await Promise.all([
 		getAdminOverviewStats(),
 		listInquiries({ status: 'NEW', page: 1, limit: 5 }),
 		countFailedNotifications(),
 		listActiveClasses(),
+		getAdminLearningPulse(),
 	]);
 	const waiting = stats.website.newInquiries;
 	const classes = activeClasses.items;
+	const learnDelta = computeDelta(pulse.learn.activeLearners, pulse.learn.previousActiveLearners);
+	const recallDelta = computeDelta(pulse.recall.learners, pulse.recall.previousLearners);
 
 	return (
 		<div className={styles.page}>
@@ -135,6 +140,66 @@ export default async function AdminHomePage() {
 						)}
 					</AdminCard>
 				</div>
+
+				<AdminCard
+					title={`Nhịp học tập (${pulse.days} ngày qua)`}
+					action={{ href: routes.admin.learnAnalytics, label: 'Xem thống kê' }}
+					footer="So sánh số người học thực tế với 7 ngày liền trước (theo giờ Việt Nam)."
+				>
+					<ul className={styles.cardRows}>
+						<li>
+							<Link href={routes.admin.learnAnalytics} className={analyticsStyles.pulseRow}>
+								<span className="min-w-0 flex-1">
+									<span className="block font-semibold">Khóa học tự học</span>
+									<span className={`${styles.meta} block`}>
+										{vi(pulse.learn.publishedCourses)} khóa đang mở ·{' '}
+										{formatDuration(pulse.learn.totalSeconds)} học · {vi(pulse.learn.completions)}{' '}
+										lượt hoàn thành mục
+									</span>
+								</span>
+								<span className={analyticsStyles.pulseMetrics}>
+									<span className={analyticsStyles.pulseStrong}>
+										{vi(pulse.learn.activeLearners)} người học
+									</span>
+									<span
+										className={analyticsStyles.delta}
+										data-direction={learnDelta.direction}
+										title={`So với 7 ngày trước: ${learnDelta.label}`}
+									>
+										{learnDelta.label}
+									</span>
+								</span>
+							</Link>
+						</li>
+						<li>
+							<Link
+								href={routes.mySpaceTeachingRecallAnalytics}
+								className={analyticsStyles.pulseRow}
+							>
+								<span className="min-w-0 flex-1">
+									<span className="block font-semibold">Active Recall</span>
+									<span className={`${styles.meta} block`}>
+										{vi(pulse.recall.sessions)} phiên ôn ·{' '}
+										{formatDuration(pulse.recall.totalSeconds)} · {vi(pulse.recall.reveals)} lượt mở
+										đáp án
+									</span>
+								</span>
+								<span className={analyticsStyles.pulseMetrics}>
+									<span className={analyticsStyles.pulseStrong}>
+										{vi(pulse.recall.learners)} khách đã học
+									</span>
+									<span
+										className={analyticsStyles.delta}
+										data-direction={recallDelta.direction}
+										title={`So với 7 ngày trước: ${recallDelta.label}`}
+									>
+										{recallDelta.label}
+									</span>
+								</span>
+							</Link>
+						</li>
+					</ul>
+				</AdminCard>
 			</div>
 		</div>
 	);

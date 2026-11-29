@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import {
 	countFailedNotifications,
 	countNewInquiries,
+	getAdminLearningPulse,
 	getAdminOverviewStats,
 	listActiveClasses,
 } from '@/services/adminDashboardService';
@@ -28,6 +29,11 @@ describe('adminDashboardService', () => {
 		expect(stats.website.newInquiries).toBe(0);
 		expect(typeof stats.activeRecall.decks).toBe('number');
 		expect(typeof stats.activeRecall.published).toBe('number');
+
+		const pulse = await getAdminLearningPulse();
+		expect(pulse.days).toBe(7);
+		expect(pulse.learn.activeLearners).toBeGreaterThanOrEqual(0);
+		expect(pulse.recall.learners).toBeGreaterThanOrEqual(0);
 	});
 
 	it('counts a failed admin notification and a legacy failure, and ignores a sent dedicated status', async () => {
