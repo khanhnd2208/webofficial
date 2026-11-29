@@ -52,7 +52,10 @@ describe('TocShell', () => {
 			screen.getByRole('heading', { level: 1, name: 'Bạn muốn ghé đâu?' }),
 		).toBeInTheDocument();
 		expect(screen.getByTestId('toc-back-cover')).toHaveAttribute('href', routes.home);
-		expect(screen.getByTestId('toc-atmosphere-toggle')).toHaveTextContent('Đón đêm sao');
+		const toggle = screen.getByTestId('toc-atmosphere-toggle');
+		expect(toggle).toHaveTextContent('Đón đêm sao');
+		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
+		expect(toggle).toHaveAttribute('aria-label', 'Đón đêm sao — Chuyển sang giao diện tối');
 	});
 
 	it('inherits Night atmosphere from the homepage session and toggles cleanly', () => {

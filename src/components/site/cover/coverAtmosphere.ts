@@ -1,5 +1,27 @@
 export type CoverAtmosphere = 'dawn' | 'night';
 
+export interface AtmosphereToggleCopy {
+	label: string;
+	hint: string;
+	ariaLabel: string;
+}
+
+/** Shared labels and tooltips so every Dawn/Night toggle names light/dark mode explicitly. */
+export function atmosphereToggleCopy(atmosphere: CoverAtmosphere): AtmosphereToggleCopy {
+	if (atmosphere === 'night') {
+		return {
+			label: 'Đón nắng sớm',
+			hint: 'Chuyển sang giao diện sáng (Đón nắng sớm)',
+			ariaLabel: 'Đón nắng sớm — Chuyển sang giao diện sáng',
+		};
+	}
+	return {
+		label: 'Đón đêm sao',
+		hint: 'Chuyển sang giao diện tối (Đón đêm sao)',
+		ariaLabel: 'Đón đêm sao — Chuyển sang giao diện tối',
+	};
+}
+
 export interface BloomOrigin {
 	/** Viewport coordinates (for full-screen View Transition bloom). */
 	clientX: number;

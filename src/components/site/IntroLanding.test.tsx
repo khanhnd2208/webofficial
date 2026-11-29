@@ -51,7 +51,10 @@ describe('IntroLanding', () => {
 		expect(screen.getByRole('heading', { level: 1, name: 'Trở thành' })).toBeInTheDocument();
 		expect(screen.getByTestId('intro-open-toc')).toHaveAttribute('href', '/muc-luc');
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
-		expect(screen.getByTestId('cover-atmosphere-toggle')).toHaveTextContent('Đón đêm sao');
+		const toggle = screen.getByTestId('cover-atmosphere-toggle');
+		expect(toggle).toHaveTextContent('Đón đêm sao');
+		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
+		expect(toggle).toHaveAttribute('aria-label', 'Đón đêm sao — Chuyển sang giao diện tối');
 	});
 
 	it('honors pre-paint html[data-cover-atmosphere] without flash and cleans up on unmount', () => {
