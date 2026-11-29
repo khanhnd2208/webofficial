@@ -491,9 +491,13 @@
 	appearance: none;
 	display: inline-grid;
 	place-items: center;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
 	min-width: 44px;
 	min-height: 44px;
-	margin: -8px -10px -8px 0;
+	margin: 0;
+	padding: 0;
 	border: 0;
 	background: transparent;
 	color: var(--about-accent);
@@ -505,8 +509,8 @@
 .portraitLightButton span {
 	display: grid;
 	place-items: center;
-	width: 28px;
-	height: 28px;
+	width: 32px;
+	height: 32px;
 	border-radius: 50%;
 	border: 1px solid var(--about-hairline);
 	background: var(--about-surface);
@@ -1449,9 +1453,6 @@
 	}
 	.portraitCaptionText {
 		display: none;
-	}
-	.portraitLightButton {
-		margin: -6px -8px -6px 0;
 	}
 	.inkSprig {
 		margin-top: 10px;

@@ -9,6 +9,7 @@ import LearnCourseOverview from '@/components/learn/LearnCourseOverview';
 import LearnCurriculum from '@/components/learn/LearnCurriculum';
 import { LearnIcon } from '@/components/learn/LearnIcon';
 import LearnMarkdown from '@/components/learn/LearnMarkdown';
+import LearnMobileToc from '@/components/learn/LearnMobileToc';
 import LearnNotesDrawer from '@/components/learn/LearnNotesDrawer';
 import { LearnKeyboardNav } from '@/components/learn/LearnPlayerChrome';
 import LearnReaderFrame from '@/components/learn/LearnReaderFrame';
@@ -17,6 +18,7 @@ import LearnReadingToc from '@/components/learn/LearnReadingToc';
 import LearnStudyTracker from '@/components/learn/LearnStudyTracker';
 import { routes } from '@/config/routes';
 import { formatMinutes } from '@/features/learn/content';
+import { buildLearnCourseMetadata } from '@/features/learn/courseMetadata';
 import { titleHasLessonNumber } from '@/features/learn/format';
 import { readingOutline } from '@/features/learn/outline';
 import { isRequiredSection, summarizeCourse, toCurriculumLessons } from '@/features/learn/progress';
@@ -38,11 +40,12 @@ type Props = {
 	searchParams: Promise<{ s?: string | string[] }>;
 };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-	const { slug } = await params;
-	const viewer = learnViewerFrom(await auth());
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+	const [{ slug }, query, session] = await Promise.all([params, searchParams, auth()]);
+	const viewer = learnViewerFrom(session);
 	const course = await getLearnCourseOutline(slug, viewer);
-	return { title: course?.title ?? 'Khóa học', robots: { index: false } };
+	const requested = typeof query.s === 'string' ? query.s : undefined;
+	return buildLearnCourseMetadata(course, requested);
 }
 
 export default async function LearnCoursePage({ params, searchParams }: Props) {
@@ -273,18 +276,7 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
 							<>
 								{section.markdown ? (
 									<>
-										{headings.length >= 3 ? (
-											<details className="ln-toc">
-												<summary>Trong mục này</summary>
-												<ol>
-													{headings.map((heading) => (
-														<li key={heading.id} data-level={heading.level}>
-															<a href={`#${heading.id}`}>{heading.text}</a>
-														</li>
-													))}
-												</ol>
-											</details>
-										) : null}
+										{headings.length >= 3 ? <LearnMobileToc headings={headings} /> : null}
 										<LearnMarkdown markdown={section.markdown} />
 									</>
 								) : (

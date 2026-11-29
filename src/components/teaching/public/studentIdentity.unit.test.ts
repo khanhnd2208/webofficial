@@ -73,6 +73,9 @@ describe('isRepeatedClassSummary', () => {
 		expect(
 			isRepeatedClassSummary('61MGT3HRM · Nhóm 39-01 · HỌC KỲ 1 - NĂM HỌC 2026 - 2027', board),
 		).toBe(true);
+		expect(isRepeatedClassSummary('61MGT3HRM · Lớp 39-01 · Học kỳ 1 · 2026–2027', board)).toBe(
+			true,
+		);
 		expect(isRepeatedClassSummary('  nhóm   39-01 ', board)).toBe(true);
 	});
 	it('keeps a summary the lecturer actually wrote', () => {
