@@ -23,7 +23,7 @@ export const SITE_ORIGIN =
 	(process.env.NODE_ENV === 'production' ? 'https://toiladuykhanh.com' : 'http://localhost:3000');
 
 export const SITE_DESCRIPTION =
-	'Duy Khánh là giảng viên và người thiết kế trải nghiệm học tập tại Hà Nội. Anh dạy quản trị, nghiên cứu AI trong công việc và lưu lại những điều học được trên hành trình ấy.';
+	'Tôi là Nguyễn Duy Khánh, giảng viên và người thiết kế trải nghiệm học tập tại Hà Nội. Tôi dạy quản trị, ứng dụng AI trong công việc và chia sẻ những điều học được trên hành trình ấy.';
 
 export const SITE_CREATOR = SITE_NAME;
 
