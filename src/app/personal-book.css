@@ -73,17 +73,6 @@
 	font-size: 0.8125rem;
 	color: var(--ink-secondary);
 }
-.cover-meta .cover-brand {
-	width: fit-content;
-	font-family: var(--font-serif-display), serif;
-	font-size: 1.0625rem;
-	font-weight: 600;
-	letter-spacing: -0.02em;
-	color: var(--ink);
-}
-.cover-meta > :last-child {
-	justify-self: end;
-}
 .cover-composition {
 	flex: 1;
 	width: min(1160px, 100%);
@@ -1683,7 +1672,8 @@ html[data-cover-atmosphere='night']:has([data-testid='about-page']) body {
 }
 
 html[data-cover-atmosphere='night']:has([data-testid='gate-home'], [data-testid='about-page'])
-	header[data-testid='site-header'] {
+	header[data-testid='site-header'],
+html:has([data-testid='intro-home']) header[data-testid='site-header'] {
 	--canvas: #0e1925;
 	--paper: #101d2b;
 	--surface: #142334;

@@ -7,10 +7,17 @@ import { routes } from '@/config/routes';
 import TocDoors from './TocDoors';
 import TocShell from './TocShell';
 
-const push = vi.fn();
-
-vi.mock('next/navigation', () => ({
-	useRouter: () => ({ push }),
+// Next's bundler gives static images a blur preview; Vitest only sees a path, so supply one.
+vi.mock('../../../public/brand/toc-journey.webp', () => ({
+	default: { src: '/brand/toc-journey.webp', width: 2400, height: 1000, blurDataURL: 'data:,' },
+}));
+vi.mock('../../../public/brand/toc-journey-night.webp', () => ({
+	default: {
+		src: '/brand/toc-journey-night.webp',
+		width: 2400,
+		height: 1000,
+		blurDataURL: 'data:,',
+	},
 }));
 
 vi.mock('@/components/motion/MotionProvider', () => ({
@@ -24,7 +31,6 @@ vi.mock('@/components/motion/MotionProvider', () => ({
 
 describe('TocShell', () => {
 	beforeEach(() => {
-		push.mockReset();
 		delete document.documentElement.dataset.coverAtmosphere;
 		window.sessionStorage.clear();
 		window.history.replaceState({}, '', '/muc-luc?mode=dawn');
@@ -72,19 +78,5 @@ describe('TocShell', () => {
 
 		unmount();
 		expect(document.documentElement.dataset.coverAtmosphere).toBeUndefined();
-	});
-
-	it('navigates with keyboard shortcuts 1 and 2 when not typing in an input', () => {
-		render(
-			<TocShell>
-				<TocDoors />
-			</TocShell>,
-		);
-
-		fireEvent.keyDown(document, { key: '1' });
-		expect(push).toHaveBeenCalledWith(routes.contact);
-
-		fireEvent.keyDown(document, { key: '2' });
-		expect(push).toHaveBeenCalledWith(routes.learnCourses);
 	});
 });

@@ -11,8 +11,10 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByText('[động từ]').locator('visible=true')).toBeVisible();
 		await expect(page.getByText(/Chưa xong/i).locator('visible=true')).toBeVisible();
 		await expect(page.locator('a[href="/muc-luc"]').last()).toBeVisible();
-		await expect(page.getByTestId('site-header')).toHaveCount(0);
-		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
+		// The cover wears the same floating header as Mục lục.
+		await expect(page.getByTestId('site-header')).toBeVisible();
+		await expect(page.getByTestId('site-header-contact')).toBeVisible();
+		await expect(page.getByText('Giảng viên Quản trị').locator('visible=true')).toBeVisible();
 		await expect(page.getByTestId('gate-home')).toHaveCount(0);
 		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);
 		await expect(page.getByTestId('site-auth-chip').filter({ visible: true })).toBeVisible();

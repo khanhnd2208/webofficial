@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import {
 	useCallback,
 	useEffect,
@@ -22,6 +21,8 @@ import {
 	type CoverAtmosphere,
 } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
+import tocJourneyDawn from '../../../public/brand/toc-journey.webp';
+import tocJourneyNight from '../../../public/brand/toc-journey-night.webp';
 
 import styles from './toc.module.css';
 
@@ -58,11 +59,10 @@ interface TocShellProps {
  * Interactive shell for `/muc-luc`:
  * - Shares Dawn/Night atmosphere seamlessly with `/` (0ms pre-paint bootstrap, zero white flash).
  * - Displays the full bottom-anchored mountain valley panorama (sun/moon intact on desktop)
- *   with ultra-quiet parallax and subtle sky accents.
- * - Supports quick keyboard navigation (`1` -> Về tôi, `2` -> Học tập) when no input/dialog is open.
+ *   with ultra-quiet parallax and subtle sky accents. A blurred placeholder shows the valley
+ *   at once while the full painting loads, so the lower half is never empty.
  */
 export default function TocShell({ children }: TocShellProps) {
-	const router = useRouter();
 	const { allowsAmbient, reduced } = useMotionTier();
 	const mainRef = useRef<HTMLElement>(null);
 	const [atmosphere, setAtmosphere] = useState<CoverAtmosphere>('dawn');
@@ -137,32 +137,6 @@ export default function TocShell({ children }: TocShellProps) {
 		};
 	}, [allowsAmbient]);
 
-	// Quiet desktop keyboard shortcuts: 1 -> Về tôi, 2 -> Học tập
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-			const target = event.target as HTMLElement | null;
-			if (
-				target &&
-				(target.tagName === 'INPUT' ||
-					target.tagName === 'TEXTAREA' ||
-					target.tagName === 'SELECT' ||
-					target.isContentEditable)
-			) {
-				return;
-			}
-			if (document.querySelector('[role="dialog"]')) return;
-
-			if (event.key === '1') {
-				router.push(routes.contact);
-			} else if (event.key === '2') {
-				router.push(routes.learnCourses);
-			}
-		};
-		document.addEventListener('keydown', onKeyDown);
-		return () => document.removeEventListener('keydown', onKeyDown);
-	}, [router]);
-
 	const handleToggleAtmosphere = useCallback(
 		(event: MouseEvent<HTMLButtonElement>) => {
 			const root = document.documentElement;
@@ -213,19 +187,21 @@ export default function TocShell({ children }: TocShellProps) {
 			<div className={styles.horizonWrap} aria-hidden="true">
 				<div className={styles.horizonParallax}>
 					<Image
-						src="/brand/toc-journey.webp"
+						src={tocJourneyDawn}
 						alt=""
 						fill
 						sizes="100vw"
 						loading="eager"
+						placeholder="blur"
 						className={`${styles.landscape} ${styles.landscapeDawn}`}
 					/>
 					<Image
-						src="/brand/toc-journey-night.webp"
+						src={tocJourneyNight}
 						alt=""
 						fill
 						sizes="100vw"
 						loading="eager"
+						placeholder="blur"
 						className={`${styles.landscape} ${styles.landscapeNight}`}
 					/>
 				</div>
@@ -239,11 +215,11 @@ export default function TocShell({ children }: TocShellProps) {
 					<g className={styles.dawnBirds}>
 						<path
 							className={`${styles.inkBird} ${styles.inkBirdA}`}
-							d="M 612 96 Q 620 89 626 95 Q 632 89 640 96"
+							d="M 884 64 Q 892 57 898 63 Q 904 57 912 64"
 						/>
 						<path
 							className={`${styles.inkBird} ${styles.inkBirdB}`}
-							d="M 656 122 Q 662 117 667 121 Q 672 117 678 122"
+							d="M 922 88 Q 928 83 933 87 Q 938 83 944 88"
 						/>
 						<circle className={`${styles.sunMote} ${styles.sunMoteA}`} cx="240" cy="180" r="1.5" />
 						<circle className={`${styles.sunMote} ${styles.sunMoteB}`} cx="480" cy="140" r="1.2" />

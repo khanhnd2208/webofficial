@@ -12,8 +12,9 @@ interface CoverEditorialCopyProps {
 
 /**
  * Editorial book-cover typography column.
+ * - The author line carries the role, so a first-time visitor knows who is speaking.
  * - `[động từ]` carries a 44px touch target with a dictionary-note underline and unfolds the
- *   author's three authentic marginalia notes below the primary action (zero headline shift).
+ *   author's three short notes below the primary action (zero headline shift).
  * - `Chưa xong.` stays pure editorial serif prose with a finite 3-breath ink bar.
  */
 export default function CoverEditorialCopy({ onWhisperChange }: CoverEditorialCopyProps) {
@@ -48,7 +49,10 @@ export default function CoverEditorialCopy({ onWhisperChange }: CoverEditorialCo
 
 	return (
 		<div className="cover-copy">
-			<p className="book-caption cover-author">Nguyễn Duy Khánh</p>
+			<p className="book-caption cover-author">
+				<span>Nguyễn Duy Khánh</span>
+				<span className="cover-author-role">{introPage.role}</span>
+			</p>
 			<h1 className="cover-title">
 				<span className="cover-title-reveal">
 					{firstWord} <em>{remainingWords.join(' ')}</em>

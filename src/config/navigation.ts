@@ -136,12 +136,11 @@ export function getSiteTrail(pathname: string): SiteCrumb[] {
 }
 
 /**
- * Sticky public header. Absent on intro, teaching, admin, course readers, game rooms, quiz play
- * and the UNRELEASED event pages.
+ * Sticky public header. The cover and Mục lục share it so the bar stays put between them.
+ * Absent on teaching, admin, course readers, game rooms, quiz play and the UNRELEASED event pages.
  */
 export function isSiteHeaderPath(pathname: string): boolean {
 	const path = barePath(pathname);
-	if (path === routes.home) return false;
 	// A class page wears its own chrome; the Lớp học tab itself (/lop) is part of Học tập.
 	if (path !== routes.classes && isLopPath(path)) return false;
 	if (matchesPrefix(path, routes.publicCourseRecallRoot)) return false;

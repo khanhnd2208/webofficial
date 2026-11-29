@@ -60,34 +60,6 @@ html[data-cover-atmosphere='night'] .personal-book.cover-folio {
 	padding: 0 4px;
 	border: 0;
 }
-.cover-folio .cover-meta .cover-brand,
-.cover-folio .cover-meta [data-testid='site-auth-chip'],
-.cover-folio .cover-meta .cover-colophon {
-	color: #fff8e8;
-}
-.cover-folio .cover-meta .cover-brand {
-	display: inline-flex;
-	align-items: center;
-	gap: 12px;
-	font-size: 1.23rem;
-}
-.cover-folio .cover-brand::before {
-	content: '';
-	width: 1.05rem;
-	height: 1.35rem;
-	border: 1px solid #e4c996;
-	border-left: 4px double #e4c996;
-	border-radius: 2px 0 1px 2px;
-	transform: rotate(-8deg);
-}
-.cover-folio .cover-meta .cover-colophon {
-	color: #e4e6d8;
-	letter-spacing: 0.13em;
-}
-.cover-folio .cover-meta :is(.cover-brand, [data-testid='site-auth-chip']):focus-visible {
-	outline-color: #efd49e;
-}
-
 /* Overhanging cloth-bound hardcover casing resting naturally on the desk */
 .cover-folio .cover-book-board {
 	position: relative;
@@ -348,6 +320,15 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 .cover-folio .cover-whisper {
 	left: clamp(10px, 2.4vw, 45px);
 }
+/* Desktop: lift the column a little while the note is open so it never sits on the page edge. */
+@media (min-width: 1024px) {
+	.cover-folio .cover-copy {
+		transition: transform var(--ui-duration-control) var(--ui-ease);
+	}
+	.cover-folio[data-whisper-open='true'] .cover-copy {
+		transform: translateY(clamp(-40px, -4svh, -20px));
+	}
+}
 .cover-folio .cover-author {
 	display: flex;
 	align-items: center;
@@ -364,6 +345,18 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 	width: 30px;
 	height: 1px;
 	background: currentColor;
+}
+/* The role reads as the second half of the byline: same caps, quieter ink. */
+.cover-folio .cover-author-role {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+	font-weight: 500;
+	color: color-mix(in srgb, var(--folio-ink) 76%, transparent);
+}
+.cover-folio .cover-author-role::before {
+	content: '·';
+	color: var(--cover-accent);
 }
 .cover-folio .cover-title {
 	max-width: none;
@@ -641,7 +634,7 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-plate-surface-btn::after
 .cover-plate-frame[data-peeling] .cover-corner-grip {
 	cursor: grabbing;
 }
-/* Lift the peeling page flap above marginalia & celestial triggers so markers never float over the fold */
+/* Lift the peeling page flap above the celestial trigger so it never floats over the fold */
 .cover-folio[data-js] .cover-plate-frame[data-peeling] .cover-plate-surface-btn {
 	z-index: 20;
 }
@@ -660,15 +653,6 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		max-width: 652px;
 		min-height: 50px;
 		gap: 8px;
-	}
-	.cover-folio .cover-meta .cover-brand {
-		gap: 10px;
-		font-size: 1.125rem;
-		white-space: nowrap;
-	}
-	.cover-folio .cover-meta .cover-colophon {
-		letter-spacing: 0.08em;
-		white-space: nowrap;
 	}
 	.cover-folio .cover-book-board {
 		width: min(100%, 652px);
@@ -736,6 +720,18 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 	.cover-folio .cover-author::before {
 		width: 18px;
 	}
+	/* Narrow pages: the role drops to its own centred line under the name. */
+	.cover-folio .cover-author {
+		flex-wrap: wrap;
+		row-gap: 2px;
+	}
+	.cover-folio .cover-author-role {
+		flex-basis: 100%;
+		justify-content: center;
+	}
+	.cover-folio .cover-author-role::before {
+		display: none;
+	}
 	.cover-folio .cover-title {
 		font-size: clamp(2.65rem, 10.6vw, 4.35rem);
 		white-space: nowrap;
@@ -774,20 +770,7 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		justify-content: center;
 		margin-top: 6px;
 	}
-	.cover-folio .cover-plate-bar:has(.cover-docked-note) {
-		width: min(82vw, 316px);
-		align-self: center;
-	}
 	.cover-folio .cover-plate-status {
-		display: none;
-	}
-}
-@media (max-width: 539px) {
-	/* Narrow phones: keep the cover bar clean with brand + account, hiding colophon to avoid crowding */
-	.cover-folio .cover-meta {
-		grid-template-columns: minmax(0, 1fr) auto;
-	}
-	.cover-folio .cover-meta .cover-colophon {
 		display: none;
 	}
 }
@@ -933,6 +916,12 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 	}
 	.cover-folio .cover-atmosphere-toggle {
 		min-height: 36px;
+	}
+}
+/* The shared SiteHeader floats above the cover; its spacer is never shorter than the bar. */
+@media (max-width: 1023px) {
+	.personal-book.cover-folio .cover-meta {
+		min-height: calc(var(--site-header-height, 52px) + env(safe-area-inset-top) + 6px);
 	}
 }
 @media (prefers-reduced-motion: reduce) {

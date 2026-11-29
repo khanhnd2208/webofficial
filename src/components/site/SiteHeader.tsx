@@ -43,7 +43,7 @@ function Crumb({ crumb, current }: { crumb: SiteCrumb; current: boolean }) {
 /**
  * One sticky bar for public pages: wordmark, trail, one contact action, account.
  * Transparent at the top of the page; glass once the sentinel has scrolled away.
- * On Mục lục it floats over the painting.
+ * On the cover and Mục lục it floats over the artwork, so it stays put between the two.
  *
  * The root layout renders it wherever isSiteHeaderPath allows. A page whose header depends on
  * more than the path (a course overview, but not its reader) renders its own with `trail`.
@@ -73,15 +73,24 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 
 	const trail = pageTrail ?? getSiteTrail(pathname);
 	const onToc = isTocPath(pathname);
+	const floats = onToc || pathname === routes.home;
 	const showContact = pathname !== routes.contact;
 
 	return (
 		<>
-			<div data-site-header-sentinel="" aria-hidden="true" className="h-2 w-full" />
+			<div
+				data-site-header-sentinel=""
+				aria-hidden="true"
+				className={
+					pathname === routes.home
+						? 'pointer-events-none absolute inset-x-0 top-0 h-2'
+						: 'h-2 w-full'
+				}
+			/>
 			<header
 				data-testid="site-header"
 				data-scrolled={scrolled ? 'true' : 'false'}
-				className={`${onToc ? 'fixed inset-x-0 top-0' : 'sticky top-0 -mt-2'} z-50 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-(--dur-2) ease-(--ease-out) motion-reduce:transition-none ${
+				className={`${floats ? 'fixed inset-x-0 top-0' : 'sticky top-0 -mt-2'} z-50 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-(--dur-2) ease-(--ease-out) motion-reduce:transition-none ${
 					scrolled
 						? 'border-hairline bg-canvas/72 backdrop-blur-xl backdrop-saturate-150'
 						: 'border-transparent bg-transparent'

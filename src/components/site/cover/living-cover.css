@@ -1,5 +1,5 @@
 /* Living book-cover atmosphere, letterpress plate-mark framing, diorama parallax,
- * editorial marginalia, and zero-flash night boot.
+ * and zero-flash night boot.
  * Global View Transitions bloom & html[data-cover-atmosphere] live in `src/app/personal-book.css`.
  * Every font-size stays >= 12px and respects `prefers-reduced-motion`. */
 
@@ -95,33 +95,6 @@ html[data-cover-atmosphere='night']
 		background-color var(--ui-duration-control) var(--ui-ease),
 		color var(--ui-duration-control) var(--ui-ease),
 		border-color var(--ui-duration-control) var(--ui-ease);
-}
-
-.book-cover[data-atmosphere='night'] .cover-meta .cover-brand,
-html[data-cover-atmosphere='night']
-	.book-cover:not([data-atmosphere-ready='true'])
-	.cover-meta
-	.cover-brand {
-	color: var(--ink);
-}
-
-.book-cover[data-atmosphere='night'] .cover-meta :is(a:not(.cover-brand), button, .cover-colophon),
-html[data-cover-atmosphere='night']
-	.book-cover:not([data-atmosphere-ready='true'])
-	.cover-meta
-	:is(a:not(.cover-brand), button, .cover-colophon) {
-	color: var(--ink-secondary);
-}
-
-.book-cover[data-atmosphere='night'] .cover-meta :is(a, button):hover,
-.book-cover[data-atmosphere='night'] .cover-meta :is(a, button):focus-visible {
-	color: var(--ink);
-}
-
-.cover-colophon {
-	letter-spacing: 0.06em;
-	font-size: 0.8125rem;
-	color: var(--ink-secondary);
 }
 
 /* Finite 3-breath ink bar after "Chưa xong." — settles calmly instead of blinking forever */
@@ -584,194 +557,7 @@ html[data-cover-atmosphere='night']
 	transform: scale(1.06);
 }
 
-/* ── Editorial Asterisk Marginalia Markers (✦) — Anchored faithfully in BOTH Modes ── */
-.cover-marginalia {
-	position: absolute;
-	z-index: 15;
-}
-
-/* Anchored calmly beside the explorer on the cliff in BOTH Dawn and Night */
-.cover-marginalia-person {
-	left: 29.5%;
-	top: 63.5%;
-	transform: translate(-50%, -50%);
-}
-
-.cover-marginalia-journey {
-	left: 50.2%;
-	top: 64.8%;
-	transform: translate(-50%, -50%);
-}
-
-.cover-marginalia-dot {
-	list-style: none;
-	width: 44px;
-	height: 44px;
-	border-radius: 9999px;
-	display: grid;
-	place-items: center;
-	cursor: pointer;
-	position: relative;
-}
-
-.cover-marginalia-dot::-webkit-details-marker {
-	display: none;
-}
-
-@keyframes cover-spark-breathe {
-	0%,
-	100% {
-		opacity: 0.58;
-		transform: scale(0.94);
-	}
-	50% {
-		opacity: 0.96;
-		transform: scale(1.06);
-	}
-}
-
-.cover-marginalia-seal {
-	width: 26px;
-	height: 26px;
-	border-radius: 9999px;
-	display: grid;
-	place-items: center;
-	font-size: 0.8125rem;
-	line-height: 1;
-	color: var(--bronze);
-	background: radial-gradient(
-		circle,
-		rgba(250, 245, 232, 0.82) 0%,
-		rgba(250, 245, 232, 0.36) 54%,
-		transparent 76%
-	);
-	border: 1px solid transparent;
-	animation: cover-spark-breathe 4.8s ease-in-out infinite;
-	transition:
-		transform var(--ui-duration-hover) var(--ui-ease),
-		background-color var(--ui-duration-hover) var(--ui-ease),
-		border-color var(--ui-duration-hover) var(--ui-ease),
-		color var(--ui-duration-hover) var(--ui-ease),
-		box-shadow var(--ui-duration-control) var(--ui-ease);
-}
-
-.book-cover[data-atmosphere='night'] .cover-marginalia-seal,
-html[data-cover-atmosphere='night']
-	.book-cover:not([data-atmosphere-ready='true'])
-	.cover-marginalia-seal {
-	color: #f2d48f;
-	background: radial-gradient(
-		circle,
-		rgba(240, 207, 136, 0.28) 0%,
-		rgba(240, 207, 136, 0.08) 54%,
-		transparent 76%
-	);
-	border-color: transparent;
-}
-
-.cover-marginalia[open] .cover-marginalia-seal,
-.cover-marginalia-dot:focus-visible .cover-marginalia-seal {
-	animation: none;
-	opacity: 1;
-	transform: scale(1.12);
-	background: var(--bronze);
-	color: #fffcf7;
-	border-color: var(--bronze);
-	box-shadow: 0 0 0 5px rgba(200, 157, 75, 0.22);
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.cover-marginalia-dot:hover .cover-marginalia-seal {
-		animation: none;
-		opacity: 1;
-		transform: scale(1.12);
-		background: var(--bronze);
-		color: #fffcf7;
-		border-color: var(--bronze);
-		box-shadow: 0 0 0 5px rgba(200, 157, 75, 0.22);
-	}
-}
-
-.book-cover[data-atmosphere='night'] .cover-marginalia[open] .cover-marginalia-seal,
-.book-cover[data-atmosphere='night'] .cover-marginalia-dot:focus-visible .cover-marginalia-seal {
-	color: #0d1622;
-}
-
-@media (hover: hover) and (pointer: fine) {
-	.book-cover[data-atmosphere='night'] .cover-marginalia-dot:hover .cover-marginalia-seal {
-		color: #0d1622;
-	}
-}
-
-.cover-marginalia-slip {
-	position: absolute;
-	min-width: 224px;
-	max-width: 268px;
-	padding: 13px 16px;
-	border-radius: 4px;
-	border: 1px solid color-mix(in srgb, var(--bronze) 28%, transparent);
-	background: rgba(251, 246, 234, 0.97);
-	color: var(--ink);
-	box-shadow: 0 12px 28px -12px rgba(32, 26, 18, 0.22);
-	animation: cover-whisper-in var(--ui-duration-control) var(--ui-ease) both;
-}
-
-.cover-marginalia-person .cover-marginalia-slip {
-	top: auto;
-	bottom: calc(100% + 4px);
-	left: 0;
-}
-
-.cover-marginalia-journey .cover-marginalia-slip {
-	right: auto;
-	left: 50%;
-	top: auto;
-	bottom: calc(100% + 4px);
-	transform: translateX(-50%);
-}
-
-.book-cover[data-atmosphere='night'] .cover-marginalia-slip {
-	background: rgba(16, 29, 44, 0.96);
-	border-color: rgba(214, 173, 99, 0.36);
-	box-shadow: 0 14px 32px -12px rgba(3, 8, 16, 0.72);
-}
-
-.cover-marginalia-slip p {
-	margin: 0 0 8px;
-	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-size: 0.875rem;
-	line-height: 1.5;
-	color: var(--ink);
-}
-
-.cover-marginalia-link {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	font-size: 0.8125rem;
-	font-weight: 500;
-	color: var(--bronze);
-	text-decoration: none;
-	white-space: nowrap;
-	min-height: 32px;
-	border-bottom: 1px solid transparent;
-	transition: border-color var(--ui-duration-hover) var(--ui-ease);
-}
-
-.cover-marginalia-link:hover,
-.cover-marginalia-link:focus-visible {
-	border-bottom-color: currentColor;
-}
-
-.cover-marginalia-link span {
-	transition: transform var(--ui-duration-hover) var(--ui-ease);
-}
-
-.cover-marginalia-link:hover span {
-	transform: translateX(3px);
-}
-
-/* ── Archival Bookplate Caption Bar & Mobile Docked Footnote ─────────────── */
+/* ── Archival Bookplate Caption Bar ─────────────────────────────────────── */
 .cover-plate-bar {
 	width: 100%;
 	max-width: calc(min(68svh, 620px) * 1.2);
@@ -828,48 +614,6 @@ html[data-cover-atmosphere='night']
 	color: var(--bronze);
 	font-size: 0.9375rem;
 	line-height: 1;
-}
-
-.cover-docked-note {
-	width: 100%;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 10px;
-	padding: 6px 12px;
-	border-radius: var(--radius-sm);
-	border: 1px solid var(--hairline);
-	background: color-mix(in srgb, var(--surface-elevated, var(--paper)) 92%, transparent);
-	animation: cover-whisper-in var(--ui-duration-control) var(--ui-ease) both;
-}
-
-.cover-docked-text {
-	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-size: 0.8125rem;
-	line-height: 1.4;
-	color: var(--ink);
-	text-align: left;
-}
-
-.cover-docked-actions {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-	flex-shrink: 0;
-}
-
-.cover-docked-close {
-	appearance: none;
-	border: 0;
-	background: transparent;
-	color: var(--ink-secondary);
-	font-size: 1rem;
-	line-height: 1;
-	min-width: 28px;
-	min-height: 28px;
-	cursor: pointer;
-	display: grid;
-	place-items: center;
 }
 
 /* ── Responsive Adjustments (Desktop Short, Tablet, Mobile) ──────────────── */
@@ -961,11 +705,6 @@ html[data-cover-atmosphere='night']
 		display: none;
 	}
 
-	/* When JS is active on mobile/tablet, marginalia docks cleanly below the frame (never covers art) */
-	.book-cover[data-js='true'] .cover-marginalia-slip {
-		display: none;
-	}
-
 	.book-cover .cover-author {
 		margin-bottom: 6px;
 	}
@@ -976,16 +715,6 @@ html[data-cover-atmosphere='night']
 
 	.book-cover .cover-cta {
 		margin-top: 12px;
-	}
-
-	.cover-marginalia-person {
-		left: 44%;
-		top: 69%;
-	}
-
-	.cover-marginalia-journey {
-		left: 74%;
-		top: 69%;
 	}
 
 	.cover-whisper {
@@ -1003,13 +732,6 @@ html[data-cover-atmosphere='night']
 }
 
 @media (max-width: 639px) {
-	/* Clean two-item mobile header: Duy Khánh left, account chip right (zero collision) */
-	.book-cover .cover-meta {
-		grid-template-columns: 1fr auto;
-	}
-	.book-cover .cover-colophon {
-		display: none;
-	}
 }
 
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -1053,9 +775,6 @@ html[data-cover-atmosphere='night']
 	.cover-journey-stroke,
 	.cover-star,
 	.cover-whisper,
-	.cover-marginalia-seal,
-	.cover-marginalia-slip,
-	.cover-docked-note,
 	.cover-settled-cursor {
 		animation: none !important;
 		transition: none !important;

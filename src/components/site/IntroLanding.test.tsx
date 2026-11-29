@@ -4,10 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { COVER_ATMOSPHERE_STORAGE_KEY } from './cover/coverAtmosphere';
 import IntroLanding from './IntroLanding';
 
-vi.mock('./SiteAuthChip', () => ({
-	default: () => <button type="button">Đăng nhập</button>,
-}));
-
 vi.mock('@/components/motion/MotionProvider', () => ({
 	useMotionTier: () => ({
 		tier: 'reduced',
@@ -47,11 +43,11 @@ describe('IntroLanding', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('renders the canonical book-cover copy, colophon, TOC link, and atmosphere toggle', () => {
+	it('renders the canonical book-cover copy, role, TOC link, and atmosphere toggle', () => {
 		render(<IntroLanding />);
 
 		expect(screen.getByText('Nguyễn Duy Khánh')).toBeInTheDocument();
-		expect(screen.getByText('Hà Nội · 2026')).toBeInTheDocument();
+		expect(screen.getByText('Giảng viên Quản trị')).toBeInTheDocument();
 		expect(screen.getByRole('heading', { level: 1, name: 'Trở thành' })).toBeInTheDocument();
 		expect(screen.getByTestId('intro-open-toc')).toHaveAttribute('href', '/muc-luc');
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
@@ -90,7 +86,7 @@ describe('IntroLanding', () => {
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 	});
 
-	it('unfolds sincere author marginalia whispers from [động từ] and closes via Escape or close button', () => {
+	it('unfolds the author notes from [động từ] and closes via Escape or close button', () => {
 		render(<IntroLanding />);
 
 		expect(screen.queryByTestId('cover-author-whisper')).not.toBeInTheDocument();
@@ -107,21 +103,11 @@ describe('IntroLanding', () => {
 		expect(screen.getByTestId('intro-home')).not.toHaveAttribute('data-whisper-open');
 	});
 
-	it('docks marginalia notes cleanly beneath the artwork on mobile viewports', () => {
+	it('keeps one quiet aside: no marginalia markers on the artwork', () => {
 		desktopMatch = false;
 		render(<IntroLanding />);
 
-		const journeySummary = screen.getByLabelText('Ghi chú về con đường phía trước');
-		const details = journeySummary.closest('details') as HTMLDetailsElement;
-		details.open = true;
-		fireEvent(details, new Event('toggle'));
-
-		const docked = screen.getByTestId('cover-docked-note');
-		expect(docked).toHaveTextContent('Những khóa học và lớp học đang mở.');
-		expect(docked.querySelector('a')).toHaveAttribute('href', '/khoa-hoc');
-
-		fireEvent.click(screen.getByRole('button', { name: 'Đóng ghi chú' }));
+		expect(document.querySelector('.cover-marginalia')).toBeNull();
 		expect(screen.queryByTestId('cover-docked-note')).not.toBeInTheDocument();
-		expect(details.open).toBe(false);
 	});
 });

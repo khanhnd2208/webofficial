@@ -1,7 +1,6 @@
 'use client';
 
 import { getImageProps } from 'next/image';
-import Link from 'next/link';
 import {
 	useCallback,
 	useEffect,
@@ -14,7 +13,6 @@ import {
 } from 'react';
 
 import { useMotionTier } from '@/components/motion/MotionProvider';
-import { routes } from '@/config/routes';
 import { introPage } from '@/content/publicMarketing';
 
 import CoverPageCorner from './CoverPageCorner';
@@ -56,8 +54,6 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
  *   with organic SVG rag-paper watercolor mask fallback for browsers without View Transitions.
  * - Tactile living canvas in BOTH Dawn (wind-reactive leaves, sunlit motes, road warmth, sun corona)
  *   and Night (candlelit amber lantern, magnetic constellation, lunar corona, stardust).
- * - Crisp editorial asterisk (`✦`) marginalia markers that float in open margin on desktop and
- *   dock cleanly into the caption bar beneath the artwork on mobile (never obscuring the traveler).
  */
 export default function CoverLivingPlate({
 	atmosphere,
@@ -71,8 +67,6 @@ export default function CoverLivingPlate({
 
 	const frameRef = useRef<HTMLDivElement>(null);
 	const celestialRef = useRef<HTMLButtonElement>(null);
-	const personNoteRef = useRef<HTMLDetailsElement>(null);
-	const journeyNoteRef = useRef<HTMLDetailsElement>(null);
 	const revealCircleRef = useRef<SVGCircleElement>(null);
 	const tweenRafRef = useRef<number | null>(null);
 	const prevAtmosphereRef = useRef<CoverAtmosphere>(atmosphere);
@@ -87,7 +81,6 @@ export default function CoverLivingPlate({
 	const [pathWarmed, setPathWarmed] = useState(false);
 	const [hasInteracted, setHasInteracted] = useState(false);
 	const [pulse, setPulse] = useState<TransitionPulse | null>(null);
-	const [openNote, setOpenNote] = useState<'person' | 'journey' | null>(null);
 
 	useEffect(() => {
 		const mq = window.matchMedia('(min-width: 1024px)');
@@ -96,41 +89,6 @@ export default function CoverLivingPlate({
 		mq.addEventListener('change', sync);
 		return () => mq.removeEventListener('change', sync);
 	}, []);
-
-	const closeAllNotes = useCallback(() => {
-		if (personNoteRef.current) personNoteRef.current.open = false;
-		if (journeyNoteRef.current) journeyNoteRef.current.open = false;
-		setOpenNote(null);
-	}, []);
-
-	// Close marginalia on Escape or outside pointer click
-	useEffect(() => {
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (event.key !== 'Escape') return;
-			const activeEl = [personNoteRef.current, journeyNoteRef.current].find((note) => note?.open);
-			if (!activeEl) return;
-			closeAllNotes();
-			activeEl?.querySelector('summary')?.focus();
-		};
-		const onPointerDown = (event: PointerEvent) => {
-			if (!personNoteRef.current?.open && !journeyNoteRef.current?.open) return;
-			const target = event.target as Node;
-			if (
-				personNoteRef.current?.contains(target) ||
-				journeyNoteRef.current?.contains(target) ||
-				(target instanceof Element && target.closest('.cover-docked-note'))
-			) {
-				return;
-			}
-			closeAllNotes();
-		};
-		document.addEventListener('keydown', onKeyDown);
-		document.addEventListener('pointerdown', onPointerDown);
-		return () => {
-			document.removeEventListener('keydown', onKeyDown);
-			document.removeEventListener('pointerdown', onPointerDown);
-		};
-	}, [closeAllNotes]);
 
 	// Synchronize initial mounted atmosphere & run organic SVG fallback reveal only if needed
 	useIsoLayoutEffect(() => {
@@ -276,17 +234,6 @@ export default function CoverLivingPlate({
 		onToggleAtmosphere(origin);
 	}
 
-	const handleNoteToggle = (which: 'person' | 'journey', nextOpen: boolean) => {
-		setHasInteracted(true);
-		if (nextOpen) {
-			const other = which === 'person' ? journeyNoteRef.current : personNoteRef.current;
-			if (other) other.open = false;
-			setOpenNote(which);
-		} else if (openNote === which) {
-			setOpenNote(null);
-		}
-	};
-
 	const { props: dawnDesktop } = getImageProps({
 		src: introPage.desktopImage.src,
 		alt: introPage.desktopImage.alt,
@@ -334,21 +281,6 @@ export default function CoverLivingPlate({
 	const toggleLabel = atmosphere === 'night' ? 'Đón nắng sớm' : 'Đón đêm sao';
 	const toggleAriaLabel = atmosphere === 'night' ? 'Chạm để đón nắng sớm' : 'Chạm để đón đêm sao';
 	const plateStatus = atmosphere === 'night' ? 'Đêm khuya · Hà Nội' : 'Nắng sớm · Hà Nội';
-
-	const dockedNote =
-		!isDesktop && openNote
-			? openNote === 'person'
-				? {
-						text: introPage.marginalia.person.note,
-						href: routes.contact,
-						linkLabel: introPage.marginalia.person.linkLabel,
-					}
-				: {
-						text: introPage.marginalia.journey.note,
-						href: routes.learnCourses,
-						linkLabel: introPage.marginalia.journey.linkLabel,
-					}
-			: null;
 
 	return (
 		<figure className="cover-plate-figure" style={stageVars}>
@@ -553,93 +485,23 @@ export default function CoverLivingPlate({
 				>
 					<span className="cover-celestial-halo" aria-hidden="true" />
 				</button>
-
-				{/* Editorial marginalia 1: Explorer / Guiding star -> Về tôi */}
-				<details
-					ref={personNoteRef}
-					className="cover-marginalia cover-marginalia-person"
-					onToggle={(event) => handleNoteToggle('person', event.currentTarget.open)}
-				>
-					<summary
-						className="cover-marginalia-dot"
-						aria-label={introPage.marginalia.person.triggerLabel}
-						title={introPage.marginalia.person.triggerLabel}
-					>
-						<span className="cover-marginalia-seal" aria-hidden="true">
-							✦
-						</span>
-					</summary>
-					<div className="cover-marginalia-slip" role="note">
-						<p>{introPage.marginalia.person.note}</p>
-						<Link href={routes.contact} className="cover-marginalia-link">
-							{introPage.marginalia.person.linkLabel}
-							<span aria-hidden="true">→</span>
-						</Link>
-					</div>
-				</details>
-
-				{/* Editorial marginalia 2: Winding mountain path -> Học tập */}
-				<details
-					ref={journeyNoteRef}
-					className="cover-marginalia cover-marginalia-journey"
-					onToggle={(event) => handleNoteToggle('journey', event.currentTarget.open)}
-				>
-					<summary
-						className="cover-marginalia-dot"
-						aria-label={introPage.marginalia.journey.triggerLabel}
-						title={introPage.marginalia.journey.triggerLabel}
-					>
-						<span className="cover-marginalia-seal" aria-hidden="true">
-							✦
-						</span>
-					</summary>
-					<div className="cover-marginalia-slip" role="note">
-						<p>{introPage.marginalia.journey.note}</p>
-						<Link href={routes.learnCourses} className="cover-marginalia-link">
-							{introPage.marginalia.journey.linkLabel}
-							<span aria-hidden="true">→</span>
-						</Link>
-					</div>
-				</details>
 			</div>
 
-			{/* Archival bookplate caption bar below the artwork (doubles as docked mobile footnote slot) */}
+			{/* Archival bookplate caption bar below the artwork */}
 			<figcaption className="cover-plate-bar">
-				{dockedNote ? (
-					<div className="cover-docked-note" role="note" data-testid="cover-docked-note">
-						<span className="cover-docked-text">{dockedNote.text}</span>
-						<div className="cover-docked-actions">
-							<Link href={dockedNote.href} className="cover-marginalia-link">
-								{dockedNote.linkLabel}
-								<span aria-hidden="true">→</span>
-							</Link>
-							<button
-								type="button"
-								className="cover-docked-close"
-								onClick={closeAllNotes}
-								aria-label="Đóng ghi chú"
-							>
-								×
-							</button>
-						</div>
-					</div>
-				) : (
-					<>
-						<span className="cover-plate-status">{plateStatus}</span>
-						<button
-							type="button"
-							className="cover-atmosphere-toggle"
-							onClick={triggerFromSun}
-							aria-pressed={atmosphere === 'night'}
-							data-testid="cover-atmosphere-toggle"
-						>
-							<span className="cover-atmosphere-icon" aria-hidden="true">
-								{atmosphere === 'night' ? '☼' : '☾'}
-							</span>
-							<span>{toggleLabel}</span>
-						</button>
-					</>
-				)}
+				<span className="cover-plate-status">{plateStatus}</span>
+				<button
+					type="button"
+					className="cover-atmosphere-toggle"
+					onClick={triggerFromSun}
+					aria-pressed={atmosphere === 'night'}
+					data-testid="cover-atmosphere-toggle"
+				>
+					<span className="cover-atmosphere-icon" aria-hidden="true">
+						{atmosphere === 'night' ? '☼' : '☾'}
+					</span>
+					<span>{toggleLabel}</span>
+				</button>
 			</figcaption>
 		</figure>
 	);
