@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 
+import { atmosphereToggleCopy } from '@/components/site/cover/coverAtmosphere';
 import { aboutHeroActions } from '@/content/about';
 import { introPage } from '@/content/publicMarketing';
 
@@ -14,8 +15,7 @@ import styles from './about.module.css';
  */
 export default function AboutPortraitPlate() {
 	const { atmosphere, toggleAtmosphere } = useAboutAtmosphere();
-	const nextLabel =
-		atmosphere === 'night' ? 'Chuyển sang ánh sáng ban ngày' : 'Chuyển sang khung cảnh đêm sao';
+	const toggleCopy = atmosphereToggleCopy(atmosphere);
 
 	return (
 		<figure className={styles.portraitPlate}>
@@ -49,9 +49,9 @@ export default function AboutPortraitPlate() {
 					type="button"
 					className={styles.portraitLightButton}
 					onClick={toggleAtmosphere}
-					aria-label={nextLabel}
+					aria-label={toggleCopy.ariaLabel}
 					aria-pressed={atmosphere === 'night'}
-					title={atmosphere === 'night' ? 'Đón nắng sớm' : 'Đón đêm sao'}
+					title={toggleCopy.hint}
 					data-testid="about-portrait-atmosphere"
 				>
 					<span aria-hidden="true">{atmosphere === 'night' ? '☼' : '☾'}</span>

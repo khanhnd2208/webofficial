@@ -102,4 +102,22 @@ describe('public design system guard', () => {
 		const missing = Object.keys(ALLOWLIST).filter((rel) => !existsSync(join(process.cwd(), rel)));
 		expect(missing).toEqual([]);
 	});
+
+	it('keeps reader CSS font sizes at or above 12px', () => {
+		const learnCss = readFileSync(join(process.cwd(), 'src/app/learn.css'), 'utf8');
+		expect(fontSizeUnder12(learnCss)).toEqual([]);
+	});
+
+	it('avoids infinite background CSS loops on book surfaces (WCAG 2.2.2)', () => {
+		const ambientSheets = [
+			'src/app/muc-luc/toc.module.css',
+			'src/app/lien-he/about.module.css',
+			'src/components/site/cover/folio.css',
+			'src/components/site/cover/living-cover.css',
+		];
+		const infiniteHits = ambientSheets.filter((rel) =>
+			/\binfinite\b/.test(readFileSync(join(process.cwd(), rel), 'utf8')),
+		);
+		expect(infiniteHits).toEqual([]);
+	});
 });

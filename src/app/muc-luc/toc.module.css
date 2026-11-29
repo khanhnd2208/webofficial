@@ -68,19 +68,7 @@
 	color: #f4e8cd;
 }
 
-/* ── Living Window Sunlight (Dawn) / Warm Reading Lamp Aura (Night) ──────── */
-@keyframes toc-light-breathe {
-	0%,
-	100% {
-		opacity: 0.78;
-		transform: translate3d(0, 0, 0);
-	}
-	50% {
-		opacity: 1;
-		transform: translate3d(10px, 6px, 0);
-	}
-}
-
+/* ── Window Sunlight (Dawn) / Warm Reading Lamp Aura (Night) ─────────────── */
 .sunlightWash {
 	position: absolute;
 	inset: 0;
@@ -89,7 +77,6 @@
 	background:
 		radial-gradient(ellipse 46% 42% at 16% 10%, rgba(255, 236, 186, 0.34), transparent 72%),
 		radial-gradient(ellipse 40% 34% at 86% 24%, rgba(246, 222, 168, 0.18), transparent 70%);
-	animation: toc-light-breathe 20s ease-in-out infinite;
 }
 
 .page[data-atmosphere='night'] .sunlightWash,
@@ -200,55 +187,34 @@
 }
 
 .inkBirdA {
-	animation: toc-bird-glide 24s ease-in-out infinite;
+	animation: toc-bird-settle 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .inkBirdB {
-	animation: toc-bird-glide 29s ease-in-out 5s infinite;
+	animation: toc-bird-settle 4.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
 }
 
-@keyframes toc-bird-glide {
-	0% {
+@keyframes toc-bird-settle {
+	from {
 		opacity: 0;
-		transform: translate(-42px, 12px);
+		transform: translate(-28px, 10px);
 	}
-	15% {
-		opacity: 0.68;
-	}
-	82% {
-		opacity: 0.54;
-	}
-	100% {
-		opacity: 0;
-		transform: translate(68px, -16px);
+	to {
+		opacity: 0.62;
+		transform: none;
 	}
 }
 
 .sunMote {
-	fill: rgba(196, 150, 66, 0.42);
-	animation: toc-mote-float 9s ease-in-out infinite;
+	fill: rgba(196, 150, 66, 0.36);
 }
 
 .sunMoteB {
-	animation-duration: 11.5s;
-	animation-delay: 2.2s;
+	opacity: 0.75;
 }
 
 .sunMoteC {
-	animation-duration: 13s;
-	animation-delay: 4.1s;
-}
-
-@keyframes toc-mote-float {
-	0%,
-	100% {
-		opacity: 0.16;
-		transform: translate3d(0, 4px, 0);
-	}
-	50% {
-		opacity: 0.58;
-		transform: translate3d(8px, -12px, 0);
-	}
+	opacity: 0.6;
 }
 
 .celestialArc {
@@ -259,17 +225,6 @@
 
 .starDot {
 	fill: #efe4cc;
-	animation: toc-star-twinkle 5.6s ease-in-out infinite;
-}
-
-@keyframes toc-star-twinkle {
-	0%,
-	100% {
-		opacity: 0.36;
-	}
-	50% {
-		opacity: 0.92;
-	}
 }
 
 .shootingStar {
@@ -279,21 +234,22 @@
 	stroke-dasharray: 108;
 	stroke-dashoffset: 108;
 	opacity: 0;
-	animation: toc-shooting-star 13s ease-out 3.5s infinite;
+}
+
+.page[data-atmosphere='night'] .shootingStar {
+	animation: toc-shooting-star 2.2s ease-out 0.8s 1 both;
 }
 
 @keyframes toc-shooting-star {
-	0%,
-	88%,
-	100% {
+	0% {
 		opacity: 0;
 		stroke-dashoffset: 108;
 	}
-	91% {
+	25% {
 		opacity: 0.72;
 		stroke-dashoffset: 38;
 	}
-	96% {
+	100% {
 		opacity: 0;
 		stroke-dashoffset: -108;
 	}
@@ -347,9 +303,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	font-size: var(--type-caption);
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
+	font-size: var(--type-footnote);
+	font-weight: 600;
+	letter-spacing: 0.03em;
 	color: var(--toc-accent-warm);
 }
 

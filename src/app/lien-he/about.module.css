@@ -87,18 +87,6 @@
 }
 
 /* ── Ambient Morning Sunlight (Dawn) / Brass Reading-Lamp Pool (Night) ───── */
-@keyframes about-light-breathe {
-	0%,
-	100% {
-		opacity: 0.78;
-		transform: translate3d(0, 0, 0);
-	}
-	50% {
-		opacity: 1;
-		transform: translate3d(8px, 5px, 0);
-	}
-}
-
 .sunlightWash {
 	position: absolute;
 	inset-inline: 0;
@@ -109,7 +97,6 @@
 	background:
 		radial-gradient(ellipse 48% 46% at 14% 12%, rgba(255, 236, 186, 0.34), transparent 72%),
 		radial-gradient(ellipse 40% 38% at 86% 22%, rgba(246, 222, 168, 0.2), transparent 70%);
-	animation: about-light-breathe 20s ease-in-out infinite;
 }
 
 .page[data-atmosphere='night'] .sunlightWash,
@@ -151,10 +138,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 8px;
-	font-size: var(--type-caption);
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.16em;
+	font-size: var(--type-footnote);
+	font-weight: 600;
+	letter-spacing: 0.03em;
 	color: var(--about-accent);
 }
 
@@ -235,9 +221,9 @@
 	margin-top: 14px;
 	list-style: none;
 	padding: 0;
-	font-size: var(--type-caption);
+	font-size: var(--type-footnote);
 	font-weight: 500;
-	letter-spacing: 0.04em;
+	letter-spacing: 0.02em;
 	color: var(--about-accent);
 }
 
@@ -598,10 +584,9 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
-	font-size: var(--type-caption);
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	font-size: var(--type-footnote);
+	font-weight: 600;
+	letter-spacing: 0.03em;
 	color: var(--about-accent);
 	margin-bottom: 8px;
 }
@@ -801,10 +786,9 @@
 }
 
 .processEyebrow {
-	font-size: var(--type-caption);
+	font-size: var(--type-footnote);
 	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.03em;
 	color: var(--about-accent);
 }
 
@@ -943,10 +927,9 @@
 }
 
 .channelLabel {
-	font-size: var(--type-caption);
+	font-size: var(--type-footnote);
 	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.03em;
 	color: var(--about-accent);
 }
 
@@ -1073,10 +1056,9 @@
 }
 
 .promptEyebrow {
-	font-size: var(--type-caption);
+	font-size: var(--type-footnote);
 	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.02em;
 	color: var(--about-accent);
 }
 
@@ -1161,10 +1143,9 @@
 }
 
 .companionEyebrow {
-	font-size: var(--type-caption);
-	font-weight: 500;
-	text-transform: uppercase;
-	letter-spacing: 0.14em;
+	font-size: var(--type-footnote);
+	font-weight: 600;
+	letter-spacing: 0.03em;
 	color: var(--about-accent);
 }
 

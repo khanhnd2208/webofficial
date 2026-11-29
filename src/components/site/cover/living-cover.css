@@ -369,21 +369,9 @@ html[data-cover-atmosphere='night']
 
 .cover-sun-aura {
 	fill: rgba(200, 157, 75, 0.11);
+	opacity: 0.68;
 	transform-box: fill-box;
 	transform-origin: center;
-	animation: cover-sun-breathe 7.5s ease-in-out infinite;
-}
-
-@keyframes cover-sun-breathe {
-	0%,
-	100% {
-		opacity: 0.45;
-		transform: scale(0.96);
-	}
-	50% {
-		opacity: 0.85;
-		transform: scale(1.04);
-	}
 }
 
 .cover-ink-bird {
@@ -395,27 +383,21 @@ html[data-cover-atmosphere='night']
 }
 
 .cover-ink-bird-a {
-	animation: cover-bird-glide 22s ease-in-out infinite;
+	animation: cover-bird-settle 3.6s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
 }
 
 .cover-ink-bird-b {
-	animation: cover-bird-glide 26s ease-in-out 4.5s infinite;
+	animation: cover-bird-settle 4.2s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
 }
 
-@keyframes cover-bird-glide {
-	0% {
+@keyframes cover-bird-settle {
+	from {
 		opacity: 0;
-		transform: translate(-36px, 14px);
+		transform: translate(-28px, 10px);
 	}
-	14% {
-		opacity: 0.72;
-	}
-	82% {
-		opacity: 0.58;
-	}
-	100% {
-		opacity: 0;
-		transform: translate(62px, -18px);
+	to {
+		opacity: 0.64;
+		transform: none;
 	}
 }
 
@@ -473,22 +455,12 @@ html[data-cover-atmosphere='night']
 
 .cover-star {
 	fill: #efe4cc;
-	animation: cover-star-twinkle 5.8s ease-in-out infinite;
+	opacity: 0.78;
 }
 
 .cover-star-key {
 	fill: #f0cf88;
-	animation: cover-star-twinkle 4.4s ease-in-out infinite;
-}
-
-@keyframes cover-star-twinkle {
-	0%,
-	100% {
-		opacity: 0.42;
-	}
-	50% {
-		opacity: 0.96;
-	}
+	opacity: 0.92;
 }
 
 .cover-atmosphere-canvas {

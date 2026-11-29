@@ -19,6 +19,7 @@ import CoverPageCorner from './CoverPageCorner';
 import { useCoverPointer } from './useCoverPointer';
 import CoverAtmosphereCanvas, { type TransitionPulse } from './CoverAtmosphereCanvas';
 import {
+	atmosphereToggleCopy,
 	DESKTOP_CONSTELLATION,
 	DESKTOP_JOURNEY_PATH,
 	DESKTOP_STARS,
@@ -278,8 +279,8 @@ export default function CoverLivingPlate({
 		'--sun-y': `${sunPos.y}%`,
 	} as CSSProperties;
 
-	const toggleLabel = atmosphere === 'night' ? 'Đón nắng sớm' : 'Đón đêm sao';
-	const toggleAriaLabel = atmosphere === 'night' ? 'Chạm để đón nắng sớm' : 'Chạm để đón đêm sao';
+	const toggleCopy = atmosphereToggleCopy(atmosphere);
+	const toggleAriaLabel = toggleCopy.ariaLabel;
 	const plateStatus = atmosphere === 'night' ? 'Đêm khuya · Hà Nội' : 'Nắng sớm · Hà Nội';
 
 	return (
@@ -478,10 +479,10 @@ export default function CoverLivingPlate({
 					onClick={triggerFromSun}
 					aria-label={
 						atmosphere === 'night'
-							? 'Chạm vào mặt trăng để đón nắng sớm'
-							: 'Chạm vào mặt trời để đón đêm sao'
+							? 'Chạm vào mặt trăng để chuyển sang giao diện sáng'
+							: 'Chạm vào mặt trời để chuyển sang giao diện tối'
 					}
-					title={toggleLabel}
+					title={toggleCopy.hint}
 				>
 					<span className="cover-celestial-halo" aria-hidden="true" />
 				</button>
@@ -495,12 +496,14 @@ export default function CoverLivingPlate({
 					className="cover-atmosphere-toggle"
 					onClick={triggerFromSun}
 					aria-pressed={atmosphere === 'night'}
+					aria-label={toggleCopy.ariaLabel}
+					title={toggleCopy.hint}
 					data-testid="cover-atmosphere-toggle"
 				>
 					<span className="cover-atmosphere-icon" aria-hidden="true">
 						{atmosphere === 'night' ? '☼' : '☾'}
 					</span>
-					<span>{toggleLabel}</span>
+					<span>{toggleCopy.label}</span>
 				</button>
 			</figcaption>
 		</figure>

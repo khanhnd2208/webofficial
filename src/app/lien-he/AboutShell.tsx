@@ -15,6 +15,7 @@ import { flushSync } from 'react-dom';
 
 import { useMotionTier } from '@/components/motion/MotionProvider';
 import {
+	atmosphereToggleCopy,
 	readInitialClientAtmosphere,
 	runAtmosphereViewTransition,
 	writeStoredAtmosphere,
@@ -103,7 +104,7 @@ export default function AboutShell({ children }: AboutShellProps) {
 		[reduced],
 	);
 
-	const toggleLabel = atmosphere === 'night' ? 'Đón nắng sớm' : 'Đón đêm sao';
+	const toggleCopy = atmosphereToggleCopy(atmosphere);
 
 	return (
 		<AboutAtmosphereContext.Provider value={{ atmosphere, ready, toggleAtmosphere }}>
@@ -153,12 +154,14 @@ export default function AboutShell({ children }: AboutShellProps) {
 								className={styles.atmosphereToggle}
 								onClick={toggleAtmosphere}
 								aria-pressed={atmosphere === 'night'}
+								aria-label={toggleCopy.ariaLabel}
+								title={toggleCopy.hint}
 								data-testid="about-atmosphere-toggle"
 							>
 								<span className={styles.atmosphereIcon} aria-hidden="true">
 									{atmosphere === 'night' ? '☼' : '☾'}
 								</span>
-								<span>{toggleLabel}</span>
+								<span>{toggleCopy.label}</span>
 							</button>
 						</div>
 					</div>

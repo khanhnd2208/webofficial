@@ -239,17 +239,6 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-paper-grain {
 }
 
 /* Soft dappled morning sunlight (Dawn) / warm brass desk-lamp pool (Night) across the open pages */
-@keyframes cover-sunlight-sway {
-	0%,
-	100% {
-		opacity: 0.76;
-		transform: translate3d(0, 0, 0);
-	}
-	50% {
-		opacity: 1;
-		transform: translate3d(8px, 5px, 0);
-	}
-}
 .cover-folio .cover-sunlight-wash {
 	position: absolute;
 	inset: 0;
@@ -265,7 +254,6 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-paper-grain {
 			transparent 58%,
 			rgba(48, 40, 26, 0.03) 100%
 		);
-	animation: cover-sunlight-sway 18s ease-in-out infinite;
 }
 html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 	background:
@@ -331,13 +319,13 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 }
 .cover-folio .cover-author {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
-	gap: 12px;
+	gap: 8px 10px;
 	margin-bottom: clamp(15px, 3svh, 34px);
-	font-size: 0.75rem;
-	letter-spacing: 0.16em;
+	font-size: 0.8125rem;
+	letter-spacing: 0.02em;
 	font-weight: 600;
-	text-transform: uppercase;
 	color: var(--cover-accent);
 }
 .cover-folio .cover-author::before {

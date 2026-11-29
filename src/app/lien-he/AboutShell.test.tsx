@@ -37,7 +37,13 @@ describe('AboutShell and portrait plate', () => {
 
 		const page = screen.getByTestId('about-page');
 		expect(page).toHaveAttribute('data-atmosphere', 'dawn');
-		expect(screen.getByTestId('about-atmosphere-toggle')).toHaveTextContent('Đón đêm sao');
+		const toggle = screen.getByTestId('about-atmosphere-toggle');
+		expect(toggle).toHaveTextContent('Đón đêm sao');
+		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
+		expect(screen.getByTestId('about-portrait-atmosphere')).toHaveAttribute(
+			'title',
+			'Chuyển sang giao diện tối (Đón đêm sao)',
+		);
 		expect(screen.getByText('Chân dung minh họa')).toBeInTheDocument();
 
 		fireEvent.click(screen.getByTestId('about-portrait-atmosphere'));

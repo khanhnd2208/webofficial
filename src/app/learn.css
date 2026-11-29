@@ -269,10 +269,9 @@
 
 .ln-eyebrow {
 	color: var(--bronze);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
 }
 
 .ln-draft-tag {
@@ -1060,10 +1059,9 @@
 .ln-lesson__label {
 	display: block;
 	color: var(--bronze);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
+	font-size: 0.8125rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
 }
 .ln-lesson__title {
 	display: block;
@@ -1158,7 +1156,7 @@
 	align-items: center;
 	gap: 0.3rem;
 	color: var(--ink-secondary);
-	font-size: 0.75rem;
+	font-size: 0.8125rem;
 }
 .ln-item__note {
 	display: inline-flex;
@@ -4204,10 +4202,9 @@ button.ln-save.ln-btn--primary {
 	.ln-rail__label {
 		margin-bottom: 0.6rem;
 		color: var(--ink-secondary);
-		font-size: 0.72rem;
+		font-size: 0.8125rem;
 		font-weight: 600;
-		letter-spacing: 0.05em;
-		text-transform: uppercase;
+		letter-spacing: 0.02em;
 	}
 	.ln-rail ol {
 		margin: 0;
@@ -4592,11 +4589,11 @@ details[open] > .ln-syllabus-toggle .ln-syllabus-toggle__icon {
 	color: var(--ink-secondary);
 }
 .ln-stepper__menu-flag {
-	padding: 0.05rem 0.4rem;
+	padding: 0.05rem 0.45rem;
 	border-radius: 999px;
 	background: color-mix(in srgb, var(--warning) 18%, transparent);
 	color: var(--ink);
-	font-size: 0.7rem;
+	font-size: 0.8125rem;
 	font-weight: 600;
 	white-space: nowrap;
 }
