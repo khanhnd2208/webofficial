@@ -63,6 +63,8 @@ export function TeachingCourseWorkspace({
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [copied, setCopied] = useState('');
+	const [deckQuery, setDeckQuery] = useState('');
+	const [deckStatusFilter, setDeckStatusFilter] = useState<'ALL' | ActiveRecallStatus>('ALL');
 	const [editDeck, setEditDeck] = useState<ActiveRecallDeckListItem | null>(null);
 	const [draft, setDraft] = useState({
 		title: '',
@@ -75,6 +77,23 @@ export function TeachingCourseWorkspace({
 	const sortedDecks = useMemo(
 		() => [...decks].sort((left, right) => compareRecallDeckTitles(left.title, right.title)),
 		[decks],
+	);
+	const filteredDecks = useMemo(() => {
+		const keyword = deckQuery.trim().toLowerCase();
+		return sortedDecks.filter((deck) => {
+			const matchesStatus = deckStatusFilter === 'ALL' || deck.status === deckStatusFilter;
+			const matchesQuery = !keyword || deck.title.toLowerCase().includes(keyword);
+			return matchesStatus && matchesQuery;
+		});
+	}, [sortedDecks, deckQuery, deckStatusFilter]);
+	const deckCounts = useMemo(
+		() => ({
+			ALL: sortedDecks.length,
+			PUBLISHED: sortedDecks.filter((deck) => deck.status === 'PUBLISHED').length,
+			DRAFT: sortedDecks.filter((deck) => deck.status === 'DRAFT').length,
+			ARCHIVED: sortedDecks.filter((deck) => deck.status === 'ARCHIVED').length,
+		}),
+		[sortedDecks],
 	);
 	const termSuggestions = useMemo(
 		() => collectTermSuggestions(course.classes.map((item) => item.term)),
@@ -260,23 +279,78 @@ export function TeachingCourseWorkspace({
 								</div>
 							) : null}
 						</div>
-						<div className="overflow-hidden border border-border bg-surface">
-							{sortedDecks.length ? (
-								sortedDecks.map((deck) => (
+						{sortedDecks.length > 0 ? (
+							<div className="flex flex-wrap items-center justify-between gap-2">
+								<label className="min-w-0 flex-1 sm:max-w-xs">
+									<span className="sr-only">Tìm bộ thẻ</span>
+									<input
+										type="search"
+										value={deckQuery}
+										onChange={(event) => setDeckQuery(event.target.value)}
+										placeholder="Tìm bộ thẻ theo tiêu đề…"
+										className="mc-input w-full text-xs"
+									/>
+								</label>
+								<div
+									className="teaching-segmented overflow-x-auto"
+									role="group"
+									aria-label="Lọc trạng thái bộ thẻ"
+								>
+									{(
+										[
+											['ALL', 'Tất cả'],
+											['PUBLISHED', 'Công khai'],
+											['DRAFT', 'Bản nháp'],
+											['ARCHIVED', 'Lưu trữ'],
+										] as const
+									).map(([id, label]) => (
+										<button
+											key={id}
+											type="button"
+											className="mc-button shrink-0"
+											data-active={deckStatusFilter === id}
+											aria-pressed={deckStatusFilter === id}
+											onClick={() => setDeckStatusFilter(id)}
+										>
+											{label} {deckCounts[id]}
+										</button>
+									))}
+								</div>
+							</div>
+						) : null}
+						<div className="mc-surface overflow-hidden">
+							{filteredDecks.length ? (
+								filteredDecks.map((deck) => (
 									<div
 										key={deck.id}
-										className="flex items-center gap-2 border-b border-border last:border-b-0"
+										className="flex items-center gap-2 border-b border-border/70 transition-colors last:border-b-0 hover:bg-surface-hover/65"
 									>
 										<Link
 											href={routes.mySpaceTeachingRecallEdit(course.id, deck.id)}
-											className="min-w-0 flex-1 px-5 py-4 hover:bg-background"
+											className="min-w-0 flex-1 px-4 py-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
 										>
-											<p className="font-bold text-foreground">{deck.title}</p>
-											<p className="mt-1 text-sm text-muted">
+											<p className="truncate text-sm font-semibold text-ink">{deck.title}</p>
+											<p className="mt-1 text-xs text-ink-secondary tabular-nums">
 												{deck.cardCount} thẻ · {statusLabel(deck.status)}
 											</p>
 										</Link>
-										<div className="pr-2">
+										<div className="flex shrink-0 items-center gap-1 pr-2">
+											{!archived && isPublishedWithCards(deck) ? (
+												<button
+													type="button"
+													className="teaching-icon-button min-h-9 min-w-9 sm:min-h-8 sm:min-w-8"
+													aria-label={`Sao chép nhanh link ${deck.title}`}
+													title="Sao chép link bộ thẻ"
+													onClick={() =>
+														void copyRecallLink(
+															routes.publicCourseRecallDeck(course.id, deck.slug),
+															'Đã sao chép link bộ thẻ.',
+														)
+													}
+												>
+													<McIcon name="link" size={15} />
+												</button>
+											) : null}
 											<TeachingQuickMenu
 												label={`Thao tác bộ thẻ ${deck.title}`}
 												disabled={busy}
@@ -317,6 +391,12 @@ export function TeachingCourseWorkspace({
 										</div>
 									</div>
 								))
+							) : sortedDecks.length ? (
+								<TeachingEmpty
+									icon="recall"
+									title="Không có bộ thẻ phù hợp"
+									description="Thử từ khóa khác hoặc đổi bộ lọc trạng thái."
+								/>
 							) : (
 								<TeachingEmpty
 									icon="recall"

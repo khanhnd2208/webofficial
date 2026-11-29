@@ -45,11 +45,11 @@ function CourseRow({
 }) {
 	return (
 		<article
-			className={`flex min-h-11 items-center gap-2 ${showCounts ? '' : 'px-3'} ${course.status === 'ARCHIVED' ? 'opacity-80' : ''}`}
+			className={`flex min-h-12 items-center gap-2 px-3.5 transition-colors hover:bg-surface-hover/70 ${course.status === 'ARCHIVED' ? 'opacity-80' : ''}`}
 		>
 			<Link
 				href={routes.mySpaceTeachingCourse(course.id)}
-				className="flex min-h-11 min-w-0 flex-1 items-center gap-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+				className="flex min-h-12 min-w-0 flex-1 items-center gap-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
 				data-testid={`teaching-course-card-${course.id}`}
 			>
 				<span className="w-28 shrink-0 font-mono text-xs font-bold uppercase tracking-wide text-accent">
@@ -61,14 +61,17 @@ function CourseRow({
 					{course.courseName}
 				</span>
 				{showCounts ? (
-					<>
-						<span className="hidden shrink-0 text-xs text-ink-secondary sm:inline">
+					<div className="hidden shrink-0 items-center gap-3 sm:flex">
+						<span className="rounded-md bg-surface-sunken px-2 py-0.5 text-xs text-ink-secondary tabular-nums">
 							<span className="font-semibold text-ink">{course.activeClassCount}</span> lớp
 						</span>
-						<span className="hidden shrink-0 text-xs text-ink-secondary sm:inline">
+						<span
+							className="rounded-md bg-surface-sunken px-2 py-0.5 text-xs text-ink-secondary tabular-nums"
+							title={`${course.publishedDeckCount} công khai / ${course.deckCount} tổng bộ thẻ`}
+						>
 							<span className="font-semibold text-ink">{course.deckCount}</span> bộ thẻ
 						</span>
-					</>
+					</div>
 				) : null}
 				{course.status === 'ARCHIVED' ? (
 					<span className="teaching-status shrink-0 text-xs" data-tone="muted">
@@ -76,7 +79,7 @@ function CourseRow({
 					</span>
 				) : null}
 			</Link>
-			{children}
+			<div className="flex shrink-0 items-center gap-1.5">{children}</div>
 		</article>
 	);
 }
@@ -285,17 +288,17 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 							value={query}
 							onChange={(event) => setQuery(event.target.value)}
 							placeholder="Tìm môn, lớp hoặc học kỳ…"
-							className="mc-input min-h-11 w-full text-xs"
+							className="mc-input w-full text-xs"
 							data-testid="teaching-search-input"
 						/>
 					</label>
-					<div className="flex gap-1 overflow-x-auto" role="group" aria-label="Lọc môn">
+					<div className="teaching-segmented overflow-x-auto" role="group" aria-label="Lọc môn">
 						{STATUS_FILTERS.map((filter) => (
 							<button
 								key={filter.id}
 								type="button"
 								aria-pressed={statusFilter === filter.id}
-								className="mc-button min-h-11 shrink-0 px-3 text-xs font-semibold"
+								className="mc-button shrink-0"
 								data-active={statusFilter === filter.id}
 								onClick={() => setStatusFilter(filter.id)}
 							>
@@ -333,11 +336,20 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 			) : (
 				<>
 					<div
-						className="divide-y divide-border/70 border-y border-border/70"
+						className="mc-surface divide-y divide-border/70 overflow-hidden"
 						data-testid="teaching-course-list"
 					>
 						{arranged.listed.map((course) => (
 							<CourseRow key={course.id} course={course} showCounts>
+								{course.status === 'ACTIVE' ? (
+									<Link
+										href={routes.mySpaceTeachingCourseNewClass(course.id)}
+										className="teaching-icon-button hidden min-h-8 px-2.5 text-xs font-semibold md:inline-flex"
+										title={`Tạo lớp mới cho môn ${course.courseCode}`}
+									>
+										+ Lớp
+									</Link>
+								) : null}
 								{course.status === 'ACTIVE' && course.activeClassCount > 0 ? (
 									<TeachingArenaLauncher
 										courseId={course.id}
@@ -350,8 +362,8 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 						))}
 					</div>
 					{arranged.unused.length > 0 ? (
-						<details className="rounded-[var(--mc-r)] border border-border/70">
-							<summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold text-ink-secondary">
+						<details className="mc-surface overflow-hidden">
+							<summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold text-ink-secondary hover:bg-surface-hover/60">
 								Môn chưa có lớp đang dạy ({arranged.unused.length})
 							</summary>
 							<div className="divide-y divide-border/70 border-t border-border/70">

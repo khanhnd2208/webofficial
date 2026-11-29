@@ -244,10 +244,19 @@ export function TeachingClassCards({
 						const warnings = row.atRiskCount + row.bannedCount;
 						const isArchived = row.status === 'ARCHIVED';
 						const classCode = row.classCode ?? row.groupNo;
+						const totalWeeks = Math.max(1, row.totalWeeks);
+						const progressPercent = Math.min(
+							100,
+							Math.round((row.sessionsTaken / totalWeeks) * 100),
+						);
+						const publicPath =
+							row.publicSlug && row.attendanceVisible
+								? routes.teachingPublicClass(row.publicSlug)
+								: null;
 						return (
 							<article
 								key={row.id}
-								className={`teaching-class-card relative flex h-full flex-col rounded-2xl border bg-surface ${
+								className={`teaching-class-card relative flex h-full flex-col overflow-hidden rounded-2xl border bg-surface transition-colors hover:border-border-hover ${
 									isArchived ? 'border-border/60 opacity-80' : 'border-border/80'
 								}`}
 							>
@@ -260,7 +269,7 @@ export function TeachingClassCards({
 									<p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
 										Lớp {classCode}
 									</p>
-									<p className="mt-2 text-sm font-medium text-ink">{row.term}</p>
+									<p className="mt-1.5 text-sm font-medium text-ink">{row.term}</p>
 									<div className="mt-3 flex flex-wrap items-center gap-1.5">
 										<span
 											className="teaching-status text-xs"
@@ -274,17 +283,62 @@ export function TeachingClassCards({
 											{shareLabel(row)}
 										</span>
 									</div>
+									<div className="mt-3.5 space-y-1.5">
+										<div className="flex items-center justify-between text-xs text-ink-secondary tabular-nums">
+											<span>
+												Đã dạy {row.sessionsTaken} trên {row.totalWeeks} tuần
+											</span>
+											{row.averageTotal !== null ? (
+												<span className="text-ink-tertiary">TB {row.averageTotal.toFixed(1)}</span>
+											) : null}
+										</div>
+										<div className="teaching-progress-track" aria-hidden="true">
+											<div
+												className="teaching-progress-fill"
+												style={{ width: `${progressPercent}%` }}
+											/>
+										</div>
+									</div>
 									<div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border/60 pt-3 text-xs text-ink-secondary">
-										<div>
+										<div className="tabular-nums">
 											<span className="font-semibold text-ink">{row.studentCount}</span> sinh viên
 										</div>
 										{warnings > 0 ? (
-											<span className="rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error">
+											<span className="ml-auto rounded-full bg-error/10 px-2 py-0.5 text-xs font-semibold text-error tabular-nums">
 												{warnings} cảnh báo
 											</span>
 										) : null}
 									</div>
 								</Link>
+								<div className="flex flex-wrap items-center gap-1 border-t border-border/60 bg-surface-sunken/50 px-3 py-1.5 text-xs">
+									<Link
+										href={routes.mySpaceTeachingClassTab(row.id, 'attendance')}
+										className="rounded-md px-2 py-1 font-medium text-ink-secondary transition-colors hover:bg-paper hover:text-accent"
+									>
+										Điểm danh
+									</Link>
+									<Link
+										href={routes.mySpaceTeachingClassTab(row.id, 'cp')}
+										className="rounded-md px-2 py-1 font-medium text-ink-secondary transition-colors hover:bg-paper hover:text-accent"
+									>
+										Điểm CP
+									</Link>
+									<Link
+										href={routes.mySpaceTeachingClassTab(row.id, 'summary')}
+										className="rounded-md px-2 py-1 font-medium text-ink-secondary transition-colors hover:bg-paper hover:text-accent"
+									>
+										Tổng kết
+									</Link>
+									{publicPath ? (
+										<Link
+											href={publicPath}
+											target="_blank"
+											className="ml-auto rounded-md px-2 py-1 font-medium text-accent transition-colors hover:bg-paper hover:underline"
+										>
+											Trang SV
+										</Link>
+									) : null}
+								</div>
 								<div className="absolute right-2 top-2">
 									<TeachingQuickMenu
 										label={`Thao tác lớp ${classCode}`}

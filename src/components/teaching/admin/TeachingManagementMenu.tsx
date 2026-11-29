@@ -107,6 +107,8 @@ export function TeachingManagementMenu({
 		);
 	}
 
+	const isManagementTab = activeTab === 'setup' || activeTab === 'share';
+
 	return (
 		<>
 			<div className="teaching-management-desktop hidden md:block">
@@ -116,6 +118,7 @@ export function TeachingManagementMenu({
 						<button
 							ref={triggerRef}
 							className="teaching-icon-button min-h-11"
+							data-active={isManagementTab || open ? 'true' : undefined}
 							{...triggerProps}
 							onClick={toggle}
 						>
@@ -132,6 +135,7 @@ export function TeachingManagementMenu({
 				<button
 					type="button"
 					className="teaching-icon-button teaching-management-mobile-trigger min-h-11 min-w-11"
+					data-active={isManagementTab ? 'true' : undefined}
 					onClick={() => setMobileOpen(true)}
 					aria-label="Mở menu quản lý"
 					title="Quản lý"

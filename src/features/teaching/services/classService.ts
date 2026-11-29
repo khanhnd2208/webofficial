@@ -86,6 +86,23 @@ export async function countActiveTeachingClasses() {
 	return repo.countActiveClasses();
 }
 
+export async function listActiveTeachingClassOptions() {
+	const rows = await repo.listActiveClassSwitchRows();
+	return rows
+		.map((row) => ({
+			id: row.id,
+			courseId: row.courseId,
+			courseCode: row.courseCode,
+			courseName: row.courseName,
+			classCode: row.classCode,
+			groupNo: row.groupNo,
+			term: row.term,
+			updatedAt: row.updatedAt.toISOString(),
+		}))
+		.sort(compareTeachingClasses)
+		.map(({ updatedAt: _updatedAt, ...item }) => item);
+}
+
 export async function getTeachingClass(id: string) {
 	const row = await repo.getClass(id);
 	if (!row) notFound();
