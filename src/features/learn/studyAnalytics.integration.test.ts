@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { prisma } from '@/lib/prisma';
 import User from '@/models/User';
+import { getLearnOverviewReport } from './studyOverviewReport';
+import { rangeFromDays } from './studyReportTime';
 import { getLearnStudyLearnerReport } from './studyLearnerReport';
 import { beginLearnStudy, getLearnStudyReport, heartbeatLearnStudy } from './studyAnalytics';
 
@@ -330,5 +332,76 @@ describe('course study analytics with PostgreSQL', () => {
 			(await getLearnStudyLearnerReport(f.course.slug, 7, a.userId))?.daily.at(-1)?.sections[0],
 		).toMatchObject({ title: 'Reading', seconds: 60 });
 		expect((await getLearnStudyReport(f.course.slug, 7)).sections).toHaveLength(1);
+	});
+
+	it('returns curriculum funnel including zero-visit sections, discussion stats, notes, and all-courses overview', async () => {
+		const f = await fixture('HRM-Funnel');
+		const unusedReading = await prisma.learnSection.create({
+			data: {
+				title: 'Chưa ai đọc',
+				lessonId: f.course.lessons[0].id,
+				type: 'READING',
+				position: 1,
+				estimatedMinutes: 12,
+			},
+		});
+		const discussion = await prisma.learnSection.create({
+			data: {
+				title: 'Phản biện bài 1',
+				lessonId: f.course.lessons[0].id,
+				type: 'DISCUSSION',
+				position: 2,
+				estimatedMinutes: 8,
+			},
+		});
+		const s = await visit(f.course.slug);
+		advance(60);
+		await beat(s, f.sectionId, 0, 60);
+		advance(60);
+		await beat(s, discussion.id, 1, 60);
+		await prisma.learnSectionProgress.create({
+			data: {
+				userId: s.userId,
+				courseId: f.course.id,
+				sectionId: f.sectionId,
+				completedAt: clock,
+				note: 'Ghi chú rất hữu ích',
+			},
+		});
+
+		const report = await getLearnStudyReport(f.course.slug, 7);
+		expect(report.curriculum.map((row) => row.sectionId)).toEqual([
+			f.sectionId,
+			unusedReading.id,
+			discussion.id,
+		]);
+		expect(report.curriculum[0]).toMatchObject({
+			learners: 1,
+			completedCount: 1,
+			notesCount: 1,
+		});
+		expect(report.curriculum[1]).toMatchObject({
+			learners: 0,
+			pace: 'unused',
+		});
+		expect(report.curriculum[2]).toMatchObject({
+			type: 'DISCUSSION',
+			learners: 1,
+		});
+		expect(report.totals).toMatchObject({
+			discussionLearners: 1,
+			notesLearners: 1,
+			completionsInPeriod: 1,
+		});
+		expect(report.rhythm.total).toBe(1);
+
+		const overview = await getLearnOverviewReport(rangeFromDays(7, clock));
+		const row = overview.courses.find((c) => c.id === f.course.id);
+		expect(row).toMatchObject({
+			activeLearners: 1,
+			totalSeconds: 120,
+			discussionLearners: 1,
+			completionsInPeriod: 1,
+		});
 	});
 });
