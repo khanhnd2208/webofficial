@@ -8,8 +8,8 @@ work tools keep their own palettes. Accessibility and interaction contracts are 
 
 The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
-(wordmark, trail, Gửi lời nhắn, account menu) is the only public navigation; admin workspaces
-are linked from the account menu.
+(wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
+account menu) is the only public navigation; admin workspaces are linked from the account menu.
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |

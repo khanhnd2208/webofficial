@@ -11,9 +11,12 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByText('[động từ]').locator('visible=true')).toBeVisible();
 		await expect(page.getByText(/Chưa xong/i).locator('visible=true')).toBeVisible();
 		await expect(page.locator('a[href="/muc-luc"]').last()).toBeVisible();
-		// The cover wears the same floating header as Mục lục.
+		// The cover wears the same floating header as Mục lục, with direct Về tôi and Học tập links.
 		await expect(page.getByTestId('site-header')).toBeVisible();
+		await expect(page.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
+		await expect(page.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
 		await expect(page.getByTestId('site-header-contact')).toBeVisible();
+		await expect(page.getByTestId('cover-orientation')).toBeVisible();
 		await expect(page.getByText('Giảng viên Quản trị').locator('visible=true')).toBeVisible();
 		await expect(page.getByTestId('gate-home')).toHaveCount(0);
 		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);
@@ -100,7 +103,7 @@ test.describe('Public pages smoke', () => {
 		}
 	});
 
-	test('a signed-in admin header leaves the wordmark clear on a 320px phone', async ({
+	test('a signed-in admin header leaves the wordmark and primary links clear on a 320px phone', async ({
 		page,
 		context,
 	}) => {
@@ -109,10 +112,13 @@ test.describe('Public pages smoke', () => {
 		await page.goto('/muc-luc');
 		await expect(page.getByTestId('site-auth-chip')).toHaveAttribute('data-auth-state', 'admin');
 		const home = await page.getByTestId('site-header-home').boundingBox();
-		const contact = await page.getByTestId('site-header-contact').boundingBox();
+		const about = await page.getByTestId('site-header-nav-about').boundingBox();
+		const learning = await page.getByTestId('site-header-nav-learning').boundingBox();
 		const chip = await page.getByTestId('site-auth-chip').boundingBox();
-		expect(home && contact && chip).toBeTruthy();
-		expect(home!.x + home!.width).toBeLessThanOrEqual(contact!.x);
+		expect(home && about && learning && chip).toBeTruthy();
+		expect(home!.x + home!.width).toBeLessThanOrEqual(about!.x);
+		expect(about!.x + about!.width).toBeLessThanOrEqual(learning!.x);
+		expect(learning!.x + learning!.width).toBeLessThanOrEqual(chip!.x);
 		expect(chip!.x + chip!.width).toBeLessThanOrEqual(320);
 	});
 
@@ -245,15 +251,19 @@ test.describe('Navigation', () => {
 		await expect(page).toHaveURL(/\/muc-luc/);
 	});
 
-	test('mobile header keeps one contact action, except on the contact page', async ({ page }) => {
+	test('mobile header provides one-tap Về tôi and Học tập links without an extra contact chip', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto('/muc-luc');
-		await expect(page.getByTestId('site-header-contact')).toBeVisible();
-		await expect(page.getByTestId('site-header-contact')).toHaveText('Nhắn tin', {
-			useInnerText: true,
-		});
+		await page.goto('/');
+		await expect(page.getByTestId('site-header-nav-about')).toBeVisible();
+		await expect(page.getByTestId('site-header-nav-learning')).toBeVisible();
+		await expect(page.getByTestId('site-header-contact')).toBeHidden();
 		await expect(page.getByTestId('contact-fab')).toHaveCount(0);
-		await page.goto('/ve-toi');
+		await page.getByTestId('site-header-nav-learning').click();
+		await expect(page).toHaveURL(/\/khoa-hoc$/);
+		await page.getByTestId('site-header-nav-about').click();
+		await expect(page).toHaveURL(/\/ve-toi$/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
 		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
 	});

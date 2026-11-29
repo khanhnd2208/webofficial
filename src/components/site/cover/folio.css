@@ -372,6 +372,14 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 	font-size: clamp(1.14rem, 1.65vw, 1.5rem);
 	line-height: 1.48;
 }
+.cover-folio .cover-orientation {
+	margin-top: clamp(10px, 1.8svh, 16px);
+	max-width: 40ch;
+	font-family: var(--font-inter), system-ui, sans-serif;
+	font-size: 0.9375rem;
+	line-height: 1.6;
+	color: color-mix(in srgb, var(--folio-ink) 78%, var(--leaf));
+}
 
 /* Handcrafted literary bookplate invitation (replaces heavy boxy SaaS button) */
 .cover-folio .cover-cta {
@@ -735,6 +743,12 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		margin-top: 8px;
 		line-height: 1.46;
 	}
+	.cover-folio .cover-orientation {
+		margin: 6px auto 0;
+		max-width: 34ch;
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
 	.cover-folio .cover-cta {
 		margin-top: 13px;
 		min-height: 44px;
@@ -819,13 +833,18 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		margin-top: 4px;
 		line-height: 1.4;
 	}
+	.cover-folio .cover-orientation {
+		margin-top: 4px;
+		font-size: 0.8125rem;
+		line-height: 1.42;
+	}
 	.cover-folio .cover-cta {
 		margin-top: 8px;
-		min-height: 40px;
+		min-height: 44px;
 		padding: 0 16px 0 14px;
 	}
 	.cover-folio .cover-plate-figure {
-		width: clamp(132px, 46vw, 162px);
+		width: clamp(118px, 42vw, 148px);
 	}
 	.cover-folio .cover-plate-bar {
 		margin-top: 4px;
@@ -887,6 +906,11 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		margin-top: 8px;
 		font-size: 1.0625rem;
 		line-height: 1.4;
+	}
+	.cover-folio .cover-orientation {
+		margin-top: 6px;
+		font-size: 0.875rem;
+		line-height: 1.45;
 	}
 	.cover-folio .cover-cta {
 		margin-top: 12px;
