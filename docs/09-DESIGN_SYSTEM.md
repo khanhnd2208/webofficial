@@ -6,14 +6,14 @@
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
 
-The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/lien-he`) and
+The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, trail, Gửi lời nhắn, account menu) is the only public navigation; admin workspaces
 are linked from the account menu.
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Editorial** | `/`, `/muc-luc`, `/lien-he`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
+| **Editorial** | `/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |

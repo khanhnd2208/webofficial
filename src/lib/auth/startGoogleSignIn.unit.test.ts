@@ -7,10 +7,10 @@ beforeEach(() => vi.clearAllMocks());
 
 describe('startGoogleSignIn', () => {
 	it('returns to the live path without forcing account selection', async () => {
-		await startGoogleSignIn('/lien-he?ref=class#form');
+		await startGoogleSignIn('/ve-toi?ref=class#form');
 		expect(signIn).toHaveBeenCalledWith(
 			'google',
-			{ redirectTo: '/lien-he?ref=class#form' },
+			{ redirectTo: '/ve-toi?ref=class#form' },
 			undefined,
 		);
 	});

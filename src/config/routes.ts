@@ -100,7 +100,7 @@ export const routes = {
 		if (tutorial) params.set('tutorial', tutorial);
 		return `/my-space/teaching/${id}?${params.toString()}` as const;
 	},
-	contact: '/lien-he',
+	contact: '/ve-toi',
 	/** UNRELEASED workshop: pre-workshop quiz and registration. */
 	unreleased: '/unreleased',
 	/** UNRELEASED workshop: anonymous post-workshop feedback and gift. */
@@ -230,7 +230,8 @@ export const PUBLIC_REDIRECTS: ReadonlyArray<{
 	destination: string;
 	permanent: boolean;
 }> = [
-	// The introduction, stories, projects and services pages are retired; Về tôi replaces them all.
+	// The introduction, stories, projects, services and former /lien-he URLs all land on Về tôi (/ve-toi).
+	{ source: '/lien-he', destination: routes.contact, permanent: true },
 	{ source: '/gioi-thieu', destination: routes.contact, permanent: true },
 	{ source: '/trai-nghiem', destination: routes.contact, permanent: true },
 	{ source: '/trai-nghiem/:path*', destination: routes.contact, permanent: true },

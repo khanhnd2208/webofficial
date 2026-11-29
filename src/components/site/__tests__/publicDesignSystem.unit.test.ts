@@ -14,7 +14,7 @@ const ROOTS = [
 	'src/app/trai-nghiem',
 	'src/app/du-an',
 	'src/app/dich-vu',
-	'src/app/lien-he',
+	'src/app/ve-toi',
 	'src/app/dang-nhap',
 	'src/app/tai-khoan',
 	'src/app/chinh-sach',
@@ -111,7 +111,7 @@ describe('public design system guard', () => {
 	it('avoids infinite background CSS loops on book surfaces (WCAG 2.2.2)', () => {
 		const ambientSheets = [
 			'src/app/muc-luc/toc.module.css',
-			'src/app/lien-he/about.module.css',
+			'src/app/ve-toi/about.module.css',
 			'src/components/site/cover/folio.css',
 			'src/components/site/cover/living-cover.css',
 		];

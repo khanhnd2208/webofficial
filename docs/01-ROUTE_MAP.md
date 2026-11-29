@@ -16,7 +16,7 @@ Sources of truth: `src/config/routes.ts`, `src/config/navigation.ts`, and
 | `/my-space/tests` | Subject-first MCQ index (môn → bài → bắt đầu) | index |
 | `/my-space/tests/[slug]` | Redirect → play | noindex |
 | `/my-space/tests/[slug]/play` | Quiz session (balanced sample from attached questions) | noindex preferred via client play |
-| `/lien-he` | Contact form | index |
+| `/ve-toi` | About & contact (`/lien-he` redirects 308 here) | index |
 | `/chinh-sach/[slug]` | Required policies | allowed, omitted from primary nav |
 
 ## Retired public routes

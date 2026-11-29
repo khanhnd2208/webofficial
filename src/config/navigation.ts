@@ -13,7 +13,7 @@ export interface NavLink {
 	label: string;
 }
 
-/** The header's contact button; leads to /lien-he (no modal). */
+/** The header's contact button; leads to /ve-toi (no modal). */
 export const CONTACT_CTA: NavLink = {
 	href: routes.contact,
 	label: 'Gửi lời nhắn',

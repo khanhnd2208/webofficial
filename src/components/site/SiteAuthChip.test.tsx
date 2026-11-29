@@ -5,7 +5,7 @@ import SiteAuthChip from './SiteAuthChip';
 
 const mocks = vi.hoisted(() => ({ start: vi.fn(), push: vi.fn(), session: vi.fn() }));
 vi.mock('next/navigation', () => ({
-	usePathname: () => '/lien-he',
+	usePathname: () => '/ve-toi',
 	useRouter: () => ({ push: mocks.push }),
 }));
 vi.mock('next-auth/react', () => ({ useSession: mocks.session }));
@@ -15,7 +15,7 @@ beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.session.mockReturnValue({ data: null, status: 'unauthenticated' });
 	mocks.start.mockResolvedValue(undefined);
-	window.history.replaceState({}, '', '/lien-he?ref=class#form');
+	window.history.replaceState({}, '', '/ve-toi?ref=class#form');
 	window.sessionStorage.clear();
 	vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Chrome/123');
 });
@@ -24,9 +24,9 @@ describe('SiteAuthChip sign-in', () => {
 	it('starts Google directly with the live location and saves the scroll position', async () => {
 		render(<SiteAuthChip />);
 		fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-		await waitFor(() => expect(mocks.start).toHaveBeenCalledWith('/lien-he?ref=class#form'));
+		await waitFor(() => expect(mocks.start).toHaveBeenCalledWith('/ve-toi?ref=class#form'));
 		expect(JSON.parse(sessionStorage.getItem('auth:return-position')!)).toMatchObject({
-			path: '/lien-he?ref=class',
+			path: '/ve-toi?ref=class',
 			y: 0,
 		});
 		expect(screen.getByRole('button', { name: 'Đang mở Google…' })).toBeDisabled();
@@ -37,7 +37,7 @@ describe('SiteAuthChip sign-in', () => {
 		render(<SiteAuthChip />);
 		fireEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 		expect(mocks.start).not.toHaveBeenCalled();
-		expect(mocks.push).toHaveBeenCalledWith('/dang-nhap?from=%2Flien-he%3Fref%3Dclass%23form');
+		expect(mocks.push).toHaveBeenCalledWith('/dang-nhap?from=%2Fve-toi%3Fref%3Dclass%23form');
 	});
 	it('resets a waiting button when restored from the browser cache', async () => {
 		render(<SiteAuthChip />);

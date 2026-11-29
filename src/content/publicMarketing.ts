@@ -9,7 +9,7 @@ export const corePositioning = {
 	overlay: 'Hà Nội · Lớp học · Những thử nghiệm',
 } as const;
 
-/** /lien-he is the "Về tôi" page: introduction, channels, collaboration, message form. */
+/** /ve-toi is the "Về tôi" page: introduction, channels, collaboration, message form. */
 export const contactPage = {
 	intro: [
 		'Tôi dạy quản trị, thiết kế trải nghiệm học tập và khám phá cách AI có thể giúp con người học và làm việc tốt hơn.',
@@ -24,7 +24,7 @@ export const contactPage = {
 	formLead: 'Vài dòng là đủ. Tôi sẽ đọc và phản hồi bằng một câu hỏi hoặc bước tiếp theo.',
 } as const;
 
-/** Direct channels on /lien-he. */
+/** Direct channels on /ve-toi. */
 export const contactChannels = [
 	{
 		id: 'email',

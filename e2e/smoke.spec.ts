@@ -33,7 +33,7 @@ test.describe('Public pages smoke', () => {
 		await page.goto('/muc-luc');
 		await expect(page.getByTestId('gate-home')).toBeVisible();
 		const gate = page.getByRole('navigation', { name: 'Mục lục' });
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/lien-he');
+		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('gate-item-about')).toContainText('Về tôi');
 		await expect(page.getByTestId('gate-item-learning')).toHaveAttribute('href', '/khoa-hoc');
 		await expect(page.getByTestId('gate-item-learning')).toContainText('Học tập');
@@ -118,7 +118,7 @@ test.describe('Public pages smoke', () => {
 
 	test('the old introduction lands on Về tôi, with every channel', async ({ page }) => {
 		await page.goto('/gioi-thieu');
-		await expect(page).toHaveURL(/\/lien-he$/);
+		await expect(page).toHaveURL(/\/ve-toi$/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
 		await expect(page.getByTestId('contact-email')).toHaveAttribute(
 			'href',
@@ -137,13 +137,13 @@ test.describe('Public pages smoke', () => {
 	test('retired service URLs redirect to Về tôi', async ({ page }) => {
 		for (const path of ['/dong-hanh', '/dong-hanh/mentoring', '/case-study', '/du-an/moonie']) {
 			await page.goto(path);
-			await expect(page).toHaveURL(/\/lien-he$/);
+			await expect(page).toHaveURL(/\/ve-toi$/);
 		}
 	});
 
 	test('lab and public learn hubs redirect home', async ({ page }) => {
 		await page.goto('/goc-cua-khanh');
-		await expect(page).toHaveURL(/\/lien-he$/);
+		await expect(page).toHaveURL(/\/ve-toi$/);
 		await page.goto('/hoc');
 		await expect(page).toHaveURL(/\/muc-luc$/);
 		await page.goto('/archive');
@@ -151,7 +151,7 @@ test.describe('Public pages smoke', () => {
 	});
 
 	test('contact page offers a quiet single message flow', async ({ page }) => {
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await expect(page.getByRole('heading', { level: 2, name: 'Gửi lời nhắn' })).toBeVisible();
 		const typeSelect = page.getByLabel('Chủ đề');
 		await expect(typeSelect).toBeVisible();
@@ -210,7 +210,7 @@ test.describe('Public pages smoke', () => {
 
 	test('giang day redirects to services', async ({ page }) => {
 		await page.goto('/giang-day');
-		await expect(page).toHaveURL(/\/lien-he/);
+		await expect(page).toHaveURL(/\/ve-toi/);
 	});
 
 	test('personality test is not a public product route', async ({ page }) => {
@@ -227,7 +227,7 @@ test.describe('Navigation', () => {
 		await expect(page.getByRole('button', { name: 'Mở menu' })).toHaveCount(0);
 		await page.locator('a[href="/muc-luc"]').last().click();
 		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/lien-he');
+		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('site-header-contact')).toBeVisible();
 	});
 
@@ -253,13 +253,13 @@ test.describe('Navigation', () => {
 			useInnerText: true,
 		});
 		await expect(page.getByTestId('contact-fab')).toHaveCount(0);
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
 		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
 	});
 
 	test('the wordmark returns to the mục lục', async ({ page }) => {
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await page.getByTestId('site-header-home').click();
 		await expect(page).toHaveURL(/\/muc-luc/);
 		await expect(page.getByTestId('gate-home').filter({ visible: true })).toBeVisible();

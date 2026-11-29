@@ -17,7 +17,7 @@ test.describe('Mobile public smoke', () => {
 	});
 
 	test('public surfaces do not overflow horizontally', async ({ page }) => {
-		for (const path of ['/', '/muc-luc', '/lien-he']) {
+		for (const path of ['/', '/muc-luc', '/ve-toi']) {
 			await page.goto(path);
 			expect(
 				await page.evaluate(

@@ -41,7 +41,7 @@ Vocabulary thuộc khu này vì bài từ vựng trong My Class dùng lại tran
 
 Trang công khai, bài viết, dịch vụ, và khóa học tự học.
 
-- `src/app/page.tsx`, `muc-luc`, `ghi-chep`, `lien-he`, `chinh-sach`, `khoa-hoc`
+- `src/app/page.tsx`, `muc-luc`, `ghi-chep`, `ve-toi`, `chinh-sach`, `khoa-hoc`
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
 - `src/features/posts`, `learn`, `inquiries`
 - `src/components/learn`, `marketing`, `contact`

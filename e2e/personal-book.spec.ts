@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.use({ video: 'on' });
 
-const pages = ['/', '/muc-luc', '/lien-he'];
+const pages = ['/', '/muc-luc', '/ve-toi'];
 for (const width of [320, 390, 768, 1024, 1440]) {
 	test(`personal book remains readable at ${width}px`, async ({ page }, testInfo) => {
 		await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
@@ -20,7 +20,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 					await page.getByTestId('intro-open-toc').evaluate((el) => getComputedStyle(el).position),
 				).not.toBe('fixed');
 			}
-			if (path === '/lien-he') {
+			if (path === '/ve-toi') {
 				await expect(page.getByTestId('contact-linkedin')).toBeVisible();
 				await expect(page.locator('#contact-form form')).toBeVisible();
 			}
@@ -107,7 +107,7 @@ test('public reading and native links survive without JavaScript', async ({ brow
 	await page.getByTestId('intro-open-toc').click();
 	await expect(page).toHaveURL(/\/muc-luc$/);
 	await page.getByTestId('gate-item-about').click();
-	await expect(page).toHaveURL(/\/lien-he$/);
+	await expect(page).toHaveURL(/\/ve-toi$/);
 	await context.close();
 });
 
@@ -117,7 +117,7 @@ test('Về tôi opens from Mục lục with the keyboard and reduced motion', as
 	await page.goto('/muc-luc');
 	await page.getByTestId('gate-item-about').focus();
 	await page.keyboard.press('Enter');
-	await expect(page).toHaveURL(/\/lien-he$/);
+	await expect(page).toHaveURL(/\/ve-toi$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
 	for (const band of ['Liên hệ trực tiếp', 'Có thể làm cùng nhau', 'Gửi lời nhắn']) {
 		await expect(page.getByRole('heading', { level: 2, name: band })).toBeVisible();
@@ -140,14 +140,14 @@ test('retired portfolio pages redirect permanently to Về tôi and keep query p
 		const response = await request.get(`${oldPath}?utm_source=bookmark`, { maxRedirects: 0 });
 		expect(response.status(), oldPath).toBe(308);
 		const target = new URL(response.headers().location, 'http://localhost:3000');
-		expect(target.pathname).toBe('/lien-he');
+		expect(target.pathname).toBe('/ve-toi');
 		expect(target.searchParams.get('utm_source')).toBe('bookmark');
 	}
 });
 
 test('a contact link with a subject preselects it in the form', async ({ page }) => {
 	for (const subject of ['training', 'ai', 'learning-design']) {
-		await page.goto(`/lien-he?type=${subject}`);
+		await page.goto(`/ve-toi?type=${subject}`);
 		await expect(page.getByLabel('Chủ đề')).toHaveValue(subject);
 	}
 });

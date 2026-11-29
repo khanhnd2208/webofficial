@@ -35,7 +35,7 @@ const sourceFiles = [
 	},
 	{
 		label: 'Contact route',
-		path: 'src/app/lien-he/page.tsx',
+		path: 'src/app/ve-toi/page.tsx',
 		why: 'Conversion page structure, mobile anchor and form frame.',
 	},
 	{
@@ -286,7 +286,7 @@ const routes = [
 	},
 	{
 		name: 'Liên hệ',
-		url: '/lien-he',
+		url: '/ve-toi',
 		role: 'Primary lead-capture and qualification page.',
 		blueprint: `<main class="contact">
   <section class="contact-layout">

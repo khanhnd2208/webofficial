@@ -1,4 +1,4 @@
-/** Who Khánh is and what he can work on with others; shown on Về tôi (/lien-he). */
+/** Who Khánh is and what he can work on with others; shown on Về tôi (/ve-toi). */
 
 import type { InquiryType } from '@/features/inquiries/constants';
 
