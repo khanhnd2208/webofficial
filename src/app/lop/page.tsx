@@ -5,6 +5,7 @@ import LearningHubHeader from '@/components/site/LearningHubHeader';
 import RecentClasses from '@/components/site/RecentClasses';
 import SpotIllustration from '@/components/site/SpotIllustration';
 import { routes } from '@/config/routes';
+import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
 import { auth } from '@/lib/auth';
 import { listActiveClasses, type AdminActiveClass } from '@/services/adminDashboardService';
 
@@ -55,20 +56,32 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 									{[
 										item.classCode || item.courseCode,
 										item.groupNo && `Nhóm ${item.groupNo}`,
-										item.term,
+										formatTeachingTerm(item.term),
 									]
 										.filter(Boolean)
 										.join(' · ')}{' '}
 									· {item.students} sinh viên
 								</span>
 							</span>
-							<span className="flex shrink-0 gap-5 text-subhead font-medium [&_a]:underline [&_a]:decoration-hairline [&_a]:underline-offset-4 [&_a:hover]:decoration-current">
+							<span className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-subhead font-medium">
 								{item.sharedSlug ? (
-									<Link href={routes.teachingPublicClass(item.sharedSlug)}>Trang sinh viên</Link>
+									<Link
+										href={routes.teachingPublicClass(item.sharedSlug)}
+										className="-my-2 inline-flex min-h-11 items-center px-1 underline decoration-hairline underline-offset-4 transition-colors hover:decoration-current"
+									>
+										Trang sinh viên
+									</Link>
 								) : (
-									<span className="font-normal text-ink-secondary">Chưa chia sẻ</span>
+									<span className="-my-2 inline-flex min-h-11 items-center px-1 font-normal text-ink-secondary">
+										Chưa chia sẻ
+									</span>
 								)}
-								<Link href={routes.mySpaceTeachingClass(item.id)}>Chấm điểm</Link>
+								<Link
+									href={routes.mySpaceTeachingClass(item.id)}
+									className="-my-2 inline-flex min-h-11 items-center px-1 underline decoration-hairline underline-offset-4 transition-colors hover:decoration-current"
+								>
+									Chấm điểm
+								</Link>
 							</span>
 						</li>
 					))}
