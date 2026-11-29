@@ -56,7 +56,7 @@ describe('SiteHeader', () => {
 	});
 
 	it('hides the contact action on the contact page', () => {
-		pathname.current = '/lien-he';
+		pathname.current = '/ve-toi';
 		render(<SiteHeader />);
 		expect(screen.queryByTestId('site-header-contact')).toBeNull();
 		expect(screen.getByText('Về tôi')).toHaveAttribute('aria-current', 'page');

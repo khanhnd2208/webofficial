@@ -29,7 +29,7 @@ function getServerLocation(): string {
 	return '';
 }
 
-/** Attribution-preserving link to /lien-he — single contact flow, no modal. */
+/** Attribution-preserving link to /ve-toi — single contact flow, no modal. */
 export default function ContactLink({
 	href = routes.contact,
 	contactContext,

@@ -39,7 +39,7 @@ test.describe('Editorial premium public experience', () => {
 		await page.goto('/');
 		await page.locator('a[href="/muc-luc"]').last().click();
 		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/lien-he');
+		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
 		await page.getByTestId('gate-item-learning').click();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
@@ -48,7 +48,7 @@ test.describe('Editorial premium public experience', () => {
 	test('Về tôi lists collaboration as three plain lines', async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/dich-vu');
-		await expect(page).toHaveURL(/\/lien-he$/);
+		await expect(page).toHaveURL(/\/ve-toi$/);
 		const collaboration = page.locator('#dich-vu');
 		await expect(collaboration.locator('dt')).toHaveText([
 			'Đào tạo quản trị',
@@ -59,7 +59,7 @@ test.describe('Editorial premium public experience', () => {
 	});
 
 	test('contact form starts empty for guests and exposes clear fields', async ({ page }) => {
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await expect(page.getByRole('heading', { level: 2, name: 'Gửi lời nhắn' })).toBeVisible();
 		await expect(page.getByLabel('Tên')).toHaveValue('');
 		await expect(page.getByLabel('Email')).toHaveValue('');
@@ -73,12 +73,12 @@ test.describe('Editorial premium public experience', () => {
 		page,
 	}) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/lien-he?mode=dawn');
+		await page.goto('/ve-toi?mode=dawn');
 		await expect(page.getByTestId('about-hero-message-cta')).toBeInViewport();
 		await expect(page.getByTestId('about-companion-courses')).toHaveAttribute('href', '/khoa-hoc');
 
 		await page.getByTestId('collab-cta-applied-ai').click();
-		await expect(page).toHaveURL(/\/lien-he\?type=ai#contact-form$/);
+		await expect(page).toHaveURL(/\/ve-toi\?type=ai#contact-form$/);
 		await expect(page.getByLabel('Chủ đề')).toHaveValue('ai');
 
 		await page.getByTestId('about-atmosphere-toggle').click();

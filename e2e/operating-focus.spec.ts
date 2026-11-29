@@ -6,7 +6,7 @@ test.describe('Focused operating mode', () => {
 	test('mục lục links to Về tôi and Học tập only', async ({ page }) => {
 		await page.goto('/muc-luc');
 		const gate = page.getByRole('navigation', { name: 'Mục lục' });
-		await expect(gate.getByTestId('gate-item-about')).toHaveAttribute('href', '/lien-he');
+		await expect(gate.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(gate.locator('a[href="/du-an"],a[href="/dich-vu"]')).toHaveCount(0);
 		await expect(gate.getByRole('link', { name: /Trải nghiệm/i })).toHaveCount(0);
 		await expect(gate.getByRole('link', { name: /Học tập/i })).toHaveAttribute('href', '/khoa-hoc');
@@ -21,7 +21,7 @@ test.describe('Focused operating mode', () => {
 		expect(xml).not.toContain('/trai-nghiem');
 		expect(xml).not.toContain('/du-an');
 		expect(xml).not.toContain('/dich-vu');
-		expect(xml).toContain('/lien-he');
+		expect(xml).toContain('/ve-toi');
 		expect(xml).not.toMatch(/<loc>[^<]*\/my-space<\/loc>/);
 		expect(xml).not.toContain('/my-space/active-recall');
 		expect(xml).not.toContain('/ghi-chep');

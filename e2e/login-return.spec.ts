@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { addAdminSession, addStudentSession } from './helpers/adminSession';
 
 /** Long page whose login chip stays fixed, so it can be pressed mid-page. */
-const PAGE = '/lien-he?ref=e2e';
+const PAGE = '/ve-toi?ref=e2e';
 
 /** Keep OAuth assertions deterministic without depending on Google's discovery network. */
 async function stubGoogle(page: Page) {
@@ -88,8 +88,8 @@ test.describe('Sign-in returns to where it started', () => {
 		await expect(page.getByTestId('login-continue')).toHaveAttribute('href', '/muc-luc');
 
 		// With a destination (a gate or a retry) it goes straight on.
-		await page.goto('/dang-nhap?from=%2Flien-he');
-		await expect(page).toHaveURL(/\/lien-he$/);
+		await page.goto('/dang-nhap?from=%2Fve-toi');
+		await expect(page).toHaveURL(/\/ve-toi$/);
 	});
 
 	test('pages from before sign-in show the account when reached with Back', async ({
@@ -101,7 +101,7 @@ test.describe('Sign-in returns to where it started', () => {
 			'data-auth-state',
 			'signed-out',
 		);
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await addStudentSession(context);
 		await page.goBack();
 		await expect(page).toHaveURL(/\/muc-luc$/);
@@ -113,10 +113,10 @@ test.describe('Sign-in returns to where it started', () => {
 
 	test('the account menu signs out and stays on a public page', async ({ page, context }) => {
 		await addStudentSession(context);
-		await page.goto('/lien-he');
+		await page.goto('/ve-toi');
 		await page.getByTestId('site-auth-chip').click();
 		await page.getByTestId('site-sign-out').click();
-		await expect(page).toHaveURL(/\/lien-he$/);
+		await expect(page).toHaveURL(/\/ve-toi$/);
 		await expect(page.getByTestId('site-auth-chip')).toHaveAttribute(
 			'data-auth-state',
 			'signed-out',

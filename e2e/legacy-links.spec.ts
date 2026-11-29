@@ -43,6 +43,16 @@ test.describe('Links shared with students keep working', () => {
 		}
 	});
 
+	test('the former /lien-he URL redirects permanently to /ve-toi', async ({ request }) => {
+		const plain = await request.get('/lien-he', { maxRedirects: 0 });
+		expect(plain.status()).toBe(308);
+		expect(new URL(plain.headers().location, 'http://x').pathname).toBe('/ve-toi');
+
+		const withQuery = await request.get('/lien-he?type=ai', { maxRedirects: 0 });
+		expect(withQuery.status()).toBe(308);
+		expect(withQuery.headers().location).toBe('/ve-toi?type=ai');
+	});
+
 	test('the retired Chương–Bài course links land on the course catalog', async ({ request }) => {
 		for (const path of ['/hoc/khoa-hoc/quan-tri/bai/bai-1', '/tai-khoan/hoc', '/dashboard']) {
 			const response = await request.get(path, { maxRedirects: 0 });

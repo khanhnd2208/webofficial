@@ -16,7 +16,7 @@ describe('ContactLink', () => {
 		);
 
 		const link = screen.getByRole('link', { name: 'Gửi lời nhắn' });
-		expect(link.getAttribute('href')).toContain('/lien-he');
+		expect(link.getAttribute('href')).toContain('/ve-toi');
 		expect(link.getAttribute('href')).toContain('type=training');
 		expect(link.getAttribute('href')).toContain('sourcePage=%2Fgioi-thieu');
 	});

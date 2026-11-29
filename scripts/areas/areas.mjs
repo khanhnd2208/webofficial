@@ -90,7 +90,7 @@ export const AREAS = {
 			'src/app/muc-luc',
 			'src/app/khoa-hoc',
 			'src/app/ghi-chep',
-			'src/app/lien-he',
+			'src/app/ve-toi',
 			'src/app/unreleased',
 			'src/app/unreleasedgift',
 			'src/app/api/unreleased-quiz',

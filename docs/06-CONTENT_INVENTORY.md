@@ -13,7 +13,7 @@
 | Services                     | ready — three productized offers                                  | `src/app/dich-vu/page.tsx`                |
 | My Space Tests               | ready — Learning Workspace catalogue; personal progress; Subject entity; smart import + CSV | `src/app/my-space/tests`, `src/app/admin/myspace-tests` |
 | My Class                     | ready — Course/KU hub, question bank, reusable test library via placements | `src/app/my-space/my-class`, `src/app/admin/my-class` |
-| Contact                      | ready — timeframe visible; delivery remains environment-dependent | `src/app/lien-he/page.tsx`                |
+| About / Contact              | ready — timeframe visible; delivery remains environment-dependent | `src/app/ve-toi/page.tsx`                 |
 | Shared public marketing copy | ready                                                             | `src/content/publicMarketing.ts`          |
 | Public proof approval gate   | ready — empty until evidence is approved                          | `src/content/publicProof.ts`              |
 | Proof collection template    | ready                                                             | `docs/08-PROOF_COLLECTION_TEMPLATE.md`    |

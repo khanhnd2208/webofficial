@@ -45,7 +45,7 @@ describe('public chrome', () => {
 		expect(isInternalChromePath('/my-space/teaching/class-1')).toBe(true);
 		expect(isInternalChromePath('/khoa-hoc/hrm')).toBe(true);
 		expect(isInternalChromePath('/khoa-hoc')).toBe(false);
-		expect(isInternalChromePath('/lien-he')).toBe(false);
+		expect(isInternalChromePath('/ve-toi')).toBe(false);
 	});
 
 	it('publishes a single contact CTA to the contact page', () => {
@@ -149,7 +149,7 @@ describe('writing adapters', () => {
 
 describe('route map', () => {
 	it('keeps the public destinations and internal route constants', () => {
-		expect(routes.contact).toBe('/lien-he');
+		expect(routes.contact).toBe('/ve-toi');
 		expect(routes.toc).toBe('/muc-luc');
 		expect(routes.learnCourses).toBe('/khoa-hoc');
 		expect(routes.classes).toBe('/lop');
@@ -164,7 +164,7 @@ describe('site header trail', () => {
 		expect(getSiteTrail('/muc-luc')).toEqual([]);
 		expect(getSiteTrail('/khoa-hoc')).toEqual([{ label: 'Học tập' }]);
 		expect(getSiteTrail('/lop')).toEqual([{ label: 'Học tập' }]);
-		expect(getSiteTrail('/lien-he')).toEqual([{ label: 'Về tôi' }]);
+		expect(getSiteTrail('/ve-toi')).toEqual([{ label: 'Về tôi' }]);
 		expect(getSiteTrail('/dang-nhap')).toEqual([{ label: 'Đăng nhập' }]);
 		expect(getSiteTrail('/tai-khoan')).toEqual([{ label: 'Tài khoản' }]);
 		expect(getSiteTrail('/tai-khoan/ho-so')).toEqual([{ label: 'Tài khoản', href: '/tai-khoan' }]);
@@ -185,7 +185,7 @@ describe('site header trail', () => {
 			'/khoa-hoc?category=all',
 			'/kham-pha-khoa-hoc',
 			'/lop',
-			'/lien-he',
+			'/ve-toi',
 			'/chinh-sach/dieu-khoan',
 			'/dang-nhap',
 			'/tai-khoan',

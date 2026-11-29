@@ -20,7 +20,7 @@ describe('AboutShell and portrait plate', () => {
 	beforeEach(() => {
 		delete document.documentElement.dataset.coverAtmosphere;
 		window.sessionStorage.clear();
-		window.history.replaceState({}, '', '/lien-he?mode=dawn');
+		window.history.replaceState({}, '', '/ve-toi?mode=dawn');
 	});
 
 	afterEach(() => {
