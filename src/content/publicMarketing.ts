@@ -62,6 +62,9 @@ export const introPage = {
 	headline: 'Trở thành',
 	partOfSpeech: '[động từ]',
 	lines: ['Chưa xong.', 'Và có lẽ, đó mới là điều hay.'] as const,
+	/** One plain-language line so a first-time visitor knows what this site holds within 5 seconds. */
+	orientation:
+		'Khóa học tự học về quản trị & AI, trang lớp học cho sinh viên, và vài dòng về công việc giảng dạy của tôi.',
 	cta: 'Mở mục lục',
 	desktopImage: {
 		src: '/brand/learning-as-becoming-desktop.jpg',

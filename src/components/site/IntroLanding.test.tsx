@@ -49,6 +49,7 @@ describe('IntroLanding', () => {
 		expect(screen.getByText('Nguyễn Duy Khánh')).toBeInTheDocument();
 		expect(screen.getByText('Giảng viên Quản trị')).toBeInTheDocument();
 		expect(screen.getByRole('heading', { level: 1, name: 'Trở thành' })).toBeInTheDocument();
+		expect(screen.getByTestId('cover-orientation')).toHaveTextContent(/khóa học tự học/i);
 		expect(screen.getByTestId('intro-open-toc')).toHaveAttribute('href', '/muc-luc');
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 		const toggle = screen.getByTestId('cover-atmosphere-toggle');

@@ -37,14 +37,17 @@ beforeEach(() => {
 });
 
 describe('SiteHeader', () => {
-	it('renders the trail and marks the current page', () => {
+	it('renders persistent Về tôi and Học tập links, trail, and a unified contact label', () => {
 		render(<SiteHeader />);
 		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
+		expect(screen.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
+		expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
 		expect(screen.getByRole('navigation', { name: 'Đường dẫn' })).toBeVisible();
 		expect(screen.getByText('Chính sách')).toHaveAttribute('aria-current', 'page');
 		const contact = screen.getByTestId('site-header-contact');
-		expect(contact).toHaveTextContent('Nhắn tin');
 		expect(contact).toHaveTextContent('Gửi lời nhắn');
+		expect(contact).not.toHaveTextContent('Nhắn tin');
 	});
 
 	it('links a detail page back to its parent and does not mark that parent as current', () => {
@@ -55,18 +58,28 @@ describe('SiteHeader', () => {
 		expect(parent).not.toHaveAttribute('aria-current');
 	});
 
-	it('hides the contact action on the contact page', () => {
+	it('hides the contact action on /ve-toi and marks Về tôi as the current page', () => {
 		pathname.current = '/ve-toi';
 		render(<SiteHeader />);
 		expect(screen.queryByTestId('site-header-contact')).toBeNull();
-		expect(screen.getByText('Về tôi')).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('site-header-nav-about')).toHaveAttribute('aria-current', 'page');
+		expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).toBeNull();
 	});
 
-	it.each(['/khoa-hoc', '/lop'])('shows the Học tập header and trail at %s', (path) => {
+	it.each(['/khoa-hoc', '/lop'])('marks Học tập as the current page at %s', (path) => {
 		pathname.current = path;
 		render(<SiteHeader />);
 		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
-		expect(screen.getByText('Học tập')).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('site-header-nav-learning')).toHaveAttribute('aria-current', 'page');
+		expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).toBeNull();
+	});
+
+	it('keeps primary nav links alongside a detail trail on course and class pages', () => {
+		pathname.current = '/khoa-hoc/itm';
+		render(<SiteHeader trail={[{ label: 'Học tập', href: '/khoa-hoc' }, { label: 'ITM' }]} />);
+		expect(screen.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
+		expect(screen.getByTestId('site-header-nav-learning')).not.toHaveAttribute('aria-current');
+		expect(screen.getByText('ITM')).toHaveAttribute('aria-current', 'page');
 	});
 
 	it('floats the same header over the cover as over Mục lục', () => {

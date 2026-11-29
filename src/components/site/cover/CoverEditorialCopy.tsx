@@ -97,6 +97,9 @@ export default function CoverEditorialCopy({ onWhisperChange }: CoverEditorialCo
 					</p>
 				))}
 			</div>
+			<p className="cover-orientation" data-testid="cover-orientation">
+				{introPage.orientation}
+			</p>
 			<Link className="book-link cover-cta" href={routes.toc} data-testid="intro-open-toc">
 				<span className="cover-cta-seal" aria-hidden="true" />
 				<span className="cover-cta-text">{introPage.cta}</span>
