@@ -37,6 +37,7 @@ export const GRAPHIC_COLORS = {
 	fbbc05: '#FBBC05',
 	'34a853': '#34A853',
 	f8f7f4: '#F8F7F4',
+	f8f4ea: '#F8F4EA',
 	c44b28: '#c44b28',
 	e8714f: '#e8714f',
 	'4a8c5c': '#4a8c5c',

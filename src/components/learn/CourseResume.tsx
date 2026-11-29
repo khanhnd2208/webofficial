@@ -20,7 +20,7 @@ export default function CourseResume({ course }: { course: LearnCourseListItem }
 		<section
 			aria-label="Tiếp tục học"
 			data-testid="course-resume"
-			className="mt-8 flex flex-col gap-4 rounded-2xl border border-hairline bg-paper p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+			className="mt-8 flex flex-col gap-4 border-y border-hairline bg-paper/65 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6"
 		>
 			<div className="min-w-0">
 				<p className="editorial-label">Tiếp tục nơi bạn dừng lại</p>

@@ -17,37 +17,37 @@
 	/* Boutique library — compact header */
 	--header-height: 72px;
 
-	/* The Explorer Teacher — light-only foundation */
-	--canvas: #f8f7f4;
-	--paper: #f1efea;
-	--ink: #171717;
+	/* The Explorer Teacher — warm rag-paper editorial foundation */
+	--canvas: #f8f4ea;
+	--paper: #f2ece0;
+	--ink: #24362e;
 	--ink-secondary: #595650;
-	--hairline: #d8d5ce;
-	--section-tint: #ece8e0;
-	--bronze: #765625;
-	--vermilion: #765625;
+	--hairline: #dfd6c6;
+	--section-tint: #ebe3d5;
+	--bronze: #8a5634;
+	--vermilion: #983d30;
 	--sage: #879281;
 	--sunlight: #c89d4b;
 
 	/* Semantic aliases (existing class names keep working) */
 	--background: var(--canvas);
-	--background-secondary: #f0ede7;
+	--background-secondary: #efe8da;
 	--surface: var(--paper);
-	--surface-secondary: #f3efe6;
+	--surface-secondary: #f2ece0;
 	--surface-elevated: #fffcf7;
-	--surface-hover: #ebe6dc;
-	--surface-active: #e3ddd2;
+	--surface-hover: #eae2d3;
+	--surface-active: #e2d9c8;
 	--foreground: var(--ink);
-	--foreground-secondary: #3d3933;
+	--foreground-secondary: #38443e;
 	--muted: var(--ink-secondary);
 	--muted-foreground: #4f4a43;
 	--border: var(--hairline);
-	--border-hover: #c9c0b1;
-	--border-strong: #9e9588;
+	--border-hover: #c9bea9;
+	--border-strong: #9f927e;
 	--accent: var(--bronze);
-	--accent-hover: #6f482c;
-	--accent-subtle: #f6eee3;
-	--accent-muted: #f0e4d4;
+	--accent-hover: #6e4226;
+	--accent-subtle: #f5ebdc;
+	--accent-muted: #ecdcc5;
 	--accent-foreground: #fffcf7;
 
 	--success: #5a7a62;
@@ -2082,21 +2082,23 @@ body::before {
 
 .editorial-button {
 	display: inline-flex;
-	min-height: 3rem;
+	min-height: 2.875rem;
 	align-items: center;
 	justify-content: center;
 	gap: 0.6rem;
 	border: 1px solid var(--ink);
-	padding: 0.75rem 1.25rem;
-	font-size: 0.8125rem;
+	border-radius: var(--radius-sm);
+	padding: 0 1.375rem;
+	font-size: var(--type-subhead);
 	font-weight: 600;
 	letter-spacing: 0.01em;
 	line-height: 1.2;
+	color: var(--ink);
+	background: transparent;
 	transition:
-		background-color var(--motion-base) var(--ease-editorial),
-		border-color var(--motion-base) var(--ease-editorial),
-		color var(--motion-base) var(--ease-editorial),
-		gap var(--motion-base) var(--ease-editorial),
+		background-color var(--motion-fast) var(--ease-editorial),
+		border-color var(--motion-fast) var(--ease-editorial),
+		color var(--motion-fast) var(--ease-editorial),
 		transform var(--motion-fast) var(--ease-editorial);
 }
 
@@ -2107,9 +2109,8 @@ body::before {
 
 .editorial-button:hover,
 .editorial-button:focus-visible {
-	gap: 0.85rem;
-	border-color: var(--ink);
-	background: var(--ink);
+	border-color: var(--accent);
+	background: var(--accent);
 	color: var(--canvas);
 }
 
@@ -2117,34 +2118,57 @@ body::before {
 	transform: translateY(1px);
 }
 
+.editorial-button-quiet {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border: 1px solid var(--hairline);
+	border-radius: var(--radius-sm);
+	padding: 0 1.125rem;
+	background: var(--surface-elevated);
+	color: var(--ink);
+	font-size: var(--type-subhead);
+	font-weight: 500;
+	line-height: 1.2;
+	transition:
+		background-color var(--motion-fast) var(--ease-editorial),
+		border-color var(--motion-fast) var(--ease-editorial),
+		color var(--motion-fast) var(--ease-editorial);
+}
+
+.editorial-button-quiet:hover,
+.editorial-button-quiet:focus-visible {
+	border-color: var(--accent);
+	background: var(--paper);
+	color: var(--ink);
+}
+
 .editorial-text-link {
 	display: inline-flex;
-	min-height: 2.5rem;
+	min-height: 2.75rem;
 	align-items: center;
-	gap: 0.4rem;
-	border-bottom: 1px solid transparent;
-	background-image: linear-gradient(currentColor, currentColor);
-	background-position: 0 100%;
+	gap: 0.45rem;
+	padding-inline: 2px;
+	background-image: linear-gradient(var(--hairline), var(--hairline));
+	background-position: 0 calc(100% - 0.55rem);
 	background-repeat: no-repeat;
 	background-size: 100% 1px;
-	padding-bottom: 0.2rem;
-	font-size: 0.8125rem;
-	font-weight: 600;
-	letter-spacing: 0.01em;
-	line-height: 1.2;
+	font-size: var(--type-subhead);
+	font-weight: 500;
+	line-height: 1.3;
 	color: var(--ink);
+	text-decoration: none;
 	transition:
-		color var(--ui-duration-control) var(--ui-ease),
-		gap var(--ui-duration-control) var(--ui-ease),
-		background-size var(--ui-duration-control) var(--ease-editorial);
+		color var(--ui-duration-hover) var(--ui-ease),
+		background-image var(--ui-duration-hover) var(--ui-ease);
 }
 
 .editorial-text-link:hover,
 .editorial-text-link:focus-visible {
-	gap: 0.65rem;
-	color: var(--ink);
-	opacity: 0.72;
-	background-size: 40% 1px;
+	color: var(--accent);
+	background-image: linear-gradient(var(--accent), var(--accent));
 }
 
 /* Editorial premium primitives — calm academic scale */

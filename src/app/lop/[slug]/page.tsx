@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import { RememberClassVisit } from '@/components/site/RecentClasses';
 import SiteHeader from '@/components/site/SiteHeader';
+import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { SurfaceTheme } from '@/components/ui/SurfaceTheme';
 import { StudentClassBoard } from '@/components/teaching/public/StudentClassBoard';
 import { getClassIdBySlug, getPublicClassBoard } from '@/features/teaching';
@@ -51,28 +53,33 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 	}
 
 	return (
-		<SurfaceTheme
-			surface="teaching"
-			audience="student"
-			className="mc mc-studio min-h-screen bg-canvas text-ink"
-		>
-			<SiteHeader
-				trail={[
-					{ label: 'Học tập', href: routes.learnCourses },
-					{ label: 'Lớp học', href: routes.classes },
-					{ label: board.courseCode || board.title },
-				]}
-			/>
-			<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />
-			<main className="mx-auto w-[min(100%-2rem,74rem)] py-8 sm:w-[min(100%-3rem,74rem)] sm:py-10">
-				<StudentClassBoard
-					board={board}
-					groupBoardEnabled={groupBoardEnabled}
-					manageHref={classId ? routes.mySpaceTeachingClass(classId) : undefined}
-					initialTab={tab}
-					initialTutorialId={tutorial}
-				/>
-			</main>
-		</SurfaceTheme>
+		<>
+			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
+			<SurfaceTheme
+				surface="teaching"
+				audience="student"
+				className="mc mc-studio min-h-screen bg-canvas text-ink"
+			>
+				<PublicEditorialShell as="div" bareContent pageNumber="tr. 03" testId="student-class-page">
+					<SiteHeader
+						trail={[
+							{ label: 'Học tập', href: routes.learnCourses },
+							{ label: 'Lớp học', href: routes.classes },
+							{ label: board.courseCode || board.title },
+						]}
+					/>
+					<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />
+					<main className="mx-auto w-[min(100%-2rem,74rem)] py-8 sm:w-[min(100%-3rem,74rem)] sm:py-10">
+						<StudentClassBoard
+							board={board}
+							groupBoardEnabled={groupBoardEnabled}
+							manageHref={classId ? routes.mySpaceTeachingClass(classId) : undefined}
+							initialTab={tab}
+							initialTutorialId={tutorial}
+						/>
+					</main>
+				</PublicEditorialShell>
+			</SurfaceTheme>
+		</>
 	);
 }

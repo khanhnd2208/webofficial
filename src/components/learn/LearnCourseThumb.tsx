@@ -7,7 +7,7 @@ import { learnCourseThumbnailSrc } from '@/features/learn/thumbnail';
 
 import CourseArtwork from './CourseArtwork';
 
-const SIZES = '(max-width: 640px) 96px, 200px';
+const SIZES = '(max-width: 767px) calc(100vw - 40px), 490px';
 
 /** Saved cover, or the default artwork when the course has none or the file fails to load. */
 export default function LearnCourseThumb({

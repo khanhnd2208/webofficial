@@ -1,6 +1,7 @@
 import LearnLinkPending from './LearnLinkPending';
 import Link from 'next/link';
 
+import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import SiteHeader from '@/components/site/SiteHeader';
 import SpotIllustration from '@/components/site/SpotIllustration';
 import { routes } from '@/config/routes';
@@ -60,7 +61,7 @@ export default function LearnCourseOverview({
 	const aboutLong = course.description.length > ABOUT_FOLD;
 
 	return (
-		<>
+		<PublicEditorialShell as="div" bareContent pageNumber="tr. 02" testId="course-overview-page">
 			<SiteHeader
 				trail={[{ label: 'Học tập', href: routes.learnCourses }, { label: course.title }]}
 			/>
@@ -216,6 +217,6 @@ export default function LearnCourseOverview({
 					) : null}
 				</div>
 			</main>
-		</>
+		</PublicEditorialShell>
 	);
 }

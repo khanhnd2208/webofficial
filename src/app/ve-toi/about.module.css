@@ -366,29 +366,34 @@
 .quietCta {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	gap: 8px;
 	min-height: 44px;
-	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-style: italic;
-	font-size: 0.9375rem;
-	color: var(--about-ink-secondary);
+	padding: 0 2px;
+	border-bottom: 1px solid var(--about-hairline);
+	font-family: var(--font-inter), system-ui, sans-serif;
+	font-size: var(--type-subhead);
+	font-weight: 500;
+	color: var(--about-ink);
 	text-decoration: none;
-	transition: color var(--ui-duration-hover) var(--ui-ease);
+	transition:
+		color var(--ui-duration-hover) var(--ui-ease),
+		border-color var(--ui-duration-hover) var(--ui-ease);
 }
 
 .quietCta span {
-	font-style: normal;
 	color: var(--about-accent);
 	transition: transform var(--ui-duration-hover) var(--ui-ease);
 }
 
 .quietCta:focus-visible {
-	color: var(--about-ink);
+	color: var(--about-accent);
+	border-bottom-color: var(--about-accent);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.quietCta:hover {
-		color: var(--about-ink);
+		color: var(--about-accent);
+		border-bottom-color: var(--about-accent);
 	}
 	.quietCta:hover span {
 		transform: translateX(3px);
@@ -745,29 +750,39 @@
 	min-height: 44px;
 	margin-top: auto;
 	padding-top: 14px;
-	font-size: var(--type-footnote);
-	font-weight: 600;
-	color: var(--about-accent);
+	padding-inline: 2px;
+	background-image: linear-gradient(var(--about-hairline), var(--about-hairline));
+	background-position: 0 calc(100% - 7px);
+	background-repeat: no-repeat;
+	background-size: 100% 1px;
+	font-size: var(--type-subhead);
+	font-weight: 500;
+	color: var(--about-ink);
 	text-decoration: none;
 	align-self: flex-start;
-	transition: color var(--ui-duration-hover) var(--ui-ease);
+	transition:
+		color var(--ui-duration-hover) var(--ui-ease),
+		background-image var(--ui-duration-hover) var(--ui-ease);
 }
 
 .collabCta span {
 	display: inline-block;
+	color: var(--about-accent);
 	transition: transform var(--ui-duration-control) var(--ui-ease);
 }
 
 .collabCta:focus-visible {
-	color: var(--about-ink-strong);
+	color: var(--about-accent);
+	background-image: linear-gradient(var(--about-accent), var(--about-accent));
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.collabCta:hover {
-		color: var(--about-ink-strong);
+		color: var(--about-accent);
+		background-image: linear-gradient(var(--about-accent), var(--about-accent));
 	}
 	.collabCta:hover span {
-		transform: translateX(4px);
+		transform: translateX(3px);
 	}
 }
 
