@@ -7,7 +7,9 @@ import LearnCatalogBrowser from '@/components/learn/LearnCatalogBrowser';
 import LearnCourseAdminList from '@/components/learn/LearnCourseAdminList';
 import NewCourseButton from '@/components/learn/NewCourseButton';
 import LearningHubHeader from '@/components/site/LearningHubHeader';
+import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import SpotIllustration from '@/components/site/SpotIllustration';
+import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { absoluteUrl } from '@/config/site';
 import { listLearnCoursesForAdmin } from '@/features/learn/adminCatalog';
@@ -39,9 +41,12 @@ export const metadata: Metadata = {
 
 function Shell({ children }: { children: React.ReactNode }) {
 	return (
-		<main className="min-h-svh bg-canvas px-6 pb-16 pt-10 text-ink sm:px-10 sm:pt-14">
-			<div className="mx-auto max-w-4xl">{children}</div>
-		</main>
+		<>
+			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
+			<PublicEditorialShell pageNumber="tr. 02" testId="courses-page">
+				{children}
+			</PublicEditorialShell>
+		</>
 	);
 }
 
@@ -74,12 +79,12 @@ export default async function CoursesPage({
 	const managing = viewer.isAdmin && query.xem === 'quan-ly';
 	const firstName = session.user.name?.trim().split(/\s+/).at(-1);
 	const modeLink = (current: boolean) =>
-		`inline-flex min-h-10 items-center rounded-full px-3.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) sm:min-h-9 ${
-			current ? 'bg-canvas text-ink shadow-sm' : 'text-ink-secondary hover:text-ink'
+		`inline-flex min-h-11 items-center rounded-md px-3.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) sm:min-h-9 ${
+			current ? 'bg-surface-elevated text-ink shadow-sm' : 'text-ink-secondary hover:text-ink'
 		}`;
 	const adminActions = viewer.isAdmin ? (
 		<div className="ln-kit flex flex-wrap items-center gap-2">
-			<nav aria-label="Chế độ" className="flex rounded-full border border-hairline bg-paper p-0.5">
+			<nav aria-label="Chế độ" className="flex rounded-lg border border-hairline bg-paper p-0.5">
 				<Link
 					href={routes.learnCourses}
 					aria-current={managing ? undefined : 'page'}

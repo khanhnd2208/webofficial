@@ -12,8 +12,9 @@ export interface CourseCardProgress {
 }
 
 /**
- * The one course card on /khoa-hoc, for guests and signed-in learners alike: cover, title, one
- * line of description, facts, and progress once the learner has started.
+ * Editorial course entry on /khoa-hoc, for guests and signed-in learners alike:
+ * framed cover plate, folio index, serif title, blurb, facts, progress or entry link,
+ * and an expandable syllabus hairline below. No rounded SaaS card box.
  */
 export default function CourseCard({
 	slug,
@@ -23,6 +24,8 @@ export default function CourseCard({
 	thumbnailUrl,
 	progress,
 	lessonTitles = [],
+	indexLabel,
+	layout = 'grid',
 	imageLoading,
 	imageFetchPriority,
 }: {
@@ -33,16 +36,33 @@ export default function CourseCard({
 	thumbnailUrl: string | null;
 	progress?: CourseCardProgress | null;
 	lessonTitles?: string[];
+	indexLabel?: string;
+	/** 'grid' stacks cover over copy inside a 2-column grid; 'feature' spreads a single course horizontally. */
+	layout?: 'grid' | 'feature';
 	imageLoading?: 'eager' | 'lazy';
 	imageFetchPriority?: 'high' | 'low' | 'auto';
 }) {
+	const isFeature = layout === 'feature';
+
 	return (
-		<article className="rounded-2xl border border-hairline bg-canvas" data-testid="course-card">
+		<article
+			className="flex flex-col border-t border-hairline pt-6"
+			data-testid="course-card"
+			data-layout={layout}
+		>
 			<Link
 				href={routes.learnCourse(slug)}
-				className="flex items-start gap-3 rounded-2xl p-3 outline-none transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-5 sm:p-4"
+				className={`group rounded-lg outline-none transition-colors duration-(--dur-1) ease-(--ease-out) focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${
+					isFeature
+						? 'grid grid-cols-1 items-start gap-6 md:grid-cols-12 md:gap-8'
+						: 'flex flex-1 flex-col gap-4'
+				}`}
 			>
-				<span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-paper sm:w-[200px]">
+				<span
+					className={`relative block aspect-video w-full overflow-hidden rounded-lg border border-hairline bg-paper ${
+						isFeature ? 'md:col-span-5' : ''
+					}`}
+				>
 					<LearnCourseThumb
 						slug={slug}
 						thumbnailUrl={thumbnailUrl}
@@ -50,20 +70,38 @@ export default function CourseCard({
 						fetchPriority={imageFetchPriority}
 					/>
 				</span>
-				<span className="min-w-0 flex-1 py-0.5">
-					<h2 className="font-display text-title-3 leading-tight tracking-tight break-words">
+
+				<span
+					className={`flex min-w-0 flex-1 flex-col ${isFeature ? 'md:col-span-7 md:py-1' : ''}`}
+				>
+					{indexLabel || facts.length ? (
+						<span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-footnote text-ink-secondary">
+							{indexLabel ? (
+								<span className="font-semibold tabular-nums text-accent">{indexLabel}</span>
+							) : null}
+							{indexLabel && facts.length ? (
+								<span aria-hidden="true" className="opacity-50">
+									·
+								</span>
+							) : null}
+							{facts.length ? <span>{facts.join(' · ')}</span> : null}
+						</span>
+					) : null}
+
+					<h2 className="mt-2 font-display text-title-2 leading-tight tracking-tight text-ink transition-colors duration-(--dur-1) ease-(--ease-out) group-hover:text-accent break-words">
 						{title}
 					</h2>
+
 					{blurb ? (
-						<span className="mt-1 line-clamp-2 block text-body leading-relaxed text-ink-secondary">
+						<span className="mt-2 line-clamp-2 block text-subhead leading-relaxed text-ink-secondary">
 							{blurb}
 						</span>
 					) : null}
-					<span className="mt-2 block text-subhead text-ink-secondary">{facts.join(' · ')}</span>
+
 					{progress ? (
-						<span className="mt-3 flex items-center gap-3 text-subhead text-ink-secondary">
+						<span className="mt-auto flex items-center gap-3 pt-4 text-footnote text-ink-secondary">
 							<span
-								className="h-1 w-full max-w-48 overflow-hidden rounded-full bg-hairline"
+								className="h-1 w-full max-w-44 overflow-hidden rounded-full bg-hairline"
 								aria-hidden="true"
 							>
 								<span
@@ -76,25 +114,31 @@ export default function CourseCard({
 							</span>
 						</span>
 					) : (
-						<span className="mt-3 inline-flex items-center text-subhead font-medium text-ink">
-							Vào khóa học
-							<span aria-hidden="true" className="ml-2">
+						<span className="mt-auto inline-flex items-center gap-2 pt-4 text-subhead font-medium text-ink transition-colors duration-(--dur-1) ease-(--ease-out) group-hover:text-accent">
+							<span className="border-b border-hairline pb-0.5 transition-colors duration-(--dur-1) ease-(--ease-out) group-hover:border-accent">
+								Vào khóa học
+							</span>
+							<span
+								aria-hidden="true"
+								className="text-accent transition-transform duration-(--dur-1) ease-(--ease-out) group-hover:translate-x-1"
+							>
 								→
 							</span>
 						</span>
 					)}
 				</span>
 			</Link>
+
 			{lessonTitles.length ? (
-				<div className="border-t border-hairline px-3 sm:px-4">
+				<div className="mt-5 border-t border-hairline/80 pt-1">
 					<details className="text-subhead">
-						<summary className="ln-syllabus-toggle flex min-h-11 w-full cursor-pointer list-none items-center gap-2 rounded-md py-3 font-medium text-ink underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
-							<span className="ln-syllabus-toggle__icon" aria-hidden="true">
+						<summary className="ln-syllabus-toggle flex min-h-11 w-full cursor-pointer list-none items-center gap-2 rounded-md py-2.5 text-footnote font-medium text-ink-secondary transition-colors duration-(--dur-1) ease-(--ease-out) hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden">
+							<span className="ln-syllabus-toggle__icon text-accent" aria-hidden="true">
 								<LearnIcon name="chevronDown" size={16} />
 							</span>
 							Xem chương trình
 						</summary>
-						<ol className="mt-1 space-y-1.5 pb-3 pl-5 leading-relaxed text-ink-secondary">
+						<ol className="mt-1 space-y-1.5 pb-3 pl-5 text-subhead leading-relaxed text-ink-secondary">
 							{lessonTitles.map((lesson, index) => (
 								<li key={`${index}-${lesson}`} className="list-decimal break-words">
 									{lesson}

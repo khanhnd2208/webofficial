@@ -28,6 +28,10 @@ export default function LearningHubHeader({
 }) {
 	return (
 		<header data-testid="learning-hub-header">
+			<p className="mb-3 inline-flex items-center gap-2 text-footnote font-semibold tracking-wide text-accent">
+				<span aria-hidden="true">✦</span>
+				<span>Học tập</span>
+			</p>
 			<h1 className="max-w-3xl font-display text-title-1 leading-tight tracking-tight">{title}</h1>
 			{lead ? (
 				<p className="mt-3 max-w-2xl text-body leading-relaxed text-ink-secondary">{lead}</p>
@@ -44,7 +48,7 @@ export default function LearningHubHeader({
 								data-testid={`learning-tab-${tab.id}`}
 								className={`inline-flex min-h-11 items-center border-b-2 text-subhead font-medium transition-colors duration-(--dur-1) ease-(--ease-out) ${
 									current
-										? 'border-ink text-ink'
+										? 'border-accent text-ink'
 										: 'border-transparent text-ink-secondary hover:text-ink'
 								}`}
 							>

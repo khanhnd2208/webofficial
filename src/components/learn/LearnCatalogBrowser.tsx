@@ -221,7 +221,13 @@ export default function LearnCatalogBrowser({ courses }: { courses: LearnCourseL
 			) : null}
 
 			{visible.length ? (
-				<div className="mt-6 flex flex-col gap-3">
+				<div
+					className={
+						visible.length === 1
+							? 'mt-8 flex flex-col gap-8'
+							: 'mt-8 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2'
+					}
+				>
 					{visible.map(({ course, status, percent }, index) => (
 						<CourseCard
 							key={course.id}
@@ -234,6 +240,8 @@ export default function LearnCatalogBrowser({ courses }: { courses: LearnCourseL
 							]}
 							thumbnailUrl={course.thumbnailUrl}
 							progress={status === 'not-started' ? null : { percent, label: STATUS_LABEL[status] }}
+							indexLabel={String(index + 1).padStart(2, '0')}
+							layout={visible.length === 1 ? 'feature' : 'grid'}
 							imageLoading={index < 3 ? 'eager' : 'lazy'}
 							imageFetchPriority={index === 0 ? 'high' : undefined}
 						/>

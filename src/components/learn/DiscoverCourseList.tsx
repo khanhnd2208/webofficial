@@ -53,17 +53,25 @@ export default function DiscoverCourseList({ courses }: { courses: DiscoverCours
 				<p className="mt-3 text-body leading-relaxed text-ink-secondary">
 					Khi một khóa học được mở, bạn sẽ xem được nội dung ở đây.
 				</p>
-				<Link
-					href={routes.toc}
-					className="mt-8 inline-flex min-h-11 items-center border-b border-accent text-subhead font-medium text-ink"
-				>
-					Trở về mục lục
+				<Link href={routes.toc} className="editorial-text-link mt-8">
+					<span>Trở về mục lục</span>
+					<span aria-hidden="true" className="text-accent">
+						→
+					</span>
 				</Link>
 			</section>
 		);
 	}
+	const layout = courses.length === 1 ? 'feature' : 'grid';
 	return (
-		<section aria-label="Các khóa học" className="mt-6 flex flex-col gap-3">
+		<section
+			aria-label="Các khóa học"
+			className={
+				layout === 'grid'
+					? 'mt-8 grid grid-cols-1 gap-x-10 gap-y-10 md:grid-cols-2'
+					: 'mt-8 flex flex-col gap-8'
+			}
+		>
 			{courses.map((course, index) => (
 				<CourseCard
 					key={course.slug}
@@ -73,6 +81,8 @@ export default function DiscoverCourseList({ courses }: { courses: DiscoverCours
 					facts={courseFacts(course)}
 					thumbnailUrl={course.thumbnailUrl}
 					lessonTitles={course.lessonTitles}
+					indexLabel={String(index + 1).padStart(2, '0')}
+					layout={layout}
 					imageLoading={index < 3 ? 'eager' : 'lazy'}
 					imageFetchPriority={index === 0 ? 'high' : undefined}
 				/>

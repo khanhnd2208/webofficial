@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import LearningHubHeader from '@/components/site/LearningHubHeader';
+import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import RecentClasses from '@/components/site/RecentClasses';
 import SpotIllustration from '@/components/site/SpotIllustration';
+import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
 import { auth } from '@/lib/auth';
@@ -39,8 +41,11 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 				<h2 id="teaching-classes-title" className="editorial-label">
 					Lớp đang dạy · {total}
 				</h2>
-				<Link href={routes.mySpaceTeaching} className="editorial-text-link text-subhead">
-					Mở không gian giảng dạy
+				<Link href={routes.mySpaceTeaching} className="editorial-text-link">
+					<span>Mở không gian giảng dạy</span>
+					<span aria-hidden="true" className="text-accent">
+						→
+					</span>
 				</Link>
 			</div>
 			{classes.length ? (
@@ -48,7 +53,7 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 					{classes.map((item) => (
 						<li
 							key={item.id}
-							className="flex flex-col gap-2 border-b border-hairline py-3 sm:flex-row sm:items-center sm:gap-4"
+							className="flex flex-col gap-2 border-b border-hairline py-3.5 sm:flex-row sm:items-center sm:gap-4"
 						>
 							<span className="min-w-0 flex-1">
 								<span className="block truncate font-display text-title-3">{item.courseName}</span>
@@ -63,23 +68,20 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 									· {item.students} sinh viên
 								</span>
 							</span>
-							<span className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 text-subhead font-medium">
+							<span className="flex shrink-0 flex-wrap items-center gap-x-5 gap-y-1">
 								{item.sharedSlug ? (
 									<Link
 										href={routes.teachingPublicClass(item.sharedSlug)}
-										className="-my-2 inline-flex min-h-11 items-center px-1 underline decoration-hairline underline-offset-4 transition-colors hover:decoration-current"
+										className="editorial-text-link"
 									>
 										Trang sinh viên
 									</Link>
 								) : (
-									<span className="-my-2 inline-flex min-h-11 items-center px-1 font-normal text-ink-secondary">
+									<span className="inline-flex min-h-11 items-center px-0.5 text-subhead font-normal text-ink-secondary">
 										Chưa chia sẻ
 									</span>
 								)}
-								<Link
-									href={routes.mySpaceTeachingClass(item.id)}
-									className="-my-2 inline-flex min-h-11 items-center px-1 underline decoration-hairline underline-offset-4 transition-colors hover:decoration-current"
-								>
+								<Link href={routes.mySpaceTeachingClass(item.id)} className="editorial-text-link">
 									Chấm điểm
 								</Link>
 							</span>
@@ -100,8 +102,9 @@ export default async function ClassesPage() {
 	const teaching = isAdmin ? await listActiveClasses(20) : null;
 
 	return (
-		<main className="min-h-svh bg-canvas px-6 pb-16 pt-10 text-ink sm:px-10 sm:pt-14">
-			<div className="mx-auto max-w-4xl">
+		<>
+			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
+			<PublicEditorialShell pageNumber="tr. 03" testId="classes-page">
 				<LearningHubHeader
 					active="classes"
 					title="Lớp học của bạn"
@@ -109,7 +112,7 @@ export default async function ClassesPage() {
 				/>
 				<RecentClasses className="mt-8" empty={<EmptyClasses />} />
 				{teaching ? <TeachingClasses classes={teaching.items} total={teaching.total} /> : null}
-			</div>
-		</main>
+			</PublicEditorialShell>
+		</>
 	);
 }

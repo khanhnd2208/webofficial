@@ -138,6 +138,25 @@ describe('DiscoverCourseList', () => {
 		expect(imgs[3]).toHaveAttribute('loading', 'lazy');
 	});
 
+	it('switches between single-course feature spread and multi-course editorial grid', () => {
+		const { rerender } = render(<DiscoverCourseList courses={[course]} />);
+		const single = screen.getByTestId('course-card');
+		expect(single).toHaveAttribute('data-layout', 'feature');
+		expect(single).toHaveTextContent('01');
+
+		rerender(
+			<DiscoverCourseList
+				courses={[course, { ...course, slug: 'second-course', title: 'Khóa học thứ hai' }]}
+			/>,
+		);
+		const cards = screen.getAllByTestId('course-card');
+		expect(cards).toHaveLength(2);
+		expect(cards[0]).toHaveAttribute('data-layout', 'grid');
+		expect(cards[0]).toHaveTextContent('01');
+		expect(cards[1]).toHaveAttribute('data-layout', 'grid');
+		expect(cards[1]).toHaveTextContent('02');
+	});
+
 	it('shows the empty catalog without a course link', () => {
 		render(<DiscoverCourseList courses={[]} />);
 		expect(

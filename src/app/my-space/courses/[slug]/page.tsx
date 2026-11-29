@@ -16,6 +16,7 @@ import LearnReaderFrame from '@/components/learn/LearnReaderFrame';
 import LearnReaderPrefs from '@/components/learn/LearnReaderPrefs';
 import LearnReadingToc from '@/components/learn/LearnReadingToc';
 import LearnStudyTracker from '@/components/learn/LearnStudyTracker';
+import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { formatMinutes } from '@/features/learn/content';
 import { buildLearnCourseMetadata } from '@/features/learn/courseMetadata';
@@ -67,6 +68,7 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
 		const summary = summarizeCourse(course, progress);
 		return (
 			<>
+				<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
 				{signedIn && !viewer.isAdmin ? (
 					<LearnStudyTracker userId={viewer.userId} courseSlug={course.slug} sectionId={null} />
 				) : null}
