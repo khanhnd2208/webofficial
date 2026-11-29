@@ -24,6 +24,17 @@ describe('parseDeckHeading', () => {
 			number: '2',
 			title: 'Phân tích công việc',
 		});
+		expect(parseDeckHeading('ITM - Lec 5 — Planning')).toEqual({
+			number: '5',
+			title: 'Planning',
+		});
+	});
+
+	it('extracts lesson numbers from short lecture titles while preserving their display text', () => {
+		expect(parseDeckHeading('ITM - Lec1')).toEqual({ number: '1', title: 'ITM - Lec1' });
+		expect(parseDeckHeading('ITM - Lec 9')).toEqual({ number: '9', title: 'ITM - Lec 9' });
+		expect(parseDeckHeading('Lecture 5')).toEqual({ number: '5', title: 'Lecture 5' });
+		expect(parseDeckHeading('Lecture9')).toEqual({ number: '9', title: 'Lecture9' });
 	});
 
 	it('keeps titles without a lesson number and borrows one from the label', () => {
@@ -32,7 +43,6 @@ describe('parseDeckHeading', () => {
 			title: 'Ôn tập giữa kỳ',
 		});
 		expect(parseDeckHeading('Key terms', 'Lesson 4')).toEqual({ number: '4', title: 'Key terms' });
-		expect(parseDeckHeading('Lecture 5')).toEqual({ number: null, title: 'Lecture 5' });
 		expect(parseDeckHeading('Tổng hợp')).toEqual({ number: null, title: 'Tổng hợp' });
 	});
 });

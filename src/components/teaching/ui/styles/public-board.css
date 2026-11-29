@@ -501,6 +501,9 @@
 	color: var(--ink);
 }
 [data-surface='teaching'] .recall-board-num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
 	color: var(--ink-tertiary);
 	font-size: 1.125rem;
 	font-weight: 500;

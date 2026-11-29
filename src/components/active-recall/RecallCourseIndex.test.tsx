@@ -75,4 +75,44 @@ describe('RecallCourseIndex', () => {
 		render(<RecallCourseIndex title="Active Recall" groups={[]} />);
 		expect(screen.getByText('Chưa có bộ thẻ nào được xuất bản.')).toBeInTheDocument();
 	});
+
+	it('shows lesson numbers for short lecture titles and progress rings when partially studied', () => {
+		localStorage.setItem(
+			'active-recall:lec1',
+			JSON.stringify({ currentId: 'a', known: ['a'], studiedAt: Date.now() }),
+		);
+		render(
+			<RecallCourseIndex
+				title="Quản trị học"
+				groups={[
+					{
+						id: 'lessons',
+						title: 'Học theo bài',
+						decks: [
+							{
+								id: 'lec1',
+								href: '/active-recall/c/itm-lec1',
+								title: 'ITM - Lec1',
+								lessonLabel: '',
+								description: '',
+								cardIds: ['a', 'b'],
+							},
+							{
+								id: 'lec5',
+								href: '/active-recall/c/itm-lec-5',
+								title: 'ITM - Lec 5',
+								lessonLabel: '',
+								description: '',
+								cardIds: ['c'],
+							},
+						],
+					},
+				]}
+			/>,
+		);
+		const list = screen.getByRole('region', { name: 'Học theo bài' });
+		expect(within(list).getByRole('link', { name: /ITM - Lec1/ })).toHaveTextContent('1');
+		expect(within(list).getByRole('link', { name: /ITM - Lec 5/ })).toHaveTextContent('5');
+		expect(screen.getByText(/Đã nhớ 1 \(33%\)/)).toBeInTheDocument();
+	});
 });

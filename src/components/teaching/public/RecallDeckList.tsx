@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 
+import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
 import { parseDeckHeading } from '@/features/active-recall/deckHeading';
 import type { PublicRecallDeckListItem } from '@/features/teaching/types';
@@ -69,8 +70,8 @@ export function RecallDeckList({
 								href={routes.teachingPublicRecallDeck(slug, deck.slug)}
 								className="recall-board-row"
 							>
-								<span className="recall-board-num mc-num" aria-hidden={!heading.number}>
-									{heading.number ?? '·'}
+								<span className="recall-board-num mc-num" aria-hidden="true">
+									{heading.number ?? <Icon name="layers" size={16} />}
 								</span>
 								<span className="min-w-0">
 									<span className="recall-board-title">
