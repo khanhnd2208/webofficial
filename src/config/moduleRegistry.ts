@@ -126,15 +126,13 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		id: 'recall-analytics',
 		status: 'active',
 		label: 'Thống kê Recall',
-		description: 'Lượt ôn tập Active Recall theo lớp và bộ thẻ',
+		description: 'Lượt ôn tập Active Recall theo lớp, bộ thẻ và Kiểm tra bài cũ',
 		icon: 'bar_chart',
 		archiveGroup: 'Teaching',
-		adminHref: routes.mySpaceTeachingRecallAnalytics,
-		adminPrefixes: [],
+		adminHref: routes.admin.recallAnalytics,
+		adminPrefixes: [routes.admin.recallAnalytics],
 		publicPrefixes: [],
 		navGroup: 'Giảng dạy',
-		// The report lives in the Teaching workspace; the menu leads there and says so.
-		nav: { leavesAdmin: true },
 	},
 	{
 		id: 'posts',

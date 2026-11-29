@@ -65,7 +65,7 @@ test.describe('Focused operating mode', () => {
 		);
 		await expect(nav.getByRole('link', { name: /Thống kê Recall/ })).toHaveAttribute(
 			'href',
-			'/my-space/teaching/recall-analytics',
+			'/admin/recall-analytics',
 		);
 		await expect(nav.getByRole('link', { name: 'Active Recall', exact: true })).toHaveCount(0);
 		// Teaching keeps its own workspace; the menu entry says it leaves Admin.

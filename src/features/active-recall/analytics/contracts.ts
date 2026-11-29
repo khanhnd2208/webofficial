@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { AnalyticsRhythm } from '@/components/admin/analytics/format';
 
 export const RECALL_SESSION_GAP_MS = 30 * 60_000;
 export const RECALL_IDLE_MS = 5 * 60_000;
@@ -63,9 +64,30 @@ export type RecallMetrics = {
 	sessions: number;
 	seconds: number;
 	reveals: number;
+	interactions: number;
 };
 export type RecallDailyRow = RecallMetrics & { day: string };
-export type RecallDeckRow = RecallMetrics & { deckId: string; title: string; courseName: string };
+export type RecallDeckRow = RecallMetrics & {
+	deckId: string;
+	title: string;
+	courseId: string;
+	courseName: string;
+	cardCount: number;
+	isUnused: boolean;
+};
+export type RecallClassRow = RecallMetrics & {
+	classId: string;
+	className: string;
+	courseId: string;
+	courseName: string;
+	studentCount: number | null;
+	isDirect: boolean;
+};
+export type RecallCourseRow = RecallMetrics & {
+	courseId: string;
+	courseName: string;
+	deckCount: number;
+};
 export type RecallVisitorRow = {
 	publicId: string;
 	firstSeenAt: string;
@@ -73,6 +95,9 @@ export type RecallVisitorRow = {
 	days: number;
 	sessions: number;
 	seconds: number;
+	reveals: number;
+	deckCount: number;
+	engaged: boolean;
 };
 export type RecallHistoryRow = {
 	sessionId: string;
@@ -83,12 +108,54 @@ export type RecallHistoryRow = {
 	decks: string[];
 	classes: string[];
 };
+export type RecallFrequencyDistribution = {
+	oneDay: number;
+	twoToThreeDays: number;
+	fourPlusDays: number;
+};
+export type RecallArenaCardStat = {
+	cardId: string | null;
+	question: string;
+	deckId: string | null;
+	deckTitle: string;
+	courseName: string;
+	totalTurns: number;
+	passCount: number;
+	failCount: number;
+	skipCount: number;
+	failRate: number;
+	selfStudyOpens: number;
+	selfStudyReveals: number;
+};
+export type RecallArenaSummary = {
+	daysPlayed: number;
+	totalTurns: number;
+	passCount: number;
+	failCount: number;
+	skipCount: number;
+	avgAward: number | null;
+	hardCards: RecallArenaCardStat[];
+};
 export type RecallReport = {
 	today: string;
 	filters: RecallReportFilters;
-	totals: RecallMetrics & { returning: number; sessionsPerLearner: number };
+	previousRange: { start: string; end: string };
+	totals: RecallMetrics & {
+		returning: number;
+		multiDayLearners: number;
+		sessionsPerLearner: number;
+		avgSecondsPerLearner: number;
+		avgSecondsPerSession: number;
+		avgRevealsPerSession: number;
+	};
+	previousTotals: RecallMetrics;
 	daily: RecallDailyRow[];
 	decks: RecallDeckRow[];
+	classes: RecallClassRow[];
+	courses: RecallCourseRow[];
+	frequency: RecallFrequencyDistribution;
+	rhythm: AnalyticsRhythm;
+	arena: RecallArenaSummary;
 	visitors: RecallVisitorRow[];
 	visitorCount: number;
 	history: RecallHistoryRow[];
@@ -96,7 +163,7 @@ export type RecallReport = {
 	selectedVisitor: RecallVisitorRow | null;
 	options: {
 		courses: { id: string; name: string }[];
-		classes: { id: string; name: string }[];
-		decks: { id: string; name: string }[];
+		classes: { id: string; name: string; courseId: string }[];
+		decks: { id: string; name: string; courseId: string }[];
 	};
 };

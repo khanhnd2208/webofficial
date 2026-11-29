@@ -172,10 +172,7 @@ export default async function AdminHomePage() {
 							</Link>
 						</li>
 						<li>
-							<Link
-								href={routes.mySpaceTeachingRecallAnalytics}
-								className={analyticsStyles.pulseRow}
-							>
+							<Link href={routes.admin.recallAnalytics} className={analyticsStyles.pulseRow}>
 								<span className="min-w-0 flex-1">
 									<span className="block font-semibold">Active Recall</span>
 									<span className={`${styles.meta} block`}>
