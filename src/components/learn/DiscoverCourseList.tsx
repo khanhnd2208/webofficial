@@ -64,7 +64,7 @@ export default function DiscoverCourseList({ courses }: { courses: DiscoverCours
 	}
 	return (
 		<section aria-label="Các khóa học" className="mt-6 flex flex-col gap-3">
-			{courses.map((course) => (
+			{courses.map((course, index) => (
 				<CourseCard
 					key={course.slug}
 					slug={course.slug}
@@ -73,6 +73,8 @@ export default function DiscoverCourseList({ courses }: { courses: DiscoverCours
 					facts={courseFacts(course)}
 					thumbnailUrl={course.thumbnailUrl}
 					lessonTitles={course.lessonTitles}
+					imageLoading={index < 3 ? 'eager' : 'lazy'}
+					imageFetchPriority={index === 0 ? 'high' : undefined}
 				/>
 			))}
 		</section>

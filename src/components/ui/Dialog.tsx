@@ -115,8 +115,8 @@ export function Dialog({
 			data-surface={surface}
 			data-audience={audience}
 			ref={dialogRef}
-			aria-labelledby={titleId}
-			aria-describedby={description ? descId : undefined}
+			aria-labelledby={open && title ? titleId : undefined}
+			aria-describedby={open && description ? descId : undefined}
 			className={`fixed inset-0 z-[70] m-auto max-h-[min(90dvh,40rem)] w-[min(100%-1.5rem,32rem)] overflow-auto rounded-lg border border-border-strong bg-surface p-0 text-foreground shadow-lg backdrop:bg-ink/40 open:flex open:flex-col [&::backdrop]:bg-black/40 ${className}`}
 			onCancel={(event) => {
 				event.preventDefault();
@@ -126,27 +126,31 @@ export function Dialog({
 				if (e.target === dialogRef.current) onClose();
 			}}
 		>
-			<div className="sticky top-0 flex items-start justify-between gap-3 border-b border-border bg-surface px-5 py-4">
-				<div>
-					<h2 id={titleId} className="text-lg font-semibold">
-						{title}
-					</h2>
-					{description ? (
-						<p id={descId} className="mt-1 text-sm text-foreground-secondary">
-							{description}
-						</p>
-					) : null}
-				</div>
-				<button
-					type="button"
-					onClick={onClose}
-					className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover"
-					aria-label="Đóng"
-				>
-					×
-				</button>
-			</div>
-			<div className="px-5 py-4">{children}</div>
+			{open ? (
+				<>
+					<div className="sticky top-0 flex items-start justify-between gap-3 border-b border-border bg-surface px-5 py-4">
+						<div>
+							<h2 id={titleId} className="text-lg font-semibold">
+								{title}
+							</h2>
+							{description ? (
+								<p id={descId} className="mt-1 text-sm text-foreground-secondary">
+									{description}
+								</p>
+							) : null}
+						</div>
+						<button
+							type="button"
+							onClick={onClose}
+							className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover"
+							aria-label="Đóng"
+						>
+							×
+						</button>
+					</div>
+					<div className="px-5 py-4">{children}</div>
+				</>
+			) : null}
 		</dialog>
 	);
 }
@@ -192,7 +196,7 @@ export function Sheet({ open, onClose, title, children, side = 'bottom' }: Sheet
 			data-surface={surface}
 			data-audience={audience}
 			ref={dialogRef}
-			aria-labelledby={titleId}
+			aria-labelledby={open && title ? titleId : undefined}
 			className={`fixed inset-0 z-[70] m-0 h-dvh min-h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 open:flex open:flex-col [&::backdrop]:bg-black/40 [&::backdrop]:transition-opacity [&::backdrop]:duration-250 ${dialogAlign}`}
 			onClick={(e) => {
 				if (e.target === dialogRef.current) onClose();
@@ -202,29 +206,31 @@ export function Sheet({ open, onClose, title, children, side = 'bottom' }: Sheet
 				onClose();
 			}}
 		>
-			<div
-				className={`flex max-h-full flex-col overflow-hidden border border-border-strong bg-surface text-foreground shadow-lg ${panel}`}
-				style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
-			>
-				<div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-					<h2 id={titleId} className="text-base font-semibold">
-						{title}
-					</h2>
-					<button
-						type="button"
-						onClick={onClose}
-						className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover"
-						aria-label="Đóng"
-					>
-						×
-					</button>
-				</div>
+			{open ? (
 				<div
-					className={`overflow-y-auto px-4 py-4 ${side === 'full' ? 'mx-auto w-full max-w-3xl' : ''}`}
+					className={`flex max-h-full flex-col overflow-hidden border border-border-strong bg-surface text-foreground shadow-lg ${panel}`}
+					style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
 				>
-					{children}
+					<div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+						<h2 id={titleId} className="text-base font-semibold">
+							{title}
+						</h2>
+						<button
+							type="button"
+							onClick={onClose}
+							className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover"
+							aria-label="Đóng"
+						>
+							×
+						</button>
+					</div>
+					<div
+						className={`overflow-y-auto px-4 py-4 ${side === 'full' ? 'mx-auto w-full max-w-3xl' : ''}`}
+					>
+						{children}
+					</div>
 				</div>
-			</div>
+			) : null}
 		</dialog>
 	);
 }

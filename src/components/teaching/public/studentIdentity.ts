@@ -1,4 +1,5 @@
 import { formatTeachingScore } from '@/features/teaching/domain/cp';
+import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
 
 export function studentIdentityKey(slug: string) {
 	return `teaching-public-me:${slug}`;
@@ -91,12 +92,15 @@ export function isRepeatedClassSummary(
 	const value = normalizeHeading(summary);
 	if (!value) return false;
 	const labels = [board.classCode, board.groupNo].filter(Boolean) as string[];
+	const terms = [...new Set([board.term, formatTeachingTerm(board.term)].filter(Boolean))];
 	const repeats = labels.flatMap((label) => [
 		label,
 		`nhóm ${label}`,
 		`lớp ${label}`,
-		`${board.courseCode} · Nhóm ${label} · ${board.term}`,
-		`${board.courseCode} · Lớp ${label} · ${board.term}`,
+		...terms.flatMap((term) => [
+			`${board.courseCode} · Nhóm ${label} · ${term}`,
+			`${board.courseCode} · Lớp ${label} · ${term}`,
+		]),
 	]);
 	return repeats.map(normalizeHeading).includes(value);
 }

@@ -8,6 +8,7 @@ import { GroupBoardWorkspaceLoader } from '@/components/teaching/groups/GroupBoa
 import { Dialog, Toast } from '@/components/ui/Dialog';
 import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
+import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
 import {
 	PUBLIC_TUTORIAL_ALL,
 	resolvePublicTutorialId,
@@ -255,7 +256,8 @@ export function StudentClassBoard({
 							{board.title}
 						</h1>
 						<p className="mt-0.5 break-words text-xs leading-5 text-ink-secondary sm:text-sm">
-							{board.courseCode} · Lớp {board.classCode ?? board.groupNo} · {board.term}
+							{board.courseCode} · Lớp {board.classCode ?? board.groupNo} ·{' '}
+							{formatTeachingTerm(board.term)}
 						</p>
 					</div>
 				</div>
