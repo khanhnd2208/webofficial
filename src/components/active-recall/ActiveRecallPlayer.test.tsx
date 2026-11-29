@@ -383,22 +383,22 @@ describe('ActiveRecallPlayer', () => {
 		const toggle = screen.getByRole('button', { name: 'Tùy chọn' });
 		fireEvent.click(toggle);
 		fireEvent.click(screen.getByRole('button', { name: /Trình chiếu toàn màn hình/ }));
-		await waitFor(() =>
+		await waitFor(() => {
 			expect(screen.getByRole('dialog', { name: 'Chế độ trình chiếu Active Recall' })).toHaveClass(
 				'recall-player-presentation',
-			),
-		);
-		expect(document.body.style.overflow).toBe('hidden');
+			);
+			expect(document.body.style.overflow).toBe('hidden');
+		});
 		expect(screen.getByRole('button', { name: 'Thoát' })).toBeVisible();
 		expect(
 			screen.getByRole('dialog', { name: 'Chế độ trình chiếu Active Recall' }),
 		).toHaveAttribute('aria-modal', 'true');
 
 		fireEvent.keyDown(window, { key: 'Escape' });
-		await waitFor(() =>
-			expect(screen.getByRole('main')).not.toHaveClass('recall-player-presentation'),
-		);
-		expect(document.body.style.overflow).toBe('');
+		await waitFor(() => {
+			expect(screen.getByRole('main')).not.toHaveClass('recall-player-presentation');
+			expect(document.body.style.overflow).toBe('');
+		});
 		expect(screen.queryByRole('button', { name: 'Thoát' })).not.toBeInTheDocument();
 		await waitFor(() => expect(toggle).toHaveFocus());
 	});
