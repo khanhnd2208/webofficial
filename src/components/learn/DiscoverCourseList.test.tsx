@@ -13,12 +13,24 @@ vi.mock('next/image', () => ({
 	default: ({
 		src,
 		alt,
+		loading,
+		fetchPriority,
 		onError,
 	}: {
 		src: string | { src: string };
 		alt: string;
+		loading?: 'eager' | 'lazy';
+		fetchPriority?: 'high' | 'low' | 'auto';
 		onError?: () => void;
-	}) => <img alt={alt} src={typeof src === 'string' ? src : src.src} onError={onError} />,
+	}) => (
+		<img
+			alt={alt}
+			src={typeof src === 'string' ? src : src.src}
+			loading={loading}
+			data-fetch-priority={fetchPriority}
+			onError={onError}
+		/>
+	),
 }));
 
 const course: DiscoverCoursePreview = {
@@ -108,6 +120,22 @@ describe('DiscoverCourseList', () => {
 				.querySelector('img')
 				?.getAttribute('src'),
 		).toContain('/uploads/recovered.webp');
+	});
+
+	it('eagerly loads above-the-fold course thumbnails and lazily loads later ones', () => {
+		const four = [0, 1, 2, 3].map((index) => ({
+			...course,
+			slug: `course-${index}`,
+			title: `Khóa học ${index + 1}`,
+		}));
+		const { container } = render(<DiscoverCourseList courses={four} />);
+		const imgs = Array.from(container.querySelectorAll('img'));
+		expect(imgs).toHaveLength(4);
+		expect(imgs[0]).toHaveAttribute('loading', 'eager');
+		expect(imgs[0]).toHaveAttribute('data-fetch-priority', 'high');
+		expect(imgs[1]).toHaveAttribute('loading', 'eager');
+		expect(imgs[2]).toHaveAttribute('loading', 'eager');
+		expect(imgs[3]).toHaveAttribute('loading', 'lazy');
 	});
 
 	it('shows the empty catalog without a course link', () => {

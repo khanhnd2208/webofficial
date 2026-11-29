@@ -222,7 +222,7 @@ export default function LearnCatalogBrowser({ courses }: { courses: LearnCourseL
 
 			{visible.length ? (
 				<div className="mt-6 flex flex-col gap-3">
-					{visible.map(({ course, status, percent }) => (
+					{visible.map(({ course, status, percent }, index) => (
 						<CourseCard
 							key={course.id}
 							slug={course.slug}
@@ -234,6 +234,8 @@ export default function LearnCatalogBrowser({ courses }: { courses: LearnCourseL
 							]}
 							thumbnailUrl={course.thumbnailUrl}
 							progress={status === 'not-started' ? null : { percent, label: STATUS_LABEL[status] }}
+							imageLoading={index < 3 ? 'eager' : 'lazy'}
+							imageFetchPriority={index === 0 ? 'high' : undefined}
 						/>
 					))}
 				</div>

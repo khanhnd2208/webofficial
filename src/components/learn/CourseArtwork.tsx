@@ -12,12 +12,16 @@ export default function CourseArtwork({
 	className = '',
 	fill = false,
 	sizes = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 540px',
+	loading,
+	fetchPriority,
 }: {
 	slug?: string;
 	className?: string;
 	/** Fill the nearest positioned parent instead of the wide 16:10 banner. */
 	fill?: boolean;
 	sizes?: string;
+	loading?: 'eager' | 'lazy';
+	fetchPriority?: 'high' | 'low' | 'auto';
 }) {
 	const artwork = { ai: aiArt, business: businessArt, growth: growthArt, project: projectArt };
 	const art = artwork[courseArtworkKey(slug)];
@@ -31,6 +35,8 @@ export default function CourseArtwork({
 				fill
 				placeholder={art.blurDataURL ? 'blur' : 'empty'}
 				sizes={sizes}
+				loading={loading}
+				fetchPriority={fetchPriority}
 				className="object-cover"
 			/>
 		</span>

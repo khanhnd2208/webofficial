@@ -23,6 +23,8 @@ export default function CourseCard({
 	thumbnailUrl,
 	progress,
 	lessonTitles = [],
+	imageLoading,
+	imageFetchPriority,
 }: {
 	slug: string;
 	title: string;
@@ -31,6 +33,8 @@ export default function CourseCard({
 	thumbnailUrl: string | null;
 	progress?: CourseCardProgress | null;
 	lessonTitles?: string[];
+	imageLoading?: 'eager' | 'lazy';
+	imageFetchPriority?: 'high' | 'low' | 'auto';
 }) {
 	return (
 		<article className="rounded-2xl border border-hairline bg-canvas" data-testid="course-card">
@@ -39,7 +43,12 @@ export default function CourseCard({
 				className="flex items-start gap-3 rounded-2xl p-3 outline-none transition-colors hover:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:gap-5 sm:p-4"
 			>
 				<span className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-paper sm:w-[200px]">
-					<LearnCourseThumb slug={slug} thumbnailUrl={thumbnailUrl} />
+					<LearnCourseThumb
+						slug={slug}
+						thumbnailUrl={thumbnailUrl}
+						loading={imageLoading}
+						fetchPriority={imageFetchPriority}
+					/>
 				</span>
 				<span className="min-w-0 flex-1 py-0.5">
 					<h2 className="font-display text-title-3 leading-tight tracking-tight break-words">
