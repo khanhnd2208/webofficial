@@ -1,4 +1,5 @@
 'use client';
+
 import { useState } from 'react';
 import type {
 	TeachingAttendanceBoardConfig,
@@ -16,22 +17,25 @@ export function StudentPageWorkspace({
 	board: TeachingAttendanceBoardConfig;
 }) {
 	const [savedClass, setSavedClass] = useState(page?.class ?? board.class);
+	const savedPublicPath = savedClass.publicSlug
+		? routes.teachingPublicClass(savedClass.publicSlug)
+		: null;
+
 	return (
-		<div className="space-y-5">
+		<div className="min-w-0 space-y-5">
+			<AttendanceBoardPanel
+				initial={board}
+				publicPath={savedPublicPath}
+				onSaved={(updated) => setSavedClass(updated.class)}
+			/>
 			{page ? (
 				<PublicPageEditor
 					initial={page}
 					savedClass={savedClass}
+					hideTopBanner
 					onSaved={(updated) => setSavedClass(updated.class)}
 				/>
 			) : null}
-			<AttendanceBoardPanel
-				initial={board}
-				publicPath={
-					savedClass.publicSlug ? routes.teachingPublicClass(savedClass.publicSlug) : null
-				}
-				onSaved={(updated) => setSavedClass(updated.class)}
-			/>
 		</div>
 	);
 }

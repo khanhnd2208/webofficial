@@ -28,7 +28,7 @@ export function GroupListHeader({
 				<div>
 					{admin ? (
 						<>
-							<p className="group-list-eyebrow">GROUP DIRECTORY · ADMIN VIEW</p>
+							<p className="group-list-eyebrow">Quản lý phân nhóm</p>
 							<h2 className="group-list-title">
 								DANH SÁCH PHÂN CHIA NHÓM
 								{board ? ` — TUTORIAL ${board.tutorialCode}` : ''}

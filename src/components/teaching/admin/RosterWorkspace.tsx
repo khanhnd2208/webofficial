@@ -16,6 +16,7 @@ import type { TeachingRosterStudent, TeachingTutorialRecord } from '@/features/t
 
 type StudentEditDraft = {
 	enrollmentId: string;
+	studentCode: string;
 	orderNo: string;
 	familyName: string;
 	givenName: string;
@@ -23,6 +24,12 @@ type StudentEditDraft = {
 	majorName: string;
 	dateOfBirth: string;
 };
+
+const STATUS_OPTIONS = [
+	{ id: 'ACTIVE', label: 'Đang học' },
+	{ id: 'WITHDRAWN', label: 'Đã rút' },
+	{ id: 'all', label: 'Tất cả' },
+] as const;
 
 export function RosterWorkspace({
 	classId,
@@ -38,21 +45,46 @@ export function RosterWorkspace({
 	const [error, setError] = useState<string | null>(null);
 	const [importMessage, setImportMessage] = useState('');
 	const [editing, setEditing] = useState<StudentEditDraft | null>(null);
+	const [savingEdit, setSavingEdit] = useState(false);
 	const [addOpen, setAddOpen] = useState(false);
 	const [query, setQuery] = useState('');
 	const [statusFilter, setStatusFilter] = useState<'all' | 'ACTIVE' | 'WITHDRAWN'>('ACTIVE');
 	const [tutorialFilter, setTutorialFilter] = useState('all');
+
+	const counts = useMemo(
+		() => ({
+			ACTIVE: students.filter((student) => student.status === 'ACTIVE').length,
+			WITHDRAWN: students.filter((student) => student.status === 'WITHDRAWN').length,
+			all: students.length,
+			unassigned: students.filter(
+				(student) => student.status === 'ACTIVE' && !student.tutorialClassId,
+			).length,
+		}),
+		[students],
+	);
+
 	const filteredStudents = useMemo(() => {
-		const normalized = query.trim().toLowerCase();
+		const normalized = query
+			.trim()
+			.toLowerCase()
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.replace(/đ/g, 'd');
 		return students.filter((student) => {
 			const matchesQuery =
 				!normalized ||
 				`${student.studentCode} ${student.familyName} ${student.givenName} ${student.homeClassCode} ${student.majorName}`
 					.toLowerCase()
+					.normalize('NFD')
+					.replace(/[\u0300-\u036f]/g, '')
+					.replace(/đ/g, 'd')
 					.includes(normalized);
 			const matchesStatus = statusFilter === 'all' || student.status === statusFilter;
 			const matchesTutorial =
-				tutorialFilter === 'all' || student.tutorialClassId === tutorialFilter;
+				tutorialFilter === 'all' ||
+				(tutorialFilter === 'unassigned'
+					? !student.tutorialClassId
+					: student.tutorialClassId === tutorialFilter);
 			return matchesQuery && matchesStatus && matchesTutorial;
 		});
 	}, [students, query, statusFilter, tutorialFilter]);
@@ -87,53 +119,65 @@ export function RosterWorkspace({
 	}
 
 	function learningActions(student: TeachingRosterStudent) {
-		if (!student.learningExperience) return <span className="text-ink-tertiary">Chưa chọn</span>;
+		if (!student.learningExperience) {
+			return <span className="whitespace-nowrap text-xs text-ink-tertiary">Chưa chọn</span>;
+		}
 		const usedChange = (student.learningExperienceChangeCount ?? 0) >= 1;
 		return (
-			<div className="flex flex-col items-start gap-1.5">
-				<span className="inline-flex items-center gap-1.5">
+			<div className="flex flex-wrap items-center gap-1.5">
+				<span
+					className="inline-flex items-center gap-1"
+					title={usedChange ? 'Đã đổi 1/1 lần' : 'Còn 1 lần đổi'}
+				>
 					<LearningExperienceMark
 						choice={student.learningExperience}
 						size="sm"
 						index={student.orderNo}
 					/>
-					<small className="text-xs text-ink-secondary">
-						{usedChange ? 'đã đổi 1/1' : 'còn 1 lần đổi'}
-					</small>
+					<span className="text-xs text-ink-secondary tabular-nums">
+						{usedChange ? '1/1' : '0/1'}
+					</span>
 				</span>
-				<div className="flex flex-wrap gap-1">
-					{usedChange ? (
-						<button
-							type="button"
-							className="mc-button mc-button-ghost min-h-8 px-2 text-xs"
-							onClick={() => void updateLearningExperience(student.enrollmentId, 'unlock')}
-						>
-							Mở khóa
-						</button>
-					) : null}
+				{usedChange ? (
 					<button
 						type="button"
-						className="mc-button mc-button-ghost min-h-8 px-2 text-xs"
-						onClick={async () => {
-							const ok = await confirm({
-								title: 'Xóa lựa chọn',
-								description: `Xóa lựa chọn Learning Experience của ${student.studentCode}?`,
-								confirmLabel: 'Xóa',
-							});
-							if (ok) void updateLearningExperience(student.enrollmentId, 'clear');
-						}}
+						className="mc-button mc-button-ghost min-h-7 px-2 text-xs"
+						onClick={() => void updateLearningExperience(student.enrollmentId, 'unlock')}
 					>
-						Xóa lựa chọn
+						Mở khóa
 					</button>
-				</div>
+				) : null}
+				<button
+					type="button"
+					className="mc-button mc-button-ghost min-h-7 px-2 text-xs text-ink-secondary hover:text-error"
+					onClick={async () => {
+						const ok = await confirm({
+							title: 'Xóa lựa chọn',
+							description: `Xóa lựa chọn Learning Experience của ${student.studentCode}?`,
+							confirmLabel: 'Xóa',
+						});
+						if (ok) void updateLearningExperience(student.enrollmentId, 'clear');
+					}}
+				>
+					Xóa
+				</button>
 			</div>
 		);
 	}
 
-	async function withdraw(enrollmentId: string) {
+	async function withdraw(student: TeachingRosterStudent) {
+		const ok = await confirm({
+			title: 'Xoá sinh viên khỏi lớp',
+			description: `Xoá ${student.familyName} ${student.givenName} (${student.studentCode}) khỏi lớp? Sinh viên sẽ chuyển sang trạng thái Đã rút và vẫn còn trong lịch sử lớp.`,
+			confirmLabel: 'Xoá khỏi lớp',
+			tone: 'danger',
+		});
+		if (!ok) return;
 		setError(null);
 		try {
-			await teachingApi(`/api/admin/teaching/enrollments/${enrollmentId}`, { method: 'DELETE' });
+			await teachingApi(`/api/admin/teaching/enrollments/${student.enrollmentId}`, {
+				method: 'DELETE',
+			});
 			router.refresh();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'Không thể xoá sinh viên khỏi lớp');
@@ -141,8 +185,10 @@ export function RosterWorkspace({
 	}
 
 	function beginEdit(student: TeachingRosterStudent) {
+		setError(null);
 		setEditing({
 			enrollmentId: student.enrollmentId,
+			studentCode: student.studentCode,
 			orderNo: String(student.orderNo),
 			familyName: student.familyName,
 			givenName: student.givenName,
@@ -153,7 +199,8 @@ export function RosterWorkspace({
 	}
 
 	async function saveEdit() {
-		if (!editing) return;
+		if (!editing || savingEdit) return;
+		setSavingEdit(true);
 		setError(null);
 		try {
 			await teachingApi(`/api/admin/teaching/enrollments/${editing.enrollmentId}`, {
@@ -171,24 +218,29 @@ export function RosterWorkspace({
 			router.refresh();
 		} catch (err) {
 			setError(err instanceof Error ? err.message : 'Không thể lưu thông tin sinh viên');
+		} finally {
+			setSavingEdit(false);
 		}
 	}
 
 	return (
 		<>
-			<div className="mt-6 space-y-6">
-				<div className="mc-surface flex flex-wrap items-center justify-between gap-3 p-5">
+			<div className="mt-4 space-y-4">
+				<div className="mc-surface flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
 					<div>
-						<h2 className="flex items-center gap-2 font-semibold text-ink">
-							<TeachingIcon name="students" size={20} /> Danh sách sinh viên
+						<h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+							<TeachingIcon name="students" size={18} /> Danh sách sinh viên
 						</h2>
-						<p className="mc-meta mt-1">
-							Bổ sung sinh viên bằng nhập tay, dán bảng, CSV mẫu hoặc Excel. Mọi khác biệt hồ sơ
-							phải được đối chiếu trước khi lưu.
+						<p className="mc-meta mt-0.5 text-xs">
+							Bổ sung sinh viên bằng nhập tay, dán bảng, CSV mẫu hoặc Excel. Nhấn Sửa để chỉnh hồ sơ
+							trong ngăn kéo bên phải.
 						</p>
 					</div>
-					<StudioButton onClick={() => setAddOpen(true)}>Bổ sung sinh viên</StudioButton>
+					<StudioButton onClick={() => setAddOpen((open) => !open)}>
+						{addOpen ? 'Đóng khung bổ sung' : 'Bổ sung sinh viên'}
+					</StudioButton>
 				</div>
+
 				{addOpen ? (
 					<div className="mc-surface p-4">
 						<StudentIntakeWorkspace
@@ -204,6 +256,7 @@ export function RosterWorkspace({
 						/>
 					</div>
 				) : null}
+
 				{importMessage ? (
 					<p className="mc-banner" data-tone="ok">
 						{importMessage}
@@ -214,165 +267,137 @@ export function RosterWorkspace({
 						{error}
 					</p>
 				) : null}
-				<div className="teaching-roster-toolbar mc-surface flex flex-wrap gap-2 p-3">
-					<label className="min-w-52 flex-1">
+
+				<div className="teaching-roster-toolbar mc-surface flex flex-wrap items-center gap-2.5 p-3">
+					<label className="min-w-52 flex-1 sm:max-w-xs">
 						<span className="sr-only">Tìm sinh viên</span>
 						<input
+							type="search"
 							className="mc-input w-full"
 							value={query}
 							onChange={(event) => setQuery(event.target.value)}
-							placeholder="Tìm tên, MSV, mã lớp hoặc ngành"
+							placeholder="Tìm tên, MSV, mã lớp hoặc ngành…"
 						/>
 					</label>
-					<label>
-						<span className="sr-only">Lọc trạng thái</span>
-						<select
-							className="mc-input"
-							value={statusFilter}
-							onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}
-						>
-							<option value="ACTIVE">Đang học</option>
-							<option value="WITHDRAWN">Đã rút</option>
-							<option value="all">Tất cả trạng thái</option>
-						</select>
-					</label>
-					<label>
-						<span className="sr-only">Lọc tutorial</span>
-						<select
-							className="mc-input"
-							value={tutorialFilter}
-							onChange={(event) => setTutorialFilter(event.target.value)}
-						>
-							<option value="all">Tất cả tutorial</option>
-							{tutorials.map((tutorial) => (
-								<option key={tutorial.id} value={tutorial.id}>
-									{tutorial.code}
-								</option>
-							))}
-						</select>
-					</label>
-					<span className="mc-meta self-center">
+					<div
+						className="teaching-segmented overflow-x-auto"
+						role="group"
+						aria-label="Lọc trạng thái"
+					>
+						{STATUS_OPTIONS.map((option) => (
+							<button
+								key={option.id}
+								type="button"
+								className="mc-button shrink-0"
+								data-active={statusFilter === option.id}
+								aria-pressed={statusFilter === option.id}
+								onClick={() => setStatusFilter(option.id)}
+							>
+								{option.label} {counts[option.id]}
+							</button>
+						))}
+					</div>
+					{tutorials.length > 0 ? (
+						<label>
+							<span className="sr-only">Lọc tutorial</span>
+							<select
+								className="mc-input"
+								value={tutorialFilter}
+								onChange={(event) => setTutorialFilter(event.target.value)}
+							>
+								<option value="all">Tất cả tutorial</option>
+								{counts.unassigned > 0 ? (
+									<option value="unassigned">Chưa phân tutorial ({counts.unassigned})</option>
+								) : null}
+								{tutorials.map((tutorial) => (
+									<option key={tutorial.id} value={tutorial.id}>
+										{tutorial.code}
+									</option>
+								))}
+							</select>
+						</label>
+					) : null}
+					<span className="mc-meta ml-auto tabular-nums text-xs">
 						{filteredStudents.length}/{students.length} sinh viên
 					</span>
 				</div>
 
-				<div className="teaching-roster-table mc-surface overflow-auto">
+				<div className="teaching-roster-table mc-surface overflow-x-auto">
 					<table className="mc-data-table w-full text-sm">
 						<thead>
 							<tr>
-								<th>STT</th>
-								<th>Mã SV</th>
-								<th>Họ lót</th>
-								<th>Tên</th>
-								<th>Mã lớp</th>
-								<th>Tên ngành</th>
-								<th>Ngày sinh</th>
-								<th>Học từ tuần</th>
-								<th>Tutorial</th>
-								<th>Learning</th>
-								<th>Trạng thái</th>
-								<th />
+								<th className="w-12 whitespace-nowrap">STT</th>
+								<th className="whitespace-nowrap">Mã SV</th>
+								<th className="whitespace-nowrap">Họ và tên</th>
+								<th className="whitespace-nowrap">Lớp · Ngành</th>
+								<th className="whitespace-nowrap">Ngày sinh</th>
+								<th className="whitespace-nowrap">Từ tuần</th>
+								<th className="whitespace-nowrap">Tutorial</th>
+								<th className="whitespace-nowrap">Learning</th>
+								<th className="w-1 whitespace-nowrap text-right">Thao tác</th>
 							</tr>
 						</thead>
 						<tbody>
-							{filteredStudents.map((student) => {
-								const isEditing = editing?.enrollmentId === student.enrollmentId;
-								const field = (key: Exclude<keyof StudentEditDraft, 'enrollmentId'>) =>
-									isEditing ? editing[key] : '';
-								const patchEdit = (
-									key: Exclude<keyof StudentEditDraft, 'enrollmentId'>,
-									value: string,
-								) => setEditing((current) => (current ? { ...current, [key]: value } : current));
-								return (
-									<tr key={student.enrollmentId}>
-										<td className="mc-num">
-											{isEditing ? (
-												<input
-													aria-label={`STT ${student.studentCode}`}
-													type="number"
-													min={1}
-													value={field('orderNo')}
-													onChange={(event) => patchEdit('orderNo', event.target.value)}
-													className="min-h-9 w-14 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
-												/>
-											) : (
-												student.orderNo
-											)}
+							{filteredStudents.length === 0 ? (
+								<tr>
+									<td colSpan={9} className="p-8 text-center text-sm text-ink-secondary">
+										Không tìm thấy sinh viên phù hợp.
+									</td>
+								</tr>
+							) : (
+								filteredStudents.map((student) => (
+									<tr
+										key={student.enrollmentId}
+										className={student.status === 'WITHDRAWN' ? 'opacity-65' : undefined}
+									>
+										<td className="mc-num whitespace-nowrap text-ink-secondary">
+											{student.orderNo}
 										</td>
-										<td className="mc-num">{student.studentCode}</td>
-										<td>
-											{isEditing ? (
-												<input
-													aria-label={`Họ lót ${student.studentCode}`}
-													value={field('familyName')}
-													onChange={(event) => patchEdit('familyName', event.target.value)}
-													className="min-h-9 min-w-28 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
-												/>
-											) : (
-												student.familyName
-											)}
+										<td className="mc-num whitespace-nowrap font-medium text-ink">
+											{student.studentCode}
 										</td>
-										<td className="font-semibold">
-											{isEditing ? (
-												<input
-													aria-label={`Tên ${student.studentCode}`}
-													value={field('givenName')}
-													onChange={(event) => patchEdit('givenName', event.target.value)}
-													className="min-h-9 min-w-24 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm font-semibold"
-												/>
-											) : (
-												student.givenName
-											)}
+										<td className="whitespace-nowrap">
+											<div className="flex items-center gap-2">
+												<span className="font-semibold text-ink">
+													{student.familyName} {student.givenName}
+												</span>
+												{student.status === 'WITHDRAWN' ? (
+													<span className="teaching-status text-xs" data-tone="muted">
+														Đã rút
+													</span>
+												) : null}
+											</div>
 										</td>
-										<td>
-											{isEditing ? (
-												<input
-													aria-label={`Mã lớp ${student.studentCode}`}
-													value={field('homeClassCode')}
-													onChange={(event) => patchEdit('homeClassCode', event.target.value)}
-													className="min-h-9 min-w-24 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
-												/>
-											) : (
-												student.homeClassCode
-											)}
+										<td className="min-w-44">
+											<div className="text-xs font-medium text-ink">
+												{student.homeClassCode || '—'}
+											</div>
+											{student.majorName ? (
+												<div
+													className="max-w-56 truncate text-xs text-ink-secondary"
+													title={student.majorName}
+												>
+													{student.majorName}
+												</div>
+											) : null}
 										</td>
-										<td>
-											{isEditing ? (
-												<input
-													aria-label={`Ngành ${student.studentCode}`}
-													value={field('majorName')}
-													onChange={(event) => patchEdit('majorName', event.target.value)}
-													className="min-h-9 min-w-32 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
-												/>
-											) : (
-												student.majorName
-											)}
+										<td
+											className="mc-num whitespace-nowrap text-xs text-ink-secondary"
+											title={
+												student.dateOfBirth
+													? 'Mật khẩu Learning Experience: ddmmyyyy'
+													: 'Chưa có ngày sinh — sinh viên vào LE trực tiếp'
+											}
+										>
+											{formatDob(student.dateOfBirth)}
 										</td>
-										<td className="mc-num">
-											{isEditing ? (
-												<input
-													aria-label={`Ngày sinh ${student.studentCode}`}
-													type="date"
-													value={field('dateOfBirth')}
-													onChange={(event) => patchEdit('dateOfBirth', event.target.value)}
-													className="min-h-9 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
-												/>
-											) : (
-												<>
-													{formatDob(student.dateOfBirth)}
-													<small className="mt-0.5 block text-xs text-ink-secondary">
-														{student.dateOfBirth ? 'Mật khẩu LE: ddmmyyyy' : 'Vào LE trực tiếp'}
-													</small>
-												</>
-											)}
-										</td>
-										<td>
+										<td className="whitespace-nowrap">
 											<input
 												type="number"
 												min={1}
 												max={40}
 												aria-label={`Enrolled from week for ${student.studentCode}`}
-												className="min-h-9 w-16 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
+												className="mc-input min-h-8 w-14 px-2 text-center text-xs tabular-nums"
 												defaultValue={student.enrolledFromWeek}
 												onBlur={(event) => {
 													const next = Number(event.target.value);
@@ -396,15 +421,16 @@ export function RosterWorkspace({
 												}}
 											/>
 										</td>
-										<td>
+										<td className="whitespace-nowrap">
 											<select
-												className="min-h-9 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-2 text-sm"
+												aria-label={`Tutorial cho ${student.studentCode}`}
+												className="mc-input min-h-8 text-xs"
 												value={student.tutorialClassId ?? ''}
 												onChange={(event) =>
 													assignTutorial(student.enrollmentId, event.target.value)
 												}
 											>
-												<option value="">Chưa phân tutorial</option>
+												<option value="">Chưa phân</option>
 												{tutorials.map((tutorial) => (
 													<option key={tutorial.id} value={tutorial.id}>
 														{tutorial.code}
@@ -412,49 +438,36 @@ export function RosterWorkspace({
 												))}
 											</select>
 										</td>
-										<td>{learningActions(student)}</td>
-										<td>{student.status === 'ACTIVE' ? 'Đang học' : 'Đã xoá khỏi lớp'}</td>
-										<td>
+										<td className="whitespace-nowrap">{learningActions(student)}</td>
+										<td className="whitespace-nowrap text-right">
 											{student.status === 'ACTIVE' ? (
-												isEditing ? (
-													<div className="flex gap-2">
-														<StudioButton size="sm" onClick={() => void saveEdit()}>
-															Lưu
-														</StudioButton>
-														<StudioButton
-															variant="quiet"
-															size="sm"
-															onClick={() => setEditing(null)}
-														>
-															Huỷ
-														</StudioButton>
-													</div>
-												) : (
-													<div className="flex gap-2">
-														<StudioButton
-															variant="secondary"
-															size="sm"
-															onClick={() => beginEdit(student)}
-														>
-															Sửa
-														</StudioButton>
-														<StudioButton
-															variant="danger"
-															size="sm"
-															onClick={() => void withdraw(student.enrollmentId)}
-														>
-															Xoá khỏi lớp
-														</StudioButton>
-													</div>
-												)
-											) : null}
+												<div className="inline-flex items-center justify-end gap-1.5">
+													<button
+														type="button"
+														className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
+														onClick={() => beginEdit(student)}
+													>
+														Sửa
+													</button>
+													<button
+														type="button"
+														className="inline-flex min-h-8 items-center rounded-[var(--mc-r-sm)] px-2.5 text-xs font-semibold text-error transition-colors hover:bg-error-subtle"
+														onClick={() => void withdraw(student)}
+													>
+														Xoá khỏi lớp
+													</button>
+												</div>
+											) : (
+												<span className="text-xs text-ink-tertiary">Đã rút</span>
+											)}
 										</td>
 									</tr>
-								);
-							})}
+								))
+							)}
 						</tbody>
 					</table>
 				</div>
+
 				<div className="teaching-roster-cards">
 					{filteredStudents.map((student) => (
 						<article key={student.enrollmentId} className="teaching-roster-card mc-surface">
@@ -495,12 +508,8 @@ export function RosterWorkspace({
 										<StudioButton variant="secondary" size="sm" onClick={() => beginEdit(student)}>
 											Sửa
 										</StudioButton>
-										<StudioButton
-											variant="danger"
-											size="sm"
-											onClick={() => void withdraw(student.enrollmentId)}
-										>
-											Xóa khỏi lớp
+										<StudioButton variant="danger" size="sm" onClick={() => void withdraw(student)}>
+											Xoá khỏi lớp
 										</StudioButton>
 									</>
 								) : null}
@@ -513,10 +522,13 @@ export function RosterWorkspace({
 						</p>
 					) : null}
 				</div>
+
 				<Sheet
 					open={Boolean(editing)}
-					onClose={() => setEditing(null)}
-					title="Sửa thông tin sinh viên"
+					onClose={() => {
+						if (!savingEdit) setEditing(null);
+					}}
+					title={editing ? `Sửa thông tin · ${editing.studentCode}` : 'Sửa thông tin sinh viên'}
 				>
 					{editing ? (
 						<form
@@ -546,6 +558,15 @@ export function RosterWorkspace({
 									min={1}
 									value={editing.orderNo}
 									onChange={(event) => setEditing({ ...editing, orderNo: event.target.value })}
+								/>
+							</label>
+							<label className="text-xs font-semibold">
+								Ngày sinh
+								<input
+									className="mc-input mt-1 w-full"
+									type="date"
+									value={editing.dateOfBirth}
+									onChange={(event) => setEditing({ ...editing, dateOfBirth: event.target.value })}
 								/>
 							</label>
 							<label className="text-xs font-semibold">
@@ -582,20 +603,18 @@ export function RosterWorkspace({
 									onChange={(event) => setEditing({ ...editing, majorName: event.target.value })}
 								/>
 							</label>
-							<label className="text-xs font-semibold">
-								Ngày sinh
-								<input
-									className="mc-input mt-1 w-full"
-									type="date"
-									value={editing.dateOfBirth}
-									onChange={(event) => setEditing({ ...editing, dateOfBirth: event.target.value })}
-								/>
-							</label>
-							<div className="flex justify-end gap-2 md:col-span-2">
-								<StudioButton variant="quiet" type="button" onClick={() => setEditing(null)}>
+							<div className="flex justify-end gap-2 pt-2 md:col-span-2">
+								<StudioButton
+									variant="quiet"
+									type="button"
+									disabled={savingEdit}
+									onClick={() => setEditing(null)}
+								>
 									Hủy
 								</StudioButton>
-								<StudioButton type="submit">Lưu</StudioButton>
+								<StudioButton type="submit" disabled={savingEdit}>
+									{savingEdit ? 'Đang lưu…' : 'Lưu'}
+								</StudioButton>
 							</div>
 						</form>
 					) : null}

@@ -10,6 +10,12 @@ import { teachingApi } from '@/components/teaching/admin/api';
 import { routes } from '@/config/routes';
 import type { TeachingClassRecallAssignment } from '@/features/teaching/types';
 
+function deckStatusTone(status: TeachingClassRecallAssignment['status']) {
+	if (status === 'PUBLISHED') return { label: 'Công khai', tone: 'ok' as const };
+	if (status === 'ARCHIVED') return { label: 'Lưu trữ', tone: 'muted' as const };
+	return { label: 'Bản nháp', tone: 'warning' as const };
+}
+
 export function ClassRecallWorkspace({
 	classId,
 	courseId,
@@ -20,6 +26,7 @@ export function ClassRecallWorkspace({
 	initial: TeachingClassRecallAssignment[];
 }) {
 	const [assignments, setAssignments] = useState(initial);
+	const [query, setQuery] = useState('');
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
 	const [notice, setNotice] = useState('');
@@ -32,6 +39,17 @@ export function ClassRecallWorkspace({
 			).length,
 		[savedSnapshot],
 	);
+	const draftEnabledCount = useMemo(
+		() => assignments.filter((item) => item.enabled).length,
+		[assignments],
+	);
+	const visibleAssignments = useMemo(() => {
+		const keyword = query.trim().toLowerCase();
+		if (!keyword) return assignments;
+		return assignments.filter((item) =>
+			`${item.title} ${item.lessonLabel}`.toLowerCase().includes(keyword),
+		);
+	}, [assignments, query]);
 	const isDirty = JSON.stringify(assignments) !== savedSnapshot;
 	const leaveDialog = useTeachingLeaveGuard({ dirty: () => isDirty || busy, save });
 
@@ -39,6 +57,10 @@ export function ClassRecallWorkspace({
 		setAssignments((items) =>
 			items.map((item) => (item.deckId === deckId ? { ...item, enabled: !item.enabled } : item)),
 		);
+	}
+
+	function setAllEnabled(enabled: boolean) {
+		setAssignments((items) => items.map((item) => ({ ...item, enabled })));
 	}
 
 	function move(deckId: string, offset: -1 | 1) {
@@ -97,10 +119,10 @@ export function ClassRecallWorkspace({
 						mở chia sẻ.
 					</p>
 				</div>
-				<div className="flex flex-wrap gap-2">
+				<div className="flex flex-wrap items-center gap-2">
 					<Link
 						href={routes.mySpaceTeachingCourseTab(courseId, 'recall')}
-						className="inline-flex min-h-11 items-center rounded-[var(--mc-r-sm)] border border-border px-3 text-xs font-semibold"
+						className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
 					>
 						Thư viện môn
 					</Link>
@@ -108,81 +130,137 @@ export function ClassRecallWorkspace({
 						type="button"
 						onClick={() => void save()}
 						disabled={busy || !isDirty}
-						className="inline-flex min-h-11 items-center rounded-[var(--mc-r-sm)] bg-ink px-3 text-xs font-semibold text-paper disabled:opacity-50"
+						className="inline-flex min-h-10 items-center rounded-[var(--mc-r-sm)] bg-ink px-3.5 text-xs font-semibold text-paper disabled:opacity-50"
 					>
 						{busy ? 'Đang lưu…' : 'Lưu thay đổi'}
 					</button>
 				</div>
 			</div>
-			{error ? <p className="text-sm font-semibold text-error">{error}</p> : null}
-			{notice ? <p className="text-sm text-emerald-700">{notice}</p> : null}
-			{isDirty ? (
-				<p role="status" className="text-sm text-ink-secondary">
-					Có thay đổi chưa lưu
+
+			{error ? (
+				<p className="mc-banner" data-tone="error">
+					{error}
 				</p>
 			) : null}
+			{notice ? (
+				<p className="mc-banner" data-tone="ok">
+					{notice}
+				</p>
+			) : null}
+			{isDirty ? (
+				<p role="status" className="text-xs font-semibold text-accent">
+					Có thay đổi chưa lưu ({draftEnabledCount}/{assignments.length} bộ đang bật)
+				</p>
+			) : null}
+
 			{assignments.length === 0 ? (
 				<p className="text-sm text-ink-secondary">
 					Môn này chưa có bộ thẻ. Hãy tạo bộ Active Recall trong thư viện môn trước.
 				</p>
 			) : (
-				<ul className="divide-y divide-border">
-					{assignments.map((item, index) => (
-						<li key={item.deckId} className="flex flex-wrap items-center gap-3 py-3">
-							<label className="flex min-w-0 flex-1 items-start gap-3">
-								<input
-									type="checkbox"
-									disabled={busy}
-									checked={item.enabled}
-									onChange={() => toggle(item.deckId)}
-									className="mt-1"
-								/>
-								<span>
-									<span className="block font-semibold text-ink">{item.title}</span>
-									<span className="mt-0.5 block text-xs text-ink-secondary">
-										{[
-											item.lessonLabel,
-											`${item.cardCount} thẻ`,
-											item.status === 'PUBLISHED'
-												? 'Công khai'
-												: item.status === 'ARCHIVED'
-													? 'Lưu trữ'
-													: 'Bản nháp',
-										]
-											.filter(Boolean)
-											.join(' · ')}
-									</span>
+				<>
+					{assignments.length > 1 ? (
+						<div className="flex flex-wrap items-center justify-between gap-2 border-y border-mc-rule py-2.5">
+							{assignments.length > 3 ? (
+								<label className="min-w-48 flex-1 sm:max-w-xs">
+									<span className="sr-only">Tìm bộ thẻ</span>
+									<input
+										type="search"
+										className="mc-input w-full text-xs"
+										value={query}
+										onChange={(event) => setQuery(event.target.value)}
+										placeholder="Lọc theo tên bộ thẻ…"
+									/>
+								</label>
+							) : (
+								<span className="text-xs text-ink-secondary tabular-nums">
+									Đang chọn {draftEnabledCount}/{assignments.length} bộ thẻ
 								</span>
-							</label>
-							<div className="flex items-center gap-1" aria-label={`Sắp thứ tự ${item.title}`}>
+							)}
+							<div className="flex items-center gap-1.5">
 								<button
 									type="button"
-									onClick={() => move(item.deckId, -1)}
-									disabled={index === 0}
-									aria-label={`Đưa ${item.title} lên`}
-									className="inline-flex size-9 items-center justify-center rounded border border-border text-sm font-semibold disabled:opacity-35"
+									disabled={busy}
+									className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
+									onClick={() => setAllEnabled(true)}
 								>
-									↑
+									Bật tất cả
 								</button>
 								<button
 									type="button"
-									onClick={() => move(item.deckId, 1)}
-									disabled={index === assignments.length - 1}
-									aria-label={`Đưa ${item.title} xuống`}
-									className="inline-flex size-9 items-center justify-center rounded border border-border text-sm font-semibold disabled:opacity-35"
+									disabled={busy}
+									className="mc-button mc-button-ghost min-h-8 px-2.5 text-xs"
+									onClick={() => setAllEnabled(false)}
 								>
-									↓
+									Tắt tất cả
 								</button>
 							</div>
-							<Link
-								href={routes.mySpaceTeachingRecallEdit(courseId, item.deckId)}
-								className="text-xs font-semibold text-accent hover:underline"
-							>
-								Sửa bộ thẻ
-							</Link>
-						</li>
-					))}
-				</ul>
+						</div>
+					) : null}
+					<ul className="divide-y divide-mc-rule">
+						{visibleAssignments.map((item) => {
+							const index = assignments.findIndex((row) => row.deckId === item.deckId);
+							const badge = deckStatusTone(item.status);
+							return (
+								<li
+									key={item.deckId}
+									className="flex flex-wrap items-center gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-surface-hover/65"
+								>
+									<label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
+										<input
+											type="checkbox"
+											disabled={busy}
+											checked={item.enabled}
+											onChange={() => toggle(item.deckId)}
+											className="size-4 accent-[var(--accent)]"
+										/>
+										<span className="min-w-0">
+											<span className="block truncate text-sm font-semibold text-ink">
+												{item.title}
+											</span>
+											<span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-ink-secondary">
+												{item.lessonLabel ? <span>{item.lessonLabel} ·</span> : null}
+												<span className="tabular-nums">{item.cardCount} thẻ</span>
+												<span
+													className="teaching-status px-1.5 py-0.5 text-xs"
+													data-tone={badge.tone}
+												>
+													{badge.label}
+												</span>
+											</span>
+										</span>
+									</label>
+									<div className="flex items-center gap-1" aria-label={`Sắp thứ tự ${item.title}`}>
+										<button
+											type="button"
+											onClick={() => move(item.deckId, -1)}
+											disabled={index === 0}
+											aria-label={`Đưa ${item.title} lên`}
+											className="teaching-icon-button min-h-8 min-w-8 text-xs font-semibold disabled:opacity-35"
+										>
+											↑
+										</button>
+										<button
+											type="button"
+											onClick={() => move(item.deckId, 1)}
+											disabled={index === assignments.length - 1}
+											aria-label={`Đưa ${item.title} xuống`}
+											className="teaching-icon-button min-h-8 min-w-8 text-xs font-semibold disabled:opacity-35"
+										>
+											↓
+										</button>
+									</div>
+									<Link
+										href={routes.mySpaceTeachingRecallEdit(courseId, item.deckId)}
+										className="teaching-icon-button min-h-8 px-2.5 text-xs font-semibold text-accent"
+									>
+										Sửa bộ thẻ
+									</Link>
+								</li>
+							);
+						})}
+					</ul>
+				</>
 			)}
 		</section>
 	);

@@ -4,17 +4,20 @@ import { useState } from 'react';
 import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
 import { useRouter } from 'next/navigation';
 
+import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import {
 	StudioButton,
 	StudioField,
 	StudioInput,
 	StudioSelect,
 } from '@/components/myclass/admin/studio';
+import { McIcon } from '@/components/myclass/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import type { TeachingClassRecord } from '@/features/teaching/types';
 
 export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRecord }) {
 	const router = useRouter();
+	const { confirm, dialog } = useAdminConfirm();
 	const [form, setForm] = useState(teachingClass);
 	const [status, setStatus] = useState(teachingClass.status);
 	const [savedStatus, setSavedStatus] = useState(teachingClass.status);
@@ -67,11 +70,22 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 	}
 
 	return (
-		<div className="mt-6 space-y-4">
+		<div className="min-w-0 space-y-5">
 			{leaveDialog}
+			{dialog}
 			<form className="mc-surface grid gap-4 p-5 md:grid-cols-2" onSubmit={save}>
-				<div className="md:col-span-2">
-					<h2 className="text-sm font-semibold text-ink">Thông tin cơ bản</h2>
+				<div className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
+					<div>
+						<h2 className="text-base font-semibold text-ink">Thông tin cơ bản</h2>
+						<p className="mt-0.5 text-xs text-ink-secondary">
+							Mã học phần và tên môn được quản lý từ trang môn học.
+						</p>
+					</div>
+					{isDirty ? (
+						<span className="teaching-status text-xs" data-tone="warning">
+							Có thay đổi chưa lưu
+						</span>
+					) : null}
 				</div>
 				<StudioField label="Mã học phần">
 					<StudioInput value={form.courseCode} readOnly />
@@ -127,15 +141,40 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 					/>
 				</StudioField>
 
-				<div className="md:col-span-2">
-					<button
-						type="button"
-						className="text-sm font-semibold text-accent"
-						aria-expanded={advancedOpen}
-						onClick={() => setAdvancedOpen((open) => !open)}
-					>
-						{advancedOpen ? 'Thu gọn thiết lập nâng cao' : 'Thiết lập nâng cao'}
-					</button>
+				<div className="space-y-3 border-t border-mc-rule pt-4 md:col-span-2">
+					<div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-mc-rule bg-surface-sunken/70 px-3.5 py-2.5 text-xs text-ink-secondary">
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1 tabular-nums">
+							<span>
+								<strong className="font-semibold text-ink">Thang điểm:</strong> CC{' '}
+								{form.attendanceMaxPoints} + CP {form.cpMaxPoints} ={' '}
+								{form.attendanceMaxPoints + form.cpMaxPoints}
+							</span>
+							<span aria-hidden>·</span>
+							<span>Vắng −{form.absenceDeductionPoints}</span>
+							<span>Muộn −{form.lateDeductionPoints}</span>
+							<span>Gift −{form.giftDeductionPoints}</span>
+							<span aria-hidden>·</span>
+							<span>
+								{form.exceedingAbsenceZeroesAttendance ? 'CC=0 khi vắng' : 'Cấm thi'} &gt;
+								{form.absenceThresholdPercent}%
+							</span>
+						</div>
+						<button
+							type="button"
+							className="teaching-icon-button min-h-8 shrink-0 px-2.5 text-xs font-semibold text-accent"
+							aria-expanded={advancedOpen}
+							onClick={() => setAdvancedOpen((open) => !open)}
+						>
+							<span>{advancedOpen ? 'Thu gọn thiết lập nâng cao' : 'Thiết lập nâng cao'}</span>
+							<McIcon
+								name="expand_more"
+								size={15}
+								className={
+									advancedOpen ? 'rotate-180 transition-transform' : 'transition-transform'
+								}
+							/>
+						</button>
+					</div>
 				</div>
 
 				{advancedOpen ? (
@@ -237,12 +276,19 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 							/>
 							Vắng quá ngưỡng vẫn được thi (điểm chuyên cần tự động về 0)
 						</label>
-						<div className="flex flex-wrap gap-2 md:col-span-2">
+						<div className="flex flex-wrap gap-2 border-t border-mc-rule pt-3 md:col-span-2">
 							<StudioButton
 								type="button"
 								variant="secondary"
 								disabled={busy}
 								onClick={async () => {
+									const ok = await confirm({
+										title: 'Chuyển buổi muộn thành đúng giờ',
+										description:
+											'Tất cả lượt điểm danh Muộn trong lớp này sẽ được đổi thành Có mặt và lưu ghi chú ẩn. Thao tác không thể tự hoàn tác.',
+										confirmLabel: 'Thực hiện chuyển đổi',
+									});
+									if (!ok) return;
 									setBusy(true);
 									setError(null);
 									setMessage(null);
@@ -269,6 +315,13 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 								variant="secondary"
 								disabled={busy}
 								onClick={async () => {
+									const ok = await confirm({
+										title: 'Mã hoá SĐT/email sinh viên',
+										description:
+											'Mã hoá toàn bộ số điện thoại và email dạng văn bản thuần hiện có của sinh viên trong hệ thống?',
+										confirmLabel: 'Bắt đầu mã hoá',
+									});
+									if (!ok) return;
 									setBusy(true);
 									setError(null);
 									setMessage(null);
@@ -295,11 +348,10 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 					</>
 				) : null}
 
-				<div className="teaching-save-bar md:col-span-2 flex items-center justify-between gap-3">
+				<div className="teaching-save-bar flex items-center justify-between gap-3 border-t border-mc-rule pt-4 md:col-span-2">
 					<div>
-						{message ? <p className="text-sm text-ink-secondary">{message}</p> : null}
-						{error ? <p className="text-sm text-error">{error}</p> : null}
-						{isDirty ? <p className="text-xs text-ink-secondary">Có thay đổi chưa lưu</p> : null}
+						{message ? <p className="text-sm font-medium text-accent">{message}</p> : null}
+						{error ? <p className="text-sm font-medium text-error">{error}</p> : null}
 					</div>
 					<StudioButton type="submit" disabled={!isDirty || busy}>
 						{busy ? 'Đang lưu…' : 'Lưu thiết lập'}
@@ -307,8 +359,8 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 				</div>
 			</form>
 
-			<section className="mc-surface grid gap-3 p-5">
-				<h2 className="text-sm font-semibold text-ink">Hành động nguy hiểm</h2>
+			<section className="mc-surface grid gap-3 border-error/25 p-5">
+				<h2 className="text-sm font-semibold text-error">Hành động nguy hiểm</h2>
 				<p className="text-sm text-ink-secondary">
 					Lưu trữ lớp từ danh sách môn. Trạng thái hiện tại:{' '}
 					<strong>{status === 'ACTIVE' ? 'Đang dạy' : 'Đã lưu trữ'}</strong>.

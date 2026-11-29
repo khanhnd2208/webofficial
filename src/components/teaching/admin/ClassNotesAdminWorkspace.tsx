@@ -22,12 +22,19 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
+import { McIcon } from '@/components/myclass/ui';
 import type { TeachingClassNoteRecord } from '@/features/teaching/types';
 import { teachingApi } from './api';
 import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
 import { uploadMyClassImage } from '@/components/myclass/admin/uploadImage';
 
 const TiptapEditor = dynamic(() => import('@/components/forms/TiptapEditor'), { ssr: false });
+
+function noteStatusBadge(status: TeachingClassNoteRecord['status']) {
+	if (status === 'PUBLISHED') return { label: 'Đã xuất bản', tone: 'ok' as const };
+	if (status === 'MODIFIED') return { label: 'Có thay đổi', tone: 'warning' as const };
+	return { label: 'Nháp', tone: 'muted' as const };
+}
 
 function SortableNote({
 	note,
@@ -41,25 +48,34 @@ function SortableNote({
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: note.id,
 	});
+	const badge = noteStatusBadge(note.status);
 	return (
 		<button
 			ref={setNodeRef}
 			type="button"
 			style={{ transform: CSS.Transform.toString(transform), transition }}
-			className={`w-full rounded-[var(--mc-r-sm)] border px-3 py-2 text-left transition ${selected ? 'border-accent bg-accent-subtle' : 'border-transparent hover:border-mc-rule hover:bg-canvas'} ${isDragging ? 'z-10 opacity-70 shadow-lg' : ''}`}
+			className={`group flex w-full items-start gap-2 rounded-[var(--mc-r-sm)] border px-2.5 py-2 text-left transition ${selected ? 'border-accent bg-accent-subtle' : 'border-transparent hover:border-mc-rule hover:bg-paper'} ${isDragging ? 'z-10 opacity-70 shadow-lg' : ''}`}
 			onClick={onSelect}
 			{...attributes}
 			{...listeners}
 		>
-			<span className="block truncate text-sm font-semibold text-ink">
-				{note.draftTitle || 'Chưa đặt tiêu đề'}
-			</span>
-			<span className="mt-1 block text-xs text-ink-secondary">
-				{note.status === 'DRAFT'
-					? 'Nháp'
-					: note.status === 'MODIFIED'
-						? 'Có thay đổi'
-						: 'Đã xuất bản'}
+			<McIcon
+				name="drag_indicator"
+				size={14}
+				className="mt-0.5 shrink-0 text-ink-tertiary opacity-50 group-hover:opacity-100"
+			/>
+			<span className="min-w-0 flex-1">
+				<span className="block truncate text-sm font-semibold text-ink">
+					{note.draftTitle || 'Chưa đặt tiêu đề'}
+				</span>
+				<span className="mt-1 flex items-center justify-between gap-2 text-xs">
+					<span className="teaching-status px-1.5 py-0.5 text-xs" data-tone={badge.tone}>
+						{badge.label}
+					</span>
+					<span className="text-ink-tertiary tabular-nums">
+						{new Date(note.updatedAt).toLocaleDateString('vi-VN')}
+					</span>
+				</span>
 			</span>
 		</button>
 	);
@@ -73,6 +89,7 @@ export function ClassNotesAdminWorkspace({
 	initial: TeachingClassNoteRecord[];
 }) {
 	const [notes, setNotes] = useState(initial);
+	const [sidebarQuery, setSidebarQuery] = useState('');
 	const [selectedId, setSelectedId] = useState<string | null>(initial[0]?.id ?? null);
 	const [title, setTitle] = useState(initial[0]?.draftTitle ?? '');
 	const [html, setHtml] = useState(initial[0]?.draftHtml ?? '');
@@ -95,6 +112,11 @@ export function ClassNotesAdminWorkspace({
 		() => notes.find((note) => note.id === selectedId) ?? null,
 		[notes, selectedId],
 	);
+	const filteredNotes = useMemo(() => {
+		const keyword = sidebarQuery.trim().toLowerCase();
+		if (!keyword) return notes;
+		return notes.filter((note) => (note.draftTitle || '').toLowerCase().includes(keyword));
+	}, [notes, sidebarQuery]);
 
 	const clearPendingAutosave = useCallback(() => {
 		if (autosaveTimer.current !== null) {
@@ -310,24 +332,36 @@ export function ClassNotesAdminWorkspace({
 	return (
 		<>
 			<section className="mc-surface overflow-hidden" aria-label="Quản lý ghi chú lớp">
-				<div className="grid min-h-[min(70vh,720px)] md:grid-cols-[260px_minmax(0,1fr)]">
-					<aside className="border-b border-mc-rule bg-canvas/50 p-3 md:border-b-0 md:border-r">
+				<div className="grid min-h-[min(70vh,720px)] md:min-h-[calc(100svh-14.5rem)] md:grid-cols-[276px_minmax(0,1fr)]">
+					<aside className="flex flex-col border-b border-mc-rule bg-surface-sunken/40 p-3 md:border-b-0 md:border-r">
 						<div className="mb-3 flex items-center justify-between gap-2">
 							<div>
 								<p className="mc-eyebrow">Notebook</p>
 								<h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-									<TeachingIcon name="notes" size={20} /> Ghi chú lớp
+									<TeachingIcon name="notes" size={18} /> Ghi chú lớp ({notes.length})
 								</h2>
 							</div>
 							<button
 								type="button"
-								className="mc-button mc-button-primary px-3 py-2 text-xs"
+								className="mc-button mc-button-primary min-h-9 px-3 py-1.5 text-xs"
 								onClick={() => void addNote()}
 								disabled={busy}
 							>
 								+ Thêm
 							</button>
 						</div>
+						{notes.length > 3 ? (
+							<label className="mb-2.5 block">
+								<span className="sr-only">Tìm ghi chú</span>
+								<input
+									type="search"
+									value={sidebarQuery}
+									onChange={(event) => setSidebarQuery(event.target.value)}
+									placeholder="Lọc nhanh mục…"
+									className="mc-input w-full text-xs"
+								/>
+							</label>
+						) : null}
 						{notes.length ? (
 							<DndContext
 								sensors={sensors}
@@ -335,11 +369,11 @@ export function ClassNotesAdminWorkspace({
 								onDragEnd={(event) => void reorder(event)}
 							>
 								<SortableContext
-									items={notes.map((note) => note.id)}
+									items={filteredNotes.map((note) => note.id)}
 									strategy={verticalListSortingStrategy}
 								>
-									<div className="space-y-1">
-										{notes.map((note) => (
+									<div className="space-y-1 overflow-y-auto">
+										{filteredNotes.map((note) => (
 											<SortableNote
 												key={note.id}
 												note={note}
@@ -347,12 +381,16 @@ export function ClassNotesAdminWorkspace({
 												onSelect={() => selectNote(note)}
 											/>
 										))}
+										{filteredNotes.length === 0 ? (
+											<p className="px-2 py-4 text-xs text-ink-secondary">Không có mục phù hợp.</p>
+										) : null}
 									</div>
 								</SortableContext>
 							</DndContext>
 						) : (
 							<p className="px-2 py-6 text-xs leading-5 text-ink-secondary">
-								Tạo mục đầu tiên để bắt đầu notebook.
+								Tạo mục đầu tiên để bắt đầu notebook. Kéo thả để sắp xếp thứ tự hiển thị cho sinh
+								viên.
 							</p>
 						)}
 					</aside>

@@ -1,4 +1,5 @@
 'use client';
+
 import { StudentClassIntro } from '../public/StudentClassIntro';
 
 import { useRef, useState } from 'react';
@@ -37,10 +38,12 @@ function normalizeSlug(value: string) {
 export function PublicPageEditor({
 	initial,
 	savedClass,
+	hideTopBanner = false,
 	onSaved,
 }: {
 	initial: TeachingPublicPageConfig;
 	savedClass?: TeachingClassRecord;
+	hideTopBanner?: boolean;
 	onSaved?: (updated: TeachingPublicPageConfig) => void;
 }) {
 	const formRef = useRef<HTMLFormElement>(null);
@@ -95,40 +98,24 @@ export function PublicPageEditor({
 					}),
 				},
 			);
-			setForm({
+			const nextForm = {
 				publicSlug: updated.class.publicSlug ?? '',
 				publicTitle: updated.class.publicTitle,
 				publicSummary: updated.class.publicSummary,
 				publicDescription: updated.class.publicDescription,
 				publicAnnouncement: updated.class.publicAnnouncement,
-			});
+			};
+			const nextLinks = updated.links.map((link) => ({
+				key: link.id,
+				label: link.label,
+				url: link.url,
+				description: link.description,
+			}));
+			setForm(nextForm);
 			setSavedSlug(updated.class.publicSlug ?? '');
 			onSaved?.(updated);
-			setLinks(
-				updated.links.map((link) => ({
-					key: link.id,
-					label: link.label,
-					url: link.url,
-					description: link.description,
-				})),
-			);
-			setSavedSnapshot(
-				JSON.stringify({
-					form: {
-						publicSlug: updated.class.publicSlug ?? '',
-						publicTitle: updated.class.publicTitle,
-						publicSummary: updated.class.publicSummary,
-						publicDescription: updated.class.publicDescription,
-						publicAnnouncement: updated.class.publicAnnouncement,
-					},
-					links: updated.links.map((link) => ({
-						key: link.id,
-						label: link.label,
-						url: link.url,
-						description: link.description,
-					})),
-				}),
-			);
+			setLinks(nextLinks);
+			setSavedSnapshot(JSON.stringify({ form: nextForm, links: nextLinks }));
 			setMessage(
 				updated.class.attendanceVisible
 					? 'Đã lưu nội dung trang sinh viên.'
@@ -161,57 +148,64 @@ export function PublicPageEditor({
 	}
 
 	return (
-		<div className="mt-6 space-y-5">
+		<div className="space-y-5">
 			{leaveDialog}
-			<section className="mc-surface flex flex-wrap items-center justify-between gap-4 p-4">
-				<div className="flex items-center gap-3">
-					<span className="teaching-status" data-tone={isShared ? 'ok' : 'muted'}>
-						{isShared ? 'Đang chia sẻ' : 'Chưa chia sẻ'}
-					</span>
-					<div>
-						<p className="text-sm font-semibold text-ink">Nội dung trang sinh viên</p>
-						<p className="mc-meta mt-0.5">
-							Giới thiệu và tài nguyên; quyền xem và nội quy ở phần bên dưới.
-						</p>
+			{!hideTopBanner ? (
+				<section className="mc-surface flex flex-wrap items-center justify-between gap-4 p-4">
+					<div className="flex items-center gap-3">
+						<span className="teaching-status" data-tone={isShared ? 'ok' : 'muted'}>
+							{isShared ? 'Đang chia sẻ' : 'Chưa chia sẻ'}
+						</span>
+						<div>
+							<p className="text-sm font-semibold text-ink">Nội dung trang sinh viên</p>
+							<p className="mc-meta mt-0.5">Giới thiệu và tài nguyên hiển thị cho sinh viên.</p>
+						</div>
 					</div>
-				</div>
-				<div className="flex flex-wrap items-center gap-2">
-					{isShared && savedPublicPath ? (
-						<button
-							type="button"
-							className="inline-flex min-h-10 items-center gap-2 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-3 text-sm font-semibold text-ink hover:bg-surface-sunken"
-							onClick={copyPublicUrl}
-						>
-							<McIcon name="content_copy" size={16} />
-							{copied ? 'Đã sao chép' : 'Sao chép liên kết'}
-						</button>
-					) : null}
-					{isShared && savedPublicPath ? (
-						<Link
-							href={savedPublicPath}
-							target="_blank"
-							className="inline-flex min-h-10 items-center gap-2 rounded-[var(--mc-r-sm)] border border-mc-rule bg-paper px-3 text-sm font-semibold text-ink hover:bg-surface-sunken"
-						>
-							<McIcon name="open_in_new" size={16} />
-							Mở trang sinh viên
-						</Link>
-					) : null}
-				</div>
-			</section>
+					<div className="flex flex-wrap items-center gap-2">
+						{isShared && savedPublicPath ? (
+							<button
+								type="button"
+								className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
+								onClick={() => void copyPublicUrl()}
+							>
+								<McIcon name="content_copy" size={15} />
+								{copied ? 'Đã sao chép' : 'Sao chép liên kết'}
+							</button>
+						) : null}
+						{isShared && savedPublicPath ? (
+							<Link
+								href={savedPublicPath}
+								target="_blank"
+								className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
+							>
+								<McIcon name="open_in_new" size={15} />
+								Mở trang sinh viên
+							</Link>
+						) : null}
+					</div>
+				</section>
+			) : null}
 
-			<div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+			<div className="grid min-w-0 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]">
 				<form
 					ref={formRef}
-					className="space-y-6"
+					className="min-w-0 space-y-5"
 					onSubmit={(event) => {
 						event.preventDefault();
 						void save();
 					}}
 				>
 					<section className="mc-surface grid gap-4 p-5 md:grid-cols-2">
-						<div className="md:col-span-2">
-							<p className="mc-eyebrow">Nhận diện trang</p>
-							<h2 className="mt-1 text-lg font-semibold text-ink">Nội dung hiển thị</h2>
+						<div className="flex flex-wrap items-center justify-between gap-2 md:col-span-2">
+							<div>
+								<p className="mc-eyebrow">Nhận diện trang</p>
+								<h2 className="mt-0.5 text-base font-semibold text-ink">Nội dung hiển thị</h2>
+							</div>
+							{isDirty ? (
+								<span className="teaching-status text-xs" data-tone="warning">
+									Chưa lưu thay đổi
+								</span>
+							) : null}
 						</div>
 						<StudioField
 							label="Đường dẫn trang sinh viên"
@@ -241,6 +235,18 @@ export function PublicPageEditor({
 							/>
 						</StudioField>
 						<StudioField
+							label="Thông báo"
+							hint="Thông báo tùy chọn, hiển thị nổi bật ở đầu trang."
+							className="md:col-span-2"
+						>
+							<StudioTextarea
+								maxLength={500}
+								rows={2}
+								value={form.publicAnnouncement}
+								onChange={(event) => setForm({ ...form, publicAnnouncement: event.target.value })}
+							/>
+						</StudioField>
+						<StudioField
 							label="Tóm tắt ngắn"
 							hint={`${form.publicSummary.length}/320 · bắt buộc trước khi chia sẻ`}
 							className="md:col-span-2"
@@ -260,21 +266,9 @@ export function PublicPageEditor({
 						>
 							<StudioTextarea
 								maxLength={5000}
-								rows={9}
+								rows={7}
 								value={form.publicDescription}
 								onChange={(event) => setForm({ ...form, publicDescription: event.target.value })}
-							/>
-						</StudioField>
-						<StudioField
-							label="Thông báo"
-							hint="Thông báo tùy chọn, hiển thị nổi bật ở đầu trang."
-							className="md:col-span-2"
-						>
-							<StudioTextarea
-								maxLength={500}
-								rows={3}
-								value={form.publicAnnouncement}
-								onChange={(event) => setForm({ ...form, publicAnnouncement: event.target.value })}
 							/>
 						</StudioField>
 					</section>
@@ -283,9 +277,10 @@ export function PublicPageEditor({
 						<div className="flex flex-wrap items-start justify-between gap-3">
 							<div>
 								<p className="mc-eyebrow">Tài nguyên</p>
-								<h2 className="mt-1 text-lg font-semibold text-ink">Liên kết quan trọng</h2>
-								<p className="mc-meta mt-1">
-									Thêm tối đa 20 liên kết. Chỉ chấp nhận URL http:// và https://.
+								<h2 className="mt-0.5 text-base font-semibold text-ink">Liên kết quan trọng</h2>
+								<p className="mc-meta mt-0.5 text-xs">
+									Thêm tối đa 20 liên kết (slide, đề cương, tài liệu). Chỉ chấp nhận http:// hoặc
+									https://.
 								</p>
 							</div>
 							<StudioButton
@@ -308,7 +303,7 @@ export function PublicPageEditor({
 								links.map((link, index) => (
 									<div
 										key={link.key}
-										className="grid gap-3 rounded-[var(--mc-r-sm)] border border-mc-rule p-4 md:grid-cols-2"
+										className="grid gap-3 rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken/35 p-4 md:grid-cols-2"
 									>
 										<StudioField label={`Nhãn liên kết ${index + 1}`}>
 											<StudioInput
@@ -334,7 +329,7 @@ export function PublicPageEditor({
 												}
 											/>
 										</StudioField>
-										<div className="md:col-span-2 flex justify-end">
+										<div className="flex justify-end md:col-span-2">
 											<StudioButton
 												variant="quiet"
 												size="sm"
@@ -348,15 +343,15 @@ export function PublicPageEditor({
 									</div>
 								))
 							) : (
-								<p className="rounded-[var(--mc-r-sm)] bg-surface-sunken p-4 text-sm text-ink-secondary">
+								<p className="rounded-[var(--mc-r-sm)] bg-surface-sunken p-4 text-xs text-ink-secondary">
 									Chưa có tài nguyên công khai.
 								</p>
 							)}
 						</div>
 					</section>
 
-					<div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[var(--mc-r-md)] border border-mc-rule bg-paper/95 p-4 shadow-[var(--mc-shadow-2)] backdrop-blur">
-						<div>
+					<div className="mc-surface flex flex-wrap items-center justify-between gap-3 p-4">
+						<div className="min-w-0">
 							{message ? <p className="text-sm font-semibold text-mc-done">{message}</p> : null}
 							{error ? (
 								<p
@@ -370,6 +365,13 @@ export function PublicPageEditor({
 									{error}
 								</p>
 							) : null}
+							{!message && !error ? (
+								<p className="text-xs text-ink-secondary">
+									{isDirty
+										? 'Có thay đổi chưa lưu trong nội dung hoặc liên kết.'
+										: 'Mọi thay đổi nội dung đã được lưu.'}
+								</p>
+							) : null}
 						</div>
 						<StudioButton type="submit" disabled={busy}>
 							{busy ? 'Đang lưu…' : 'Lưu nội dung'}
@@ -377,17 +379,41 @@ export function PublicPageEditor({
 					</div>
 				</form>
 
-				<aside className="xl:sticky xl:top-6 xl:self-start">
-					<p className="mc-eyebrow mb-2">Xem trước</p>
-					<h2 className="mb-3 text-xl font-semibold">
-						{form.publicTitle || initial.class.courseName}
-					</h2>
-					<StudentClassIntro
-						summary={form.publicSummary}
-						description={form.publicDescription}
-						announcement={form.publicAnnouncement}
-						links={links.map((link) => ({ ...link, id: link.key }))}
-					/>
+				<aside className="min-w-0 xl:sticky xl:top-6">
+					<div className="mc-surface overflow-hidden">
+						<div className="flex items-center justify-between gap-2 border-b border-mc-rule bg-surface-sunken px-3.5 py-2.5 text-xs">
+							<span className="truncate font-mono text-ink-secondary">
+								{publicPath ? `toiladuykhanh.com${publicPath}` : 'Xem trước trang sinh viên'}
+							</span>
+							<span
+								className="teaching-status shrink-0 text-xs"
+								data-tone={isShared ? 'ok' : 'muted'}
+							>
+								{isShared ? 'Đang chia sẻ' : 'Chưa chia sẻ'}
+							</span>
+						</div>
+						<div className="p-4 sm:p-5">
+							<p className="mc-eyebrow">Xem trước trực tiếp</p>
+							<h2 className="mt-1 mb-3 text-lg font-semibold text-ink">
+								{form.publicTitle || initial.class.courseName}
+							</h2>
+							{form.publicSummary ||
+							form.publicDescription ||
+							form.publicAnnouncement ||
+							links.length > 0 ? (
+								<StudentClassIntro
+									summary={form.publicSummary}
+									description={form.publicDescription}
+									announcement={form.publicAnnouncement}
+									links={links.map((link) => ({ ...link, id: link.key }))}
+								/>
+							) : (
+								<p className="rounded-lg border border-dashed border-mc-rule p-4 text-xs text-ink-secondary">
+									Nhập tóm tắt, mô tả hoặc thông báo để xem trước bố cục trang sinh viên tại đây.
+								</p>
+							)}
+						</div>
+					</div>
 				</aside>
 			</div>
 		</div>

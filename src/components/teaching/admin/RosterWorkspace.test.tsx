@@ -1,0 +1,78 @@
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { TeachingRosterStudent, TeachingTutorialRecord } from '@/features/teaching/types';
+
+import { teachingApi } from './api';
+import { RosterWorkspace } from './RosterWorkspace';
+
+const routerRefresh = vi.fn();
+vi.mock('next/navigation', () => ({
+	useRouter: () => ({ refresh: routerRefresh }),
+}));
+vi.mock('./api', () => ({ teachingApi: vi.fn() }));
+
+const tutorials: TeachingTutorialRecord[] = [
+	{
+		id: 't1',
+		classId: 'c1',
+		code: 'T01',
+		name: 'Tutorial 1',
+		room: '',
+		scheduleNote: '',
+		displayOrder: 0,
+		studentCount: 1,
+	},
+];
+
+const student: TeachingRosterStudent = {
+	enrollmentId: 'e1',
+	studentId: 's1',
+	orderNo: 1,
+	tutorialClassId: 't1',
+	enrolledFromWeek: 1,
+	status: 'ACTIVE',
+	giftCount: 0,
+	studentCode: '2406090045',
+	familyName: 'Nguyễn Văn',
+	givenName: 'An',
+	homeClassCode: '2D-24',
+	majorName: 'Quản trị Kinh doanh',
+	dateOfBirth: '2006-05-29',
+	email: null,
+	note: '',
+	learningExperience: null,
+	learningExperienceChangeCount: 0,
+};
+
+describe('RosterWorkspace', () => {
+	beforeEach(() => {
+		vi.mocked(teachingApi).mockReset();
+		routerRefresh.mockReset();
+	});
+
+	it('opens the edit sheet without turning table cells into duplicate inline inputs', () => {
+		render(<RosterWorkspace classId="c1" tutorials={tutorials} students={[student]} />);
+		fireEvent.click(screen.getAllByRole('button', { name: 'Sửa' })[0]!);
+
+		expect(screen.getByRole('dialog', { name: 'Sửa thông tin · 2406090045' })).toBeInTheDocument();
+		expect(screen.queryByLabelText('Họ lót 2406090045')).not.toBeInTheDocument();
+	});
+
+	it('requires confirmation before withdrawing a student from class', async () => {
+		vi.mocked(teachingApi).mockResolvedValueOnce({});
+		render(<RosterWorkspace classId="c1" tutorials={tutorials} students={[student]} />);
+
+		fireEvent.click(screen.getAllByRole('button', { name: 'Xoá khỏi lớp' })[0]!);
+		expect(teachingApi).not.toHaveBeenCalled();
+
+		const dialog = screen.getByRole('dialog', { name: 'Xoá sinh viên khỏi lớp' });
+		fireEvent.click(within(dialog).getByRole('button', { name: 'Xoá khỏi lớp' }));
+
+		await waitFor(() =>
+			expect(teachingApi).toHaveBeenCalledWith('/api/admin/teaching/enrollments/e1', {
+				method: 'DELETE',
+			}),
+		);
+	});
+});
