@@ -5,6 +5,7 @@ import type {
 	RecallReportFilters,
 } from '@/features/active-recall/analytics/contracts';
 import { RECALL_REPORT_PAGE_SIZE } from '@/features/active-recall/analytics/contracts';
+import { RecallDailyChart } from './RecallDailyChart';
 import { TeachingAppHeader } from './TeachingAppHeader';
 
 export function recallReportHref(
@@ -19,11 +20,13 @@ export function recallReportHref(
 	);
 	return `${routes.mySpaceTeachingRecallAnalytics}?${query}`;
 }
+
 function duration(seconds: number) {
 	if (seconds < 60) return `${seconds} giây`;
 	const minutes = Math.floor(seconds / 60);
 	return minutes < 60 ? `${minutes} phút` : `${Math.floor(minutes / 60)} giờ ${minutes % 60} phút`;
 }
+
 function date(value: string) {
 	return new Date(value).toLocaleString('vi-VN', {
 		timeZone: 'Asia/Ho_Chi_Minh',
@@ -31,48 +34,11 @@ function date(value: string) {
 		timeStyle: 'short',
 	});
 }
+
 function label(id: string) {
 	return `Khách ${id.slice(0, 8)}`;
 }
-function Chart({
-	report,
-	metric,
-	title,
-}: {
-	report: RecallReport;
-	metric: 'learners' | 'sessions' | 'seconds';
-	title: string;
-}) {
-	const values = report.daily.map((row) => (metric === 'seconds' ? row.seconds / 60 : row[metric]));
-	const max = Math.max(1, ...values);
-	const points = values
-		.map(
-			(value, i) =>
-				`${values.length === 1 ? 240 : (i * 480) / (values.length - 1)},${100 - (value * 90) / max}`,
-		)
-		.join(' ');
-	return (
-		<figure className="rounded-xl border border-border bg-surface p-4">
-			<figcaption className="mb-3 text-sm font-semibold">{title}</figcaption>
-			<svg
-				viewBox="0 0 480 110"
-				role="img"
-				aria-label={`${title} từ ${report.filters.start} đến ${report.filters.end}. Số liệu chi tiết ở bảng theo ngày.`}
-				className="h-28 w-full text-ink"
-			>
-				<path d="M0 100H480" fill="none" stroke="currentColor" opacity="0.15" />
-				<polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" />
-				{values.length === 1 ? (
-					<circle cx="240" cy={100 - (values[0] * 90) / max} r="3" fill="currentColor" />
-				) : null}
-			</svg>
-			<div className="flex justify-between text-xs text-ink-secondary">
-				<span>{report.filters.start}</span>
-				<span>{report.filters.end}</span>
-			</div>
-		</figure>
-	);
-}
+
 function Pagination({
 	report,
 	count,
@@ -88,28 +54,43 @@ function Pagination({
 	return (
 		<nav
 			aria-label={history ? 'Phân trang lịch sử' : 'Phân trang khách'}
-			className="mt-4 flex items-center gap-4 text-sm"
+			className="mt-3 flex flex-wrap items-center justify-between gap-3 text-xs text-ink-secondary"
 		>
-			{current > 1 ? (
-				<Link className="underline" href={recallReportHref(report.filters, { [key]: current - 1 })}>
-					← Trước
-				</Link>
-			) : null}
-			<span>
+			<span className="tabular-nums">
 				Trang {current} / {pages} · {count} {history ? 'phiên' : 'khách'}
 			</span>
-			{current < pages ? (
-				<Link className="underline" href={recallReportHref(report.filters, { [key]: current + 1 })}>
-					Tiếp →
-				</Link>
-			) : null}
+			<div className="flex items-center gap-2">
+				{current > 1 ? (
+					<Link
+						className="teaching-icon-button min-h-9 px-3 text-xs font-semibold text-ink"
+						href={recallReportHref(report.filters, { [key]: current - 1 })}
+					>
+						← Trước
+					</Link>
+				) : null}
+				{current < pages ? (
+					<Link
+						className="teaching-icon-button min-h-9 px-3 text-xs font-semibold text-ink"
+						href={recallReportHref(report.filters, { [key]: current + 1 })}
+					>
+						Tiếp →
+					</Link>
+				) : null}
+			</div>
 		</nav>
 	);
 }
+
 const tableClass =
-	'w-full text-left text-sm [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-border [&_th]:p-3 [&_td]:border-b [&_td]:border-border [&_td]:p-3';
+	'w-full text-left text-sm [&_thead_th]:bg-surface-sunken [&_thead_th]:text-xs [&_thead_th]:font-semibold [&_thead_th]:text-ink-secondary [&_th]:whitespace-nowrap [&_th]:border-b [&_th]:border-mc-rule [&_th]:px-3.5 [&_th]:py-2.5 [&_td]:border-b [&_td]:border-mc-rule [&_td]:px-3.5 [&_td]:py-2.5 [&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:hover]:bg-surface-hover/65';
+
 export function RecallAnalyticsReport({ report }: { report: RecallReport }) {
 	const { filters, totals, options } = report;
+	const engagementRate = totals.visitors
+		? Math.round((totals.learners / totals.visitors) * 100)
+		: 0;
+	const maxDeckSessions = Math.max(1, ...report.decks.map((row) => row.sessions));
+
 	return (
 		<div className="mx-auto max-w-6xl space-y-6 py-6 sm:py-8">
 			<TeachingAppHeader
@@ -117,184 +98,297 @@ export function RecallAnalyticsReport({ report }: { report: RecallReport }) {
 				backLabel="Quản lý giảng dạy"
 				eyebrow="Active Recall"
 				title="Thống kê Active Recall"
-				description="Theo dõi lượt học và tần suất quay lại của khách ẩn danh."
+				description="Theo dõi lượt học, thời gian ôn tập và tần suất quay lại theo môn, lớp và bộ thẻ."
 			/>
-			<form
-				method="get"
-				className="grid gap-3 rounded-xl border border-border bg-surface p-4 sm:grid-cols-3"
-			>
-				{(
-					[
-						['course', 'Môn học', options.courses],
-						[
-							'class',
-							'Nguồn lớp',
-							[{ id: 'direct', name: 'Không qua link lớp' }, ...options.classes],
-						],
-						['deck', 'Bộ thẻ', options.decks],
-					] as const
-				).map(([name, title, items]) => (
-					<label key={name} className="grid gap-1 text-sm">
-						{title}
-						<select
-							name={name}
-							defaultValue={filters[name]}
-							className="min-h-11 min-w-0 rounded-lg border border-border bg-canvas px-3"
-						>
-							<option value="">Tất cả</option>
-							{items.map((item) => (
-								<option key={item.id} value={item.id}>
-									{item.name}
-								</option>
-							))}
-						</select>
-					</label>
-				))}
-				<label className="grid gap-1 text-sm">
-					Từ ngày
-					<input
-						required
-						type="date"
-						name="start"
-						defaultValue={filters.start}
-						className="min-h-11 rounded-lg border border-border bg-canvas px-3"
-					/>
-				</label>
-				<label className="grid gap-1 text-sm">
-					Đến ngày
-					<input
-						required
-						type="date"
-						name="end"
-						defaultValue={filters.end}
-						className="min-h-11 rounded-lg border border-border bg-canvas px-3"
-					/>
-				</label>
-				<div className="flex items-end">
-					<button type="submit" className="min-h-11 rounded-lg bg-ink px-5 text-paper">
-						Xem thống kê
-					</button>
+
+			<div className="mc-surface space-y-4 p-4 sm:p-5">
+				<div className="flex flex-wrap items-center justify-between gap-2 border-b border-mc-rule pb-3">
+					<span className="text-xs font-semibold text-ink-secondary">Bộ lọc báo cáo</span>
+					<nav aria-label="Khoảng ngày nhanh" className="teaching-segmented overflow-x-auto">
+						{[7, 30, 90, 365].map((days) => {
+							const end = report.today;
+							const start = new Date(Date.parse(end) - (days - 1) * 86_400_000)
+								.toISOString()
+								.slice(0, 10);
+							const isActive = filters.start === start && filters.end === end;
+							return (
+								<Link
+									key={days}
+									href={recallReportHref(filters, { start, end, page: 1, historyPage: 1 })}
+									aria-current={isActive ? 'page' : undefined}
+									data-active={isActive}
+									className="teaching-segmented-btn inline-flex items-center"
+								>
+									{days} ngày
+								</Link>
+							);
+						})}
+					</nav>
 				</div>
-				{filters.visitor ? <input type="hidden" name="visitor" value={filters.visitor} /> : null}
-			</form>
-			<nav aria-label="Khoảng ngày nhanh" className="flex flex-wrap gap-2">
-				{[7, 30, 90, 365].map((days) => {
-					const end = report.today;
-					const start = new Date(Date.parse(end) - (days - 1) * 86_400_000)
-						.toISOString()
-						.slice(0, 10);
-					return (
-						<Link
-							key={days}
-							href={recallReportHref(filters, { start, end, page: 1, historyPage: 1 })}
-							className="rounded-lg border border-border px-3 py-2 text-sm"
+
+				<form method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+					{(
+						[
+							['course', 'Môn học', options.courses],
+							[
+								'class',
+								'Nguồn lớp',
+								[{ id: 'direct', name: 'Không qua link lớp' }, ...options.classes],
+							],
+							['deck', 'Bộ thẻ', options.decks],
+						] as const
+					).map(([name, title, items]) => (
+						<label
+							key={name}
+							className="grid gap-1 text-xs font-semibold text-ink-secondary lg:col-span-2"
 						>
-							{days} ngày
-						</Link>
-					);
-				})}
-			</nav>
+							<span>{title}</span>
+							<select
+								name={name}
+								defaultValue={filters[name]}
+								className="mc-input w-full min-w-0 font-normal text-ink"
+							>
+								<option value="">Tất cả</option>
+								{items.map((item) => (
+									<option key={item.id} value={item.id}>
+										{item.name}
+									</option>
+								))}
+							</select>
+						</label>
+					))}
+					<label className="grid gap-1 text-xs font-semibold text-ink-secondary lg:col-span-2">
+						<span>Từ ngày</span>
+						<input
+							required
+							type="date"
+							name="start"
+							defaultValue={filters.start}
+							className="mc-input w-full font-normal text-ink"
+						/>
+					</label>
+					<label className="grid gap-1 text-xs font-semibold text-ink-secondary lg:col-span-2">
+						<span>Đến ngày</span>
+						<input
+							required
+							type="date"
+							name="end"
+							defaultValue={filters.end}
+							className="mc-input w-full font-normal text-ink"
+						/>
+					</label>
+					<div className="flex items-end justify-end gap-2 lg:col-span-2">
+						{filters.course || filters.class || filters.deck ? (
+							<Link
+								href={recallReportHref(filters, {
+									course: '',
+									class: '',
+									deck: '',
+									visitor: '',
+									page: 1,
+									historyPage: 1,
+								})}
+								className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
+							>
+								Đặt lại
+							</Link>
+						) : null}
+						<button
+							type="submit"
+							className="inline-flex min-h-10 flex-1 items-center justify-center rounded-[var(--mc-r-sm)] bg-ink px-4 text-xs font-semibold text-paper transition-colors hover:bg-accent-hover sm:flex-none"
+						>
+							Xem thống kê
+						</button>
+					</div>
+					{filters.visitor ? <input type="hidden" name="visitor" value={filters.visitor} /> : null}
+				</form>
+			</div>
+
 			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
 				{[
-					['Khách truy cập', totals.visitors],
-					['Khách đã học', totals.learners],
-					['Phiên đã học', totals.sessions],
-					['Thời gian học ghi nhận', duration(totals.seconds)],
-					['Khách quay lại', totals.returning],
-					[
-						'Phiên / khách đã học',
-						totals.sessionsPerLearner.toLocaleString('vi-VN', { maximumFractionDigits: 1 }),
-					],
-				].map(([title, value]) => (
-					<div key={title} className="rounded-xl border border-border bg-surface p-5">
-						<p className="text-sm text-ink-secondary">{title}</p>
-						<p className="mt-2 text-3xl font-bold">{value}</p>
+					{
+						title: 'Khách truy cập',
+						value: totals.visitors.toLocaleString('vi-VN'),
+						sub: `${totals.opens.toLocaleString('vi-VN')} lượt mở bộ thẻ`,
+					},
+					{
+						title: 'Khách đã học',
+						value: totals.learners.toLocaleString('vi-VN'),
+						sub: `${engagementRate}% khách có tương tác học`,
+					},
+					{
+						title: 'Phiên đã học',
+						value: totals.sessions.toLocaleString('vi-VN'),
+						sub: `${totals.reveals.toLocaleString('vi-VN')} lượt mở đáp án`,
+					},
+					{
+						title: 'Thời gian học ghi nhận',
+						value: duration(totals.seconds),
+						sub:
+							totals.sessions > 0
+								? `TB ${duration(Math.round(totals.seconds / totals.sessions))} / phiên`
+								: 'Chưa có phiên học',
+					},
+					{
+						title: 'Khách quay lại',
+						value: totals.returning.toLocaleString('vi-VN'),
+						sub: 'Đã học từ trước khoảng đang xem',
+					},
+					{
+						title: 'Phiên / khách đã học',
+						value: totals.sessionsPerLearner.toLocaleString('vi-VN', {
+							maximumFractionDigits: 1,
+						}),
+						sub: 'Tần suất ôn tập trung bình',
+					},
+				].map((card) => (
+					<div key={card.title} className="teaching-kpi-card">
+						<span className="teaching-kpi-label">{card.title}</span>
+						<strong className="teaching-kpi-value">{card.value}</strong>
+						<span className="teaching-kpi-sub">{card.sub}</span>
 					</div>
 				))}
 			</div>
+
 			{totals.visitors === 0 ? (
-				<p role="status" className="rounded-xl border border-border p-5">
+				<p role="status" className="mc-surface p-5 text-sm text-ink-secondary">
 					Chưa có lượt sử dụng trong khoảng ngày và bộ lọc đã chọn. Dữ liệu bắt đầu được ghi nhận từ
 					khi tính năng được triển khai.
 				</p>
 			) : null}
+
 			<div className="grid gap-3 md:grid-cols-3">
-				<Chart report={report} metric="learners" title="Khách đã học theo ngày" />
-				<Chart report={report} metric="sessions" title="Phiên học theo ngày" />
-				<Chart report={report} metric="seconds" title="Thời gian học theo ngày (phút)" />
+				<RecallDailyChart
+					daily={report.daily}
+					start={filters.start}
+					end={filters.end}
+					metric="learners"
+					title="Khách đã học theo ngày"
+				/>
+				<RecallDailyChart
+					daily={report.daily}
+					start={filters.start}
+					end={filters.end}
+					metric="sessions"
+					title="Phiên học theo ngày"
+				/>
+				<RecallDailyChart
+					daily={report.daily}
+					start={filters.start}
+					end={filters.end}
+					metric="seconds"
+					title="Thời gian học theo ngày (phút)"
+				/>
 			</div>
-			<p className="text-sm text-ink-secondary">
+
+			<p className="text-xs text-ink-secondary">
 				Ngày tính theo giờ Việt Nam. Một phiên có thao tác học ở nhiều ngày được tính ở mỗi ngày
 				tương ứng; tổng theo ngày có thể lớn hơn số phiên duy nhất của cả khoảng.
 			</p>
-			<details className="rounded-xl border border-border bg-surface p-4">
-				<summary className="cursor-pointer font-semibold">Số liệu chi tiết theo ngày</summary>
-				<div className="mt-3 overflow-x-auto">
+
+			<details className="mc-surface overflow-hidden">
+				<summary className="min-h-11 cursor-pointer px-4 py-3 text-sm font-semibold text-ink hover:bg-surface-hover/60">
+					Số liệu chi tiết theo ngày ({report.daily.length} ngày)
+				</summary>
+				<div className="overflow-x-auto border-t border-mc-rule">
 					<table className={tableClass}>
 						<caption className="sr-only">Số liệu Active Recall theo ngày</caption>
 						<thead>
 							<tr>
 								<th>Ngày</th>
-								<th>Lượt mở</th>
-								<th>Khách đã học</th>
-								<th>Phiên đã học</th>
-								<th>Thời gian</th>
+								<th className="text-right">Lượt mở</th>
+								<th className="text-right">Khách đã học</th>
+								<th className="text-right">Phiên đã học</th>
+								<th className="text-right">Thời gian</th>
 							</tr>
 						</thead>
 						<tbody>
 							{report.daily.map((row) => (
 								<tr key={row.day}>
-									<td>{row.day}</td>
-									<td>{row.opens}</td>
-									<td>{row.learners}</td>
-									<td>{row.sessions}</td>
-									<td>{duration(row.seconds)}</td>
+									<td className="tabular-nums font-medium">{row.day}</td>
+									<td className="text-right tabular-nums">{row.opens}</td>
+									<td className="text-right tabular-nums">{row.learners}</td>
+									<td className="text-right tabular-nums">{row.sessions}</td>
+									<td className="text-right tabular-nums">{duration(row.seconds)}</td>
 								</tr>
 							))}
 						</tbody>
 					</table>
 				</div>
 			</details>
+
 			<section aria-labelledby="recall-deck-stats">
-				<h2 id="recall-deck-stats" className="text-xl font-bold">
-					Sử dụng theo bộ thẻ
-				</h2>
-				<div className="mt-3 overflow-x-auto rounded-xl border border-border bg-surface">
+				<div className="mb-3 flex items-baseline justify-between gap-2">
+					<h2 id="recall-deck-stats" className="text-base font-semibold text-ink">
+						Sử dụng theo bộ thẻ
+					</h2>
+					<span className="text-xs text-ink-secondary tabular-nums">
+						{report.decks.length} bộ thẻ
+					</span>
+				</div>
+				<div className="mc-surface overflow-x-auto">
 					<table className={tableClass}>
 						<caption className="sr-only">Thống kê bộ thẻ</caption>
 						<thead>
 							<tr>
 								<th>Bộ thẻ</th>
-								<th>Lượt mở</th>
-								<th>Khách đã học</th>
-								<th>Phiên đã học</th>
-								<th>Thời gian</th>
-								<th>Mở đáp án</th>
+								<th className="text-right">Lượt mở</th>
+								<th className="text-right">Khách đã học</th>
+								<th className="text-right">Phiên đã học</th>
+								<th className="text-right">Thời gian</th>
+								<th className="text-right">Mở đáp án</th>
 							</tr>
 						</thead>
 						<tbody>
-							{report.decks.map((row) => (
-								<tr key={row.deckId}>
-									<td>
-										<p className="font-semibold">{row.title}</p>
-										<p className="text-xs text-ink-secondary">{row.courseName}</p>
+							{report.decks.length ? (
+								report.decks.map((row) => {
+									const share = Math.round((row.sessions / maxDeckSessions) * 100);
+									return (
+										<tr key={row.deckId}>
+											<td>
+												<p className="font-semibold text-ink">{row.title}</p>
+												<p className="text-xs text-ink-secondary">{row.courseName}</p>
+											</td>
+											<td className="text-right tabular-nums">{row.opens}</td>
+											<td className="text-right tabular-nums">{row.learners}</td>
+											<td className="text-right tabular-nums">
+												<div className="inline-flex min-w-20 flex-col items-end gap-1">
+													<span className="font-semibold text-ink">{row.sessions}</span>
+													<span className="teaching-progress-track max-w-20" aria-hidden="true">
+														<span
+															className="teaching-progress-fill block"
+															style={{ width: `${share}%` }}
+														/>
+													</span>
+												</div>
+											</td>
+											<td className="text-right tabular-nums">{duration(row.seconds)}</td>
+											<td className="text-right tabular-nums">{row.reveals}</td>
+										</tr>
+									);
+								})
+							) : (
+								<tr>
+									<td colSpan={6} className="p-6 text-center text-sm text-ink-secondary">
+										Chưa có dữ liệu bộ thẻ trong khoảng đã chọn.
 									</td>
-									<td>{row.opens}</td>
-									<td>{row.learners}</td>
-									<td>{row.sessions}</td>
-									<td>{duration(row.seconds)}</td>
-									<td>{row.reveals}</td>
 								</tr>
-							))}
+							)}
 						</tbody>
 					</table>
 				</div>
 			</section>
+
 			<section aria-labelledby="recall-visitor-stats">
-				<h2 id="recall-visitor-stats" className="text-xl font-bold">
-					Khách ẩn danh
-				</h2>
-				<div className="mt-3 overflow-x-auto rounded-xl border border-border bg-surface">
+				<div className="mb-3 flex items-baseline justify-between gap-2">
+					<h2 id="recall-visitor-stats" className="text-base font-semibold text-ink">
+						Khách ẩn danh
+					</h2>
+					<span className="text-xs text-ink-secondary tabular-nums">
+						{report.visitorCount} khách · bấm vào mã khách để xem lịch sử phiên
+					</span>
+				</div>
+				<div className="mc-surface overflow-x-auto">
 					<table className={tableClass}>
 						<caption className="sr-only">Tần suất học của từng khách</caption>
 						<thead>
@@ -302,71 +396,104 @@ export function RecallAnalyticsReport({ report }: { report: RecallReport }) {
 								<th>Khách</th>
 								<th>Lần đầu truy cập</th>
 								<th>Lần cuối truy cập</th>
-								<th>Ngày học</th>
-								<th>Phiên đã học</th>
-								<th>Thời gian</th>
+								<th className="text-right">Ngày học</th>
+								<th className="text-right">Phiên đã học</th>
+								<th className="text-right">Thời gian</th>
 							</tr>
 						</thead>
 						<tbody>
-							{report.visitors.map((row) => (
-								<tr key={row.publicId}>
-									<td>
-										<Link
-											className="font-semibold underline"
-											href={recallReportHref(filters, { visitor: row.publicId, historyPage: 1 })}
+							{report.visitors.length ? (
+								report.visitors.map((row) => {
+									const isSelected = filters.visitor === row.publicId;
+									return (
+										<tr
+											key={row.publicId}
+											className={isSelected ? 'bg-accent-subtle/65' : undefined}
 										>
-											{label(row.publicId)}
-										</Link>
+											<td>
+												<Link
+													className="font-mono text-xs font-semibold text-accent underline underline-offset-2"
+													href={recallReportHref(filters, {
+														visitor: row.publicId,
+														historyPage: 1,
+													})}
+												>
+													{label(row.publicId)}
+												</Link>
+											</td>
+											<td className="tabular-nums text-xs text-ink-secondary">
+												{date(row.firstSeenAt)}
+											</td>
+											<td className="tabular-nums text-xs text-ink-secondary">
+												{date(row.lastSeenAt)}
+											</td>
+											<td className="text-right tabular-nums">{row.days}</td>
+											<td className="text-right tabular-nums font-semibold">{row.sessions}</td>
+											<td className="text-right tabular-nums">{duration(row.seconds)}</td>
+										</tr>
+									);
+								})
+							) : (
+								<tr>
+									<td colSpan={6} className="p-6 text-center text-sm text-ink-secondary">
+										Chưa có lượt truy cập nào.
 									</td>
-									<td>{date(row.firstSeenAt)}</td>
-									<td>{date(row.lastSeenAt)}</td>
-									<td>{row.days}</td>
-									<td>{row.sessions}</td>
-									<td>{duration(row.seconds)}</td>
 								</tr>
-							))}
+							)}
 						</tbody>
 					</table>
 				</div>
 				<Pagination report={report} count={report.visitorCount} />
 			</section>
+
 			{filters.visitor ? (
-				<section aria-labelledby="recall-history">
+				<section
+					aria-labelledby="recall-history"
+					className="mc-surface space-y-3 border-accent/35 p-5"
+				>
 					<div className="flex flex-wrap items-center justify-between gap-3">
-						<h2 id="recall-history" className="text-xl font-bold">
+						<h2 id="recall-history" className="text-base font-semibold text-ink">
 							Lịch sử {label(filters.visitor)}
 						</h2>
 						<Link
 							href={recallReportHref(filters, { visitor: '', historyPage: 1 })}
-							className="text-sm underline"
+							className="teaching-icon-button min-h-8 px-3 text-xs font-semibold"
 						>
 							Đóng lịch sử
 						</Link>
 					</div>
 					{!report.history.length ? (
-						<p className="mt-3 text-sm">Không có phiên phù hợp với bộ lọc đang chọn.</p>
+						<p className="text-sm text-ink-secondary">
+							Không có phiên phù hợp với bộ lọc đang chọn.
+						</p>
 					) : null}
-					<div className="mt-3 space-y-3">
+					<div className="grid gap-3 md:grid-cols-2">
 						{report.history.map((row) => (
 							<article
 								key={row.sessionId}
-								className="rounded-xl border border-border bg-surface p-4"
+								className="rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken/40 p-4"
 							>
-								<p className="font-semibold">
-									{date(row.startedAt)} → {date(row.lastActivityAt)}
-								</p>
-								<p className="mt-1 text-sm">
-									{row.engaged ? 'Đã học' : 'Chỉ mở xem'} · {duration(row.seconds)}
-								</p>
-								<p className="mt-2 text-sm">Bộ thẻ: {row.decks.join(' · ')}</p>
-								<p className="text-sm text-ink-secondary">Nguồn: {row.classes.join(' · ')}</p>
+								<div className="flex flex-wrap items-center justify-between gap-2">
+									<p className="text-xs font-semibold text-ink tabular-nums">
+										{date(row.startedAt)} → {date(row.lastActivityAt)}
+									</p>
+									<span
+										className="teaching-status text-xs"
+										data-tone={row.engaged ? 'ok' : 'muted'}
+									>
+										{row.engaged ? 'Đã học' : 'Chỉ mở xem'} · {duration(row.seconds)}
+									</span>
+								</div>
+								<p className="mt-2 text-sm font-medium text-ink">Bộ thẻ: {row.decks.join(' · ')}</p>
+								<p className="mt-1 text-xs text-ink-secondary">Nguồn: {row.classes.join(' · ')}</p>
 							</article>
 						))}
 					</div>
 					<Pagination report={report} count={report.historyCount} history />
 				</section>
 			) : null}
-			<p className="text-sm text-ink-secondary">
+
+			<p className="text-xs leading-relaxed text-ink-secondary">
 				Mã khách đại diện cho một trình duyệt. Đổi thiết bị, dùng chế độ ẩn danh hoặc xóa cookie có
 				thể tạo mã mới. Nguồn lớp phản ánh đường dẫn truy cập, không xác nhận thành viên lớp. Thời
 				gian là ước lượng hoạt động; mất mạng hoặc đóng trang đột ngột có thể làm thiếu dữ liệu.
