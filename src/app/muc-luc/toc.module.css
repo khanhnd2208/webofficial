@@ -319,27 +319,36 @@
 	align-items: center;
 	gap: 6px;
 	min-height: 44px;
-	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-style: italic;
-	font-size: 0.875rem;
+	padding-inline: 2px;
+	background-image: linear-gradient(var(--hairline), var(--hairline));
+	background-position: 0 calc(100% - 9px);
+	background-repeat: no-repeat;
+	background-size: 100% 1px;
+	font-family: var(--font-inter), system-ui, sans-serif;
+	font-size: var(--type-footnote);
+	font-weight: 500;
 	color: var(--ink-secondary);
 	text-decoration: none;
 	white-space: nowrap;
-	transition: color var(--ui-duration-hover) var(--ui-ease);
+	transition:
+		color var(--ui-duration-hover) var(--ui-ease),
+		background-image var(--ui-duration-hover) var(--ui-ease);
 }
 
 .backLink span:first-child {
-	font-style: normal;
+	color: var(--toc-accent-warm);
 	transition: transform var(--ui-duration-hover) var(--ui-ease);
 }
 
 .backLink:focus-visible {
-	color: var(--toc-ink-warm);
+	color: var(--toc-accent-warm);
+	background-image: linear-gradient(var(--toc-accent-warm), var(--toc-accent-warm));
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.backLink:hover {
-		color: var(--toc-ink-warm);
+		color: var(--toc-accent-warm);
+		background-image: linear-gradient(var(--toc-accent-warm), var(--toc-accent-warm));
 	}
 	.backLink:hover span:first-child {
 		transform: translateX(-3px);

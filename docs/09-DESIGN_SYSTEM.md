@@ -1,7 +1,7 @@
 # 09 — Design System
 
 **Status:** active
-**Last updated:** 2026-11-15
+**Last updated:** 2026-11-29
 
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
@@ -49,15 +49,17 @@ See [Teaching implementation and verification](./teaching-ui-standardization.md)
 
 ## Editorial surface
 
-Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md) and
-`src/app/globals.css` (`.editorial-*`, `.premium-*`).
+Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
+`src/app/globals.css` (`.editorial-*`, `.premium-*`), and
+`src/app/personal-book.css` (`.editorial-surface`, `.editorial-colophon`).
 
-- Warm canvas `#F8F7F4`, ink `#171717`, bronze accent `#765625`
-- Source Serif 4 display + Inter body
-- Sections as full-width bands with `border-b border-hairline`
-- Cards rare; prefer hairline grids and mono indices
-- In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`
-- `LearningHubHeader` gives Khóa học and Lớp học the same title and tab row
+- Unified Dawn palette across every public/student page (`/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
+- Unified Night atmosphere (`data-cover-atmosphere="night"`, synced via `sessionStorage` and `PublicEditorialShell`): midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
+- Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
+- Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
+- Sections as full-width hairline bands; cards rare — `/khoa-hoc` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
+- In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`.
+- `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
 
 ---
 
