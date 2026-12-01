@@ -10,22 +10,30 @@ import styles from './bossPicker.module.css';
 /**
  * The bosses as a grid of radio cards. Native radios give arrow-key moves and
  * one tab stop; the card is the label, so the whole picture is the target.
+ * `strip` lays them out as one swipeable row on phones, so a page that also
+ * lists decks is not mostly bosses.
  */
 export default function BossPicker({
 	value,
 	onChange,
 	label,
 	withRandom = false,
+	layout = 'grid',
 }: {
 	value: string;
 	onChange: (choice: string) => void;
 	label: string;
 	/** Offer "a different boss each run" as the first card. */
 	withRandom?: boolean;
+	layout?: 'grid' | 'strip';
 }) {
 	const name = useId();
 	return (
-		<div className={styles.grid} role="radiogroup" aria-label={label}>
+		<div
+			className={`${styles.grid} ${layout === 'strip' ? styles.strip : ''}`}
+			role="radiogroup"
+			aria-label={label}
+		>
 			{withRandom ? (
 				<label className={styles.card} data-checked={value === RANDOM_BOSS || undefined}>
 					<input

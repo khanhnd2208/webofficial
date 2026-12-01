@@ -530,8 +530,9 @@
 	line-height: 1.4;
 }
 
+/* Short phones give the boss less height, so the question starts above the fold. */
 .bossSlot > * > * {
-	width: min(200px, 44vw) !important;
+	width: min(200px, 44vw, 24svh) !important;
 }
 
 /* Keep the character animation while removing dark-arena lighting & neon roar rings. */

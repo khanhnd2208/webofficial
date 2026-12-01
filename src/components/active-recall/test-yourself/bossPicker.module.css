@@ -108,6 +108,31 @@
 	}
 }
 
+/* Phones, setup page: one row to swipe instead of a five-row wall of bosses.
+   The fourth card peeks in at the edge, so the row reads as scrollable. */
+@media (max-width: 40rem) {
+	.strip {
+		grid-auto-flow: column;
+		grid-auto-columns: 6.25rem;
+		grid-template-columns: none;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x proximity;
+		scroll-padding-inline: 1rem;
+		scrollbar-width: none;
+		margin-inline: -1rem;
+		padding: 0.25rem 1rem 0.5rem;
+	}
+
+	.strip::-webkit-scrollbar {
+		display: none;
+	}
+
+	.strip > .card {
+		scroll-snap-align: start;
+	}
+}
+
 /* ── Setup section ───────────────────────────────────────────────────────── */
 
 .section {

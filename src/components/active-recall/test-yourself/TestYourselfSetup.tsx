@@ -62,7 +62,13 @@ export default function TestYourselfSetup({
 					{chosenBoss ? chosenBoss.name : 'Mỗi trận một boss khác'} · đổi được giữa trận
 				</p>
 			</div>
-			<BossPicker value={bossChoice} onChange={onBossChange} label="Chọn boss" withRandom />
+			<BossPicker
+				value={bossChoice}
+				onChange={onBossChange}
+				label="Chọn boss"
+				withRandom
+				layout="strip"
+			/>
 		</section>
 	);
 
