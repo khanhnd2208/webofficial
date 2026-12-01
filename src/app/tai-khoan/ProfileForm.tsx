@@ -23,7 +23,7 @@ function toDateInputValue(iso: string | null): string {
 }
 
 const fieldClass =
-	'w-full min-h-11 rounded-sm border border-hairline bg-canvas px-3 py-2.5 text-subhead text-ink outline-none transition-colors duration-(--dur-1) ease-(--ease-out) focus:border-ink disabled:text-ink-secondary';
+	'w-full min-h-11 rounded-sm border border-hairline bg-canvas px-3 py-2.5 text-base text-ink sm:text-subhead outline-none transition-colors duration-(--dur-1) ease-(--ease-out) focus:border-ink disabled:text-ink-secondary';
 
 export default function ProfileForm({ initialProfile }: ProfileFormProps) {
 	const [form, setForm] = useState<ProfileFormState>({
