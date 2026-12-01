@@ -883,10 +883,20 @@
 
 /* ── Finish ──────────────────────────────────────────────────────────────── */
 
+/* Never taller than the card row; when it does not fit it scrolls from the top
+   (plain centring would cut the heading off on short phones). */
 .recall-finish {
-	justify-content: center;
+	max-height: min(44rem, 100%);
+	justify-content: flex-start;
 	overflow: auto;
+	overscroll-behavior: contain;
 	padding: 1.75rem 1.35rem;
+}
+
+.recall-finish::before,
+.recall-finish::after {
+	content: '';
+	margin-block: auto;
 }
 
 .recall-finish-title {
