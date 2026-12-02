@@ -6,6 +6,8 @@ const CASES = `#LESSON 1 | Managing HR (Ch1)
 
 #CASE 1 | Opening Five New Stores
 
+[INTRO]千军易得，一将难求 — Nghìn quân dễ kiếm, một tướng khó cầu.[/INTRO]
+
 [CONTEXT]
 Moon Coffee is a coffee chain in Hanoi with 12 stores.
 
@@ -115,43 +117,65 @@ test.describe('Case Study', () => {
 			await page.goto(`/active-recall/${courseId}`);
 			const entry = page.getByRole('link', { name: /Case Study/ });
 			await expect(entry).toBeVisible();
-			await expect(entry).toContainText('2 case');
+			await expect(entry).not.toContainText('2 case');
 			await shot(page, 'course-index');
 			await entry.click();
 			await expect(page.getByRole('heading', { name: 'Giải case' })).toBeVisible();
-			await shot(page, 'case-list');
-			await page.getByRole('link', { name: /Opening Five New Stores/ }).click();
+			await shot(page, 'case-picker');
 
-			await expect(page.getByRole('heading', { name: /Opening Five New Stores/ })).toBeVisible();
-			await expect(page.getByText('300 students apply')).toBeVisible();
-			await expect(page.getByText('Lý thuyết ẩn')).toHaveCount(0);
+			// The picker never says how many cases exist.
+			await expect(page.getByText(/\d+\s*case/)).toHaveCount(0);
+			await expect(page.getByRole('navigation', { name: /Case bạn đã làm/ })).toHaveCount(0);
 
-			await page.getByRole('button', { name: 'Mở gợi ý' }).click();
-			await page.getByLabel('Selection').check();
-			await page.getByLabel('Human capital').check();
-			await page.getByRole('button', { name: 'Kiểm tra' }).click();
-			await expect(page.getByText(/Bạn chọn đúng 1\/2 khái niệm/)).toBeVisible();
+			// Case 1 (hint quiz) and case 2 (direct answer only), drawn in random order.
+			async function solveCase1() {
+				await expect(page.getByText('Nghìn quân dễ kiếm')).toBeVisible();
+				await expect(page.getByText('300 students apply')).toHaveCount(0);
+				await shot(page, 'case-intro');
+				await page.getByRole('button', { name: 'Lật xem case' }).click();
+				await expect(page.getByText('300 students apply')).toBeVisible();
+				await expect(page.getByText('Explain why these activities serve')).toBeVisible();
+				await expect(page.getByText('Lý thuyết ẩn')).toHaveCount(0);
+				await page.getByRole('button', { name: /Xem gợi ý trả lời/ }).click();
+				await page.getByLabel('Selection').check();
+				await page.getByLabel('Human capital').check();
+				await page.getByRole('button', { name: 'Nộp bài' }).click();
+				await expect(page.getByText('Bạn chọn đúng 1/2 khái niệm, chọn sai 1.')).toBeVisible();
+				await page.getByRole('button', { name: 'Xem đáp án' }).click();
+				await expect(page.getByRole('heading', { name: 'Đáp án mẫu' })).toBeVisible();
+				await expect(page.locator('mark', { hasText: 'recruitment' })).toBeVisible();
+				await expect(page.getByText('Gộp quảng cáo và phỏng vấn thành một bước.')).toBeVisible();
+				await shot(page, 'case-answer');
+			}
+			async function solveCase2() {
+				await page.getByRole('button', { name: 'Lật xem case' }).click();
+				await expect(page.getByRole('button', { name: /Xem gợi ý trả lời/ })).toHaveCount(0);
+				await page.getByRole('button', { name: /Xem trực tiếp đáp án/ }).click();
+				await expect(page.locator('mark', { hasText: 'administrative services' })).toBeVisible();
+			}
+			const drawn: string[] = [];
+			for (let round = 0; round < 2; round += 1) {
+				await page.getByRole('button', { name: 'Chọn ngẫu nhiên một case' }).click();
+				await expect(page).toHaveURL(/\/case-study\/[^/]+$/);
+				const title = page.locator('#case-intro-title');
+				await expect(title).toBeVisible();
+				const isCase1 = (await title.textContent())?.includes('Opening Five New Stores');
+				drawn.push(isCase1 ? '1' : '2');
+				if (isCase1) await solveCase1();
+				else await solveCase2();
+				await page.getByRole('button', { name: 'Hoàn thành' }).click();
+				await expect(page.getByRole('heading', { name: 'Giải case' })).toBeVisible();
+				const tray = page.getByRole('navigation', { name: /Case bạn đã làm/ });
+				await expect(tray.getByRole('link')).toHaveCount(round + 1);
+			}
+			// Unsolved cases come first, so two draws cover both cases.
+			expect(drawn.sort()).toEqual(['1', '2']);
+			await expect(page.getByText(/\d+\s*case/)).toHaveCount(0);
+			await shot(page, 'case-picker-done');
 
-			const reveal = page.getByRole('button', { name: 'Xem đáp án mẫu' });
-			await expect(reveal).toBeDisabled();
-			await page
-				.getByLabel('Câu trả lời của bạn')
-				.fill('The ads attract applicants; the test chooses among them.');
-			await expect(reveal).toBeEnabled();
-			await reveal.click();
-			await expect(page.getByText('Đáp án mẫu', { exact: true })).toBeVisible();
-			await expect(page.locator('mark', { hasText: 'recruitment' })).toBeVisible();
-			await expect(page.getByText('Gộp quảng cáo và phỏng vấn thành một bước.')).toBeVisible();
-			await expect(page.getByRole('status').filter({ hasText: 'làm xong case' })).toBeVisible();
-			await shot(page, 'case-player');
-
-			// Answers stay in this browser.
-			await page.reload();
-			await expect(page.getByLabel('Câu trả lời của bạn')).toHaveValue(
-				'The ads attract applicants; the test chooses among them.',
-			);
-			await page.getByRole('link', { name: 'Danh sách case' }).click();
-			await expect(page.getByText('Đã xong 1')).toBeVisible();
+			// A corner badge reopens a finished case.
+			await page.getByRole('link', { name: 'Đọc lại case 1: Opening Five New Stores' }).click();
+			await expect(page.getByRole('heading', { name: 'Opening Five New Stores' })).toBeVisible();
 		} finally {
 			if (deckId) {
 				await page.request.delete(`/api/admin/active-recall/${deckId}`);
