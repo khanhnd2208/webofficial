@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import type { PublicCaseStudy } from '@/features/active-recall/caseStudy/types';
 
-import { markCaseDone } from './caseProgress';
+import { AFTER_PARAM } from './caseDraw';
 import { CaseText } from './CaseText';
 import styles from './caseStudy.module.css';
 
@@ -162,6 +162,7 @@ export function CaseStudyPlayer({
 	const caseHeadingRef = useRef<HTMLHeadingElement>(null);
 	const lesson = caseStudy.lessonNumber ? `Bài ${caseStudy.lessonNumber}` : caseStudy.lessonTitle;
 	const hasHints = caseStudy.hints.some((hint) => hint.correct);
+	const nextHref = `${listHref}?${AFTER_PARAM}=${encodeURIComponent(caseStudy.id)}`;
 
 	useEffect(() => {
 		if (phase !== 'case') return;
@@ -185,15 +186,14 @@ export function CaseStudyPlayer({
 	}
 
 	function finish() {
-		markCaseDone(caseStudy.id);
-		router.push(listHref);
+		router.push(nextHref);
 	}
 
 	return (
 		<main className={styles.page}>
 			<div className={styles.inner}>
 				<nav className={styles.crumbs} aria-label="Điều hướng">
-					<Link href={listHref} className={styles.back}>
+					<Link href={nextHref} className={styles.back}>
 						<Icon name="arrow_back" size={16} aria-hidden="true" />
 						Chọn case khác
 					</Link>
@@ -331,9 +331,6 @@ export function CaseStudyPlayer({
 						</div>
 					</div>
 				)}
-				<p className={styles.note}>
-					Tiến độ chỉ lưu trên trình duyệt này, không gửi cho giảng viên.
-				</p>
 			</div>
 		</main>
 	);

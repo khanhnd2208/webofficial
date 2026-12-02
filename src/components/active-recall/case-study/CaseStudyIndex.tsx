@@ -2,12 +2,12 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
 import type { PublicCaseStudyListItem } from '@/features/active-recall/caseStudy/types';
 
-import { isCaseDone, lastCaseId, pickRandomCase, subscribeCaseProgress } from './caseProgress';
+import { AFTER_PARAM, pickRandomCase } from './caseDraw';
 import styles from './caseStudy.module.css';
 
 const ROLL_MS = 900;
@@ -19,8 +19,8 @@ function prefersReducedMotion() {
 
 /**
  * The Case Study start screen: one button draws a random case (unsolved
- * first, never revealing how many exist). Finished cases collect as small
- * numbered badges in the corner so students can reopen them.
+ * never revealing how many exist. No history is kept, so a case met again is
+ * read again or skipped by drawing the next one.
  */
 export function CaseStudyIndex({
 	title,
@@ -37,21 +37,9 @@ export function CaseStudyIndex({
 	backLabel: string;
 }) {
 	const router = useRouter();
-	const doneSnapshot = useSyncExternalStore(
-		subscribeCaseProgress,
-		() =>
-			cases
-				.filter((item) => isCaseDone(item.id))
-				.map((item) => item.id)
-				.join(' '),
-		() => '',
-	);
-	const doneIds = useMemo(() => new Set(doneSnapshot.split(' ').filter(Boolean)), [doneSnapshot]);
 	const [rolling, setRolling] = useState<PublicCaseStudyListItem | null>(null);
 	const timers = useRef<number[]>([]);
 	const hrefOf = (id: string) => `${basePath}/${encodeURIComponent(id)}`;
-	const manyLessons = new Set(cases.map((item) => item.lessonNumber)).size > 1;
-	const done = cases.filter((item) => doneIds.has(item.id));
 
 	useEffect(() => {
 		const pending = timers.current;
@@ -61,8 +49,7 @@ export function CaseStudyIndex({
 	function draw() {
 		const id = pickRandomCase(
 			cases.map((item) => item.id),
-			doneIds,
-			lastCaseId(),
+			new URLSearchParams(window.location.search).get(AFTER_PARAM),
 		);
 		const chosen = cases.find((item) => item.id === id);
 		if (!chosen) return;
@@ -107,30 +94,6 @@ export function CaseStudyIndex({
 				</header>
 
 				<section className={styles.stage} aria-label="Chọn case ngẫu nhiên">
-					{done.length ? (
-						<nav className={styles.doneTray} aria-label="Case bạn đã làm, mở lại để đọc">
-							<span className={styles.doneLabel}>Đã làm</span>
-							<ol className={styles.doneList}>
-								{done.map((item) => {
-									const label = manyLessons
-										? `${item.lessonNumber}.${item.number}`
-										: `${item.number}`;
-									return (
-										<li key={item.id}>
-											<Link
-												href={hrefOf(item.id)}
-												className={styles.doneBadge}
-												title={item.title}
-												aria-label={`Đọc lại case ${label}: ${item.title}`}
-											>
-												<span className="tabular-nums">{label}</span>
-											</Link>
-										</li>
-									);
-								})}
-							</ol>
-						</nav>
-					) : null}
 					<div
 						className={styles.stageDisplay}
 						aria-live="polite"
@@ -162,7 +125,6 @@ export function CaseStudyIndex({
 						{rolling ? 'Đang chọn…' : 'Chọn ngẫu nhiên một case'}
 					</button>
 				</section>
-				<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
 			</div>
 		</main>
 	);
