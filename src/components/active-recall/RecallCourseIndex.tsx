@@ -73,11 +73,14 @@ export default function RecallCourseIndex({
 	title,
 	groups,
 	testHref,
+	caseStudy,
 }: {
 	kicker?: string;
 	title: string;
 	groups: RecallIndexGroup[];
 	testHref?: string;
+	/** Case Study entry under the last lesson, when the lecturer switched it on. */
+	caseStudy?: { href: string; count: number };
 }) {
 	const decks = useMemo(() => groups.flatMap((group) => group.decks), [groups]);
 	const snapshot = useSyncExternalStore(
@@ -276,6 +279,33 @@ export default function RecallCourseIndex({
 						</ol>
 					</section>
 				))}
+				{caseStudy ? (
+					<section className={styles.section} aria-labelledby="recall-case-study">
+						<div className={styles.sectionHead}>
+							<h2 id="recall-case-study" className={styles.sectionTitle}>
+								Vận dụng
+							</h2>
+						</div>
+						<Link href={caseStudy.href} className={styles.test}>
+							<span className={styles.actionIcon} aria-hidden="true">
+								<Icon name="assignment" size={20} />
+							</span>
+							<span className={styles.actionText}>
+								<span className={styles.actionTitle}>Case Study</span>
+								<span className={styles.actionMeta}>
+									<span className="tabular-nums">{caseStudy.count}</span> case · Đọc tình huống, tự
+									viết câu trả lời rồi so với đáp án mẫu.
+								</span>
+							</span>
+							<Icon
+								name="arrow_forward"
+								size={18}
+								className={styles.actionArrow}
+								aria-hidden="true"
+							/>
+						</Link>
+					</section>
+				) : null}
 				<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
 			</div>
 		</main>

@@ -54,7 +54,8 @@ export function StudentClassBoard({
 	initialTutorialId?: string;
 }) {
 	const recallDecks = board.recallDecks ?? [];
-	const recallEnabled = recallDecks.length > 0;
+	const caseStudyCount = board.caseStudyCount ?? 0;
+	const recallEnabled = recallDecks.length > 0 || caseStudyCount > 0;
 	const navOptions = useMemo(
 		() => ({ groupBoardEnabled, notesEnabled, recallEnabled }),
 		[groupBoardEnabled, notesEnabled, recallEnabled],
@@ -330,7 +331,7 @@ export function StudentClassBoard({
 			) : null}
 
 			{recallEnabled && section === 'recall' ? (
-				<RecallDeckList slug={board.slug} decks={recallDecks} />
+				<RecallDeckList slug={board.slug} decks={recallDecks} caseStudyCount={caseStudyCount} />
 			) : null}
 
 			{groupBoardEnabled && section === 'groups' ? (
