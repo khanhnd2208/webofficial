@@ -21,6 +21,9 @@ export const routes = {
 	/** "Test yourself": a boss quizzes the learner on the decks they pick. */
 	publicCourseRecallTest: (courseId: string, deckSlug?: string) =>
 		`/active-recall/${encodeURIComponent(courseId)}/test-yourself${deckSlug ? `?deck=${encodeURIComponent(deckSlug)}` : ''}` as const,
+	/** Case Study practice under a course's Active Recall, when switched on. */
+	publicCourseCaseStudy: (courseId: string, caseId?: string) =>
+		`/active-recall/${encodeURIComponent(courseId)}/case-study${caseId ? `/${encodeURIComponent(caseId)}` : ''}` as const,
 	/** Legacy public index. Share course-scoped links from Teaching. */
 	activeRecall: '/my-space/active-recall',
 	/** Legacy standalone deck address. */
@@ -88,6 +91,8 @@ export const routes = {
 		`/my-space/teaching/courses/${courseId}/recall/new` as const,
 	mySpaceTeachingRecallEdit: (courseId: string, deckId: string) =>
 		`/my-space/teaching/courses/${courseId}/recall/${deckId}` as const,
+	mySpaceTeachingCaseStudy: (courseId: string) =>
+		`/my-space/teaching/courses/${courseId}/case-study` as const,
 	mySpaceTeachingClass: (id: string) => `/my-space/teaching/${id}` as const,
 	/** Kiểm tra bài cũ for a whole course; a class id ticks that class first. */
 	mySpaceTeachingArena: (courseId: string, classId?: string) =>
@@ -140,6 +145,8 @@ export const routes = {
 		`/lop/${classSlug}/active-recall/${deckSlug}` as const,
 	teachingPublicRecallTest: (classSlug: string, deckSlug?: string) =>
 		`/lop/${classSlug}/test-yourself${deckSlug ? `?deck=${encodeURIComponent(deckSlug)}` : ''}` as const,
+	teachingPublicCaseStudy: (classSlug: string, caseId?: string) =>
+		`/lop/${classSlug}/case-study${caseId ? `/${encodeURIComponent(caseId)}` : ''}` as const,
 	vocabStore: '/vocabulary/store',
 
 	// ─── Admin ────────────────────────────────────────────────────────────────
