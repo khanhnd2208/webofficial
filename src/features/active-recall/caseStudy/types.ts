@@ -15,6 +15,8 @@ export type ParsedCase = {
 	lessonTitle: string;
 	number: number;
 	title: string;
+	/** Short teaser shown on the intro card before the case is opened. */
+	intro: string;
 	context: string;
 	teacherNote: string;
 	hints: CaseHint[];
@@ -82,6 +84,7 @@ export type PublicCaseStudyListItem = {
 
 /** What a student sees: no teacher note, no source. */
 export type PublicCaseStudy = PublicCaseStudyListItem & {
+	intro: string;
 	context: string;
 	hints: CaseHint[];
 	questions: CaseQuestion[];

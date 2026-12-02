@@ -24,6 +24,8 @@ const FORMAT_SAMPLE = `#LESSON 1 | Tên bài
 
 #CASE 1 | Tiêu đề case
 
+[INTRO]Câu giới thiệu ngắn hiện trên thẻ trước khi lật (không bắt buộc)[/INTRO]
+
 [CONTEXT]
 Bối cảnh…
 [/CONTEXT]

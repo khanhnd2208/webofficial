@@ -5,6 +5,7 @@ import type { CaseHint, CaseParseIssue, CaseParseResult, CaseQuestion, ParsedCas
  *
  *   #LESSON 1 | Title
  *   #CASE 1 | Title
+ *   [INTRO]…[/INTRO]          (optional teaser on the intro card)
  *   [CONTEXT]…[/CONTEXT]
  *   [TEACHER_NOTE]…[/TEACHER_NOTE]
  *   [QUESTION a]…[/QUESTION]
@@ -23,9 +24,9 @@ const LESSON_LINE = /^#\s*LESSON\s+(\d+)\s*(?:[|:\-–—]\s*(.*))?$/i;
 const CASE_LINE = /^#\s*CASE\s+(\d+)\s*(?:[|:\-–—]\s*(.*))?$/i;
 const END_LINE = /^#\s*END\s*CASE\s*$/i;
 const BLOCK =
-	/\[(CONTEXT|TEACHER_NOTE|QUESTION|HINT|ANSWER|MISTAKE)(?:[ \t]+([A-Za-z0-9]+))?\]([\s\S]*?)\[\/\1\]/gi;
+	/\[(INTRO|CONTEXT|TEACHER_NOTE|QUESTION|HINT|ANSWER|MISTAKE)(?:[ \t]+([A-Za-z0-9]+))?\]([\s\S]*?)\[\/\1\]/gi;
 const HINT_LINE = /^[-*+]\s*\[([ xX])\]\s*(.+)$/;
-const LONE_TAG = /\[\/?(CONTEXT|TEACHER_NOTE|QUESTION|HINT|ANSWER|MISTAKE)\b[^\]]*\]/i;
+const LONE_TAG = /\[\/?(INTRO|CONTEXT|TEACHER_NOTE|QUESTION|HINT|ANSWER|MISTAKE)\b[^\]]*\]/i;
 
 type RawCase = {
 	lessonNumber: number;
@@ -134,6 +135,7 @@ function parseCase(raw: RawCase, errors: CaseParseIssue[], warnings: CaseParseIs
 	if (!raw.title) fail('Thiếu tiêu đề sau "#CASE n |"');
 
 	const body = raw.lines.slice(1, raw.closed ? -1 : undefined).join('\n');
+	let intro = '';
 	let context = '';
 	let teacherNote = '';
 	let hints: CaseHint[] = [];
@@ -148,7 +150,10 @@ function parseCase(raw: RawCase, errors: CaseParseIssue[], warnings: CaseParseIs
 			const tag = rawTag.toUpperCase();
 			const label = (rawLabel ?? '').toLowerCase();
 			const value = cleanBlock(content);
-			if (tag === 'CONTEXT') {
+			if (tag === 'INTRO') {
+				if (intro) fail('Có nhiều hơn một [INTRO]');
+				intro = value;
+			} else if (tag === 'CONTEXT') {
 				if (context) fail('Có nhiều hơn một [CONTEXT]');
 				context = value;
 			} else if (tag === 'TEACHER_NOTE') {
@@ -199,6 +204,7 @@ function parseCase(raw: RawCase, errors: CaseParseIssue[], warnings: CaseParseIs
 		lessonTitle: raw.lessonTitle,
 		number: raw.number,
 		title: raw.title,
+		intro,
 		context,
 		teacherNote,
 		hints,

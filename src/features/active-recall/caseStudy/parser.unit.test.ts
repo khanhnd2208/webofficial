@@ -6,6 +6,8 @@ const SAMPLE = `#LESSON 1 | Managing HR (Ch1)
 
 #CASE 1 | Opening Five New Stores
 
+[INTRO]千军易得，一将难求 — Nghìn quân dễ kiếm, một tướng khó cầu.[/INTRO]
+
 [CONTEXT]
 Moon Coffee has 12 stores.
 
@@ -61,6 +63,7 @@ describe('parseCaseStudies', () => {
 			lessonTitle: 'Managing HR (Ch1)',
 			number: 1,
 			title: 'Opening Five New Stores',
+			intro: '千军易得，一将难求 — Nghìn quân dễ kiếm, một tướng khó cầu.',
 			context: 'Moon Coffee has 12 stores.\n\nIt plans 5 more.',
 			teacherNote: 'Lý thuyết ẩn: Recruitment vs Selection',
 		});
@@ -80,7 +83,13 @@ describe('parseCaseStudies', () => {
 		]);
 		expect(first.source.startsWith('#CASE 1 | Opening Five New Stores')).toBe(true);
 		expect(first.source.endsWith('#END CASE')).toBe(true);
-		expect(second).toMatchObject({ lessonNumber: 1, number: 2, hints: [], context: 'Short.' });
+		expect(second).toMatchObject({
+			lessonNumber: 1,
+			number: 2,
+			intro: '',
+			hints: [],
+			context: 'Short.',
+		});
 	});
 
 	it('uses the given lesson for a single case without a #LESSON line', () => {

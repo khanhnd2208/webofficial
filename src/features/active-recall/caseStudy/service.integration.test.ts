@@ -23,6 +23,7 @@ const caseBlock = (
 	title: string,
 	answer = 'Model [T]theory[/T].',
 ) => `#CASE ${number} | ${title}
+[INTRO]Intro ${number}[/INTRO]
 [CONTEXT]Context ${number}.[/CONTEXT]
 [TEACHER_NOTE]Secret note ${number}[/TEACHER_NOTE]
 [QUESTION a]Question ${number}?[/QUESTION]
@@ -137,6 +138,7 @@ describe('Case Study service with PostgreSQL', () => {
 		const detail = await getCaseStudyForCourse(course.id, first.id);
 		expect(detail?.caseStudy).toMatchObject({
 			title: 'First',
+			intro: 'Intro 1',
 			context: 'Context 1.',
 			hints: [
 				{ label: 'Right', correct: true },

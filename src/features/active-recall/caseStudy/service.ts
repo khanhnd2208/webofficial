@@ -68,6 +68,7 @@ function caseData(parsed: ParsedCase) {
 		lessonTitle: parsed.lessonTitle,
 		number: parsed.number,
 		title: parsed.title,
+		intro: parsed.intro,
 		context: parsed.context,
 		teacherNote: parsed.teacherNote,
 		hints: parsed.hints,
@@ -294,13 +295,14 @@ async function detailFor(
 	if (position < 0) return null;
 	const row = await prisma.recallCaseStudy.findUnique({
 		where: { id: caseId },
-		select: { context: true, hints: true, questions: true },
+		select: { intro: true, context: true, hints: true, questions: true },
 	});
 	if (!row) return null;
 	return {
 		title: source.title,
 		caseStudy: {
 			...index.cases[position],
+			intro: row.intro,
 			context: row.context,
 			hints: storedCaseHintsSchema.parse(row.hints),
 			questions: storedCaseQuestionsSchema.parse(row.questions),
