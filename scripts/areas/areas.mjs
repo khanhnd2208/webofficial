@@ -65,6 +65,7 @@ export const AREAS = {
 		],
 		e2e: [
 			'e2e/active-recall-admin.spec.ts',
+			'e2e/case-study.spec.ts',
 			'e2e/active-recall.spec.ts',
 			'e2e/active-recall-analytics.spec.ts',
 			'e2e/admin-workspace.spec.ts',

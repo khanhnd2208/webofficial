@@ -24,9 +24,12 @@ function readStartedDecks(decks: PublicRecallDeckListItem[]): string {
 export function RecallDeckList({
 	slug,
 	decks,
+	caseStudyCount = 0,
 }: {
 	slug: string;
 	decks: PublicRecallDeckListItem[];
+	/** Case Study entry under the last lesson; hidden at 0. */
+	caseStudyCount?: number;
 }) {
 	const started = useSyncExternalStore(
 		() => () => {},
@@ -44,7 +47,9 @@ export function RecallDeckList({
 			className="public-notes-panel recall-board"
 		>
 
-			<Link href={routes.teachingPublicRecallTest(slug)} className="recall-board-test">
+			{decks.length ? (
+				<>
+					<Link href={routes.teachingPublicRecallTest(slug)} className="recall-board-test">
 				<span className="min-w-0">
 					<span className="recall-board-test-title">Test yourself</span>
 					<span className="recall-board-test-text">
@@ -91,6 +96,25 @@ export function RecallDeckList({
 					);
 				})}
 			</ol>
+				</>
+			) : null}
+
+			{caseStudyCount > 0 ? (
+				<>
+					<div className="recall-board-label">
+						<h3>Vận dụng</h3>
+					</div>
+					<Link href={routes.teachingPublicCaseStudy(slug)} className="recall-board-test mt-3">
+						<span className="min-w-0">
+							<span className="recall-board-test-title">Case Study</span>
+							<span className="recall-board-test-text">
+								Đọc tình huống, tự viết câu trả lời rồi so với đáp án mẫu.
+							</span>
+						</span>
+						<span className="recall-board-test-action">Giải case</span>
+					</Link>
+				</>
+			) : null}
 		</div>
 	);
 }

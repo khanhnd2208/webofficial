@@ -10,6 +10,7 @@ vi.mock('../repositories/teachingRepository', () => ({
 
 vi.mock('@/features/active-recall', () => ({
 	listPublishedRecallDecksForClass: vi.fn(async () => []),
+	countOpenCaseStudies: vi.fn(async () => 0),
 }));
 
 function boardClass(overrides: Record<string, unknown> = {}) {
@@ -205,6 +206,7 @@ describe('getPublicClassBoard', () => {
 		expect(result?.students[0]).not.toHaveProperty('majorName');
 		expect(result?.students[0]).not.toHaveProperty('note');
 		expect(result?.recallDecks).toEqual([]);
+		expect(result?.caseStudyCount).toBe(0);
 	});
 
 	it('keeps sessions beyond totalWeeks out of the public board and score', async () => {

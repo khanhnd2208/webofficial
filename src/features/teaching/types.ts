@@ -404,6 +404,8 @@ export interface PublicClassBoard {
 	links: TeachingPublicLink[];
 	notes?: PublicClassNote[];
 	recallDecks?: PublicRecallDeckListItem[];
+	/** Case Study entries students can open; 0 when switched off. */
+	caseStudyCount?: number;
 }
 
 export type PublicAttendanceBoard = PublicClassBoard;
