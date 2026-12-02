@@ -1,77 +1,48 @@
 /**
- * A learner's work on each case, kept in this browser only: their answers,
- * which model answers they opened, and their hint picks.
+ * Which cases this browser has finished, plus the last one, so the random
+ * pick can prefer unsolved cases and avoid repeating the case just done.
  */
 
-export type CaseProgress = {
-	answers: Record<string, string>;
-	revealed: string[];
-	hintPicks: string[];
-	hintChecked: boolean;
-	updatedAt: number;
-};
-
-export const EMPTY_CASE_PROGRESS: CaseProgress = {
-	answers: {},
-	revealed: [],
-	hintPicks: [],
-	hintChecked: false,
-	updatedAt: 0,
-};
-
 const CHANGE_EVENT = 'case-study-progress';
-const keyOf = (caseId: string) => `case-study:${caseId}`;
+const doneKey = (caseId: string) => `case-study:${caseId}`;
+const LAST_KEY = 'case-study:last';
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
-}
-
-function stringArray(value: unknown) {
-	return Array.isArray(value)
-		? value.filter((item): item is string => typeof item === 'string')
-		: [];
-}
-
-export function parseCaseProgress(raw: string | null): CaseProgress {
-	if (!raw) return EMPTY_CASE_PROGRESS;
+function read(key: string) {
 	try {
-		const value: unknown = JSON.parse(raw);
-		if (!isRecord(value)) return EMPTY_CASE_PROGRESS;
-		const answers: Record<string, string> = {};
-		if (isRecord(value.answers)) {
-			for (const [label, text] of Object.entries(value.answers)) {
-				if (typeof text === 'string') answers[label] = text;
-			}
-		}
-		return {
-			answers,
-			revealed: stringArray(value.revealed),
-			hintPicks: stringArray(value.hintPicks),
-			hintChecked: value.hintChecked === true,
-			updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : 0,
-		};
-	} catch {
-		return EMPTY_CASE_PROGRESS;
-	}
-}
-
-export function readCaseProgressRaw(caseId: string): string | null {
-	try {
-		return window.localStorage.getItem(keyOf(caseId));
+		return window.localStorage.getItem(key);
 	} catch {
 		return null;
 	}
 }
 
-export function writeCaseProgress(caseId: string, progress: CaseProgress) {
+function write(key: string, value: string) {
 	try {
-		window.localStorage.setItem(
-			keyOf(caseId),
-			JSON.stringify({ ...progress, updatedAt: Date.now() }),
+		window.localStorage.setItem(key, value);
+	} catch {
+		// Storage blocked: the page still works, it just forgets.
+	}
+}
+
+export function isCaseDone(caseId: string) {
+	const raw = read(doneKey(caseId));
+	if (!raw) return false;
+	try {
+		const value: unknown = JSON.parse(raw);
+		return (
+			Boolean(value) && typeof value === 'object' && (value as { done?: unknown }).done === true
 		);
 	} catch {
-		// Storage full or blocked: the page still works, it just forgets.
+		return false;
 	}
+}
+
+export function lastCaseId() {
+	return read(LAST_KEY);
+}
+
+export function markCaseDone(caseId: string) {
+	write(doneKey(caseId), JSON.stringify({ done: true, completedAt: Date.now() }));
+	write(LAST_KEY, caseId);
 	window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 
@@ -84,11 +55,19 @@ export function subscribeCaseProgress(onChange: () => void) {
 	};
 }
 
-export type CaseStatus = 'new' | 'started' | 'done';
-
-export function caseStatus(progress: CaseProgress, questionLabels: string[] | number): CaseStatus {
-	const total = typeof questionLabels === 'number' ? questionLabels : questionLabels.length;
-	if (total > 0 && new Set(progress.revealed).size >= total) return 'done';
-	const wrote = Object.values(progress.answers).some((text) => text.trim());
-	return wrote || progress.revealed.length || progress.hintChecked ? 'started' : 'new';
+/**
+ * Picks a case at random: unsolved ones first, never the case just finished
+ * when another is available. `random` returns a number in [0, 1).
+ */
+export function pickRandomCase(
+	ids: string[],
+	doneIds: ReadonlySet<string>,
+	lastId: string | null,
+	random: () => number = Math.random,
+): string | null {
+	if (!ids.length) return null;
+	const notLast = ids.length > 1 ? ids.filter((id) => id !== lastId) : ids;
+	const unsolved = notLast.filter((id) => !doneIds.has(id));
+	const pool = unsolved.length ? unsolved : notLast;
+	return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
 }

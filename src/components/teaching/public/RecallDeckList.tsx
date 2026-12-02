@@ -103,7 +103,6 @@ export function RecallDeckList({
 				<>
 					<div className="recall-board-label">
 						<h3>Vận dụng</h3>
-						<span className="mc-num">{caseStudyCount} case</span>
 					</div>
 					<Link href={routes.teachingPublicCaseStudy(slug)} className="recall-board-test mt-3">
 						<span className="min-w-0">

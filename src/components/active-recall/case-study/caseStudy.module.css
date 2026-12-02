@@ -55,10 +55,13 @@
 	overflow-wrap: anywhere;
 }
 
+.title:focus {
+	outline: none;
+}
+
 .titleNum {
 	display: block;
 	margin-bottom: 0.2rem;
-	font-family: inherit;
 	font-size: 0.45em;
 	font-weight: 600;
 	letter-spacing: 0.02em;
@@ -74,15 +77,9 @@
 }
 
 .muted {
-	margin-top: 0.35rem;
 	font-size: 0.8125rem;
 	line-height: 1.5;
 	color: var(--ink-secondary);
-}
-
-.muted strong {
-	font-weight: 650;
-	color: var(--success);
 }
 
 .note {
@@ -115,126 +112,266 @@
 .theory {
 	padding: 0.05em 0.2em;
 	border-radius: 4px;
-	background: var(--accent-subtle);
+	background: color-mix(in srgb, var(--accent) 20%, transparent);
 	color: inherit;
 	box-decoration-break: clone;
 	-webkit-box-decoration-break: clone;
-	box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 45%, transparent);
+	box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
-/* ── Index ───────────────────────────────────────────────────────────────── */
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
 
-.group {
-	margin-top: 1.75rem;
+.drawButton,
+.primaryButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	border: 1px solid var(--ink);
+	border-radius: 12px;
+	background: var(--ink);
+	color: var(--paper);
+	font-weight: 650;
+	cursor: pointer;
+	touch-action: manipulation;
+	transition:
+		opacity var(--ui-duration-hover) var(--ui-ease),
+		transform 120ms var(--ui-ease);
 }
 
-.groupTitle {
-	margin-bottom: 0.625rem;
-	padding-inline: 0.125rem;
+.drawButton {
+	min-height: 3.25rem;
+	padding: 0 1.5rem;
+	font-size: 1rem;
+}
+
+.primaryButton {
+	min-height: 2.75rem;
+	padding: 0 1.125rem;
+	font-size: 0.875rem;
+}
+
+.drawButton:disabled,
+.primaryButton:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.drawButton:focus-visible,
+.primaryButton:focus-visible,
+.optionCard:focus-visible,
+.doneBadge:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* ── Picker ──────────────────────────────────────────────────────────────── */
+
+.stage {
+	display: grid;
+	justify-items: center;
+	gap: 1.25rem;
+	padding: 2rem 1.25rem 1.75rem;
+	border: 1px solid var(--hairline);
+	border-radius: 20px;
+	background: var(--cs-surface);
+	box-shadow: var(--cs-shadow);
+	text-align: center;
+}
+
+.stageDisplay {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 0.4rem;
+	min-height: 8.5rem;
+	width: 100%;
+}
+
+.stageIcon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 3.5rem;
+	height: 3.5rem;
+	border-radius: 999px;
+	background: var(--accent-subtle);
+	color: var(--bronze, var(--accent));
+}
+
+.stageNum {
+	font-size: 0.8125rem;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--bronze, var(--accent));
+}
+
+.stageTitle {
+	max-width: 30ch;
+	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	font-size: clamp(1.25rem, 1.05rem + 1vw, 1.625rem);
+	font-weight: 500;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
+}
+
+.stageDisplay[data-rolling] .stageTitle {
+	animation: roll 80ms var(--ui-ease);
+}
+
+@keyframes roll {
+	from {
+		opacity: 0.35;
+		transform: translateY(-4px);
+	}
+}
+
+/* Finished cases: small numbered badges in the card's top corner. */
+.doneTray {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	justify-self: end;
+	gap: 0.375rem;
+	max-width: 100%;
+	margin: -1rem -0.5rem -0.5rem 0;
+}
+
+.doneLabel {
 	font-size: 0.75rem;
 	font-weight: 700;
 	letter-spacing: 0.06em;
-	line-height: 1.5;
 	text-transform: uppercase;
 	color: var(--ink-secondary);
 }
 
-.caseList {
-	overflow: hidden;
-	border: 1px solid var(--hairline);
-	border-radius: var(--cs-radius);
-	background: var(--cs-surface);
-	box-shadow: var(--cs-shadow);
-}
-
-.caseList > li + li {
-	border-top: 1px solid color-mix(in srgb, var(--hairline) 75%, transparent);
-}
-
-.caseRow {
+.doneList {
 	display: flex;
-	align-items: center;
-	gap: 0.875rem;
-	min-height: 4rem;
-	padding: 0.85rem 0.875rem 0.85rem 1rem;
-	color: var(--ink);
-	text-decoration: none;
-	transition: background-color var(--ui-duration-hover) var(--ui-ease);
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.25rem;
 }
 
-.caseRow:hover {
-	background: color-mix(in srgb, var(--ink) 4%, transparent);
-}
-
-.caseRow:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: -2px;
-}
-
-.caseNum {
+.doneBadge {
 	display: inline-flex;
-	flex: 0 0 auto;
 	align-items: center;
 	justify-content: center;
-	width: 2.25rem;
-	height: 2.25rem;
-	border: 1px solid var(--hairline);
+	min-width: 2rem;
+	height: 2rem;
+	padding: 0 0.4rem;
+	border: 1px solid var(--success);
 	border-radius: 999px;
-	background: var(--paper);
+	background: var(--success-subtle);
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: var(--success);
+	text-decoration: none;
+	transition: transform var(--ui-duration-hover) var(--ui-ease);
+	animation: badgeIn 320ms var(--ui-ease);
+}
+
+.doneBadge:hover {
+	transform: translateY(-1px);
+}
+
+@keyframes badgeIn {
+	from {
+		opacity: 0;
+		transform: scale(0.6);
+	}
+}
+
+/* ── Intro card and flip ─────────────────────────────────────────────────── */
+
+.flipStage {
+	perspective: 1400px;
+}
+
+.introCard {
+	display: grid;
+	justify-items: center;
+	gap: 0.75rem;
+	padding: 2.5rem 1.5rem 2rem;
+	border: 1px solid var(--hairline);
+	border-radius: 20px;
+	background: var(--cs-surface);
+	box-shadow: var(--cs-shadow);
+	text-align: center;
+	transform-origin: center;
+}
+
+.introCard[data-phase='turning'] {
+	animation: turnOut 240ms ease-in forwards;
+}
+
+.caseFace {
+	animation: turnIn 280ms ease-out;
+	transform-origin: top center;
+}
+
+@keyframes turnOut {
+	to {
+		opacity: 0.4;
+		transform: rotateY(90deg);
+	}
+}
+
+@keyframes turnIn {
+	from {
+		opacity: 0.4;
+		transform: perspective(1400px) rotateY(-90deg);
+	}
+}
+
+.introNum {
 	font-size: 0.875rem;
 	font-weight: 650;
-	font-variant-numeric: tabular-nums;
 	color: var(--ink-secondary);
 }
 
-.caseRow[data-status='started'] .caseNum {
-	border-color: var(--accent);
-	color: var(--ink);
-}
-
-.caseRow[data-status='done'] .caseNum {
-	border-color: var(--success);
-	background: var(--success);
-	color: var(--paper);
-}
-
-.caseBody {
-	display: grid;
-	flex: 1 1 auto;
-	gap: 0.2rem;
-	min-width: 0;
-}
-
-.caseTitle {
+.introTitle {
+	max-width: 22ch;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-size: 1.0625rem;
+	font-size: clamp(1.875rem, 1.4rem + 2.2vw, 2.75rem);
 	font-weight: 500;
-	line-height: 1.3;
+	letter-spacing: -0.02em;
+	line-height: 1.12;
 	overflow-wrap: anywhere;
 }
 
-.caseMeta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	font-size: 0.75rem;
+.introQuote {
+	max-width: 34ch;
+	margin: 0.5rem 0;
+	padding-top: 0.875rem;
+	border-top: 1px solid var(--hairline);
+	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	font-size: 1.125rem;
+	font-style: italic;
+	line-height: 1.55;
 	color: var(--ink-secondary);
 }
 
-.caseStatus {
-	font-weight: 650;
-	color: var(--ink);
+.introLine {
+	margin-top: 0.625rem;
+	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	font-size: 1rem;
+	font-style: italic;
+	line-height: 1.55;
+	color: var(--ink-secondary);
 }
 
-.caseRow[data-status='done'] .caseStatus {
-	color: var(--success);
+.introCard .drawButton {
+	margin-top: 0.75rem;
 }
 
-/* ── Player ──────────────────────────────────────────────────────────────── */
+/* ── Case face ───────────────────────────────────────────────────────────── */
 
 .context,
 .hint,
-.question {
+.answers,
+.options {
 	margin-top: 1rem;
 	padding: 1.125rem 1.125rem 1.25rem;
 	border: 1px solid var(--hairline);
@@ -252,24 +389,111 @@
 	color: var(--ink-secondary);
 }
 
-.hint {
-	background: color-mix(in srgb, var(--accent-subtle) 40%, var(--cs-surface));
+.questionList {
+	display: grid;
+	gap: 0.875rem;
 }
 
-.hint .blockTitle {
-	margin-bottom: 0;
-	color: var(--ink);
-	letter-spacing: 0;
-	text-transform: none;
+.questionList > li,
+.answerQuestion {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+	font-weight: 550;
+}
+
+.answerQuestion {
+	font-weight: 500;
+	color: var(--ink-secondary);
+}
+
+.answerQuestion .prose {
 	font-size: 0.9375rem;
 }
 
-.hintHead {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	justify-content: space-between;
+.questionLabel {
+	flex: 0 0 auto;
+	min-width: 1.5rem;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.7;
+}
+
+.options {
+	background: transparent;
+	box-shadow: none;
+	border-style: dashed;
+}
+
+.optionsTitle,
+.panelTitle {
+	margin-bottom: 0.75rem;
+	font-size: 1rem;
+	font-weight: 650;
+}
+
+.optionGrid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	gap: 0.75rem;
+}
+
+.optionCard {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.75rem;
+	min-height: 5rem;
+	padding: 1rem;
+	border: 1px solid var(--hairline);
+	border-radius: 14px;
+	background: var(--cs-surface);
+	color: var(--ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	box-shadow: var(--cs-shadow);
+	transition:
+		border-color var(--ui-duration-hover) var(--ui-ease),
+		transform 120ms var(--ui-ease);
+}
+
+.optionIcon {
+	display: inline-flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: 2.5rem;
+	height: 2.5rem;
+	border-radius: 999px;
+	background: var(--accent-subtle);
+	color: var(--bronze, var(--accent));
+}
+
+.optionText {
+	display: grid;
+	gap: 0.25rem;
+	min-width: 0;
+}
+
+.optionLabel {
+	font-size: 0.9375rem;
+	font-weight: 650;
+}
+
+.optionHelp {
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--ink-secondary);
+}
+
+.anchor {
+	scroll-margin-top: 1rem;
+}
+
+/* ── Hints ───────────────────────────────────────────────────────────────── */
+
+.hint {
+	background: color-mix(in srgb, var(--accent-subtle) 40%, var(--cs-surface));
 }
 
 .hintList {
@@ -350,112 +574,12 @@
 	font-weight: 600;
 }
 
-.questionHead {
-	margin-bottom: 0.5rem;
-}
+/* ── Answers ─────────────────────────────────────────────────────────────── */
 
-.questionLabel {
-	display: inline-flex;
-	align-items: center;
-	padding: 0.15rem 0.6rem;
-	border-radius: 999px;
-	background: var(--ink);
-	font-size: 0.75rem;
-	font-weight: 700;
-	color: var(--paper);
-}
-
-.questionPrompt {
-	font-weight: 550;
-}
-
-.fieldLabel {
-	display: block;
-	margin-top: 1rem;
-	margin-bottom: 0.375rem;
-	font-size: 0.8125rem;
-	font-weight: 600;
-	color: var(--ink-secondary);
-}
-
-.answerField {
-	display: block;
-	width: 100%;
-	min-height: 9rem;
-	padding: 0.75rem 0.875rem;
-	border: 1px solid var(--hairline);
-	border-radius: 10px;
-	background: var(--paper);
-	color: var(--ink);
-	font: inherit;
-	font-size: 1rem;
-	line-height: 1.6;
-	resize: vertical;
-}
-
-.answerField:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 1px;
-}
-
-.answerBar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-	margin-top: 0.625rem;
-}
-
-.answerBar .muted {
-	flex: 1 1 14rem;
-	margin-top: 0;
-}
-
-.primaryButton,
-.ghostButton {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	min-height: 2.75rem;
-	padding: 0 1rem;
-	border: 1px solid var(--ink);
-	border-radius: 10px;
-	font-size: 0.875rem;
-	font-weight: 650;
-	cursor: pointer;
-	touch-action: manipulation;
-	transition:
-		background-color var(--ui-duration-hover) var(--ui-ease),
-		opacity var(--ui-duration-hover) var(--ui-ease);
-}
-
-.primaryButton {
-	background: var(--ink);
-	color: var(--paper);
-}
-
-.ghostButton {
-	border-color: var(--hairline);
-	background: var(--paper);
-	color: var(--ink);
-}
-
-.primaryButton:disabled {
-	opacity: 0.45;
-	cursor: not-allowed;
-}
-
-.primaryButton:focus-visible,
-.ghostButton:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
-}
-
-.reveal {
+.answerBlock {
 	display: grid;
-	gap: 0.75rem;
-	margin-top: 1rem;
+	gap: 0.625rem;
+	margin-top: 1.25rem;
 }
 
 .model,
@@ -487,71 +611,39 @@
 }
 
 .legend {
-	margin-top: 0.75rem;
-	font-size: 0.75rem;
+	font-size: 0.8125rem;
+	line-height: 1.5;
 	color: var(--ink-secondary);
 }
 
-.done {
-	display: flex;
-	align-items: flex-start;
+.finishBar {
+	display: grid;
+	justify-items: center;
 	gap: 0.5rem;
-	margin-top: 1rem;
-	padding: 0.875rem 1rem;
-	border-radius: 12px;
-	background: var(--success-subtle);
-	font-size: 0.875rem;
-	font-weight: 600;
-	line-height: 1.5;
-	color: var(--ink);
-}
-
-.done :global(svg) {
-	flex: 0 0 auto;
-	margin-top: 0.1rem;
-	color: var(--success);
-}
-
-.pager {
-	display: flex;
-	justify-content: space-between;
-	gap: 0.75rem;
 	margin-top: 1.5rem;
-}
-
-.pagerLink {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.25rem;
-	min-height: 2.75rem;
-	padding: 0 0.875rem;
-	border: 1px solid var(--hairline);
-	border-radius: 10px;
-	background: var(--cs-surface);
-	font-size: 0.875rem;
-	font-weight: 600;
-	color: var(--ink);
-	text-decoration: none;
-}
-
-.pagerLink[data-next] {
-	border-color: var(--ink);
-	background: var(--ink);
-	color: var(--paper);
-}
-
-.pagerLink:focus-visible {
-	outline: 2px solid var(--accent);
-	outline-offset: 2px;
+	text-align: center;
 }
 
 @media (hover: hover) {
+	.drawButton:not(:disabled):hover,
 	.primaryButton:not(:disabled):hover {
 		opacity: 0.88;
 	}
 
-	.ghostButton:hover,
-	.pagerLink:not([data-next]):hover {
-		background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+	.optionCard:hover {
+		border-color: var(--ink);
+	}
+
+	.chip:hover {
+		background: color-mix(in srgb, var(--ink) 5%, var(--cs-surface));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.introCard[data-phase='turning'],
+	.caseFace,
+	.stageDisplay[data-rolling] .stageTitle,
+	.doneBadge {
+		animation: none;
 	}
 }

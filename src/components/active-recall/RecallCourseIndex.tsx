@@ -80,7 +80,7 @@ export default function RecallCourseIndex({
 	groups: RecallIndexGroup[];
 	testHref?: string;
 	/** Case Study entry under the last lesson, when the lecturer switched it on. */
-	caseStudy?: { href: string; count: number };
+	caseStudy?: { href: string };
 }) {
 	const decks = useMemo(() => groups.flatMap((group) => group.decks), [groups]);
 	const snapshot = useSyncExternalStore(
@@ -293,8 +293,7 @@ export default function RecallCourseIndex({
 							<span className={styles.actionText}>
 								<span className={styles.actionTitle}>Case Study</span>
 								<span className={styles.actionMeta}>
-									<span className="tabular-nums">{caseStudy.count}</span> case · Đọc tình huống, tự
-									viết câu trả lời rồi so với đáp án mẫu.
+									Rút một tình huống ngẫu nhiên, tự trả lời rồi so với đáp án mẫu.
 								</span>
 							</span>
 							<Icon

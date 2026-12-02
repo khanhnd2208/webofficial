@@ -28,12 +28,7 @@ export default async function CourseCaseStudyPage({ params }: PageProps) {
 		<CaseStudyPlayer
 			key={detail.caseStudy.id}
 			caseStudy={detail.caseStudy}
-			courseTitle={detail.title}
 			listHref={routes.publicCourseCaseStudy(courseId)}
-			previousHref={
-				detail.previousId ? routes.publicCourseCaseStudy(courseId, detail.previousId) : null
-			}
-			nextHref={detail.nextId ? routes.publicCourseCaseStudy(courseId, detail.nextId) : null}
 		/>
 	);
 }

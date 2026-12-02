@@ -31,11 +31,7 @@ export default async function PublicCourseRecallPage({ params }: PageProps) {
 		<RecallCourseIndex
 			title={course.courseName}
 			testHref={routes.publicCourseRecallTest(courseId)}
-			caseStudy={
-				caseCount > 0
-					? { href: routes.publicCourseCaseStudy(courseId), count: caseCount }
-					: undefined
-			}
+			caseStudy={caseCount > 0 ? { href: routes.publicCourseCaseStudy(courseId) } : undefined}
 			groups={[
 				{
 					id: 'lessons',
