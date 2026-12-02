@@ -936,6 +936,8 @@ model RecallCaseStudy {
   lessonTitle  String        @default("")
   number       Int
   title        String
+  /// Teaser shown on the intro card before the case opens.
+  intro        String        @default("") @db.Text
   context      String        @db.Text
   /// Lecturer-only; never sent to students.
   teacherNote  String        @default("") @db.Text
