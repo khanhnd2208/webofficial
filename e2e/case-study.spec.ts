@@ -125,7 +125,6 @@ test.describe('Case Study', () => {
 
 			// The picker never says how many cases exist.
 			await expect(page.getByText(/\d+\s*case/)).toHaveCount(0);
-			await expect(page.getByRole('navigation', { name: /Case bạn đã làm/ })).toHaveCount(0);
 
 			// Case 1 (hint quiz) and case 2 (direct answer only), drawn in random order.
 			async function solveCase1() {
@@ -165,17 +164,18 @@ test.describe('Case Study', () => {
 				else await solveCase2();
 				await page.getByRole('button', { name: 'Hoàn thành' }).click();
 				await expect(page.getByRole('heading', { name: 'Giải case' })).toBeVisible();
-				const tray = page.getByRole('navigation', { name: /Case bạn đã làm/ });
-				await expect(tray.getByRole('link')).toHaveCount(round + 1);
+				await expect(page).toHaveURL(/\?after=/);
 			}
-			// Unsolved cases come first, so two draws cover both cases.
+			// The draw right after a case skips that case, so two draws cover both.
 			expect(drawn.sort()).toEqual(['1', '2']);
 			await expect(page.getByText(/\d+\s*case/)).toHaveCount(0);
 			await shot(page, 'case-picker-done');
 
-			// A corner badge reopens a finished case.
-			await page.getByRole('link', { name: 'Đọc lại case 1: Opening Five New Stores' }).click();
-			await expect(page.getByRole('heading', { name: 'Opening Five New Stores' })).toBeVisible();
+			// Nothing about finished cases is kept in the browser.
+			const stored = await page.evaluate(() =>
+				Object.keys(window.localStorage).filter((key) => key.startsWith('case-study')),
+			);
+			expect(stored).toEqual([]);
 		} finally {
 			if (deckId) {
 				await page.request.delete(`/api/admin/active-recall/${deckId}`);
