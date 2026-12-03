@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 import { inquiryListHref, type InquiryQuery } from '@/components/admin/inquiryNavigation';
-import styles from '@/components/admin/AdminStudio.module.css';
+import pageStyles from '@/components/admin/AdminPages.module.css';
 import {
 	INQUIRY_STATUSES,
 	INQUIRY_STATUS_LABELS,
@@ -28,7 +28,7 @@ export function InquiryStatusChips({
 		})),
 	];
 	return (
-		<nav aria-label="Lọc theo trạng thái" className={styles.chips}>
+		<nav aria-label="Lọc theo trạng thái" className={pageStyles.inboxTabsBar}>
 			{items.map((item) => {
 				const href = inquiryListHref(
 					{
@@ -44,11 +44,11 @@ export function InquiryStatusChips({
 					<Link
 						key={item.label}
 						href={href}
-						className={styles.chip}
+						className={pageStyles.inboxTab}
 						aria-current={active ? 'true' : undefined}
 					>
 						{item.label}
-						<span className={styles.chipCount}>{item.count.toLocaleString('vi-VN')}</span>
+						<span className={pageStyles.inboxTabCount}>{item.count.toLocaleString('vi-VN')}</span>
 					</Link>
 				);
 			})}
