@@ -120,7 +120,7 @@ test.describe('Case Study', () => {
 			await expect(entry).not.toContainText('2 case');
 			await shot(page, 'course-index');
 			await entry.click();
-			await expect(page.getByRole('heading', { name: 'Giải case' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: 'Solve a case' })).toBeVisible();
 			await shot(page, 'case-picker');
 
 			// The picker never says how many cases exist.
@@ -128,33 +128,36 @@ test.describe('Case Study', () => {
 
 			// Case 1 (hint quiz) and case 2 (direct answer only), drawn in random order.
 			async function solveCase1() {
-				await expect(page.getByText('Nghìn quân dễ kiếm')).toBeVisible();
+				await expect(page.getByText('千军易得，一将难求', { exact: true })).toBeVisible();
+				await expect(
+					page.getByText('Nghìn quân dễ kiếm, một tướng khó cầu.', { exact: true }),
+				).toBeVisible();
 				await expect(page.getByText('300 students apply')).toHaveCount(0);
 				await shot(page, 'case-intro');
-				await page.getByRole('button', { name: 'Lật xem case' }).click();
+				await page.getByRole('button', { name: 'Open the case' }).click();
 				await expect(page.getByText('300 students apply')).toBeVisible();
 				await expect(page.getByText('Explain why these activities serve')).toBeVisible();
 				await expect(page.getByText('Lý thuyết ẩn')).toHaveCount(0);
-				await page.getByRole('button', { name: /Xem gợi ý trả lời/ }).click();
+				await page.getByRole('button', { name: /Use answer hints/ }).click();
 				await page.getByLabel('Selection').check();
 				await page.getByLabel('Human capital').check();
-				await page.getByRole('button', { name: 'Nộp bài' }).click();
-				await expect(page.getByText('Bạn chọn đúng 1/2 khái niệm, chọn sai 1.')).toBeVisible();
-				await page.getByRole('button', { name: 'Xem đáp án' }).click();
-				await expect(page.getByRole('heading', { name: 'Đáp án mẫu' })).toBeVisible();
+				await page.getByRole('button', { name: 'Submit' }).click();
+				await expect(page.getByText('You got 1/2 concepts right, 1 wrong.')).toBeVisible();
+				await page.getByRole('button', { name: 'Show answers' }).click();
+				await expect(page.getByRole('heading', { name: 'Model answers' })).toBeVisible();
 				await expect(page.locator('mark', { hasText: 'recruitment' })).toBeVisible();
 				await expect(page.getByText('Gộp quảng cáo và phỏng vấn thành một bước.')).toBeVisible();
 				await shot(page, 'case-answer');
 			}
 			async function solveCase2() {
-				await page.getByRole('button', { name: 'Lật xem case' }).click();
-				await expect(page.getByRole('button', { name: /Xem gợi ý trả lời/ })).toHaveCount(0);
-				await page.getByRole('button', { name: /Xem trực tiếp đáp án/ }).click();
+				await page.getByRole('button', { name: 'Open the case' }).click();
+				await expect(page.getByRole('button', { name: /Use answer hints/ })).toHaveCount(0);
+				await page.getByRole('button', { name: /Go straight to the answers/ }).click();
 				await expect(page.locator('mark', { hasText: 'administrative services' })).toBeVisible();
 			}
 			const drawn: string[] = [];
 			for (let round = 0; round < 2; round += 1) {
-				await page.getByRole('button', { name: 'Chọn ngẫu nhiên một case' }).click();
+				await page.getByRole('button', { name: 'Draw a random case' }).click();
 				await expect(page).toHaveURL(/\/case-study\/[^/]+$/);
 				const title = page.locator('#case-intro-title');
 				await expect(title).toBeVisible();
@@ -162,8 +165,8 @@ test.describe('Case Study', () => {
 				drawn.push(isCase1 ? '1' : '2');
 				if (isCase1) await solveCase1();
 				else await solveCase2();
-				await page.getByRole('button', { name: 'Hoàn thành' }).click();
-				await expect(page.getByRole('heading', { name: 'Giải case' })).toBeVisible();
+				await page.getByRole('button', { name: 'Done' }).click();
+				await expect(page.getByRole('heading', { name: 'Solve a case' })).toBeVisible();
 				await expect(page).toHaveURL(/\?after=/);
 			}
 			// The draw right after a case skips that case, so two draws cover both.

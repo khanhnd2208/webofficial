@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 	const { courseId, caseId } = await params;
 	const detail = await getDetail(courseId, caseId);
 	return {
-		title: detail ? `Case ${detail.caseStudy.number} · ${detail.caseStudy.title}` : 'Case Study',
+		title: detail ? detail.caseStudy.title : 'Case Study',
 		robots: { index: false, follow: false },
 	};
 }

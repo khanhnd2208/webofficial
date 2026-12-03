@@ -9,6 +9,7 @@ import type { PublicCaseStudy } from '@/features/active-recall/caseStudy/types';
 
 import { AFTER_PARAM } from './caseDraw';
 import { CaseText } from './CaseText';
+import { splitIntroQuote } from './introQuote';
 import styles from './caseStudy.module.css';
 
 type Phase = 'intro' | 'turning' | 'case';
@@ -37,10 +38,10 @@ function HintPanel({
 	return (
 		<section className={styles.hint} aria-labelledby={titleId}>
 			<h2 id={titleId} className={styles.panelTitle}>
-				Gợi ý trả lời
+				Answer hints
 			</h2>
 			<p className={styles.muted}>
-				Case này dùng những lý thuyết nào? Chọn tất cả khái niệm bạn thấy đúng rồi nộp.
+				Which theories does this case use? Select every concept you think applies, then submit.
 			</p>
 			<ul className={styles.hintList}>
 				{caseStudy.hints.map((hint) => {
@@ -71,7 +72,7 @@ function HintPanel({
 								<span className={styles.hintLabel}>{hint.label}</span>
 								{verdict ? (
 									<span className={styles.hintVerdict}>
-										{verdict === 'hit' ? 'Đúng' : verdict === 'wrong' ? 'Sai' : 'Bỏ sót'}
+										{verdict === 'hit' ? 'Correct' : verdict === 'wrong' ? 'Wrong' : 'Missed'}
 									</span>
 								) : null}
 							</label>
@@ -83,13 +84,12 @@ function HintPanel({
 				{submitted ? (
 					<>
 						<p className={styles.hintScore}>
-							Bạn chọn đúng {hits}/{correctCount} khái niệm
-							{wrong ? `, chọn sai ${wrong}` : ''}.
-							{hits === correctCount && !wrong ? ' Chính xác!' : ''}
+							You got {hits}/{correctCount} concepts right
+							{wrong ? `, ${wrong} wrong` : ''}.{hits === correctCount && !wrong ? ' Spot on!' : ''}
 						</p>
 						{answerShown ? null : (
 							<button type="button" className={styles.primaryButton} onClick={onShowAnswer}>
-								Xem đáp án
+								Show answers
 							</button>
 						)}
 					</>
@@ -100,7 +100,7 @@ function HintPanel({
 						disabled={picks.size === 0}
 						onClick={() => setSubmitted(true)}
 					>
-						Nộp bài
+						Submit
 					</button>
 				)}
 			</div>
@@ -112,11 +112,11 @@ function Answers({ caseStudy }: { caseStudy: PublicCaseStudy }) {
 	return (
 		<section className={styles.answers} aria-labelledby="case-answers-title">
 			<h2 id="case-answers-title" className={styles.panelTitle}>
-				Đáp án mẫu
+				Model answers
 			</h2>
 			<p className={styles.legend}>
-				<mark className={styles.theory}>Phần tô màu</mark> là lý thuyết trong bài giảng. Bạn diễn
-				đạt bằng lời của mình vẫn được.
+				<mark className={styles.theory}>Highlighted text</mark> is theory from the lecture. Your own
+				wording is fine.
 			</p>
 			{caseStudy.questions.map((question) => (
 				<article key={question.label} className={styles.answerBlock}>
@@ -130,7 +130,7 @@ function Answers({ caseStudy }: { caseStudy: PublicCaseStudy }) {
 					{question.mistake ? (
 						<div className={styles.mistake}>
 							<p className={styles.revealTitle}>
-								<Icon name="warning" size={16} aria-hidden="true" /> Lỗi hay gặp
+								<Icon name="warning" size={16} aria-hidden="true" /> Common mistake
 							</p>
 							<CaseText text={question.mistake} />
 						</div>
@@ -141,10 +141,20 @@ function Answers({ caseStudy }: { caseStudy: PublicCaseStudy }) {
 	);
 }
 
+function IntroQuote({ intro, className }: { intro: string; className: string }) {
+	const { saying, translation } = splitIntroQuote(intro);
+	return (
+		<blockquote className={className}>
+			<p className={styles.saying}>{saying}</p>
+			{translation ? <p className={styles.translation}>{translation}</p> : null}
+		</blockquote>
+	);
+}
+
 /**
- * One case as a card: an intro face (number, title, teaser) that flips to the
+ * One case as a card: an intro face (title and saying) that flips to the
  * full case and questions, then a choice of hint quiz or the model answer,
- * and "Hoàn thành" to return to the random picker.
+ * and "Done" to return to the random picker.
  */
 export function CaseStudyPlayer({
 	caseStudy,
@@ -160,7 +170,6 @@ export function CaseStudyPlayer({
 	const hintRef = useRef<HTMLDivElement>(null);
 	const answerRef = useRef<HTMLDivElement>(null);
 	const caseHeadingRef = useRef<HTMLHeadingElement>(null);
-	const lesson = caseStudy.lessonNumber ? `Bài ${caseStudy.lessonNumber}` : caseStudy.lessonTitle;
 	const hasHints = caseStudy.hints.some((hint) => hint.correct);
 	const nextHref = `${listHref}?${AFTER_PARAM}=${encodeURIComponent(caseStudy.id)}`;
 
@@ -192,10 +201,10 @@ export function CaseStudyPlayer({
 	return (
 		<main className={styles.page}>
 			<div className={styles.inner}>
-				<nav className={styles.crumbs} aria-label="Điều hướng">
+				<nav className={styles.crumbs} aria-label="Navigation">
 					<Link href={nextHref} className={styles.back}>
 						<Icon name="arrow_back" size={16} aria-hidden="true" />
-						Chọn case khác
+						Pick another case
 					</Link>
 				</nav>
 
@@ -209,16 +218,15 @@ export function CaseStudyPlayer({
 								if (phase === 'turning') setPhase('case');
 							}}
 						>
-							<p className={styles.kicker}>Case Study{lesson ? ` · ${lesson}` : ''}</p>
-							<p className={styles.introNum}>Case {caseStudy.number}</p>
 							<h1 id="case-intro-title" className={styles.introTitle}>
 								{caseStudy.title}
 							</h1>
 							{caseStudy.intro ? (
-								<blockquote className={styles.introQuote}>{caseStudy.intro}</blockquote>
+								<IntroQuote intro={caseStudy.intro} className={styles.introQuote} />
 							) : null}
 							<p className={styles.muted}>
-								<span className="tabular-nums">{caseStudy.questions.length}</span> câu hỏi
+								<span className="tabular-nums">{caseStudy.questions.length}</span>{' '}
+								{caseStudy.questions.length === 1 ? 'question' : 'questions'}
 							</p>
 							<button
 								type="button"
@@ -227,30 +235,31 @@ export function CaseStudyPlayer({
 								disabled={phase === 'turning'}
 							>
 								<Icon name="retry" size={20} aria-hidden="true" />
-								Lật xem case
+								Open the case
 							</button>
 						</section>
 					</div>
 				) : (
 					<div className={styles.caseFace}>
 						<header className={styles.head}>
-							<p className={styles.kicker}>Case Study{lesson ? ` · ${lesson}` : ''}</p>
 							<h1 ref={caseHeadingRef} tabIndex={-1} className={styles.title}>
-								<span className={styles.titleNum}>Case {caseStudy.number}</span> {caseStudy.title}
+								{caseStudy.title}
 							</h1>
-							{caseStudy.intro ? <p className={styles.introLine}>{caseStudy.intro}</p> : null}
+							{caseStudy.intro ? (
+								<IntroQuote intro={caseStudy.intro} className={styles.introLine} />
+							) : null}
 						</header>
 
 						<section className={styles.context} aria-labelledby="case-context-title">
 							<h2 id="case-context-title" className={styles.blockTitle}>
-								Bối cảnh
+								Context
 							</h2>
 							<CaseText text={caseStudy.context} />
 						</section>
 
 						<section className={styles.context} aria-labelledby="case-questions-title">
 							<h2 id="case-questions-title" className={styles.blockTitle}>
-								Câu hỏi
+								Questions
 							</h2>
 							<ol className={styles.questionList}>
 								{caseStudy.questions.map((question) => (
@@ -265,7 +274,7 @@ export function CaseStudyPlayer({
 						{mode === 'choose' ? (
 							<section className={styles.options} aria-labelledby="case-options-title">
 								<h2 id="case-options-title" className={styles.optionsTitle}>
-									Tự trả lời xong rồi? Chọn cách kiểm tra
+									Answered on your own? Choose how to check
 								</h2>
 								<div className={styles.optionGrid}>
 									{hasHints ? (
@@ -281,9 +290,10 @@ export function CaseStudyPlayer({
 												<Icon name="quiz" size={20} />
 											</span>
 											<span className={styles.optionText}>
-												<span className={styles.optionLabel}>1. Xem gợi ý trả lời</span>
+												<span className={styles.optionLabel}>1. Use answer hints</span>
 												<span className={styles.optionHelp}>
-													Chọn các lý thuyết case dùng tới, nộp để biết đúng sai, rồi xem đáp án.
+													Pick the theories the case uses, submit to see what you got right, then
+													read the answers.
 												</span>
 											</span>
 										</button>
@@ -294,10 +304,10 @@ export function CaseStudyPlayer({
 										</span>
 										<span className={styles.optionText}>
 											<span className={styles.optionLabel}>
-												{hasHints ? '2. ' : ''}Xem trực tiếp đáp án
+												{hasHints ? '2. ' : ''}Go straight to the answers
 											</span>
 											<span className={styles.optionHelp}>
-												Mở ngay đáp án mẫu và lỗi hay gặp của từng câu.
+												Open the model answer and common mistakes for each question.
 											</span>
 										</span>
 									</button>
@@ -322,9 +332,9 @@ export function CaseStudyPlayer({
 									<div className={styles.finishBar}>
 										<button type="button" className={styles.drawButton} onClick={finish}>
 											<Icon name="check_circle" size={20} aria-hidden="true" />
-											Hoàn thành
+											Done
 										</button>
-										<p className={styles.muted}>Quay lại để chọn case tiếp theo.</p>
+										<p className={styles.muted}>Go back to pick your next case.</p>
 									</div>
 								</>
 							) : null}

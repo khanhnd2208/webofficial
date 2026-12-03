@@ -34,7 +34,7 @@ Import format (parser: `src/features/active-recall/caseStudy/parser.ts`):
 ```text
 #LESSON 1 | Lesson title
 #CASE 1 | Case title
-[INTRO]Optional teaser on the intro card[/INTRO]
+[INTRO]Optional saying — its translation, on the intro card[/INTRO]
 [CONTEXT]The case text[/CONTEXT]
 [TEACHER_NOTE]Lecturer only[/TEACHER_NOTE]
 [QUESTION a]Question[/QUESTION]
@@ -51,11 +51,13 @@ At most 300 cases per import. Case numbers must be unique within a lesson.
 
 ## What students see
 
-- `/lop/<class>/case-study` or `/active-recall/<courseId>/case-study`: **Chọn ngẫu nhiên một
-  case** draws a random shown case.
-- The case opens on an intro card; **Lật xem case** shows the context and questions. Students
-  then choose **Xem gợi ý trả lời** (tick the concepts, **Nộp bài**, then see the answers) or
-  **Xem trực tiếp đáp án**. **Hoàn thành** returns to the picker.
+- `/lop/<class>/case-study` or `/active-recall/<courseId>/case-study`: the case picker.
+- The student screens are in English. **Draw a random case** picks a case.
+- The case opens on an intro card with only the title and the intro. An intro written as
+  `saying — translation` shows the saying on its own line and the translation below it.
+  **Open the case** shows the context and questions. Students then choose **Use answer hints**
+  (tick the concepts, **Submit**, then see the answers) or **Go straight to the answers**.
+  **Done** returns to the picker.
 - No history of finished cases is stored.
 
 ## Code
