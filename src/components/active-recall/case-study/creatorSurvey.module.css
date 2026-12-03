@@ -1,5 +1,5 @@
-/* No transform, filter or backdrop-filter on the backdrop or card once settled:
-   they would trap the runaway button's position: fixed inside the card. */
+/* The runaway button stays inside .choices (position: absolute), so it never
+   leaves the dialog. */
 
 .backdrop {
 	position: fixed;
@@ -41,10 +41,13 @@
 }
 
 .choices {
+	position: relative;
 	display: flex;
 	flex-wrap: wrap;
+	align-content: flex-start;
 	justify-content: center;
 	gap: 0.75rem;
+	min-height: 7.5rem;
 	margin-top: 1.5rem;
 }
 
@@ -87,12 +90,18 @@
 }
 
 .no[data-running] {
-	position: fixed;
-	z-index: 91;
+	position: absolute;
+	z-index: 1;
 	box-shadow: 0 10px 24px -12px rgb(23 23 23 / 0.4);
 	transition:
 		left 260ms cubic-bezier(0.34, 1.56, 0.64, 1),
 		top 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.ghost {
+	display: inline-flex;
+	align-items: center;
+	visibility: hidden;
 }
 
 .yes:focus-visible,

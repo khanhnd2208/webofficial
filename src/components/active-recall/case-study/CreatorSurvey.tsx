@@ -1,10 +1,17 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import {
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+	useSyncExternalStore,
+	type CSSProperties,
+} from 'react';
 
 import styles from './creatorSurvey.module.css';
 
-const STORAGE_KEY = 'case-study-creator-survey-v1';
+const STORAGE_PREFIX = 'case-study-creator-survey-v2:';
 const CLOSE_AFTER_MS = 2200;
 const EDGE_GAP = 12;
 const DODGE_DEBOUNCE_MS = 180;
@@ -23,17 +30,22 @@ function subscribe(listener: () => void) {
 	return () => listeners.delete(listener);
 }
 
-function hasAnswered() {
+/** One answer per entry link, so the course link and each class link both get the survey once. */
+export function surveyStorageKey(scope: string) {
+	return `${STORAGE_PREFIX}${scope}`;
+}
+
+function hasAnswered(key: string) {
 	try {
-		return window.localStorage.getItem(STORAGE_KEY) === '1';
+		return window.localStorage.getItem(key) === '1';
 	} catch {
 		return true;
 	}
 }
 
-function markAnswered() {
+function markAnswered(key: string) {
 	try {
-		window.localStorage.setItem(STORAGE_KEY, '1');
+		window.localStorage.setItem(key, '1');
 	} catch {
 		// Storage blocked: the survey simply shows again next time.
 	}
@@ -42,16 +54,26 @@ function markAnswered() {
 
 type Spot = { left: number; top: number };
 
-/** A random spot inside the viewport that keeps clear of the `avoid` box. */
-function pickSpot(size: DOMRect, avoid: DOMRect | null, from: Spot | null): Spot {
-	const maxLeft = Math.max(EDGE_GAP, window.innerWidth - size.width - EDGE_GAP);
-	const maxTop = Math.max(EDGE_GAP, window.innerHeight - size.height - EDGE_GAP);
-	let best: Spot = { left: EDGE_GAP, top: EDGE_GAP };
+type Box = { left: number; top: number; right: number; bottom: number };
+
+/**
+ * A random spot inside the `area` (the choices box of the dialog), in that box's own
+ * coordinates, that keeps clear of the `avoid` box.
+ */
+function pickSpot(
+	area: { width: number; height: number },
+	size: { width: number; height: number },
+	avoid: Box | null,
+	from: Spot | null,
+): Spot {
+	const maxLeft = Math.max(0, area.width - size.width);
+	const maxTop = Math.max(0, area.height - size.height);
+	let best: Spot = { left: 0, top: maxTop };
 	let bestScore = -1;
 	for (let attempt = 0; attempt < 24; attempt += 1) {
 		const spot = {
-			left: EDGE_GAP + Math.random() * (maxLeft - EDGE_GAP),
-			top: EDGE_GAP + Math.random() * (maxTop - EDGE_GAP),
+			left: Math.random() * maxLeft,
+			top: Math.random() * maxTop,
 		};
 		const overlaps =
 			avoid &&
@@ -70,17 +92,24 @@ function pickSpot(size: DOMRect, avoid: DOMRect | null, from: Spot | null): Spot
 }
 
 /**
- * A playful one-time survey on the first Case Study visit in this browser.
- * "Không tuyệt vời" runs away from the pointer or finger, so the only way in
- * is "Tuyệt vời".
+ * A playful one-time survey on the first Case Study visit through each link in this browser.
+ * "Không tuyệt vời" runs away from the pointer or finger inside the dialog, so the only way
+ * in is "Tuyệt vời".
  */
-export function CreatorSurvey() {
-	const answered = useSyncExternalStore(subscribe, hasAnswered, () => true);
+export function CreatorSurvey({ scope }: { scope: string }) {
+	const key = surveyStorageKey(scope);
+	const answered = useSyncExternalStore(
+		subscribe,
+		useCallback(() => hasAnswered(key), [key]),
+		() => true,
+	);
+	const close = useCallback(() => markAnswered(key), [key]);
 	const [thanked, setThanked] = useState(false);
 	const [spot, setSpot] = useState<Spot | null>(null);
 	const [dodges, setDodges] = useState(0);
 	const yesRef = useRef<HTMLButtonElement>(null);
 	const noRef = useRef<HTMLButtonElement>(null);
+	const areaRef = useRef<HTMLDivElement>(null);
 	const lastDodge = useRef(-Infinity);
 
 	useEffect(() => {
@@ -95,21 +124,32 @@ export function CreatorSurvey() {
 
 	useEffect(() => {
 		if (!thanked) return;
-		const timer = window.setTimeout(markAnswered, CLOSE_AFTER_MS);
+		const timer = window.setTimeout(close, CLOSE_AFTER_MS);
 		return () => window.clearTimeout(timer);
-	}, [thanked]);
+	}, [thanked, close]);
 
 	if (answered) return null;
 
 	function dodge() {
 		const button = noRef.current;
-		if (!button) return;
+		const area = areaRef.current;
+		if (!button || !area) return;
 		// One tap fires enter, down and click together: count it as one jump.
 		const now = performance.now();
 		if (now - lastDodge.current < DODGE_DEBOUNCE_MS) return;
 		lastDodge.current = now;
-		const avoid = yesRef.current?.getBoundingClientRect() ?? null;
-		setSpot((from) => pickSpot(button.getBoundingClientRect(), avoid, from));
+		const box = area.getBoundingClientRect();
+		const yes = yesRef.current?.getBoundingClientRect();
+		const avoid = yes
+			? {
+					left: yes.left - box.left,
+					top: yes.top - box.top,
+					right: yes.right - box.left,
+					bottom: yes.bottom - box.top,
+				}
+			: null;
+		const size = { width: button.offsetWidth, height: button.offsetHeight };
+		setSpot((from) => pickSpot(box, size, avoid, from));
 		setDodges((count) => count + 1);
 	}
 
@@ -135,7 +175,7 @@ export function CreatorSurvey() {
 						<p id="creator-survey-title" className={styles.thanksText}>
 							Bạn cũng là người tuyệt vời và chăm học!
 						</p>
-						<button type="button" className={styles.enter} onClick={markAnswered}>
+						<button type="button" className={styles.enter} onClick={close}>
 							Vào luyện tập
 						</button>
 					</div>
@@ -147,7 +187,7 @@ export function CreatorSurvey() {
 						<h2 id="creator-survey-title" className={styles.question}>
 							Người tạo ra phần luyện tập này là người thế nào?
 						</h2>
-						<div className={styles.choices}>
+						<div ref={areaRef} className={styles.choices}>
 							<button
 								ref={yesRef}
 								type="button"
@@ -177,6 +217,12 @@ export function CreatorSurvey() {
 							>
 								Không tuyệt vời
 							</button>
+							{spot ? (
+								// Keeps "Tuyệt vời" where it was once the runaway button leaves the row.
+								<span className={`${styles.no} ${styles.ghost}`} aria-hidden="true">
+									Không tuyệt vời
+								</span>
+							) : null}
 						</div>
 						<p className={styles.tease} aria-live="polite">
 							{dodges > 0 ? TEASES[(dodges - 1) % TEASES.length] : ' '}
