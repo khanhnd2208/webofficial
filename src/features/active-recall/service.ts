@@ -186,23 +186,23 @@ async function resolveDeckCourse(input: {
 	return course;
 }
 
-export async function listPublishedRecallDecks() {
-	const rows = await prisma.activeRecallDeck.findMany({
-		where: publishedDeckWhere,
-		orderBy: [{ position: 'asc' }, { title: 'asc' }],
-		include: {
-			course: { select: courseSelect },
-			_count: { select: { cards: true, classLinks: true } },
-			// Ids only, so this browser's progress can be matched to cards that still exist.
-			cards: { select: { id: true }, orderBy: { position: 'asc' } },
+/** Active courses that have at least one published deck, for the legacy index's course picker. */
+export async function listPublishedRecallCourses() {
+	const courses = await prisma.teachingCourse.findMany({
+		where: { status: 'ACTIVE', decks: { some: publishedDeckWhere } },
+		orderBy: { courseName: 'asc' },
+		select: {
+			id: true,
+			courseCode: true,
+			courseName: true,
+			decks: { where: publishedDeckWhere, select: { _count: { select: { cards: true } } } },
 		},
 	});
-	return rows
-		.map(({ cards, ...row }) => ({ ...mapList(row), cardIds: cards.map((card) => card.id) }))
-		.sort(
-			(left, right) =>
-				left.position - right.position || compareRecallDeckTitles(left.title, right.title),
-		);
+	return courses.map(({ decks, ...course }) => ({
+		...course,
+		deckCount: decks.length,
+		cardCount: decks.reduce((sum, deck) => sum + deck._count.cards, 0),
+	}));
 }
 
 export async function getPublishedRecallCourse(courseId: string) {

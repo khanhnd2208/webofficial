@@ -1,1 +1,0 @@
-../../.cursor/rules/prisma.mdc

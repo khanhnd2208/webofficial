@@ -8,10 +8,19 @@ async function responseData<T>(response: APIResponse): Promise<T> {
 }
 
 test.describe('Active Recall', () => {
-	test('a learner can open the HRM deck from My Space, flip a card, and continue', async ({
+	test('a learner picks HRM on the old My Space address, flips a card, and continues', async ({
 		page,
 	}) => {
 		await page.goto('/my-space/active-recall', { waitUntil: 'networkidle' });
+		const courses = page.getByRole('list', { name: 'Chọn môn ôn tập' });
+		const hrm = courses.getByRole('link', { name: /Human Resource|HRM/i }).first();
+		if ((await hrm.count()) === 0) {
+			test.skip(true, 'The idempotent HRM sample deck has not been seeded in this environment.');
+			return;
+		}
+		await expect(page.getByRole('link', { name: /Bài 1:\s*Introduction to HRM/i })).toHaveCount(0);
+		await hrm.click();
+		await expect(page).toHaveURL(/\/active-recall\/[^/]+$/);
 		const deck = page.getByRole('link', { name: /Bài 1:\s*Introduction to HRM/i });
 		if ((await deck.count()) === 0) {
 			test.skip(true, 'The idempotent HRM sample deck has not been seeded in this environment.');
