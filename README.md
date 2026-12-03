@@ -11,7 +11,7 @@
 | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | [docs/00-PRODUCT_DIRECTION.md](./docs/00-PRODUCT_DIRECTION.md) | Product boundaries, audiences, and access policy                                   |
 | [docs/01-BUSINESS_CONTEXT.md](./docs/01-BUSINESS_CONTEXT.md)   | Product vision, user personas, core business flows                                 |
-| [docs/01-ROUTE_MAP.md](./docs/01-ROUTE_MAP.md)                 | Public/learner/admin routes and publish gates                                      |
+| [docs/01-ROUTE_MAP.md](./docs/01-ROUTE_MAP.md)                 | Public, student, lecturer and admin routes; redirects                              |
 | [docs/02-ARCHITECTURE.md](./docs/02-ARCHITECTURE.md)           | System design, directory structure, infrastructure decisions                       |
 | [docs/03-CODING_STANDARDS.md](./docs/03-CODING_STANDARDS.md)   | API patterns, type safety rules, naming conventions — **read before contributing** |
 | [docs/04-ADR_AND_CHANGELOG.md](./docs/04-ADR_AND_CHANGELOG.md) | Architecture Decision Records and refactoring history                              |
@@ -20,6 +20,7 @@
 | [docs/06-CONTENT_INVENTORY.md](./docs/06-CONTENT_INVENTORY.md) | Current public content and preserved internal domains                              |
 | [docs/areas.md](./docs/areas.md) | Area map (Classroom, Portfolio, Tools) and import rules |
 | [docs/arena-assets.md](./docs/arena-assets.md) | Adding hero and boss art to the Kiểm tra bài cũ game |
+| [docs/deployment/CASE-STUDY.md](./docs/deployment/CASE-STUDY.md) | Active Recall Case Study: where to switch it on, import format, student flow |
 | [docs/10-AI_AGENTS.md](./docs/10-AI_AGENTS.md) | How AI agents are guided here: AGENTS.md, rules, skills, permissions |
 | [AGENTS.md](./AGENTS.md) | Rules every AI agent follows in this repo |
 

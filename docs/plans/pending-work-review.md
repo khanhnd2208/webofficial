@@ -6,6 +6,8 @@ Ngày rà soát: 07/10/2026. Nhánh tổng hợp: `codex/finish-pending-work`.
 
 Các thay đổi còn phù hợp đã được hợp nhất và sửa cho kiến trúc hiện hành: mục lục hai cửa, UX Cheese Thief, tốc độ đọc Learn và parser phản biện. Kế hoạch Learn Studio đã đối chiếu với code thật. Case Study bị loại khỏi phạm vi theo yêu cầu mới; đã xóa cả hai bản kế hoạch ở checkout chính và worktree tổng hợp, chưa tạo model, route hay migration.
 
+> Cập nhật 03/12/2026: Case Study sau đó được làm lại theo thiết kế mới và đã lên production (PR #181). Tài liệu hiện hành: `docs/deployment/CASE-STUDY.md`.
+
 Nhánh tổng hợp xuất phát từ `origin/main` tại `e9e4b4febcdb1dae626ff428bcf4d70c89a34914`. Main và VPS cùng SHA này: release `e9e4b4febcdb-37555680367-1`, xác nhận trực tiếp bằng symlink `current` và `.deploy-metadata`. [Workflow deploy #37555680367](https://github.com/khanhnd2208/webofficial/actions/runs/37555680367) đã thành công. Tại thời điểm chốt kiểm chứng local, các thay đổi tổng hợp chưa push, mở PR, merge hay deploy. Người dùng đã yêu cầu hoàn tất shipping sau đó; trạng thái thực tế được theo dõi qua PR của nhánh này và workflow CI/deploy, thay vì suy ra từ ảnh chụp trạng thái local trong báo cáo.
 
 ## Quyết định cho từng nhánh

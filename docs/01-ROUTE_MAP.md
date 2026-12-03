@@ -1,36 +1,84 @@
 # Route map — Duy Khánh
 
-Sources of truth: `src/config/routes.ts`, `src/config/navigation.ts`, and
-`src/features/portfolio`.
+Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COURSE_ALIASES`),
+`next.config.ts` (other redirects), `src/config/navigation.ts` and `src/config/moduleRegistry.ts`
+(menus). Checked against `src/app` on 2026-12-03.
 
-## Public portfolio
+## Public pages
 
-| Path | Purpose | Indexing |
-|------|---------|----------|
-| `/` | Homepage and positioning | index |
-| `/gioi-thieu` | Story, expertise, principles, milestones | index |
-| `/du-an` | Filterable project index | index |
-| `/du-an/[slug]` | Project context, problem, approach, outputs, lessons | index |
-| `/dich-vu` | Management education, applied AI, advisory | index |
-| `/my-space` | Personal experiments hub (tiles open when real) | index |
-| `/my-space/tests` | Subject-first MCQ index (môn → bài → bắt đầu) | index |
-| `/my-space/tests/[slug]` | Redirect → play | noindex |
-| `/my-space/tests/[slug]/play` | Quiz session (balanced sample from attached questions) | noindex preferred via client play |
-| `/ve-toi` | About & contact (`/lien-he` redirects 308 here) | index |
-| `/chinh-sach/[slug]` | Required policies | allowed, omitted from primary nav |
+| Path | Purpose |
+|------|---------|
+| `/` | Intro cover |
+| `/muc-luc` | Mục lục: the site map and main entry |
+| `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
+| `/chinh-sach/[slug]` | Required policies |
+| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. `?xem=quan-ly` is the admin's course management view |
+| `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works) |
+| `/my-space/tests`, `/my-space/tests/[slug]/play` | Subject-first MCQ tests |
+| `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
+| `/fmt2026`, `/unreleased`, `/unreleasedgift` | Event pages |
 
-## Retired public routes
+`/my-space` itself has no page; only its sub-paths exist.
+
+## Teaching: student side
+
+Students open a class link from the lecturer. No sign-in is needed.
+
+| Path | Purpose |
+|------|---------|
+| `/lop` | Class pages opened on this device (admins also see active classes) |
+| `/lop/[slug]` | Class page: Active Recall decks, with the Case Study entry under the last lesson |
+| `/lop/[slug]/active-recall/[deckSlug]` | Study one deck |
+| `/lop/[slug]/test-yourself` | Tự kiểm tra (boss game) over the class decks |
+| `/lop/[slug]/case-study`, `/lop/[slug]/case-study/[caseId]` | Case Study: random picker and one case |
+| `/lop/[slug]/diem-danh` | Attendance check-in |
+| `/active-recall/[courseId]/…` | The same Active Recall, test-yourself and case-study pages for a whole course, without a class |
+
+## Teaching: lecturer side (admin only)
+
+The menu label is **Lớp & môn học** (account menu, the Admin overview, and the Admin sidebar
+group **Giảng dạy**). The pages keep the `/my-space/teaching` prefix.
+
+| Path | Purpose |
+|------|---------|
+| `/my-space/teaching` | Lớp và môn học: courses and active classes |
+| `/my-space/teaching/new`, `/my-space/teaching/import` | Create or import a class |
+| `/my-space/teaching/[classId]` | One class: attendance, students, sharing, setup (`?tab=`) |
+| `/my-space/teaching/courses/[courseId]` | One course, tabs **Lớp theo kỳ** and **Active Recall** (`?tab=classes`, `?tab=recall`) |
+| `/my-space/teaching/courses/[courseId]/recall/new`, `…/recall/[deckId]` | Create or edit a deck |
+| `/my-space/teaching/courses/[courseId]/case-study` | Case Study: on/off switch, import, show/hide cases. See `docs/deployment/CASE-STUDY.md` |
+| `/my-space/teaching/courses/[courseId]/arena`, `/my-space/teaching/[classId]/arena` | Kiểm tra bài cũ |
+| `/my-space/teaching/recall-analytics` | Active Recall statistics. See `docs/deployment/ACTIVE-RECALL-ANALYTICS.md` |
+
+Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect into
+`/my-space/teaching`.
+
+## Other signed-in and admin pages
+
+| Path | Purpose |
+|------|---------|
+| `/dang-nhap` | Sign in (Google) |
+| `/tai-khoan` | Account |
+| `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
+| `/my-space/my-class/*` | My Class study tool |
+| `/vocabulary/*`, `/messages/*`, `/m/[slug]`, `/ghi-chep/*`, `/progress` | Tools and notes |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts`, paused ones under `/admin/archive` |
+| `/api/*` | Backend APIs |
+
+These pages do not render the public navigation or footer, and most are disallowed in
+`src/app/robots.ts`.
+
+## Retired routes
 
 | From | Destination |
 |------|-------------|
-| `/dong-hanh/*`, `/giang-day` | `/dich-vu` |
-| `/case-study/*`, `/goc-cua-khanh/*` | `/du-an` |
-| `/bai-viet/*`, `/phat-trien-ban-than/*`, `/archive` | `/` |
-| `/hoc`, `/hoc/chuong-trinh` | `/` |
-| `/hoc/khoa-hoc/*`, `/tai-khoan/hoc`, `/dashboard` | `/khoa-hoc` |
+| `/lien-he`, `/gioi-thieu`, `/trai-nghiem/*`, `/du-an/*`, `/dich-vu`, `/dong-hanh/*`, `/giang-day`, `/case-study/*`, `/goc-cua-khanh/*` | `/ve-toi` |
+| `/bai-viet/*`, `/phat-trien-ban-than/*`, `/archive`, `/hoc`, `/hoc/chuong-trinh`, `/blog/*` | `/muc-luc` |
+| `/hoc/khoa-hoc/*`, `/tai-khoan/hoc`, `/kham-pha-khoa-hoc`, `/dashboard`, `/my-space/courses`, `/admin/courses/*`, `/admin/enrollments` | `/khoa-hoc` |
+| `/login`, `/profile` | `/dang-nhap`, `/tai-khoan` |
 
-The retired UI implementations (`src/_archived/marketing/routes-v1`) are in
-git history only.
+The retired portfolio `/case-study` pages are unrelated to the Teaching Case Study feature,
+which lives under `/lop/[slug]/case-study` and `/active-recall/[courseId]/case-study`.
 
 Standalone archived product modules (not mounted as live routes):
 
@@ -40,18 +88,3 @@ Standalone archived product modules (not mounted as live routes):
 | K'sTrip party games (spy, night-market, mafia) | `src/_archived/features/kstrip-2026` |
 
 See `docs/archive/src-archived.md` for the archive taxonomy and restore steps.
-
-## Internal/system routes
-
-| Path | Purpose |
-|------|---------|
-| `/dang-nhap` | Authentication |
-| `/tai-khoan/*` | Account and learner hub |
-| `/khoa-hoc`, `/khoa-hoc/*` | Course catalog and self-paced course reader |
-| `/vocabulary/*` | Vocabulary tools |
-| `/messages/*`, `/m/[slug]` | Message tools and recipient view |
-| `/admin/*` | Administration (incl. `/admin/myspace-tests`, `/admin/myspace-tests/subjects`, smart import) |
-| `/api/*` | Backend APIs |
-
-These remain operational but do not render public portfolio navigation or
-footer and are disallowed where appropriate in `robots.ts`.
