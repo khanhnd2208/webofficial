@@ -2,8 +2,15 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 
-import { AdminBadge, AdminButton, AdminStat } from '@/components/admin/AdminPrimitives';
+import pageStyles from '@/components/admin/AdminPages.module.css';
+import {
+	AdminBadge,
+	AdminButton,
+	AdminKpiStrip,
+	AdminStat,
+} from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
+import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 
 import { PRIZE_TIERS, type PrizeTier } from '../domain/drawPool';
 import type { AdminOverview, AdminPrize } from '../types';
@@ -32,6 +39,7 @@ export function AdminBoothPanel({ initial }: { initial: AdminOverview }) {
 	const [overview, setOverview] = useState(initial);
 	const [notice, setNotice] = useState<Notice>(null);
 	const [busy, setBusy] = useState<string | null>(null);
+	const { confirm, dialog } = useAdminConfirm();
 
 	const refresh = useCallback(async () => {
 		try {
@@ -64,36 +72,68 @@ export function AdminBoothPanel({ initial }: { initial: AdminOverview }) {
 		boothFetch(boothEndpoints.adminSettings, { method: 'PATCH', body: JSON.stringify(body) });
 
 	const shortfall = overview.prizesLeft - (overview.settings.totalSpins - overview.spinsUsed);
+	const usedPct =
+		overview.settings.totalSpins > 0
+			? Math.min(100, Math.round((overview.spinsUsed / overview.settings.totalSpins) * 100))
+			: 0;
+
+	async function handleVoidLast() {
+		const accepted = await confirm({
+			title: 'Hoàn tác lượt quay gần nhất?',
+			description:
+				'Lượt quay cuối cùng sẽ bị đánh dấu hoàn tác và món quà sẽ được trả lại vào kho.',
+			confirmLabel: 'Hoàn tác lượt cuối',
+		});
+		if (!accepted) return;
+		await run(
+			'void',
+			() => boothFetch(boothEndpoints.adminVoid, { method: 'POST' }),
+			'Đã hoàn tác lượt gần nhất',
+		);
+	}
 
 	return (
-		<div className="mt-6 grid gap-8">
-			<section className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Tổng quan">
+		<div className={styles.stack}>
+			<AdminKpiStrip columns={4} ariaLabel="Tổng quan">
 				<AdminStat
-					label="Trạng thái"
+					label="Trạng thái quầy"
 					value={overview.settings.isOpen ? 'Đang mở' : 'Đang đóng'}
-					note={overview.settings.hasPin ? 'Đã đặt PIN' : 'Chưa đặt PIN'}
+					note={overview.settings.hasPin ? 'Đã đặt mã PIN mở khóa' : 'Chưa đặt mã PIN'}
+					badge={
+						<AdminBadge tone={overview.settings.isOpen ? 'success' : 'neutral'} dot>
+							{overview.settings.isOpen ? 'Hoạt động' : 'Tạm đóng'}
+						</AdminBadge>
+					}
 				/>
 				<AdminStat
 					label="Đã quay"
 					value={`${overview.spinsUsed}/${overview.settings.totalSpins}`}
-					note="Lượt đã dùng / tổng lượt"
+					note={`${usedPct}% tổng lượt dự kiến`}
 				/>
-				<AdminStat label="Quà còn" value={String(overview.prizesLeft)} note="Tổng các món quà" />
 				<AdminStat
-					label="Chúc may mắn còn"
+					label="Quà còn trong kho"
+					value={String(overview.prizesLeft)}
+					note={`${overview.prizes.filter((p) => p.isActive).length}/${overview.prizes.length} món đang bật`}
+				/>
+				<AdminStat
+					label="Ô Chúc may mắn còn"
 					value={String(overview.luckLeft)}
 					note={`Còn ${overview.spinsLeft} lượt quay`}
 				/>
-			</section>
+			</AdminKpiStrip>
 
-			{notice && (
-				<p role="status" className={`${styles.panel} text-sm`}>
-					<AdminBadge tone={notice.tone}>{notice.tone === 'success' ? 'Xong' : 'Lỗi'}</AdminBadge>{' '}
+			{notice ? (
+				<p
+					role="status"
+					className={styles.feedback}
+					data-error={notice.tone === 'danger' ? 'true' : undefined}
+				>
+					<strong className="font-semibold">{notice.tone === 'success' ? 'Xong:' : 'Lỗi:'}</strong>{' '}
 					{notice.text}
 				</p>
-			)}
+			) : null}
 
-			<SettingsForm
+			<SettingsControlStrip
 				key={overview.settings.totalSpins}
 				overview={overview}
 				busy={busy}
@@ -113,12 +153,19 @@ export function AdminBoothPanel({ initial }: { initial: AdminOverview }) {
 				}
 			/>
 
-			<section>
-				<h2 className={styles.sectionTitle}>Kho quà</h2>
-				<p className="mt-1 text-sm text-muted">
-					Sửa số lượng bất cứ lúc nào, kể cả khi đang quay. Món bị tắt sẽ không được rút.
-				</p>
-				<div className={`${styles.tableWrap} mt-4`}>
+			<section className={styles.card} aria-label="Kho quà">
+				<header className={styles.cardHeader}>
+					<div>
+						<h2 className={styles.cardTitle}>
+							Kho quà
+							<span className={styles.cardCount}>{overview.prizes.length}</span>
+						</h2>
+						<p className={styles.meta}>
+							Nhấp trực tiếp vào tên hoặc dùng nút −/+ để cập nhật số lượng ngay khi đang quay.
+						</p>
+					</div>
+				</header>
+				<div className="overflow-x-auto">
 					<table className={`${styles.table} ${styles.tableWide}`}>
 						<thead>
 							<tr>
@@ -167,49 +214,58 @@ export function AdminBoothPanel({ initial }: { initial: AdminOverview }) {
 				/>
 			</section>
 
-			<section>
-				<div className="flex flex-wrap items-center justify-between gap-3">
-					<h2 className={styles.sectionTitle}>Lịch sử lượt quay</h2>
+			<section className={styles.card} aria-label="Lịch sử lượt quay">
+				<header className={styles.cardHeader}>
+					<h2 className={styles.cardTitle}>
+						Lịch sử lượt quay
+						<span className={styles.cardCount}>{overview.draws.length}</span>
+					</h2>
 					<AdminButton
 						tone="danger"
+						size="sm"
 						pending={busy === 'void'}
 						disabled={overview.spinsUsed === 0}
-						onClick={() => {
-							if (!window.confirm('Hoàn tác lượt quay gần nhất và trả quà về kho?')) return;
-							void run(
-								'void',
-								() => boothFetch(boothEndpoints.adminVoid, { method: 'POST' }),
-								'Đã hoàn tác lượt gần nhất',
-							);
-						}}
+						onClick={() => void handleVoidLast()}
 					>
 						Hoàn tác lượt cuối
 					</AdminButton>
-				</div>
+				</header>
 				{overview.draws.length === 0 ? (
-					<p className="mt-3 text-sm text-muted">Chưa có lượt quay nào.</p>
+					<p className={styles.cardEmpty}>Chưa có lượt quay nào.</p>
 				) : (
-					<div className={`${styles.tableWrap} mt-4`}>
+					<div className="overflow-x-auto">
 						<table className={`${styles.table} ${styles.tableMedium}`}>
 							<thead>
 								<tr>
 									<th>Thời gian</th>
 									<th>Kết quả</th>
-									<th>Ghi chú</th>
+									<th>Trạng thái</th>
 								</tr>
 							</thead>
 							<tbody>
 								{overview.draws.map((draw) => (
 									<tr key={draw.id}>
-										<td>{timeFormatter.format(new Date(draw.createdAt))}</td>
-										<td>{draw.voidedAt ? <s>{draw.prizeName}</s> : draw.prizeName}</td>
+										<td className="whitespace-nowrap text-muted tabular-nums">
+											{timeFormatter.format(new Date(draw.createdAt))}
+										</td>
+										<td className="font-medium text-foreground">
+											{draw.voidedAt ? (
+												<s className="text-muted">{draw.prizeName}</s>
+											) : (
+												draw.prizeName
+											)}
+										</td>
 										<td>
 											{draw.voidedAt ? (
-												<AdminBadge tone="warning">Đã hoàn tác</AdminBadge>
+												<AdminBadge tone="warning" dot>
+													Đã hoàn tác
+												</AdminBadge>
 											) : draw.isLuck ? (
-												<AdminBadge>May mắn</AdminBadge>
+												<AdminBadge dot>May mắn</AdminBadge>
 											) : (
-												<AdminBadge tone="success">Trúng quà</AdminBadge>
+												<AdminBadge tone="success" dot>
+													Trúng quà
+												</AdminBadge>
 											)}
 										</td>
 									</tr>
@@ -219,11 +275,13 @@ export function AdminBoothPanel({ initial }: { initial: AdminOverview }) {
 					</div>
 				)}
 			</section>
+
+			{dialog}
 		</div>
 	);
 }
 
-function SettingsForm({
+function SettingsControlStrip({
 	overview,
 	busy,
 	shortfall,
@@ -256,72 +314,84 @@ function SettingsForm({
 	}
 
 	return (
-		<section className="grid gap-4 lg:grid-cols-3">
-			<div className={styles.panel}>
-				<p className={styles.meta}>Quầy quà</p>
-				<p className="mt-2 text-sm">
-					{overview.settings.isOpen
-						? 'Máy ở booth đang quay được.'
-						: 'Đóng: máy ở booth chỉ xem, không quay được.'}
-				</p>
-				<AdminButton
-					className="mt-4"
-					tone={overview.settings.isOpen ? 'danger' : 'primary'}
-					pending={busy === 'open'}
-					onClick={onToggle}
-				>
-					{overview.settings.isOpen ? 'Đóng quầy' : 'Mở quầy'}
-				</AdminButton>
+		<section className={pageStyles.controlStrip} aria-label="Điều khiển quầy quà">
+			<div className={pageStyles.controlStripCell}>
+				<div>
+					<p className="text-xs font-semibold text-foreground">Mở / đóng quầy</p>
+					<p className={`${styles.meta} mt-1`}>
+						{overview.settings.isOpen
+							? 'Máy ở booth đang quay được bình thường.'
+							: 'Đang đóng: máy ở booth chỉ xem, không quay được.'}
+					</p>
+				</div>
+				<div>
+					<AdminButton
+						size="sm"
+						tone={overview.settings.isOpen ? 'danger' : 'primary'}
+						pending={busy === 'open'}
+						onClick={onToggle}
+					>
+						{overview.settings.isOpen ? 'Đóng quầy' : 'Mở quầy'}
+					</AdminButton>
+				</div>
 			</div>
 
-			<form className={styles.panel} onSubmit={submitTotal}>
-				<label className={styles.field}>
-					Tổng lượt quay
-					<input
-						className={styles.control}
-						type="number"
-						min={0}
-						inputMode="numeric"
-						value={total}
-						onChange={(event) => setTotal(event.target.value)}
-					/>
-				</label>
-				<p className="mt-2 text-xs text-muted">
-					Ô &ldquo;Chúc may mắn&rdquo; = tổng lượt − đã quay − quà còn.
-				</p>
-				{shortfall > 0 && (
-					<p className="mt-2 text-xs font-semibold text-[var(--error)]">
-						Quà nhiều hơn số lượt còn lại {shortfall} món: sẽ không có ô Chúc may mắn.
+			<form className={pageStyles.controlStripCell} onSubmit={submitTotal}>
+				<div>
+					<label htmlFor="fmt-total-spins" className="text-xs font-semibold text-foreground">
+						Tổng lượt quay
+					</label>
+					<div className="mt-2 flex items-center gap-2">
+						<input
+							id="fmt-total-spins"
+							className={styles.control}
+							type="number"
+							min={0}
+							inputMode="numeric"
+							value={total}
+							onChange={(event) => setTotal(event.target.value)}
+						/>
+						<AdminButton size="sm" tone="secondary" pending={busy === 'total'} type="submit">
+							Lưu tổng lượt
+						</AdminButton>
+					</div>
+				</div>
+				<p className={styles.meta}>Ô &ldquo;Chúc may mắn&rdquo; = tổng lượt − đã quay − quà còn.</p>
+				{shortfall > 0 ? (
+					<p className="text-xs font-semibold text-error">
+						Quà nhiều hơn lượt còn lại {shortfall} món: không có ô Chúc may mắn.
 					</p>
-				)}
-				<AdminButton className="mt-3" tone="secondary" pending={busy === 'total'} type="submit">
-					Lưu tổng lượt
-				</AdminButton>
+				) : null}
 			</form>
 
-			<form className={styles.panel} onSubmit={submitPin}>
-				<label className={styles.field}>
-					{overview.settings.hasPin ? 'Đổi mã PIN' : 'Đặt mã PIN'}
-					<input
-						className={styles.control}
-						type="password"
-						inputMode="numeric"
-						autoComplete="new-password"
-						placeholder="4–12 chữ số"
-						value={pin}
-						onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 12))}
-					/>
-				</label>
-				<p className="mt-2 text-xs text-muted">Máy ở booth nhập PIN này một lần để mở khóa.</p>
-				<AdminButton
-					className="mt-3"
-					tone="secondary"
-					pending={busy === 'pin'}
-					disabled={!/^\d{4,12}$/.test(pin)}
-					type="submit"
-				>
-					Lưu PIN
-				</AdminButton>
+			<form className={pageStyles.controlStripCell} onSubmit={submitPin}>
+				<div>
+					<label htmlFor="fmt-booth-pin" className="text-xs font-semibold text-foreground">
+						{overview.settings.hasPin ? 'Đổi mã PIN booth' : 'Đặt mã PIN booth'}
+					</label>
+					<div className="mt-2 flex items-center gap-2">
+						<input
+							id="fmt-booth-pin"
+							className={styles.control}
+							type="password"
+							inputMode="numeric"
+							autoComplete="new-password"
+							placeholder="4–12 chữ số"
+							value={pin}
+							onChange={(event) => setPin(event.target.value.replace(/\D/g, '').slice(0, 12))}
+						/>
+						<AdminButton
+							size="sm"
+							tone="secondary"
+							pending={busy === 'pin'}
+							disabled={!/^\d{4,12}$/.test(pin)}
+							type="submit"
+						>
+							Lưu PIN
+						</AdminButton>
+					</div>
+				</div>
+				<p className={styles.meta}>Máy ở booth nhập PIN một lần để mở khóa phiên.</p>
 			</form>
 		</section>
 	);
@@ -364,24 +434,25 @@ function PrizeRow({
 		<tr>
 			<td>
 				<input
-					className={styles.control}
+					className={pageStyles.inlineInput}
 					aria-label="Tên quà"
 					value={name}
 					onChange={(event) => setName(event.target.value)}
 				/>
 			</td>
 			<td>
-				<div className="flex items-center gap-2">
-					<AdminButton
-						tone="quiet"
+				<div className={pageStyles.stepper}>
+					<button
+						type="button"
+						className={pageStyles.stepperBtn}
 						aria-label={`Bớt 1 ${prize.name}`}
 						disabled={busy || prize.remaining === 0}
 						onClick={() => onSave({ remaining: prize.remaining - 1 })}
 					>
 						−
-					</AdminButton>
+					</button>
 					<input
-						className={`${styles.control} w-20 text-center`}
+						className={pageStyles.stepperInput}
 						aria-label={`Số ${prize.name} còn lại`}
 						type="number"
 						min={0}
@@ -389,19 +460,20 @@ function PrizeRow({
 						value={remaining}
 						onChange={(event) => setRemaining(event.target.value)}
 					/>
-					<AdminButton
-						tone="quiet"
+					<button
+						type="button"
+						className={pageStyles.stepperBtn}
 						aria-label={`Thêm 1 ${prize.name}`}
 						disabled={busy}
 						onClick={() => onSave({ remaining: prize.remaining + 1 })}
 					>
 						+
-					</AdminButton>
+					</button>
 				</div>
 			</td>
 			<td>
 				<select
-					className={styles.control}
+					className={pageStyles.inlineSelect}
 					aria-label="Độ hiếm"
 					value={tier}
 					onChange={(event) => setTier(event.target.value as PrizeTier)}
@@ -414,16 +486,25 @@ function PrizeRow({
 				</select>
 			</td>
 			<td>
-				<input
-					type="checkbox"
-					className="h-5 w-5"
-					aria-label={`Bật ${prize.name}`}
-					checked={isActive}
-					onChange={(event) => setIsActive(event.target.checked)}
-				/>
+				<label className="inline-flex cursor-pointer items-center gap-2 text-xs text-foreground-secondary">
+					<input
+						type="checkbox"
+						className="h-4 w-4 accent-accent"
+						aria-label={`Bật ${prize.name}`}
+						checked={isActive}
+						onChange={(event) => setIsActive(event.target.checked)}
+					/>
+					<span>{isActive ? 'Bật' : 'Tắt'}</span>
+				</label>
 			</td>
-			<td>
-				<AdminButton tone="primary" pending={busy} disabled={!dirty || !valid} onClick={save}>
+			<td className={styles.numeric}>
+				<AdminButton
+					size="sm"
+					tone={dirty ? 'primary' : 'quiet'}
+					pending={busy}
+					disabled={!dirty || !valid}
+					onClick={save}
+				>
 					Lưu
 				</AdminButton>
 			</td>
@@ -453,9 +534,12 @@ function NewPrizeForm({
 	}
 
 	return (
-		<form className={`${styles.toolbar} mt-4`} onSubmit={submit}>
-			<label className={styles.field}>
-				Thêm món quà
+		<form
+			className="flex flex-wrap items-end gap-3 border-t border-border bg-surface-secondary px-4 py-3"
+			onSubmit={submit}
+		>
+			<label className={`${styles.field} min-w-52 flex-1`}>
+				Thêm món quà mới
 				<input
 					className={styles.control}
 					placeholder="Ví dụ: Móc khóa FMT"
@@ -463,17 +547,17 @@ function NewPrizeForm({
 					onChange={(event) => setName(event.target.value)}
 				/>
 			</label>
-			<label className={styles.field}>
+			<label className={`${styles.field} w-24`}>
 				Số lượng
 				<input
-					className={`${styles.control} w-24`}
+					className={styles.control}
 					type="number"
 					min={0}
 					value={remaining}
 					onChange={(event) => setRemaining(event.target.value)}
 				/>
 			</label>
-			<label className={styles.field}>
+			<label className={`${styles.field} w-36`}>
 				Độ hiếm
 				<select
 					className={styles.control}
@@ -487,7 +571,7 @@ function NewPrizeForm({
 					))}
 				</select>
 			</label>
-			<AdminButton tone="secondary" pending={busy} disabled={!valid} type="submit">
+			<AdminButton tone="secondary" icon="plus" pending={busy} disabled={!valid} type="submit">
 				Thêm
 			</AdminButton>
 		</form>
