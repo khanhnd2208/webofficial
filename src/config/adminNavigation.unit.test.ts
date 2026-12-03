@@ -85,4 +85,12 @@ describe('admin navigation', () => {
 		expect(meta.localNav?.length).toBeGreaterThan(3);
 		expect(isAdminNavActive('/admin/my-class/courses', routes.admin.myClassCourses)).toBe(true);
 	});
+
+	it('resolves labels for archived admin routes so topbar breadcrumbs stay specific', () => {
+		expect(resolveAdminRoute(routes.admin.users).label).toBe('Người dùng');
+		expect(resolveAdminRoute(routes.admin.myspaceTests).label).toBe('Bài kiểm tra My Space');
+		expect(resolveAdminRoute(routes.admin.luckyCard).label).toBe('Lucky Card');
+		expect(resolveAdminRoute(routes.admin.media).label).toBe('Thư viện tệp');
+		expect(resolveAdminRoute(routes.admin.settings).label).toBe('Cài đặt');
+	});
 });

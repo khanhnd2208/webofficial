@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
 
+import { AdminButton } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { adminFetch } from '@/lib/admin/client';
 import MusicTrackSelect from '@/components/messages/MusicTrackSelect';
@@ -121,70 +123,62 @@ export default function MessageManageClient({ message, publicUrl }: MessageManag
 
 	return (
 		<>
-			<div className="mx-auto max-w-4xl space-y-10 px-6 py-8">
-				<section className="rounded-2xl border border-border bg-surface p-6 sm:p-8">
-					<h2 className="text-center text-sm font-bold uppercase tracking-wider text-muted">
-						Mã QR
-					</h2>
-					<div className="mt-6">
-						<QrCodePanel url={publicUrl} title={`message-${message.slug}`} />
-					</div>
-					<div className="mt-6 flex justify-center">
+			<div className={`max-w-4xl ${styles.stack}`}>
+				<section className={styles.card} aria-label="Mã QR chia sẻ">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>Mã QR chia sẻ</h2>
 						<Link
 							href={`/m/${message.slug}`}
 							target="_blank"
-							className="text-sm font-medium text-accent hover:underline"
+							className="text-xs font-medium text-accent hover:underline"
 						>
-							Xem trước như người nhận →
+							Xem trước như người nhận ↗
 						</Link>
+					</header>
+					<div className="p-5">
+						<QrCodePanel url={publicUrl} title={`message-${message.slug}`} />
 					</div>
 				</section>
 
-				<section className="rounded-2xl border border-border bg-surface p-6">
-					<div className="flex items-center justify-between gap-4">
-						<h2 className="text-sm font-bold uppercase tracking-wider text-muted">
-							Chỉnh sửa lời nhắn
-						</h2>
-						<button
+				<section className={styles.card} aria-label="Chỉnh sửa lời nhắn">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>Chỉnh sửa lời nhắn</h2>
+						<AdminButton
 							type="button"
+							tone="secondary"
+							size="sm"
 							onClick={() => setShowEdit((v) => !v)}
-							className="text-sm font-medium text-accent hover:underline"
 						>
 							{showEdit ? 'Đóng' : 'Mở chỉnh sửa'}
-						</button>
-					</div>
-
-					{showEdit && (
-						<div className="mt-6 space-y-6">
-							{error && (
-								<p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">
+						</AdminButton>
+					</header>
+					{showEdit ? (
+						<div className={`p-5 ${styles.stack}`}>
+							{error ? (
+								<div className={styles.feedback} data-error="true" role="alert">
 									{error}
-								</p>
-							)}
+								</div>
+							) : null}
 
 							<div className="grid gap-4 sm:grid-cols-2">
-								<div>
-									<label className="text-xs font-semibold uppercase tracking-wider text-muted">
-										Tên người nhận
-									</label>
+								<label className={styles.field}>
+									<span>Tên người nhận</span>
 									<input
 										type="text"
 										value={recipientName}
 										onChange={(e) => setRecipientName(e.target.value)}
-										className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none focus:border-accent"
+										className={styles.control}
 									/>
-								</div>
-								<div>
-									<label className="text-xs font-semibold uppercase tracking-wider text-muted">
-										Tiêu đề lời nhắn
-									</label>
+								</label>
+								<label className={styles.field}>
+									<span>Tiêu đề lời nhắn</span>
 									<input
 										type="text"
 										value={title}
 										onChange={(e) => setTitle(e.target.value)}
-										className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-lg font-semibold text-foreground outline-none focus:border-accent"
+										className={`${styles.control} font-medium`}
 									/>
-								</div>
+								</label>
 							</div>
 
 							<ThumbnailUpload
@@ -204,33 +198,38 @@ export default function MessageManageClient({ message, publicUrl }: MessageManag
 
 							<MusicTrackSelect value={musicTrack} onChange={setMusicTrack} />
 
-							<div className="grid gap-6 sm:grid-cols-2">
-								<input
-									type="date"
-									value={expiresAt}
-									onChange={(e) => setExpiresAt(e.target.value)}
-									className="w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm"
-								/>
-								<label className="flex items-center gap-3 self-center">
+							<div className="grid gap-4 sm:grid-cols-2">
+								<label className={styles.field}>
+									<span>Ngày hết hạn</span>
+									<input
+										type="date"
+										value={expiresAt}
+										onChange={(e) => setExpiresAt(e.target.value)}
+										className={styles.control}
+									/>
+								</label>
+								<label className="flex items-center gap-2.5 self-end rounded-lg border border-border bg-surface-secondary px-3 py-2 text-sm text-foreground">
 									<input
 										type="checkbox"
 										checked={isPublished}
 										onChange={(e) => setIsPublished(e.target.checked)}
+										className="h-4 w-4 rounded border-border accent-accent"
 									/>
-									<span className="text-sm">Xuất bản</span>
+									<span>Xuất bản</span>
 								</label>
 							</div>
 
-							<div className="rounded-xl border border-border p-4">
-								<label className="flex items-center gap-3">
+							<div className="rounded-lg border border-border bg-surface-secondary p-4">
+								<label className="flex items-center gap-2.5 text-sm font-medium text-foreground">
 									<input
 										type="checkbox"
 										checked={usePassword}
 										onChange={(e) => setUsePassword(e.target.checked)}
+										className="h-4 w-4 rounded border-border accent-accent"
 									/>
-									<span className="text-sm font-medium">Bảo vệ bằng mã 8 chữ số</span>
+									<span>Bảo vệ bằng mã 8 chữ số</span>
 								</label>
-								{usePassword && (
+								{usePassword ? (
 									<input
 										type="text"
 										inputMode="numeric"
@@ -240,30 +239,32 @@ export default function MessageManageClient({ message, publicUrl }: MessageManag
 										placeholder={
 											message.hasPassword ? 'Nhập mã mới (để trống = giữ mã cũ)' : '12345678'
 										}
-										className="mt-3 w-full max-w-xs rounded-xl border border-border px-4 py-2.5 text-center text-lg font-bold tracking-[0.3em]"
+										className={`${styles.control} mt-3 max-w-xs text-center font-mono text-base font-semibold tracking-[0.25em]`}
 									/>
-								)}
+								) : null}
 							</div>
 
-							<div className="flex flex-wrap gap-3">
-								<button
+							<div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+								<AdminButton
 									type="button"
+									tone="primary"
 									onClick={() => void onSave()}
 									disabled={saving}
-									className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50"
 								>
-									{saving ? 'Đang lưu...' : 'Lưu thay đổi'}
-								</button>
-								<button
+									{saving ? 'Đang lưu…' : 'Lưu thay đổi'}
+								</AdminButton>
+								<AdminButton
 									type="button"
+									tone="danger"
+									size="sm"
 									onClick={() => void onDelete()}
-									className="rounded-xl border border-error/30 px-5 py-2.5 text-sm font-medium text-error"
+									className="ml-auto"
 								>
 									Xóa lời nhắn
-								</button>
+								</AdminButton>
 							</div>
 						</div>
-					)}
+					) : null}
 				</section>
 			</div>
 			{dialog}

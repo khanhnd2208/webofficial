@@ -1,0 +1,708 @@
+/* Admin Workspace v2 — Topbar, Command Palette (Cmd+K), Side Peek Drawer, Tabs & Filter Bar. */
+
+/* ── Topbar breadcrumbs & utilities ────────────────────────────────────── */
+.topbarCrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	font-size: 13px;
+	line-height: 18px;
+	color: var(--muted);
+}
+
+.topbarCrumbLink {
+	color: var(--muted);
+	text-decoration: none;
+	white-space: nowrap;
+	transition: color var(--ui-duration-hover);
+}
+
+.topbarCrumbLink:hover {
+	color: var(--foreground);
+}
+
+.topbarCrumbCurrent {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	font-weight: 600;
+	color: var(--foreground);
+}
+
+.topbarActions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.cmdTrigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 32px;
+	min-width: 210px;
+	padding: 0 8px 0 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--admin-r-sm);
+	background: var(--surface-secondary);
+	color: var(--muted);
+	font-size: 13px;
+	cursor: pointer;
+	transition:
+		background var(--ui-duration-hover),
+		border-color var(--ui-duration-hover),
+		color var(--ui-duration-hover);
+}
+
+.cmdTrigger:hover {
+	background: var(--surface);
+	border-color: var(--border-hover);
+	color: var(--foreground);
+}
+
+.cmdTriggerText {
+	flex: 1;
+	text-align: left;
+}
+
+.kbd {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 5px;
+	border: 1px solid var(--border);
+	border-radius: 5px;
+	background: var(--surface);
+	color: var(--muted);
+	font-family: var(--font-inter), Inter, sans-serif;
+	font-size: 12px;
+	line-height: 1;
+	font-weight: 500;
+}
+
+.sidebarSearch {
+	padding: 10px 10px 4px;
+}
+
+.sidebarSearchBtn {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-height: var(--admin-control-sm-h);
+	padding: 0 8px 0 10px;
+	border: 1px solid var(--border);
+	border-radius: var(--admin-r-sm);
+	background: var(--surface-secondary);
+	color: var(--muted);
+	font-size: 13px;
+	cursor: pointer;
+	transition:
+		background var(--ui-duration-hover),
+		border-color var(--ui-duration-hover),
+		color var(--ui-duration-hover);
+}
+
+.sidebarSearchBtn:hover {
+	background: var(--surface-hover);
+	border-color: var(--border-hover);
+	color: var(--foreground);
+}
+
+.sidebarSearchBtn[data-collapsed='true'] {
+	justify-content: center;
+	padding: 0;
+}
+
+.inboxPill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 30px;
+	padding: 0 10px;
+	border: 1px solid var(--accent-border);
+	border-radius: 999px;
+	background: var(--accent-subtle);
+	color: var(--accent);
+	font-size: 12px;
+	font-weight: 600;
+	text-decoration: none;
+	font-variant-numeric: tabular-nums;
+	transition: background var(--ui-duration-hover);
+}
+
+.inboxPill:hover {
+	background: #dbeafe;
+}
+
+.inboxPillDot {
+	width: 6px;
+	height: 6px;
+	border-radius: 999px;
+	background: var(--accent);
+}
+
+/* ── Command Palette (Cmd+K) ───────────────────────────────────────────── */
+.paletteLayer {
+	position: fixed;
+	inset: 0;
+	z-index: 80;
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	padding: min(14vh, 112px) 16px 24px;
+}
+
+.paletteScrim {
+	position: fixed;
+	inset: 0;
+	border: 0;
+	background: rgb(15 23 42 / 0.42);
+	backdrop-filter: blur(2px);
+	cursor: default;
+}
+
+.paletteDialog {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	width: min(100%, 560px);
+	max-height: min(72dvh, 520px);
+	border: 1px solid var(--border);
+	border-radius: var(--admin-r-lg);
+	background: var(--surface);
+	box-shadow: var(--admin-shadow-overlay);
+	overflow: hidden;
+}
+
+.paletteInputRow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 0 14px;
+	height: 48px;
+	border-bottom: 1px solid var(--border);
+	color: var(--muted);
+	transition: border-color var(--ui-duration-hover);
+}
+
+.paletteInputRow:focus-within {
+	border-bottom-color: var(--accent);
+}
+
+.paletteInput {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	border: 0;
+	background: transparent;
+	color: var(--foreground);
+	font-size: 14px;
+	outline: none;
+}
+
+.paletteDialog .paletteInput:focus,
+.paletteDialog .paletteInput:focus-visible {
+	outline: none;
+	box-shadow: none;
+}
+
+.paletteInput::placeholder {
+	color: var(--muted);
+}
+
+.paletteList {
+	flex: 1;
+	overflow-y: auto;
+	padding: 8px;
+}
+
+.paletteGroupLabel {
+	padding: 8px 10px 4px;
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	color: var(--muted);
+}
+
+.paletteItem {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 8px 10px;
+	border: 0;
+	border-radius: var(--admin-r-sm);
+	background: transparent;
+	color: var(--foreground);
+	font-size: 13.5px;
+	text-align: left;
+	cursor: pointer;
+	transition: background var(--ui-duration-hover);
+}
+
+.paletteItem[data-active='true'],
+.paletteItem:hover {
+	background: var(--surface-hover);
+}
+
+.paletteItem[data-active='true'] {
+	background: var(--accent-subtle);
+	color: var(--accent);
+}
+
+.paletteItemIcon {
+	color: var(--muted);
+	flex-shrink: 0;
+}
+
+.paletteItem[data-active='true'] .paletteItemIcon {
+	color: var(--accent);
+}
+
+.paletteItemMain {
+	min-width: 0;
+	flex: 1;
+}
+
+.paletteItemTitle {
+	display: block;
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.paletteItemSub {
+	display: block;
+	font-size: 12px;
+	color: var(--muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.paletteEmpty {
+	padding: 28px 16px;
+	text-align: center;
+	font-size: 13.5px;
+	color: var(--muted);
+}
+
+.paletteFooter {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 14px;
+	border-top: 1px solid var(--border);
+	background: var(--surface-secondary);
+	font-size: 12px;
+	color: var(--muted);
+}
+
+.paletteHints {
+	display: inline-flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.paletteHint {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+
+/* ── Unified Underline & Segmented Tabs (AdminTabs & AdminLocalNav) ────── */
+.localNavWrap {
+	border-bottom: 1px solid var(--border);
+	background: var(--surface);
+}
+
+.localNavInner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	overflow-x: auto;
+	padding: 0 16px;
+	scrollbar-width: none;
+}
+
+.localNavInner::-webkit-scrollbar {
+	display: none;
+}
+
+.tabsBar {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	overflow-x: auto;
+	border-bottom: 1px solid var(--border);
+	scrollbar-width: none;
+}
+
+.tabsBar::-webkit-scrollbar {
+	display: none;
+}
+
+.tabItem {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: 40px;
+	padding: 8px 12px;
+	border: 0;
+	background: transparent;
+	color: var(--foreground-secondary);
+	font-size: 13.5px;
+	line-height: 20px;
+	font-weight: 500;
+	white-space: nowrap;
+	text-decoration: none;
+	cursor: pointer;
+	transition: color var(--ui-duration-hover);
+}
+
+@media (pointer: coarse) {
+	.tabItem {
+		min-height: 44px;
+	}
+}
+
+.tabItem:hover {
+	color: var(--foreground);
+}
+
+.tabItem[aria-selected='true'],
+.tabItem[aria-current='page'] {
+	color: var(--accent);
+	font-weight: 600;
+}
+
+.tabItem[aria-selected='true']::after,
+.tabItem[aria-current='page']::after {
+	content: '';
+	position: absolute;
+	left: 8px;
+	right: 8px;
+	bottom: 0;
+	height: 2px;
+	border-radius: 2px 2px 0 0;
+	background: var(--accent);
+}
+
+.tabCount {
+	padding: 0 6px;
+	border-radius: 999px;
+	background: var(--background-secondary);
+	color: var(--muted);
+	font-size: 12px;
+	line-height: 18px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.tabItem[aria-selected='true'] .tabCount,
+.tabItem[aria-current='page'] .tabCount {
+	background: var(--accent-subtle);
+	color: var(--accent);
+}
+
+/* ── Unified Side Peek Drawer (Notion / Linear style) ──────────────────── */
+.peekLayer {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	display: flex;
+	justify-content: flex-end;
+}
+
+.peekScrim {
+	position: absolute;
+	inset: 0;
+	border: 0;
+	background: rgb(15 23 42 / 0.36);
+	backdrop-filter: blur(1px);
+	cursor: pointer;
+}
+
+.peekPanel {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	width: min(100%, 560px);
+	height: 100dvh;
+	background: var(--surface);
+	border-left: 1px solid var(--border);
+	box-shadow: var(--admin-shadow-overlay);
+	animation: peekIn 180ms var(--ui-ease);
+}
+
+.peekPanel[data-size='sm'] {
+	width: min(100%, 440px);
+}
+
+.peekPanel[data-size='lg'] {
+	width: min(100%, 680px);
+}
+
+.peekHeader {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 16px 20px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface);
+	flex-shrink: 0;
+}
+
+.peekTitle {
+	font-size: 16px;
+	line-height: 24px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--foreground);
+}
+
+.peekSub {
+	margin-top: 2px;
+	font-size: 12.5px;
+	line-height: 18px;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+
+.peekClose {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 32px;
+	height: 32px;
+	border: 1px solid transparent;
+	border-radius: var(--admin-r-xs);
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+	transition:
+		background var(--ui-duration-hover),
+		color var(--ui-duration-hover);
+}
+
+.peekClose:hover {
+	background: var(--surface-hover);
+	color: var(--foreground);
+}
+
+.peekBody {
+	flex: 1;
+	overflow-y: auto;
+	padding: 18px 20px 28px;
+	display: grid;
+	gap: 18px;
+	align-content: start;
+}
+
+.peekFooter {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	padding: 12px 20px;
+	border-top: 1px solid var(--border);
+	background: var(--surface-secondary);
+	flex-shrink: 0;
+}
+
+/* ── Single-Row Filter Bar (Jira / Linear style) ───────────────────────── */
+.filterBar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 12px;
+	border: 1px solid var(--border);
+	border-radius: var(--admin-r-md);
+	background: var(--surface);
+	box-shadow: var(--admin-shadow-xs);
+}
+
+.filterSearchWrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+	flex: 1 1 220px;
+	min-width: 180px;
+}
+
+.filterSearchIcon {
+	position: absolute;
+	left: 10px;
+	color: var(--muted);
+	pointer-events: none;
+}
+
+.filterSearchInput {
+	width: 100%;
+	min-height: var(--admin-control-h);
+	padding: 6px 30px 6px 32px;
+	border: 1px solid var(--border-strong);
+	border-radius: var(--admin-r-sm);
+	background: var(--surface);
+	color: var(--foreground);
+	font-size: 13.5px;
+	line-height: 20px;
+	transition:
+		border-color var(--ui-duration-hover),
+		box-shadow var(--ui-duration-hover);
+}
+
+.filterSearchInput:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px var(--ring);
+}
+
+.filterSearchInput::placeholder {
+	color: var(--muted);
+}
+
+.filterSearchClear {
+	position: absolute;
+	right: 6px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: var(--muted);
+	cursor: pointer;
+}
+
+.filterSearchClear:hover {
+	background: var(--surface-hover);
+	color: var(--foreground);
+}
+
+.filterSlot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+.filterRight {
+	margin-left: auto;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+}
+
+/* ── Unified KPI Strip (Stripe / Linear metric cards) ──────────────────── */
+.kpiStrip {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 1024px) {
+	.kpiStrip[data-cols='3'] {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.kpiStrip[data-cols='4'] {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.kpiStrip[data-cols='5'] {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+	}
+	.localNavInner {
+		padding: 0 28px;
+	}
+}
+
+.kpiTile {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 6px;
+	min-width: 0;
+	padding: 14px 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--admin-r-md);
+	background: var(--surface);
+	box-shadow: var(--admin-shadow-xs);
+	text-decoration: none;
+	color: inherit;
+	transition:
+		border-color var(--ui-duration-hover),
+		box-shadow var(--ui-duration-hover);
+}
+
+a.kpiTile:hover {
+	border-color: var(--border-hover);
+	box-shadow: var(--admin-shadow-sm);
+}
+
+.kpiTileHead {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.kpiTileLabel {
+	font-size: 12px;
+	line-height: 16px;
+	font-weight: 500;
+	color: var(--muted);
+}
+
+.kpiTileValue {
+	font-size: 24px;
+	line-height: 30px;
+	font-weight: 650;
+	letter-spacing: -0.025em;
+	font-variant-numeric: tabular-nums;
+	color: var(--foreground);
+	overflow-wrap: anywhere;
+}
+
+.kpiTileNote {
+	font-size: 12px;
+	line-height: 17px;
+	color: var(--muted);
+}
+
+@keyframes peekIn {
+	from {
+		transform: translateX(100%);
+	}
+	to {
+		transform: translateX(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.peekPanel {
+		animation: none;
+	}
+	.cmdTrigger,
+	.sidebarSearchBtn,
+	.tabItem,
+	.kpiTile {
+		transition: none;
+	}
+}

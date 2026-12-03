@@ -1,8 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useState } from 'react';
 
+import { AdminButton, AdminLink } from '@/components/admin/AdminPrimitives';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { adminFetch } from '@/lib/admin/client';
 
@@ -38,33 +38,24 @@ export default function AdminPostActions({ id, slug, title, isPublished }: Props
 	}
 
 	return (
-		<div className="flex flex-wrap items-center gap-2">
-			<Link
-				href={`/admin/posts/${id}/edit`}
-				className="inline-flex min-h-11 items-center rounded-md border border-border-hover px-3 py-1 text-xs"
-			>
+		<div className="flex flex-wrap items-center gap-1.5">
+			<AdminLink href={`/admin/posts/${id}/edit`} tone="secondary" size="sm">
 				Sửa
-			</Link>
+			</AdminLink>
 			{isPublished ? (
-				<Link
-					href={`/bai-viet/${slug}`}
-					className="inline-flex min-h-11 items-center rounded-md border border-border-hover px-3 py-1 text-xs"
-				>
+				<AdminLink href={`/bai-viet/${slug}`} tone="quiet" size="sm">
 					Xem
-				</Link>
-			) : (
-				<span className="rounded-md border border-border px-3 py-1 text-xs text-muted">
-					Chưa xuất bản
-				</span>
-			)}
-			<button
+				</AdminLink>
+			) : null}
+			<AdminButton
 				type="button"
+				tone="danger"
+				size="sm"
 				onClick={onDelete}
-				disabled={status === 'deleting'}
-				className="min-h-11 rounded-md border border-border-hover px-3 py-1 text-xs disabled:opacity-60"
+				pending={status === 'deleting'}
 			>
 				{status === 'deleting' ? 'Đang xoá…' : 'Xoá'}
-			</button>
+			</AdminButton>
 			{status === 'error' ? <span className="text-xs text-error">{error}</span> : null}
 			{dialog}
 		</div>

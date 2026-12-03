@@ -5,6 +5,7 @@ import {
 	type InquiryEmailStatus,
 } from '@/features/inquiries/constants';
 import { AdminBadge } from './AdminPrimitives';
+
 export function InquiryBadge({ status }: { status: InquiryStatus }) {
 	const tone =
 		status === 'NEW'
@@ -14,11 +15,19 @@ export function InquiryBadge({ status }: { status: InquiryStatus }) {
 				: status === 'NEED_MORE_INFO'
 					? 'warning'
 					: 'neutral';
-	return <AdminBadge tone={tone}>{INQUIRY_STATUS_LABELS[status]}</AdminBadge>;
+	return (
+		<AdminBadge tone={tone} dot>
+			{INQUIRY_STATUS_LABELS[status]}
+		</AdminBadge>
+	);
 }
+
 export function InquiryEmailBadge({ status }: { status: InquiryEmailStatus }) {
 	return (
-		<AdminBadge tone={status === 'failed' ? 'danger' : status === 'sent' ? 'success' : 'warning'}>
+		<AdminBadge
+			tone={status === 'failed' ? 'danger' : status === 'sent' ? 'success' : 'warning'}
+			dot
+		>
 			{INQUIRY_EMAIL_STATUS_LABELS[status]}
 		</AdminBadge>
 	);

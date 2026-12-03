@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge, AdminButton, AdminCard, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { AdminTabs } from '@/components/admin/AdminTabs';
 import {
 	buildCsvFixPrompt,
 	buildTestBundlePrompt,
@@ -218,331 +222,345 @@ export default function ImportCsvClient() {
 	}
 
 	return (
-		<div className="mx-auto max-w-3xl px-6 py-8">
-			<p className="text-xs font-bold uppercase tracking-widest text-muted">My Space Tests</p>
-			<h1 className="mt-1 text-2xl font-black tracking-tight text-foreground">Import bài test</h1>
-			<p className="mt-2 text-sm text-muted">
-				Import thông minh: dán dữ liệu thô → copy prompt cho AI → dán CSV plain text từ chat (không
-				dùng file đính kèm) → chọn môn và lưu.
-			</p>
+		<div className={styles.page}>
+			<AdminPageHeader
+				breadcrumbs={[{ label: 'Bài kiểm tra My Space', href: routes.admin.myspaceTests }]}
+				title="Import bài test"
+				description="Dán dữ liệu thô → copy prompt cho AI → dán CSV plain text từ chat → chọn môn và lưu."
+				actions={
+					<AdminLink href={routes.admin.myspaceTests} icon="back" tone="quiet" size="sm">
+						Danh sách bài test
+					</AdminLink>
+				}
+			/>
 
-			<div className="mt-6 flex flex-wrap gap-2">
-				<button
-					type="button"
-					onClick={() => setMode('smart')}
-					className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider ${
-						mode === 'smart' ? 'bg-foreground text-background' : 'border border-border text-muted'
-					}`}
-				>
-					Import thông minh
-				</button>
-				<button
-					type="button"
-					onClick={() => setMode('file')}
-					className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider ${
-						mode === 'file' ? 'bg-foreground text-background' : 'border border-border text-muted'
-					}`}
-				>
-					File CSV
-				</button>
-			</div>
+			<div className={`max-w-4xl ${styles.stack}`}>
+				<AdminTabs
+					ariaLabel="Chế độ import bài test"
+					activeId={mode}
+					onSelect={(id) => setMode(id as Mode)}
+					tabs={[
+						{ id: 'smart', label: 'Import thông minh (AI)' },
+						{ id: 'file', label: 'Import từ file CSV' },
+					]}
+				/>
 
-			{error ? <p className="mt-4 text-sm text-red-600">{error}</p> : null}
+				{error ? (
+					<div className={styles.feedback} data-error="true" role="alert">
+						{error}
+					</div>
+				) : null}
 
-			{mode === 'smart' ? (
-				<>
-					<section className="mt-6 border border-border p-5">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">
-							Bước 1 · Dán dữ liệu thô
-						</p>
-						<textarea
-							value={rawData}
-							onChange={(e) => setRawData(e.target.value)}
-							rows={8}
-							placeholder="Dán bộ câu hỏi (Word / PDF / Excel / text lộn xộn)…"
-							className="mt-3 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-xs"
-						/>
-						<button
-							type="button"
-							onClick={buildPrompt}
-							disabled={!rawData.trim()}
-							className="mt-3 inline-flex rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-40"
-						>
-							Sinh prompt
-						</button>
-					</section>
+				{mode === 'smart' ? (
+					<div className={styles.stack}>
+						<AdminCard title="Bước 1 · Dán dữ liệu thô">
+							<div className={`p-5 ${styles.stack}`}>
+								<textarea
+									value={rawData}
+									onChange={(e) => setRawData(e.target.value)}
+									rows={7}
+									placeholder="Dán bộ câu hỏi (Word / PDF / Excel / text lộn xộn)…"
+									className={`${styles.control} font-mono text-xs`}
+								/>
+								<div>
+									<AdminButton
+										type="button"
+										tone="primary"
+										onClick={buildPrompt}
+										disabled={!rawData.trim()}
+									>
+										Sinh prompt
+									</AdminButton>
+								</div>
+							</div>
+						</AdminCard>
 
-					{prompt ? (
-						<section className="mt-6 border border-border p-5">
-							<p className="text-xs font-bold uppercase tracking-widest text-muted">
-								Bước 2 · Copy prompt đưa vào AI
-							</p>
-							<pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-surface p-3 font-mono text-xs text-foreground">
-								{prompt}
-							</pre>
-							<button
-								type="button"
-								onClick={() => void copyPrompt()}
-								className="mt-3 inline-flex rounded-full border border-border px-4 py-2 text-xs font-bold uppercase tracking-wider"
-							>
-								{copied ? 'Đã copy!' : 'Copy prompt'}
-							</button>
-						</section>
-					) : null}
+						{prompt ? (
+							<section className={styles.card} aria-label="Bước 2">
+								<header className={styles.cardHeader}>
+									<h2 className={styles.cardTitle}>Bước 2 · Copy prompt đưa vào AI</h2>
+									<AdminButton
+										type="button"
+										tone="secondary"
+										size="sm"
+										onClick={() => void copyPrompt()}
+									>
+										{copied ? 'Đã copy' : 'Copy prompt'}
+									</AdminButton>
+								</header>
+								<div className="p-5">
+									<pre className="max-h-64 overflow-auto whitespace-pre-wrap rounded-lg border border-border bg-surface-secondary p-3 font-mono text-xs text-foreground">
+										{prompt}
+									</pre>
+								</div>
+							</section>
+						) : null}
 
-					<section className="mt-6 border border-border p-5">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">
-							Bước 3 · Dán CSV từ AI &amp; kiểm tra
-						</p>
-						<textarea
-							value={aiCsv}
-							onChange={(e) => setAiCsv(e.target.value)}
-							rows={8}
-							placeholder="Dán CSV plain text từ chat AI (bắt đầu bằng dòng header)…"
-							className="mt-3 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-xs"
-						/>
-						<button
-							type="button"
-							onClick={() => void validateAiCsv()}
-							disabled={busy || !aiCsv.trim()}
-							className="mt-3 inline-flex rounded-full border border-border px-4 py-2 text-xs font-bold uppercase tracking-wider disabled:opacity-40"
-						>
-							{busy ? 'Đang kiểm tra…' : 'Kiểm tra cấu trúc'}
-						</button>
+						<AdminCard title="Bước 3 · Dán CSV từ AI & kiểm tra">
+							<div className={`p-5 ${styles.stack}`}>
+								<textarea
+									value={aiCsv}
+									onChange={(e) => setAiCsv(e.target.value)}
+									rows={7}
+									placeholder="Dán CSV plain text từ chat AI (bắt đầu bằng dòng header)…"
+									className={`${styles.control} font-mono text-xs`}
+								/>
+								<div>
+									<AdminButton
+										type="button"
+										tone="secondary"
+										onClick={() => void validateAiCsv()}
+										disabled={busy || !aiCsv.trim()}
+									>
+										{busy ? 'Đang kiểm tra…' : 'Kiểm tra cấu trúc'}
+									</AdminButton>
+								</div>
 
-						{preview ? (
-							<div className="mt-5 space-y-3">
-								<p className="text-sm text-foreground">
-									<span className="font-bold">{preview.questionCount}</span> câu hợp lệ
-									{preview.errors.length > 0 ? ` · ${preview.errors.length} dòng lỗi` : ''}
-								</p>
-								{preview.metaErrors.length > 0 ? (
-									<ul className="space-y-1 text-sm text-red-600">
-										{preview.metaErrors.map((msg) => (
-											<li key={msg}>{msg}</li>
-										))}
-									</ul>
-								) : null}
-								{preview.errors.length > 0 ? (
-									<ul className="max-h-40 overflow-auto border border-border divide-y divide-border text-xs">
-										{preview.errors.map((err) => (
-											<li
-												key={`${err.row}-${err.missing.join(',')}`}
-												className="px-3 py-2 text-muted"
-											>
-												Dòng {err.row}: {err.message ?? `thiếu ${err.missing.join(', ')}`}
-											</li>
-										))}
-									</ul>
-								) : null}
-								{hasPreviewErrors ? (
-									<div className="rounded-lg border border-amber-500/40 bg-amber-500/5 p-3">
-										<p className="text-sm text-foreground">
-											CSV chưa đạt. Copy prompt sửa lỗi gửi lại AI, rồi dán CSV mới vào ô trên và
-											kiểm tra lại.
-										</p>
-										<button
-											type="button"
-											onClick={() => void copyFixPrompt()}
-											className="mt-3 inline-flex rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider text-background"
-										>
-											{fixCopied ? 'Đã copy prompt sửa!' : 'Copy prompt sửa lỗi'}
-										</button>
+								{preview ? (
+									<div className="space-y-3 border-t border-border pt-4">
+										<div className="flex flex-wrap items-center gap-2 text-sm text-foreground">
+											<AdminBadge tone={preview.canImport ? 'success' : 'warning'} dot>
+												{preview.questionCount} câu hợp lệ
+											</AdminBadge>
+											{preview.errors.length > 0 ? (
+												<AdminBadge tone="danger">{preview.errors.length} dòng lỗi</AdminBadge>
+											) : null}
+										</div>
+										{preview.metaErrors.length > 0 ? (
+											<ul className="space-y-1 text-sm text-error">
+												{preview.metaErrors.map((msg) => (
+													<li key={msg}>{msg}</li>
+												))}
+											</ul>
+										) : null}
+										{preview.errors.length > 0 ? (
+											<ul className="max-h-40 divide-y divide-border overflow-auto rounded-lg border border-border bg-surface-secondary text-xs">
+												{preview.errors.map((err) => (
+													<li
+														key={`${err.row}-${err.missing.join(',')}`}
+														className="px-3 py-2 text-foreground-secondary"
+													>
+														Dòng {err.row}: {err.message ?? `thiếu ${err.missing.join(', ')}`}
+													</li>
+												))}
+											</ul>
+										) : null}
+										{hasPreviewErrors ? (
+											<div className="rounded-lg border border-warning-border bg-warning-subtle p-3.5">
+												<p className="text-sm text-foreground">
+													CSV chưa đạt. Copy prompt sửa lỗi gửi lại AI, rồi dán CSV mới vào ô trên
+													và kiểm tra lại.
+												</p>
+												<AdminButton
+													type="button"
+													tone="primary"
+													size="sm"
+													onClick={() => void copyFixPrompt()}
+													className="mt-3"
+												>
+													{fixCopied ? 'Đã copy prompt sửa' : 'Copy prompt sửa lỗi'}
+												</AdminButton>
+											</div>
+										) : null}
+										{preview.sampleStems.length > 0 ? (
+											<ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
+												{preview.sampleStems.map((stem, i) => (
+													<li key={`${i}-${stem.slice(0, 24)}`}>{stem}</li>
+												))}
+											</ol>
+										) : null}
 									</div>
 								) : null}
-								{preview.sampleStems.length > 0 ? (
-									<ol className="list-decimal space-y-1 pl-5 text-sm text-foreground">
-										{preview.sampleStems.map((stem, i) => (
-											<li key={`${i}-${stem.slice(0, 24)}`}>{stem}</li>
-										))}
-									</ol>
-								) : null}
 							</div>
-						) : null}
-					</section>
+						</AdminCard>
 
-					{preview?.canImport ? (
-						<section className="mt-6 border border-border p-5">
-							<p className="text-xs font-bold uppercase tracking-widest text-muted">
-								Bước 4 · Chọn môn &amp; đặt tên · Lưu
-							</p>
-							<div className="mt-4 space-y-4">
-								<label className="block">
-									<span className="text-xs font-bold uppercase tracking-widest text-muted">
-										Môn học
-									</span>
-									<select
-										required
-										value={subjectId}
-										onChange={(e) => setSubjectId(e.target.value)}
-										className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-									>
-										<option value="">— Chọn môn —</option>
-										{subjects.map((s) => (
-											<option key={s.id} value={s.id}>
-												{s.name}
-											</option>
-										))}
-									</select>
-								</label>
-								<div className="flex flex-wrap gap-2">
-									<input
-										value={newSubjectName}
-										onChange={(e) => setNewSubjectName(e.target.value)}
-										placeholder="Hoặc tạo môn mới…"
-										className="min-w-[12rem] flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-									/>
-									<button
-										type="button"
-										onClick={() => void createSubjectQuick()}
-										className="rounded-full border border-border px-3 py-2 text-xs font-bold uppercase tracking-wider"
-									>
-										Thêm môn
-									</button>
-								</div>
-								<label className="block">
-									<span className="text-xs font-bold uppercase tracking-widest text-muted">
-										Tên bài test
-									</span>
-									<input
-										required
-										value={title}
-										onChange={(e) => setTitle(e.target.value)}
-										className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-									/>
-								</label>
-								<label className="block">
-									<span className="text-xs font-bold uppercase tracking-widest text-muted">
-										Mô tả
-									</span>
-									<textarea
-										value={description}
-										onChange={(e) => setDescription(e.target.value)}
-										rows={2}
-										className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-									/>
-								</label>
-								<div className="flex flex-wrap gap-4">
-									<label className="block">
-										<span className="text-xs font-bold uppercase tracking-widest text-muted">
-											Số câu / lần
-										</span>
+						{preview?.canImport ? (
+							<AdminCard title="Bước 4 · Chọn môn, đặt tên & lưu">
+								<div className={`p-5 ${styles.stack}`}>
+									<div className="grid gap-4 sm:grid-cols-2">
+										<label className={styles.field}>
+											<span>Môn học</span>
+											<select
+												required
+												value={subjectId}
+												onChange={(e) => setSubjectId(e.target.value)}
+												className={styles.control}
+											>
+												<option value="">— Chọn môn —</option>
+												{subjects.map((s) => (
+													<option key={s.id} value={s.id}>
+														{s.name}
+													</option>
+												))}
+											</select>
+										</label>
+
+										<div className={styles.field}>
+											<span>Hoặc tạo môn mới</span>
+											<div className="flex gap-2">
+												<input
+													value={newSubjectName}
+													onChange={(e) => setNewSubjectName(e.target.value)}
+													placeholder="Tên môn mới…"
+													className={`${styles.control} min-w-0 flex-1`}
+												/>
+												<AdminButton
+													type="button"
+													tone="secondary"
+													onClick={() => void createSubjectQuick()}
+												>
+													Thêm môn
+												</AdminButton>
+											</div>
+										</div>
+									</div>
+
+									<label className={styles.field}>
+										<span>Tên bài test</span>
 										<input
-											type="number"
-											min={1}
-											max={preview.questionCount}
-											value={questionCount}
-											onChange={(e) => setQuestionCount(Number(e.target.value))}
-											className="mt-1.5 w-24 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
+											required
+											value={title}
+											onChange={(e) => setTitle(e.target.value)}
+											className={styles.control}
 										/>
 									</label>
-									<label className="block">
-										<span className="text-xs font-bold uppercase tracking-widest text-muted">
-											Trạng thái
-										</span>
-										<select
-											value={status}
-											onChange={(e) => setStatus(e.target.value as 'DRAFT' | 'PUBLISHED')}
-											className="mt-1.5 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-										>
-											<option value="PUBLISHED">Xuất bản</option>
-											<option value="DRAFT">Nháp</option>
-										</select>
+
+									<label className={styles.field}>
+										<span>Mô tả</span>
+										<textarea
+											value={description}
+											onChange={(e) => setDescription(e.target.value)}
+											rows={2}
+											className={styles.control}
+										/>
 									</label>
+
+									<div className="grid gap-4 sm:grid-cols-2">
+										<label className={styles.field}>
+											<span>Số câu mỗi lần làm</span>
+											<input
+												type="number"
+												min={1}
+												max={preview.questionCount}
+												value={questionCount}
+												onChange={(e) => setQuestionCount(Number(e.target.value))}
+												className={`${styles.control} tabular-nums`}
+											/>
+										</label>
+										<label className={styles.field}>
+											<span>Trạng thái</span>
+											<select
+												value={status}
+												onChange={(e) => setStatus(e.target.value as 'DRAFT' | 'PUBLISHED')}
+												className={styles.control}
+											>
+												<option value="PUBLISHED">Xuất bản</option>
+												<option value="DRAFT">Nháp</option>
+											</select>
+										</label>
+									</div>
+
+									<div className="border-t border-border pt-4">
+										<AdminButton
+											type="button"
+											tone="primary"
+											disabled={importing || !subjectId || !title.trim() || !preview.canImport}
+											onClick={() => void saveSmartImport()}
+										>
+											{importing ? 'Đang lưu…' : 'Lưu bài test'}
+										</AdminButton>
+									</div>
 								</div>
-								<button
-									type="button"
-									disabled={importing || !subjectId || !title.trim() || !preview.canImport}
-									onClick={() => void saveSmartImport()}
-									className="inline-flex rounded-full bg-foreground px-5 py-2 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-40"
-								>
-									{importing ? 'Đang lưu…' : 'Lưu bài test'}
-								</button>
-							</div>
-						</section>
-					) : null}
-				</>
-			) : (
-				<>
-					<section className="mt-6 border border-border p-5">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">
-							Nâng cao · Import file CSV bundle
-						</p>
-						<p className="mt-2 text-sm text-muted">
-							Một file = một bài test (có meta + câu hỏi).{' '}
-							<a href="/sample-myspace-test.csv" download className="underline underline-offset-2">
-								Tải sample
-							</a>
-						</p>
-						<input
-							type="file"
-							accept=".csv,text/csv"
-							onChange={(e) => {
-								const selected = e.target.files?.[0] ?? null;
-								setFile(selected);
-								setFilePreview(null);
-								setResult(null);
-								if (selected) void runFilePreview(selected);
-							}}
-							className="mt-4 block w-full text-sm"
-						/>
-						{busy ? <p className="mt-3 text-sm text-muted">Đang phân tích…</p> : null}
-						{filePreview ? (
-							<div className="mt-4 space-y-2 text-sm">
-								<p className="font-bold text-foreground">
-									{filePreview.meta.title || '(thiếu tiêu đề)'}
-								</p>
-								<p className="text-muted">
-									{filePreview.meta.subject || '(thiếu môn)'} · {filePreview.questionCount} câu ·{' '}
-									{filePreview.meta.status}
-								</p>
-								<button
-									type="button"
-									disabled={!filePreview.canImport || importing}
-									onClick={() => void onFileImport()}
-									className="mt-2 inline-flex rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-40"
-								>
-									{importing ? 'Đang import…' : 'Import file'}
-								</button>
-							</div>
+							</AdminCard>
 						) : null}
-					</section>
-				</>
-			)}
-
-			{result ? (
-				<div className="mt-6 space-y-3 border border-border p-5">
-					<p className="text-sm font-bold text-foreground">
-						Đã tạo “{result.test.title}” · {result.imported} câu hỏi
-						{result.test.status === 'PUBLISHED' ? ' · đã xuất bản' : ''}
-					</p>
-					<div className="flex flex-wrap gap-4 text-sm">
-						<Link
-							href={routes.mySpaceTests}
-							className="underline underline-offset-2"
-							target="_blank"
-						>
-							Xem trang Tests
-						</Link>
-						<Link
-							href={routes.admin.myspaceTestEdit(result.test.id)}
-							className="underline underline-offset-2"
-						>
-							Sửa bài test
-						</Link>
-						<Link href={routes.admin.myspaceTests} className="text-muted hover:text-foreground">
-							Danh sách bài test
-						</Link>
 					</div>
-				</div>
-			) : null}
+				) : (
+					<section className={styles.card} aria-label="Import file CSV bundle">
+						<header className={styles.cardHeader}>
+							<h2 className={styles.cardTitle}>Import file CSV bundle</h2>
+							<a
+								href="/sample-myspace-test.csv"
+								download
+								className="text-xs font-medium text-accent hover:underline"
+							>
+								Tải file mẫu (.csv)
+							</a>
+						</header>
+						<div className={`p-5 ${styles.stack}`}>
+							<p className="text-sm text-muted">
+								Một file gồm metadata bài test và toàn bộ câu hỏi.
+							</p>
+							<input
+								type="file"
+								accept=".csv,text/csv"
+								onChange={(e) => {
+									const selected = e.target.files?.[0] ?? null;
+									setFile(selected);
+									setFilePreview(null);
+									setResult(null);
+									if (selected) void runFilePreview(selected);
+								}}
+								className="block w-full rounded-lg border border-dashed border-border bg-surface-secondary px-4 py-4 text-sm text-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-surface file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-foreground hover:file:bg-surface-hover"
+							/>
+							{busy ? <p className="text-sm text-muted">Đang phân tích…</p> : null}
+							{filePreview ? (
+								<div className="space-y-3 rounded-lg border border-border bg-surface-secondary p-4 text-sm">
+									<div className="flex flex-wrap items-center justify-between gap-2">
+										<p className="font-semibold text-foreground">
+											{filePreview.meta.title || '(thiếu tiêu đề)'}
+										</p>
+										<AdminBadge tone={filePreview.canImport ? 'success' : 'warning'} dot>
+											{filePreview.questionCount} câu
+										</AdminBadge>
+									</div>
+									<p className="text-xs text-muted">
+										{filePreview.meta.subject || '(thiếu môn)'} · Trạng thái:{' '}
+										{filePreview.meta.status}
+									</p>
+									<AdminButton
+										type="button"
+										tone="primary"
+										disabled={!filePreview.canImport || importing}
+										onClick={() => void onFileImport()}
+									>
+										{importing ? 'Đang import…' : 'Import file'}
+									</AdminButton>
+								</div>
+							) : null}
+						</div>
+					</section>
+				)}
 
-			<Link
-				href={routes.admin.myspaceTests}
-				className="mt-8 inline-block text-sm text-muted hover:text-foreground"
-			>
-				← Danh sách bài test
-			</Link>
+				{result ? (
+					<AdminCard title="Đã import thành công">
+						<div className={`p-5 ${styles.stack}`}>
+							<p className="text-sm font-medium text-foreground">
+								Đã tạo “{result.test.title}” · {result.imported} câu hỏi
+								{result.test.status === 'PUBLISHED' ? ' · đã xuất bản' : ''}
+							</p>
+							<div className="flex flex-wrap gap-2">
+								<AdminLink
+									href={routes.admin.myspaceTestEdit(result.test.id)}
+									tone="primary"
+									size="sm"
+								>
+									Sửa bài test
+								</AdminLink>
+								<Link
+									href={routes.mySpaceTests}
+									target="_blank"
+									className={`${styles.button} ${styles.secondary} ${styles.buttonSm}`}
+								>
+									Xem trang Tests ↗
+								</Link>
+								<AdminLink href={routes.admin.myspaceTests} tone="quiet" size="sm">
+									Danh sách bài test
+								</AdminLink>
+							</div>
+						</div>
+					</AdminCard>
+				) : null}
+			</div>
 		</div>
 	);
 }

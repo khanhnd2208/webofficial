@@ -266,40 +266,46 @@ Enforcement: `.cursor/rules/my-class-ui.mdc` and
 
 ## Admin Studio
 
-Admin is a light-only workspace. Its CSS Module (`src/components/admin/AdminStudio.module.css`)
-scopes tokens to the shell; it never toggles the document theme. Nested My Class studios
-retain their `.mc` palette. Native confirmation dialogs remain in the Admin DOM subtree
-and inherit its tokens, including when displayed in the browser top layer.
+Admin is a light-only workspace modeled on Linear, Stripe Dashboard, and Notion. Its CSS Modules
+(`src/components/admin/AdminStudio.module.css` and `AdminWorkspace.module.css`) scope tokens to the
+shell; it never toggles the document theme. Nested My Class studios retain their `.mc` palette.
+Native confirmation dialogs remain in the Admin DOM subtree and inherit its tokens, including when
+displayed in the browser top layer.
 
-- Canvas `#F4F6FA`, paper `#FFFFFF`, ink `#172033`, secondary ink `#596579`,
-  accent `#365CCE`, active surface `#EAF0FF`, border `#DFE5EE`.
-- Inter: page title 28/36, section title 18/26, body 14/22, metadata 12/18.
-  Numbers use tabular figures. Controls 8px, panels 12px, dialogs 16px.
-- Desktop starts at 1024px. Sidebar 240px / collapsed 72px. The name "Admin Studio"
-  lives in the sidebar only. Below 1024px a 64px bar opens a drawer with focus trapping,
-  Escape and focus restoration. "Về Mục lục" is an in-app sidebar link.
-- Page measure 1200px; analytics 1440px. Gutters 16px mobile, 24px tablet, 32px desktop.
-- One primary action per task region. Use border separation and restrained elevation.
-  Color supplements explicit status labels. Controls have visible keyboard focus.
-- AdminIcon owns the admin glyphs (including inbox, archive, logout and retry).
-  Do not add those names to McIcon. Navigation 20px, actions 18px, empty states 32px.
-  Collapsed navigation exposes focus/hover labels. The collapsed state is read from
-  a cookie so the sidebar does not flash open.
-- Shared primitives: buttons, links, badges, statistics, pagination, page headers,
-  empty/error states and loading skeletons. Each field has an associated label.
-- Overview is a work queue: new inquiries, a short excerpt, and a failed-notification
-  alert when one exists. Inbox status filters are counted links in the URL; search and
-  topic still submit together. A page past the end clamps back. Rows show the sender,
-  one excerpt line, and relative time. Below 768px records become stacked cards.
-- Inquiry detail leads with reply and copy. A new inquiry can be marked reviewing in
-  one step. Suggested statuses sit above the full selector. Unsaved notes block
-  navigation through the shared leave guard. Previous and next stay inside the same
-  filters.
-- Existing internal notes populate the editor. Saves are explicit, unchanged drafts
-  cannot be submitted, failed saves preserve input, and refresh does not replace drafts.
-  All writes are locked while a request runs. Deletion requires confirmation.
-- Archive modules keep their status and task layouts; only the shell and archive hub
-  adopt Admin Studio. Teaching remains a separate workspace in My Space.
+- Canvas `#F4F6FA` (`rgb(244, 246, 250)`), paper `#FFFFFF`, subtle fill `#F8FAFC`, ink `#0F172A`,
+  secondary ink `#475569`, muted `#64748B`, accent `#2563EB`, active surface `#EFF6FF`, hairline
+  border `#E2E8F0`.
+- Inter: page title 20–22/28–30 (`-0.02em`), section title 15/22, body 13.5–14/20, metadata 12/18
+  (sentence case, never uppercase long accented Vietnamese). Numbers use tabular figures. Radius
+  tiers: 6–7px controls, 10px cards/tables/panels, 12px dialogs/drawers, 999px status pills.
+- Desktop-crisp density with automatic touch safety: controls and sidebar rows are `34px` on mouse
+  pointers (`30px` compact) and automatically expand to `44px` on `@media (pointer: coarse)`.
+- Unified App Frame (desktop ≥ 1024px): collapsible sidebar `244px` / `64px` (persisted via cookie;
+  toggled via button, `[` or `⌘B`), sticky `52px` `AdminTopBar` (live breadcrumbs, unread inquiry
+  pill, and `⌘K` Quick Jump trigger), and global `AdminCommandPalette` (`⌘K` / `Ctrl+K` with
+  Vietnamese diacritic-insensitive search across active and archived admin destinations). Below
+  1024px a `56px` mobile bar opens a drawer with focus trapping, Escape, and focus restoration.
+- Centered page measure `1240px` (`1400px` for wide/analytics views). Gutters 16px mobile, 24px
+  tablet, 32px desktop.
+- One primary action per task region. Hairline 1px borders and subtle micro-shadows replace heavy
+  elevation. Status badges combine subtle tinted fills, matching borders, and optional 6px dots.
+  Destructive actions use `useAdminConfirm` / `AdminConfirmDialog`, never `window.confirm`.
+- `AdminIcon` owns the admin icon map on top of the shared `Icon` renderer (`17px` nav, `14–15px`
+  actions, `22px` empty state badge). Collapsed sidebar items compute viewport-anchored tooltips
+  that stay aligned while scrolling.
+- Shared v2 primitives: `AdminPageHeader`, `AdminPrimitives` (`AdminButton`, `AdminLink`,
+  `AdminBadge`, `AdminStat`, `AdminKpiStrip`, `AdminCard`, `AdminPagination`), `AdminDrawer`
+  (unified Notion-style Side Peek also powering `AnalyticsDetailDrawer`), `AdminTabs` (shared
+  underline tabs + `AdminLocalNav`), `AdminFilterBar`, `AdminEmptyState`, `AdminErrorState`, and
+  loading skeletons.
+- Overview is a work queue: new inquiries, active classes, learning pulse, and a failed-notification
+  alert when one exists. Inbox status filters are counted links in the URL; search and topic submit
+  together. A page past the end clamps back. Below 768px inbox rows become stacked cards.
+- Inquiry detail leads with reply and copy, one-step mark reviewing, suggested statuses, shared
+  leave guard for unsaved notes, and adjacent navigation inside the same filters.
+- Archived modules keep their archive status and banner (`ArchiveBanner`) inside the Admin shell.
+  Teaching (`/my-space/teaching`) and Course Studio (`/khoa-hoc/[slug]/studio`) remain separate
+  dedicated workspaces.
 - Shared hover/control feedback uses 150/250ms. Reduced motion disables animation.
 
 

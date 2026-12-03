@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 
 import { Dialog } from '@/components/ui/Dialog';
 
+import styles from './AdminStudio.module.css';
+
 export function AdminConfirmDialog({
 	open,
 	title,
@@ -55,7 +57,7 @@ export function AdminConfirmDialog({
 					type="button"
 					onClick={onClose}
 					disabled={busy}
-					className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-semibold"
+					className={`${styles.button} ${styles.secondary}`}
 				>
 					{cancelLabel}
 				</button>
@@ -64,9 +66,7 @@ export function AdminConfirmDialog({
 					onClick={onConfirm}
 					disabled={busy || confirmationLocked}
 					data-testid="admin-confirm-accept"
-					className={`inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${
-						tone === 'danger' ? 'bg-error text-accent-foreground' : 'bg-foreground text-background'
-					}`}
+					className={`${styles.button} ${tone === 'danger' ? 'bg-error text-accent-foreground hover:opacity-90' : styles.primary}`}
 				>
 					{busy ? 'Đang xử lý…' : visibleConfirmLabel}
 				</button>

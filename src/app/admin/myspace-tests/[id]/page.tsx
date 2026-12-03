@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { myspaceTestsService } from '@/features/myspace-tests';
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
+import { myspaceTestsService } from '@/features/myspace-tests';
+
 import SpaceTestForm from '../SpaceTestForm';
 
 export const dynamic = 'force-dynamic';
@@ -21,21 +25,44 @@ export default async function EditSpaceTestPage({ params }: { params: Promise<{ 
 	}
 
 	return (
-		<div className="mx-auto max-w-3xl px-6 py-8">
-			<p className="text-xs font-bold uppercase tracking-widest text-muted">My Space Tests</p>
-			<h1 className="mt-1 text-2xl font-black tracking-tight text-foreground">{test.title}</h1>
-			<p className="mt-2 text-sm text-muted">
-				{test.attachedQuestionCount} câu hỏi gắn · {test.questionCount} câu mỗi lần làm
-			</p>
-			{test.status === 'PUBLISHED' ? (
-				<p className="mt-1 text-sm text-muted">
-					Public:{' '}
-					<Link href={routes.mySpaceTestPlay(test.slug)} className="underline underline-offset-2">
-						{routes.mySpaceTestPlay(test.slug)}
-					</Link>
-				</p>
-			) : null}
-			<SpaceTestForm initial={test} />
+		<div className={styles.page}>
+			<AdminPageHeader
+				breadcrumbs={[{ label: 'Bài kiểm tra My Space', href: routes.admin.myspaceTests }]}
+				title={test.title}
+				badge={
+					<AdminBadge tone={test.status === 'PUBLISHED' ? 'success' : 'warning'} dot>
+						{test.status === 'PUBLISHED'
+							? 'Đã xuất bản'
+							: test.status === 'ARCHIVED'
+								? 'Lưu trữ'
+								: 'Nháp'}
+					</AdminBadge>
+				}
+				description={
+					<>
+						{test.attachedQuestionCount} câu hỏi gắn · {test.questionCount} câu mỗi lần làm
+						{test.status === 'PUBLISHED' ? (
+							<>
+								{' · '}
+								<Link
+									href={routes.mySpaceTestPlay(test.slug)}
+									className="font-medium text-accent hover:underline"
+								>
+									{routes.mySpaceTestPlay(test.slug)}
+								</Link>
+							</>
+						) : null}
+					</>
+				}
+				actions={
+					<AdminLink href={routes.admin.myspaceTests} icon="back" tone="quiet" size="sm">
+						Danh sách
+					</AdminLink>
+				}
+			/>
+			<div className="max-w-3xl">
+				<SpaceTestForm initial={test} />
+			</div>
 		</div>
 	);
 }

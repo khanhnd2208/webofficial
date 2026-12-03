@@ -1,5 +1,12 @@
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { AdminStat } from '@/components/admin/AdminPrimitives';
+import pageStyles from '@/components/admin/AdminPages.module.css';
+import {
+	AdminBadge,
+	AdminCard,
+	AdminKpiStrip,
+	AdminLink,
+	AdminStat,
+} from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
 import { UNRELEASED_IS_CLOSED } from '@/features/unreleased-quiz/availability';
@@ -34,8 +41,8 @@ const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
 
 function Bar({ share }: { share: number }) {
 	return (
-		<span className="block h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-hairline">
-			<span className="block h-full bg-accent" style={{ width: `${Math.round(share * 100)}%` }} />
+		<span className={pageStyles.progressTrack}>
+			<span className={pageStyles.progressFill} style={{ width: `${Math.round(share * 100)}%` }} />
 		</span>
 	);
 }
@@ -48,38 +55,36 @@ export default async function UnreleasedQuizAdminPage() {
 		<div className={`${styles.page} ${styles.wide}`}>
 			<AdminPageHeader
 				title="Quiz UNRELEASED"
+				badge={
+					<AdminBadge tone="neutral" dot>
+						{UNRELEASED_IS_CLOSED ? 'Đã đóng sự kiện' : 'Đang mở'}
+					</AdminBadge>
+				}
 				description="Kết quả ẩn danh từ /unreleased. Nhóm và phân bố đáp án tính theo lần làm gần nhất của mỗi người; không lưu tên, email hay IP."
 				actions={
 					<>
 						<a
 							href={routes.admin.unreleasedQuizExport}
-							className={`${styles.button} ${styles.secondary}`}
+							className={`${styles.button} ${styles.secondary} ${styles.buttonSm}`}
 						>
 							Tải CSV
 						</a>
-						<a
-							href={routes.unreleased}
-							target="_blank"
-							rel="noopener noreferrer"
-							className={`${styles.button} ${styles.quiet}`}
-						>
+						<AdminLink href={routes.unreleased} icon="external" tone="quiet" size="sm" external>
 							{UNRELEASED_IS_CLOSED ? 'Xem trang thông báo' : 'Mở quiz'}
-						</a>
+						</AdminLink>
 					</>
 				}
 			/>
 
 			{report.responses === 0 ? (
-				<div className="mt-8">
-					<AdminEmptyState
-						icon="analytics"
-						title="Chưa có ai làm quiz"
-						description="Kết quả sẽ hiện ở đây ngay khi người đầu tiên làm xong."
-					/>
-				</div>
+				<AdminEmptyState
+					icon="analytics"
+					title="Chưa có ai làm quiz"
+					description="Kết quả sẽ hiện ở đây ngay khi người đầu tiên làm xong."
+				/>
 			) : (
-				<>
-					<section className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+				<div className={styles.stack}>
+					<AdminKpiStrip columns={4} ariaLabel="Tổng quan quiz">
 						<AdminStat
 							label="Người làm quiz"
 							value={number(people)}
@@ -105,58 +110,68 @@ export default async function UnreleasedQuizAdminPage() {
 							}
 							note="Theo lần làm gần nhất"
 						/>
-					</section>
+					</AdminKpiStrip>
 
-					<div className="mt-9 grid gap-9 lg:grid-cols-2">
-						<section>
-							<h2 className={styles.sectionTitle}>Bốn điểm xuất phát</h2>
-							<div className={`${styles.tableWrap} mt-3`}>
-								<table className={styles.table}>
-									<thead>
-										<tr>
-											<th>Nhóm</th>
-											<th className={styles.numeric}>Người</th>
-											<th className={styles.numeric}>Tỷ lệ</th>
-										</tr>
-									</thead>
-									<tbody>
-										{GROUPS.map((id) => (
-											<tr key={id}>
-												<td>
-													<strong>{resultCopy(id, null).name}</strong>
-													{id === 'chua-chon-bai' ? (
-														<ul className="mt-1 space-y-0.5 text-xs text-muted">
-															{Object.entries(VARIANT_LABELS).map(([variant, label]) => (
-																<li key={variant}>
-																	{label}: {number(report.variants[variant] ?? 0)}
-																</li>
-															))}
-														</ul>
-													) : null}
-												</td>
-												<td className={styles.numeric}>{number(report.groups[id])}</td>
-												<td className={styles.numeric}>{percent(report.groups[id], people)}</td>
+					<div className="grid gap-4 lg:grid-cols-2">
+						<div className={styles.stack}>
+							<AdminCard title="Bốn điểm xuất phát" count={people}>
+								<div className="overflow-x-auto">
+									<table className={styles.table}>
+										<thead>
+											<tr>
+												<th>Nhóm</th>
+												<th className={styles.numeric}>Người</th>
+												<th className={styles.numeric}>Tỷ lệ</th>
 											</tr>
-										))}
-									</tbody>
-								</table>
-							</div>
+										</thead>
+										<tbody>
+											{GROUPS.map((id) => (
+												<tr key={id}>
+													<td>
+														<strong className="font-semibold text-foreground">
+															{resultCopy(id, null).name}
+														</strong>
+														{id === 'chua-chon-bai' ? (
+															<ul className="mt-1 space-y-0.5 text-xs text-muted">
+																{Object.entries(VARIANT_LABELS).map(([variant, label]) => (
+																	<li key={variant}>
+																		{label}: {number(report.variants[variant] ?? 0)}
+																	</li>
+																))}
+															</ul>
+														) : null}
+													</td>
+													<td className={styles.numeric}>{number(report.groups[id])}</td>
+													<td className={styles.numeric}>{percent(report.groups[id], people)}</td>
+												</tr>
+											))}
+										</tbody>
+									</table>
+								</div>
+							</AdminCard>
 
-							<h2 className={`${styles.sectionTitle} mt-8`}>Câu trả lời lệch nhau</h2>
-							<p className="mt-1 text-sm text-muted">Chỉ tính ở ba nhóm có chấm điểm (câu 5–7).</p>
-							<ul className="mt-3 space-y-1.5 text-sm">
-								{Object.entries(MISMATCH_NOTES).map(([key, note]) => (
-									<li key={key} className="flex justify-between gap-4">
-										<span>{note.title}</span>
-										<span className="tabular-nums">{number(report.notes[key] ?? 0)}</span>
-									</li>
-								))}
-							</ul>
-						</section>
+							<AdminCard
+								title="Câu trả lời lệch nhau"
+								footer="Chỉ tính ở ba nhóm có chấm điểm (câu 5–7)."
+							>
+								<ul className={styles.cardRows}>
+									{Object.entries(MISMATCH_NOTES).map(([key, note]) => (
+										<li
+											key={key}
+											className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm"
+										>
+											<span className="text-foreground">{note.title}</span>
+											<span className="font-semibold tabular-nums text-foreground">
+												{number(report.notes[key] ?? 0)}
+											</span>
+										</li>
+									))}
+								</ul>
+							</AdminCard>
+						</div>
 
-						<section>
-							<h2 className={styles.sectionTitle}>Lượt hoàn thành theo ngày</h2>
-							<div className={`${styles.tableWrap} mt-3`}>
+						<AdminCard title="Lượt hoàn thành theo ngày" count={report.daily.length}>
+							<div className="overflow-x-auto">
 								<table className={styles.table}>
 									<thead>
 										<tr>
@@ -167,22 +182,24 @@ export default async function UnreleasedQuizAdminPage() {
 									<tbody>
 										{[...report.daily].reverse().map((row) => (
 											<tr key={row.day}>
-												<td>{row.day.split('-').reverse().join('/')}</td>
-												<td className={styles.numeric}>{number(row.responses)}</td>
+												<td className="tabular-nums">{row.day.split('-').reverse().join('/')}</td>
+												<td className={`${styles.numeric} font-medium`}>{number(row.responses)}</td>
 											</tr>
 										))}
 									</tbody>
 								</table>
 							</div>
-						</section>
+						</AdminCard>
 					</div>
 
-					<section className="mt-10">
-						<h2 className={styles.sectionTitle}>Phân bố đáp án</h2>
-						<p className="mt-1 text-sm text-muted">
-							Câu 2 và câu 5–7 chỉ hỏi người đi đúng nhánh, nên tổng số người mỗi câu khác nhau.
-						</p>
-						<div className="mt-4 grid gap-6 lg:grid-cols-2">
+					<section>
+						<div className="mb-3">
+							<h2 className="text-sm font-semibold text-foreground">Phân bố đáp án</h2>
+							<p className={styles.meta}>
+								Câu 2 và câu 5–7 chỉ hỏi người đi đúng nhánh, nên tổng số người mỗi câu khác nhau.
+							</p>
+						</div>
+						<div className="grid gap-4 lg:grid-cols-2">
 							{QUESTION_IDS.map((id, index) => {
 								const counts = report.answers[id];
 								const answered = Object.values(counts).reduce((sum, value) => sum + value, 0);
@@ -191,22 +208,27 @@ export default async function UnreleasedQuizAdminPage() {
 										<p className={styles.meta}>
 											Câu {index + 1} · {number(answered)} người trả lời
 										</p>
-										<p className="mt-1 font-semibold">{QUESTIONS[id].prompt}</p>
-										<ul className="mt-3 space-y-2 text-sm">
+										<p className="mt-1 text-sm font-semibold text-foreground">
+											{QUESTIONS[id].prompt}
+										</p>
+										<ul className="mt-3 space-y-2.5 text-sm">
 											{QUESTIONS[id].options.map((option) => {
 												const count = counts[option.key] ?? 0;
 												return (
 													<li
 														key={option.key}
-														className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-3 gap-y-1"
+														className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-2.5 gap-y-1"
 													>
-														<span className="font-semibold">{option.key}</span>
-														<span>{option.text}</span>
-														<span className="tabular-nums">
-															{number(count)} · {percent(count, answered)}
+														<span className="text-xs font-semibold text-muted">{option.key}</span>
+														<span className="text-foreground">{option.text}</span>
+														<span className="text-xs font-medium tabular-nums text-muted">
+															<strong className="text-foreground">{number(count)}</strong> ·{' '}
+															{percent(count, answered)}
 														</span>
 														<span />
-														<Bar share={answered ? count / answered : 0} />
+														<div className="col-span-2">
+															<Bar share={answered ? count / answered : 0} />
+														</div>
 													</li>
 												);
 											})}
@@ -217,9 +239,8 @@ export default async function UnreleasedQuizAdminPage() {
 						</div>
 					</section>
 
-					<section className="mt-10">
-						<h2 className={styles.sectionTitle}>50 lượt gần nhất</h2>
-						<div className={`${styles.tableWrap} mt-3`}>
+					<AdminCard title="50 lượt gần nhất" count={recent.length}>
+						<div className="overflow-x-auto">
 							<table className={`${styles.table} ${styles.tableMedium}`}>
 								<thead>
 									<tr>
@@ -227,25 +248,37 @@ export default async function UnreleasedQuizAdminPage() {
 										<th>Nhóm</th>
 										<th>Đáp án (câu 1–7)</th>
 										<th>Đăng ký</th>
-										<th>Người</th>
+										<th>Mã người</th>
 									</tr>
 								</thead>
 								<tbody>
 									{recent.map((row) => (
 										<tr key={row.id}>
-											<td className="whitespace-nowrap">{timeFormatter.format(row.createdAt)}</td>
+											<td className="whitespace-nowrap text-muted tabular-nums">
+												{timeFormatter.format(row.createdAt)}
+											</td>
 											<td>
-												{resultCopy(row.group as GroupId, null).name}
+												<span className="font-medium text-foreground">
+													{resultCopy(row.group as GroupId, null).name}
+												</span>
 												{row.variant ? (
 													<span className="block text-xs text-muted">
 														{VARIANT_LABELS[row.variant] ?? row.variant}
 													</span>
 												) : null}
 											</td>
-											<td className="font-mono">
+											<td className="font-mono text-xs">
 												{QUESTION_IDS.map((id) => row[id] ?? '–').join(' ')}
 											</td>
-											<td>{row.registerClickedAt ? 'Đã bấm' : ''}</td>
+											<td>
+												{row.registerClickedAt ? (
+													<AdminBadge tone="success" dot>
+														Đã bấm
+													</AdminBadge>
+												) : (
+													<span className="text-muted">—</span>
+												)}
+											</td>
 											<td className="font-mono text-xs text-muted">
 												{row.respondentId.slice(0, 8)}
 											</td>
@@ -254,8 +287,8 @@ export default async function UnreleasedQuizAdminPage() {
 								</tbody>
 							</table>
 						</div>
-					</section>
-				</>
+					</AdminCard>
+				</div>
 			)}
 		</div>
 	);

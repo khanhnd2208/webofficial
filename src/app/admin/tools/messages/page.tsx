@@ -1,6 +1,9 @@
 import Link from 'next/link';
 
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge, AdminCard, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
 import { auth } from '@/lib/auth';
 import { getMessagesByUser } from '@/services/messageService';
@@ -20,63 +23,77 @@ export default async function AdminMessagesPage() {
 	const messages = session?.user ? await getMessagesByUser(session.user.id) : [];
 
 	return (
-		<div className="mx-auto max-w-4xl px-6 py-8">
+		<div className={styles.page}>
 			<AdminPageHeader
-				eyebrow="Công cụ"
 				title="Lời nhắn"
+				badge={<AdminBadge>{messages.length} lời nhắn</AdminBadge>}
 				description="Tạo lời nhắn, sinh mã QR và gắn vào thiệp. Người nhận mở qua /m/[slug]."
 				actions={
-					<Link
-						href={routes.admin.messagesNew}
-						className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-sm font-semibold text-background"
-					>
+					<AdminLink href={routes.admin.messagesNew} icon="plus" tone="primary" size="sm">
 						Tạo lời nhắn
-					</Link>
+					</AdminLink>
 				}
 			/>
 
-			<div className="mt-8">
-				{messages.length === 0 ? (
-					<AdminEmptyState
-						title="Chưa có lời nhắn nào"
-						description="Tạo lời nhắn đầu tiên và in mã QR lên thiệp."
-						action={{ href: routes.admin.messagesNew, label: 'Bắt đầu tạo' }}
-					/>
-				) : (
-					<div className="grid gap-4">
-						{messages.map((msg) => (
-							<Link
-								key={msg.slug}
-								href={routes.admin.messageEdit(msg.slug)}
-								className="group flex gap-4 rounded-xl border border-border bg-surface p-4 transition hover:border-border-hover sm:p-5"
-							>
-								<div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-secondary">
-									{msg.coverImageUrl ? (
-										<img src={msg.coverImageUrl} alt="" className="h-full w-full object-cover" />
-									) : (
-										<div className="flex h-full w-full items-center justify-center text-2xl">
-											💌
-										</div>
-									)}
-								</div>
-								<div className="min-w-0 flex-1">
-									<div className="flex flex-wrap items-center gap-2">
-										<h2 className="truncate text-base font-bold text-foreground">{msg.title}</h2>
-										<span className="rounded-full bg-surface-secondary px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-muted">
-											{msg.isPublished ? 'Đã xuất bản' : 'Bản nháp'}
-										</span>
-									</div>
-									<p className="mt-1 text-xs text-muted">
-										{formatDate(msg.createdAt)} · {msg.viewCount} lượt đọc · Gửi cho{' '}
-										{msg.recipientName}
-									</p>
-									<p className="mt-1 truncate text-xs text-foreground-secondary">/m/{msg.slug}</p>
-								</div>
-							</Link>
-						))}
+			{messages.length === 0 ? (
+				<AdminEmptyState
+					icon="contact"
+					title="Chưa có lời nhắn nào"
+					description="Tạo lời nhắn đầu tiên và in mã QR lên thiệp."
+					action={{ href: routes.admin.messagesNew, label: 'Bắt đầu tạo' }}
+				/>
+			) : (
+				<AdminCard title="Danh sách lời nhắn" count={messages.length}>
+					<div className="overflow-x-auto">
+						<table className={styles.table}>
+							<thead>
+								<tr>
+									<th>Tiêu đề & đường dẫn</th>
+									<th>Người nhận</th>
+									<th>Trạng thái</th>
+									<th className={styles.numeric}>Lượt đọc</th>
+									<th className={styles.numeric}>Ngày tạo</th>
+								</tr>
+							</thead>
+							<tbody>
+								{messages.map((msg) => (
+									<tr key={msg.slug}>
+										<td>
+											<div className="flex items-center gap-3">
+												<div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border bg-surface-secondary text-muted">
+													{msg.coverImageUrl ? (
+														<img
+															src={msg.coverImageUrl}
+															alt=""
+															className="h-full w-full object-cover"
+														/>
+													) : (
+														<Icon name="mail" size={16} />
+													)}
+												</div>
+												<div className="min-w-0">
+													<Link href={routes.admin.messageEdit(msg.slug)} className={styles.sender}>
+														{msg.title}
+													</Link>
+													<p className={`${styles.meta} truncate`}>/m/{msg.slug}</p>
+												</div>
+											</div>
+										</td>
+										<td className="text-foreground-secondary">{msg.recipientName}</td>
+										<td>
+											<AdminBadge tone={msg.isPublished ? 'success' : 'warning'} dot>
+												{msg.isPublished ? 'Đã xuất bản' : 'Bản nháp'}
+											</AdminBadge>
+										</td>
+										<td className={styles.numeric}>{msg.viewCount.toLocaleString('vi-VN')}</td>
+										<td className={`${styles.numeric} text-muted`}>{formatDate(msg.createdAt)}</td>
+									</tr>
+								))}
+							</tbody>
+						</table>
 					</div>
-				)}
-			</div>
+				</AdminCard>
+			)}
 		</div>
 	);
 }

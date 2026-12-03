@@ -3,8 +3,11 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { McIcon } from '@/components/myclass/ui/McIcon';
+
+import { Icon } from '@/components/ui/Icon';
 import { isAdminNavActive, type AdminNavItem } from '@/config/adminNavigation';
+
+import styles from './AdminWorkspace.module.css';
 
 export function AdminLocalNav({
 	items,
@@ -27,12 +30,9 @@ export function AdminLocalNav({
 	}, [pathname]);
 
 	return (
-		<div className="border-b border-border bg-surface">
-			<div
-				ref={scrollerRef}
-				className="flex items-center gap-2 overflow-x-auto px-3 py-2 [scrollbar-width:none] sm:px-4 [&::-webkit-scrollbar]:hidden"
-			>
-				<nav aria-label="Điều hướng mục" className="flex min-w-0 flex-1 gap-1.5">
+		<div className={styles.localNavWrap}>
+			<div ref={scrollerRef} className={styles.localNavInner}>
+				<nav aria-label="Điều hướng mục" className="flex min-w-0 flex-1 items-center gap-1">
 					{items.map((item) => {
 						const active = isAdminNavActive(pathname, item.href, item.exact);
 						return (
@@ -40,13 +40,9 @@ export function AdminLocalNav({
 								key={item.href}
 								href={item.href}
 								aria-current={active ? 'page' : undefined}
-								className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
-									active
-										? 'bg-foreground text-background'
-										: 'text-foreground-secondary hover:bg-surface-hover hover:text-foreground'
-								}`}
+								className={styles.tabItem}
 							>
-								<McIcon name={item.icon} size={16} />
+								<Icon name={item.icon} size={15} />
 								{item.label}
 							</Link>
 						);
@@ -57,10 +53,10 @@ export function AdminLocalNav({
 						href={action.href}
 						target={action.external ? '_blank' : undefined}
 						rel={action.external ? 'noreferrer' : undefined}
-						className="ml-auto inline-flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-semibold whitespace-nowrap text-foreground-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
+						className={styles.tabItem}
 					>
 						{action.label}
-						{action.external ? <McIcon name="open_in_new" size={14} /> : null}
+						{action.external ? <Icon name="open_in_new" size={14} /> : null}
 					</Link>
 				) : null}
 			</div>

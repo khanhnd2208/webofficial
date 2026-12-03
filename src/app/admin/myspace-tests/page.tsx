@@ -1,8 +1,17 @@
 import Link from 'next/link';
 
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { myspaceTestsService } from '@/features/myspace-tests';
+import {
+	AdminBadge,
+	AdminCard,
+	AdminKpiStrip,
+	AdminLink,
+	AdminStat,
+} from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { AdminTabs } from '@/components/admin/AdminTabs';
 import { routes } from '@/config/routes';
+import { myspaceTestsService } from '@/features/myspace-tests';
 
 export const dynamic = 'force-dynamic';
 
@@ -10,10 +19,10 @@ export const metadata = {
 	title: 'My Space Tests | Admin',
 };
 
-const STATUS_LABEL: Record<string, string> = {
-	DRAFT: 'Nháp',
-	PUBLISHED: 'Đã xuất bản',
-	ARCHIVED: 'Lưu trữ',
+const STATUS_BADGE: Record<string, { label: string; tone: 'neutral' | 'success' | 'warning' }> = {
+	DRAFT: { label: 'Nháp', tone: 'warning' },
+	PUBLISHED: { label: 'Đã xuất bản', tone: 'success' },
+	ARCHIVED: { label: 'Lưu trữ', tone: 'neutral' },
 };
 
 export default async function AdminMyspaceTestsPage() {
@@ -33,113 +42,147 @@ export default async function AdminMyspaceTestsPage() {
 	);
 
 	return (
-		<div className="mx-auto max-w-5xl px-6 py-8">
+		<div className={`${styles.page} ${styles.wide}`}>
 			<AdminPageHeader
-				eyebrow="Công cụ"
 				title="Bài kiểm tra My Space"
-				description="Import thông minh hoặc CSV để tạo bài test kèm câu hỏi."
+				badge={<AdminBadge>{tests.length} bài test</AdminBadge>}
+				description="Quản lý đề kiểm tra, ngân hàng câu hỏi và thống kê làm bài trong My Space."
 				actions={
-					<div className="flex flex-wrap gap-2">
-						<Link
-							href={routes.admin.myspaceTestAnalytics}
-							className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-4 text-xs font-bold uppercase tracking-wider text-background"
-						>
-							Thống kê ({totals.completed} nộp)
-						</Link>
-						<Link
-							href={routes.admin.myspaceQuestionsImport}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider text-foreground"
-						>
-							Import thông minh
-						</Link>
-						<Link
-							href={routes.admin.myspaceSubjects}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider text-foreground"
-						>
-							Môn học
-						</Link>
-						<Link
-							href={routes.admin.myspaceQuestions}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider text-foreground"
-						>
-							Ngân hàng ({questions.total})
-						</Link>
-						<Link
-							href={routes.admin.myspaceTestNew}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider text-foreground"
-						>
+					<>
+						<AdminLink href={routes.admin.myspaceTestNew} icon="plus" tone="secondary" size="sm">
 							Tạo thủ công
-						</Link>
-					</div>
+						</AdminLink>
+						<AdminLink href={routes.admin.myspaceQuestionsImport} tone="primary" size="sm">
+							Import thông minh
+						</AdminLink>
+					</>
 				}
 			/>
 
-			{tests.length > 0 ? (
-				<section className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-					<div className="border border-border bg-surface p-4">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">Đã làm</p>
-						<p className="mt-1 text-2xl font-black text-foreground">{totals.engaged}</p>
-						<p className="mt-0.5 text-xs text-muted">trả lời ≥ 1 câu</p>
-					</div>
-					<div className="border border-border bg-surface p-4">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">Hoàn thành</p>
-						<p className="mt-1 text-2xl font-black text-foreground">{totals.completed}</p>
-						<p className="mt-0.5 text-xs text-muted">đã nộp bài</p>
-					</div>
-					<div className="border border-border bg-surface p-4 sm:col-span-1 col-span-2">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">Chi tiết</p>
-						<Link
-							href={routes.admin.myspaceTestAnalytics}
-							className="mt-2 inline-block text-sm font-bold text-foreground underline underline-offset-2"
-						>
-							Xem biểu đồ & lịch sử nộp →
-						</Link>
-					</div>
-				</section>
-			) : null}
+			<div className={styles.stack}>
+				<AdminTabs
+					ariaLabel="Mục Bài kiểm tra My Space"
+					activeId="tests"
+					tabs={[
+						{
+							id: 'tests',
+							label: 'Bài test',
+							count: tests.length,
+							href: routes.admin.myspaceTests,
+						},
+						{
+							id: 'questions',
+							label: 'Ngân hàng câu hỏi',
+							count: questions.total,
+							href: routes.admin.myspaceQuestions,
+						},
+						{ id: 'subjects', label: 'Môn học', href: routes.admin.myspaceSubjects },
+						{
+							id: 'analytics',
+							label: 'Thống kê làm bài',
+							count: totals.completed,
+							href: routes.admin.myspaceTestAnalytics,
+						},
+					]}
+				/>
 
-			{tests.length === 0 ? (
-				<div className="mt-10">
+				{tests.length > 0 ? (
+					<AdminKpiStrip columns={3} ariaLabel="Tổng quan bài test">
+						<AdminStat
+							label="Lượt đã làm"
+							value={totals.engaged.toLocaleString('vi-VN')}
+							note="Trả lời ít nhất 1 câu"
+						/>
+						<AdminStat
+							label="Hoàn thành nộp bài"
+							value={totals.completed.toLocaleString('vi-VN')}
+							note="Phiên đã nộp hợp lệ"
+							href={routes.admin.myspaceTestAnalytics}
+						/>
+						<AdminStat
+							label="Ngân hàng câu hỏi"
+							value={questions.total.toLocaleString('vi-VN')}
+							note="Câu hỏi khả dụng"
+							href={routes.admin.myspaceQuestions}
+						/>
+					</AdminKpiStrip>
+				) : null}
+
+				{tests.length === 0 ? (
 					<AdminEmptyState
+						icon="analytics"
 						title="Chưa có bài test"
 						description="Bắt đầu bằng import thông minh để tạo bài kèm câu hỏi."
 						action={{ href: routes.admin.myspaceQuestionsImport, label: 'Import thông minh' }}
 					/>
-				</div>
-			) : (
-				<div className="mt-8 divide-y divide-border border border-border">
-					{tests.map((test) => {
-						const s = statsById.get(test.id);
-						return (
-							<Link
-								key={test.id}
-								href={routes.admin.myspaceTestEdit(test.id)}
-								className="flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-surface-hover"
-							>
-								<div className="min-w-0">
-									<p className="text-sm font-bold text-foreground">{test.title}</p>
-									<p className="mt-0.5 text-xs text-muted">
-										{test.subjectName} · {test.questionCount} câu / lần
-										{test.attachedQuestionCount > 0
-											? ` · ${test.attachedQuestionCount} câu gắn`
-											: ''}{' '}
-										· /{test.slug}
-									</p>
-									{s ? (
-										<p className="mt-1 text-xs text-muted">
-											{s.engaged} đã làm · {s.completed} hoàn thành
-											{s.avgScorePercent != null ? ` · TB ${s.avgScorePercent}%` : ''}
-										</p>
-									) : null}
-								</div>
-								<span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-bold uppercase tracking-widest text-muted">
-									{STATUS_LABEL[test.status] ?? test.status}
-								</span>
-							</Link>
-						);
-					})}
-				</div>
-			)}
+				) : (
+					<AdminCard title="Danh sách bài test" count={tests.length}>
+						<div className="overflow-x-auto">
+							<table className={styles.table}>
+								<thead>
+									<tr>
+										<th>Bài test</th>
+										<th>Môn học</th>
+										<th className={styles.numeric}>Câu hỏi</th>
+										<th className={styles.numeric}>Hoạt động</th>
+										<th>Trạng thái</th>
+									</tr>
+								</thead>
+								<tbody>
+									{tests.map((test) => {
+										const s = statsById.get(test.id);
+										const badge = STATUS_BADGE[test.status] ?? {
+											label: test.status,
+											tone: 'neutral' as const,
+										};
+										return (
+											<tr key={test.id}>
+												<td>
+													<Link
+														href={routes.admin.myspaceTestEdit(test.id)}
+														className={styles.sender}
+													>
+														{test.title}
+													</Link>
+													<p className={styles.meta}>/{test.slug}</p>
+												</td>
+												<td className="text-foreground-secondary">{test.subjectName}</td>
+												<td className={styles.numeric}>
+													{test.questionCount} câu/lần
+													{test.attachedQuestionCount > 0 ? (
+														<span className="block text-xs text-muted">
+															{test.attachedQuestionCount} câu gắn
+														</span>
+													) : null}
+												</td>
+												<td className={styles.numeric}>
+													{s ? (
+														<span>
+															<strong>{s.completed}</strong> nộp · {s.engaged} làm
+															{s.avgScorePercent != null ? (
+																<span className="block text-xs text-muted">
+																	TB {s.avgScorePercent}%
+																</span>
+															) : null}
+														</span>
+													) : (
+														<span className="text-muted">—</span>
+													)}
+												</td>
+												<td>
+													<AdminBadge tone={badge.tone} dot>
+														{badge.label}
+													</AdminBadge>
+												</td>
+											</tr>
+										);
+									})}
+								</tbody>
+							</table>
+						</div>
+					</AdminCard>
+				)}
+			</div>
 		</div>
 	);
 }

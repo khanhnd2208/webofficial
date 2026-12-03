@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
+import { AdminBadge, AdminButton, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { adminFetch } from '@/lib/admin/client';
 import { routes } from '@/config/routes';
@@ -232,184 +234,196 @@ export default function SpaceTestForm({ initial }: { initial?: Initial }) {
 
 	return (
 		<>
-			<form ref={formRef} onSubmit={onSubmit} className="mt-8 max-w-2xl space-y-5">
-				<p className="text-xs text-muted" role="status" aria-live="polite">
-					{saving
-						? 'Đang lưu…'
-						: error
-							? 'Lưu thất bại. Hãy kiểm tra thông báo bên dưới.'
-							: isDirty
-								? 'Có thay đổi chưa lưu · Cmd/Ctrl+S để lưu'
-								: 'Đã đồng bộ'}
-				</p>
+			<form ref={formRef} onSubmit={onSubmit} className={styles.stack}>
 				{draftRestored ? (
-					<p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted">
+					<div className={styles.feedback} role="status">
 						Đã khôi phục bản nháp trên thiết bị này. Hãy kiểm tra rồi lưu lại.
-					</p>
+					</div>
 				) : null}
 				{error ? (
-					<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+					<div className={styles.feedback} data-error="true" role="alert">
 						{error}
-					</p>
+					</div>
 				) : null}
 
-				{attached !== null ? (
-					<p className="rounded-lg border border-border bg-surface px-3 py-2 text-sm text-muted">
-						{attached > 0
-							? `${attached} câu hỏi đang gắn trực tiếp với bài test này.`
-							: 'Chưa có câu hỏi gắn trực tiếp — khi làm bài sẽ lấy từ ngân hàng theo môn (legacy).'}
-					</p>
-				) : null}
+				<section className={styles.card} aria-label="Cấu hình bài test">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>
+							{isEdit ? 'Thông tin bài test' : 'Cấu hình bài test mới'}
+						</h2>
+						<span className="text-xs text-muted" role="status" aria-live="polite">
+							{saving
+								? 'Đang lưu…'
+								: error
+									? 'Lưu thất bại'
+									: isDirty
+										? 'Có thay đổi chưa lưu · ⌘S để lưu'
+										: 'Đã đồng bộ'}
+						</span>
+					</header>
+					<div className={`p-5 ${styles.stack}`}>
+						{attached !== null ? (
+							<div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface-secondary px-3 py-2 text-xs text-foreground-secondary">
+								<span>
+									{attached > 0
+										? `${attached} câu hỏi đang gắn trực tiếp với bài test này.`
+										: 'Chưa có câu hỏi gắn trực tiếp — khi làm bài sẽ lấy từ ngân hàng theo môn (legacy).'}
+								</span>
+								<AdminBadge tone={attached > 0 ? 'accent' : 'neutral'}>{attached} câu</AdminBadge>
+							</div>
+						) : null}
 
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">Tiêu đề</span>
-					<input
-						required
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						className="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					/>
-				</label>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<label className={styles.field}>
+								<span>Tiêu đề</span>
+								<input
+									required
+									value={title}
+									onChange={(e) => setTitle(e.target.value)}
+									placeholder="VD: Đề ôn tập chương 1"
+									className={styles.control}
+								/>
+							</label>
 
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">Slug</span>
-					<input
-						value={slug}
-						onChange={(e) => setSlug(e.target.value)}
-						placeholder="tu-dong-tu-tieu-de"
-						className="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					/>
-				</label>
-
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">Mô tả</span>
-					<textarea
-						value={description}
-						onChange={(e) => setDescription(e.target.value)}
-						rows={3}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					/>
-				</label>
-
-				<div>
-					<label className="block">
-						<span className="text-xs font-bold uppercase tracking-widest text-muted">Môn học</span>
-						<select
-							required
-							value={subjectId}
-							onChange={(e) => setSubjectId(e.target.value)}
-							className="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-						>
-							<option value="">— Chọn môn —</option>
-							{subjects.map((s) => (
-								<option key={s.id} value={s.id}>
-									{s.name}
-								</option>
-							))}
-						</select>
-					</label>
-					<button
-						type="button"
-						onClick={() => setShowNewSubject((v) => !v)}
-						className="mt-2 inline-flex min-h-11 items-center text-xs text-muted underline underline-offset-2 hover:text-foreground"
-					>
-						{showNewSubject ? 'Ẩn tạo môn' : 'Tạo môn mới'}
-					</button>
-					{showNewSubject ? (
-						<div className="mt-2 flex flex-wrap gap-2">
-							<input
-								value={newSubjectName}
-								onChange={(e) => setNewSubjectName(e.target.value)}
-								placeholder="Tên môn"
-								className="min-w-[12rem] flex-1 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-							/>
-							<button
-								type="button"
-								onClick={() => void createSubjectQuick()}
-								className="min-h-11 rounded-full border border-border px-3 py-2 text-xs font-bold uppercase tracking-wider"
-							>
-								Thêm
-							</button>
+							<label className={styles.field}>
+								<span>Slug</span>
+								<input
+									value={slug}
+									onChange={(e) => setSlug(e.target.value)}
+									placeholder="tu-dong-tu-tieu-de"
+									className={`${styles.control} font-mono`}
+								/>
+							</label>
 						</div>
-					) : null}
-				</div>
 
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">
-						Số câu mỗi lần làm
-					</span>
-					<input
-						type="number"
-						min={1}
-						max={200}
-						required
-						value={questionCount}
-						onChange={(e) => setQuestionCount(Number(e.target.value))}
-						className="mt-1.5 min-h-11 w-32 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					/>
-				</label>
+						<label className={styles.field}>
+							<span>Mô tả</span>
+							<textarea
+								value={description}
+								onChange={(e) => setDescription(e.target.value)}
+								rows={3}
+								placeholder="Tóm tắt nội dung hoặc phạm vi ôn tập của bài test…"
+								className={styles.control}
+							/>
+						</label>
 
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">
-						Thứ tự hiển thị trong môn
-					</span>
-					<input
-						type="number"
-						min={0}
-						max={100000}
-						value={displayOrder}
-						onChange={(e) => setDisplayOrder(Number(e.target.value))}
-						className="mt-1.5 min-h-11 w-32 rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					/>
-					<span className="mt-1 block text-xs text-muted">
-						Số nhỏ hơn hiện trước. Bài mới để 0 sẽ được gắn cuối môn khi tạo.
-					</span>
-				</label>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<div>
+								<label className={styles.field}>
+									<span>Môn học</span>
+									<select
+										required
+										value={subjectId}
+										onChange={(e) => setSubjectId(e.target.value)}
+										className={styles.control}
+									>
+										<option value="">— Chọn môn —</option>
+										{subjects.map((s) => (
+											<option key={s.id} value={s.id}>
+												{s.name}
+											</option>
+										))}
+									</select>
+								</label>
+								<button
+									type="button"
+									onClick={() => setShowNewSubject((v) => !v)}
+									className="mt-1.5 inline-flex items-center text-xs font-medium text-accent hover:underline"
+								>
+									{showNewSubject ? 'Ẩn tạo môn mới' : '+ Tạo môn mới'}
+								</button>
+								{showNewSubject ? (
+									<div className="mt-2 flex flex-wrap gap-2">
+										<input
+											value={newSubjectName}
+											onChange={(e) => setNewSubjectName(e.target.value)}
+											placeholder="Tên môn học mới"
+											className={`${styles.control} min-w-[10rem] flex-1`}
+										/>
+										<AdminButton
+											type="button"
+											tone="secondary"
+											size="sm"
+											onClick={() => void createSubjectQuick()}
+										>
+											Thêm
+										</AdminButton>
+									</div>
+								) : null}
+							</div>
 
-				<label className="block">
-					<span className="text-xs font-bold uppercase tracking-widest text-muted">Trạng thái</span>
-					<select
-						value={status}
-						onChange={(e) => setStatus(e.target.value as typeof status)}
-						className="mt-1.5 min-h-11 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-					>
-						<option value="DRAFT">Nháp</option>
-						<option value="PUBLISHED">Xuất bản</option>
-						<option value="ARCHIVED">Lưu trữ</option>
-					</select>
-				</label>
+							<label className={styles.field}>
+								<span>Trạng thái</span>
+								<select
+									value={status}
+									onChange={(e) => setStatus(e.target.value as typeof status)}
+									className={styles.control}
+								>
+									<option value="DRAFT">Nháp</option>
+									<option value="PUBLISHED">Xuất bản</option>
+									<option value="ARCHIVED">Lưu trữ</option>
+								</select>
+							</label>
+						</div>
 
-				<div className="flex flex-wrap gap-3">
-					<button
-						type="submit"
-						disabled={saving}
-						className="min-h-11 rounded-full bg-foreground px-5 py-2 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50"
-					>
-						{saving ? 'Đang lưu…' : isEdit ? 'Lưu' : 'Tạo bài test'}
-					</button>
-					<Link
-						href={routes.admin.myspaceTests}
-						className="inline-flex min-h-11 items-center px-2 text-xs text-muted hover:text-foreground"
-					>
-						Hủy
-					</Link>
-					{isEdit ? (
-						<button
-							type="button"
-							onClick={() => void onDelete()}
-							className="ml-auto min-h-11 px-3 text-xs text-red-600"
-						>
-							Xóa
-						</button>
-					) : null}
-				</div>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<label className={styles.field}>
+								<span>Số câu mỗi lần làm</span>
+								<input
+									type="number"
+									min={1}
+									max={200}
+									required
+									value={questionCount}
+									onChange={(e) => setQuestionCount(Number(e.target.value))}
+									className={`${styles.control} tabular-nums`}
+								/>
+							</label>
+
+							<label className={styles.field}>
+								<span>Thứ tự hiển thị trong môn</span>
+								<input
+									type="number"
+									min={0}
+									max={100000}
+									value={displayOrder}
+									onChange={(e) => setDisplayOrder(Number(e.target.value))}
+									className={`${styles.control} tabular-nums`}
+								/>
+								<span className="text-xs font-normal text-muted">
+									Số nhỏ hơn hiện trước. Để 0 để xếp cuối môn khi tạo.
+								</span>
+							</label>
+						</div>
+
+						<div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+							<AdminButton type="submit" tone="primary" disabled={saving}>
+								{saving ? 'Đang lưu…' : isEdit ? 'Lưu thay đổi' : 'Tạo bài test'}
+							</AdminButton>
+							<AdminLink href={routes.admin.myspaceTests} tone="quiet">
+								Hủy
+							</AdminLink>
+							{isEdit ? (
+								<AdminButton
+									type="button"
+									tone="danger"
+									size="sm"
+									onClick={() => void onDelete()}
+									className="ml-auto"
+								>
+									Xóa bài test
+								</AdminButton>
+							) : null}
+						</div>
+					</div>
+				</section>
 
 				{!isEdit ? (
 					<p className="text-xs text-muted">
 						Khuyến nghị:{' '}
 						<Link
 							href={routes.admin.myspaceQuestionsImport}
-							className="underline underline-offset-2"
+							className="font-medium text-accent hover:underline"
 						>
 							Import thông minh
 						</Link>{' '}

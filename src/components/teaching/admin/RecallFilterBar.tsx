@@ -102,122 +102,121 @@ export function RecallFilterBar({
 					: 'decks';
 
 	return (
-		<div className="space-y-3">
-			<div className={adminStyles.toolbar}>
-				<label className={adminStyles.field}>
-					Môn học
-					<select
-						name="course"
-						value={filters.course}
-						onChange={(event) => handleCourseChange(event.target.value)}
-						className={adminStyles.control}
-					>
-						<option value="">Tất cả môn học</option>
-						{options.courses.map((item) => (
-							<option key={item.id} value={item.id}>
-								{item.name}
-							</option>
-						))}
-					</select>
-				</label>
+		<div className={analyticsStyles.controlWrap}>
+			<div className={analyticsStyles.controlBar}>
+				<div className={analyticsStyles.controlSelects}>
+					<label className={analyticsStyles.controlField}>
+						<span className={analyticsStyles.controlFieldLabel}>Môn học</span>
+						<select
+							name="course"
+							value={filters.course}
+							onChange={(event) => handleCourseChange(event.target.value)}
+							className={analyticsStyles.controlSelect}
+						>
+							<option value="">Tất cả môn học</option>
+							{options.courses.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name}
+								</option>
+							))}
+						</select>
+					</label>
 
-				<label className={adminStyles.field}>
-					Nguồn lớp
-					<select
-						name="class"
-						value={filters.class}
-						onChange={(event) => navigate({ class: event.target.value })}
-						className={adminStyles.control}
-					>
-						<option value="">Tất cả nguồn</option>
-						<option value="direct">Không qua link lớp</option>
-						{visibleClasses.map((item) => (
-							<option key={item.id} value={item.id}>
-								{item.name}
-							</option>
-						))}
-					</select>
-				</label>
+					<label className={analyticsStyles.controlField}>
+						<span className={analyticsStyles.controlFieldLabel}>Nguồn lớp</span>
+						<select
+							name="class"
+							value={filters.class}
+							onChange={(event) => navigate({ class: event.target.value })}
+							className={analyticsStyles.controlSelect}
+						>
+							<option value="">Tất cả nguồn</option>
+							<option value="direct">Không qua link lớp</option>
+							{visibleClasses.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name}
+								</option>
+							))}
+						</select>
+					</label>
 
-				<label className={adminStyles.field}>
-					Bộ thẻ
-					<select
-						name="deck"
-						value={filters.deck}
-						onChange={(event) => navigate({ deck: event.target.value })}
-						className={adminStyles.control}
-					>
-						<option value="">Tất cả bộ thẻ</option>
-						{visibleDecks.map((item) => (
-							<option key={item.id} value={item.id}>
-								{item.name}
-							</option>
-						))}
-					</select>
-				</label>
+					<label className={analyticsStyles.controlField}>
+						<span className={analyticsStyles.controlFieldLabel}>Bộ thẻ</span>
+						<select
+							name="deck"
+							value={filters.deck}
+							onChange={(event) => navigate({ deck: event.target.value })}
+							className={analyticsStyles.controlSelect}
+						>
+							<option value="">Tất cả bộ thẻ</option>
+							{visibleDecks.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name}
+								</option>
+							))}
+						</select>
+					</label>
 
-				<div className={analyticsStyles.filterChipRow}>
-					<a
-						href={recallExportHref(filters, exportView)}
-						className={`${adminStyles.button} ${adminStyles.secondary}`}
-					>
-						<Icon name="download" size={16} />
-						Tải CSV
-					</a>
 					{hasActiveFilters ? (
 						<button
 							type="button"
-							className={`${adminStyles.button} ${adminStyles.quiet}`}
+							className={`${adminStyles.button} ${adminStyles.quiet} ${adminStyles.buttonSm}`}
 							onClick={() => navigate({ course: '', class: '', deck: '' })}
 						>
 							Xóa lọc
 						</button>
 					) : null}
 				</div>
-			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-3">
-				<nav aria-label="Khoảng ngày nhanh" className={adminStyles.chips}>
-					{RECALL_RANGE_PRESETS.map((days) => {
-						const presetEnd = today;
-						const presetStart = new Date(Date.parse(presetEnd) - (days - 1) * 86_400_000)
-							.toISOString()
-							.slice(0, 10);
-						return (
-							<Link
-								key={days}
-								href={recallReportHref(filters, {
-									start: presetStart,
-									end: presetEnd,
-									visitor: '',
-									page: 1,
-									historyPage: 1,
-									tab: activeTab,
-								})}
-								className={adminStyles.chip}
-								aria-current={activePreset === days ? 'true' : undefined}
-							>
-								{days} ngày
-							</Link>
-						);
-					})}
-					<button
-						type="button"
-						className={adminStyles.chip}
-						aria-current={showCustom && activePreset === null ? 'true' : undefined}
-						aria-expanded={showCustom}
-						onClick={() => setShowCustom((v) => !v)}
+				<div className={analyticsStyles.controlRight}>
+					<nav aria-label="Khoảng ngày nhanh" className={analyticsStyles.presetGroup}>
+						{RECALL_RANGE_PRESETS.map((days) => {
+							const presetEnd = today;
+							const presetStart = new Date(Date.parse(presetEnd) - (days - 1) * 86_400_000)
+								.toISOString()
+								.slice(0, 10);
+							return (
+								<Link
+									key={days}
+									href={recallReportHref(filters, {
+										start: presetStart,
+										end: presetEnd,
+										visitor: '',
+										page: 1,
+										historyPage: 1,
+										tab: activeTab,
+									})}
+									className={analyticsStyles.presetItem}
+									aria-current={activePreset === days ? 'true' : undefined}
+								>
+									{days} ngày
+								</Link>
+							);
+						})}
+						<button
+							type="button"
+							className={analyticsStyles.presetItem}
+							aria-current={showCustom && activePreset === null ? 'true' : undefined}
+							aria-expanded={showCustom}
+							onClick={() => setShowCustom((v) => !v)}
+						>
+							<Icon name="calendar_month" size={14} />
+							Tùy chọn
+						</button>
+					</nav>
+
+					<a
+						href={recallExportHref(filters, exportView)}
+						className={`${adminStyles.button} ${adminStyles.secondary} ${adminStyles.buttonSm}`}
 					>
-						<Icon name="calendar_month" size={16} />
-						Tùy chọn
-					</button>
-				</nav>
-
-				<AnalyticsMethodology items={RECALL_METHODOLOGY} />
+						<Icon name="download" size={14} />
+						Tải CSV
+					</a>
+				</div>
 			</div>
 
 			{showCustom ? (
-				<form onSubmit={handleCustomSubmit} className={adminStyles.toolbar}>
+				<form onSubmit={handleCustomSubmit} className={analyticsStyles.customRangeBar}>
 					<label className={adminStyles.field}>
 						Từ ngày
 						<input
@@ -241,17 +240,21 @@ export function RecallFilterBar({
 							className={adminStyles.control}
 						/>
 					</label>
-					<AdminButton type="submit" icon="filter">
+					<AdminButton type="submit" icon="filter" size="sm">
 						Áp dụng khoảng ngày
 					</AdminButton>
 				</form>
 			) : null}
 
-			<p className="text-xs text-muted tabular-nums">
-				Đang xem: <strong>{formatDayVi(filters.start)}</strong> –{' '}
-				<strong>{formatDayVi(filters.end)}</strong> ({report.daily.length} ngày) · So sánh với{' '}
-				{formatDayVi(previousRange.start)} – {formatDayVi(previousRange.end)}
-			</p>
+			<div className={analyticsStyles.controlMetaRow}>
+				<p className="text-xs text-muted tabular-nums">
+					Đang xem: <strong className="text-foreground">{formatDayVi(filters.start)}</strong> –{' '}
+					<strong className="text-foreground">{formatDayVi(filters.end)}</strong> (
+					{report.daily.length} ngày) · So sánh với {formatDayVi(previousRange.start)} –{' '}
+					{formatDayVi(previousRange.end)}
+				</p>
+				<AnalyticsMethodology items={RECALL_METHODOLOGY} />
+			</div>
 		</div>
 	);
 }
