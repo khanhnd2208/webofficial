@@ -97,12 +97,12 @@ export default function SubjectsClient({ initial }: { initial: SubjectWithCounts
 					</AdminButton>
 				</form>
 
-				<AdminCard title="Danh sách môn học" count={initial.length}>
+				<AdminCard title="Danh sách hiện có" count={initial.length}>
 					{initial.length === 0 ? (
 						<div className="p-6">
 							<AdminEmptyState
 								icon="courses"
-								title="Chưa có môn học nào"
+								title="Chưa có dữ liệu"
 								description="Tạo môn mới ở thanh phía trên."
 							/>
 						</div>
