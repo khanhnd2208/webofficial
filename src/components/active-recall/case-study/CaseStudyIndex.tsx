@@ -9,6 +9,7 @@ import type { PublicCaseStudyListItem } from '@/features/active-recall/caseStudy
 
 import { AFTER_PARAM, pickRandomCase } from './caseDraw';
 import styles from './caseStudy.module.css';
+import { CreatorSurvey } from './CreatorSurvey';
 
 const ROLL_MS = 900;
 const ROLL_STEP_MS = 80;
@@ -126,6 +127,7 @@ export function CaseStudyIndex({
 					</button>
 				</section>
 			</div>
+			<CreatorSurvey />
 		</main>
 	);
 }
