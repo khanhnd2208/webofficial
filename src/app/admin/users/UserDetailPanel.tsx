@@ -1,19 +1,15 @@
 'use client';
 
-import { Icon } from '@/components/ui/Icon';
 import { useEffect, useState } from 'react';
-import type { UserDetail } from '@/services/userManagementService';
-import type { UserListItem } from '@/services/userManagementService';
+
+import { AdminDrawer } from '@/components/admin/AdminDrawer';
+import pageStyles from '@/components/admin/AdminPages.module.css';
+import { AdminBadge } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { adminFetch } from '@/lib/admin/client';
+import type { UserDetail, UserListItem } from '@/services/userManagementService';
 import type { UserRole } from '@/types/user';
 import { formatDateTime, formatDistanceToNow } from '@/utils/formatDate';
-import { adminFetch } from '@/lib/admin/client';
-
-const ROLE_COLORS: Record<UserRole, string> = {
-	admin:
-		'bg-red-100 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900/40',
-	student:
-		'bg-green-100 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-400 dark:border-green-900/40',
-};
 
 interface Props {
 	userId: string;
@@ -52,208 +48,165 @@ export default function UserDetailPanel({ userId, userSummary, onClose, onRoleCh
 	const revokedEnrollments = detail?.enrollments.filter((e) => e.status !== 'ACTIVE') ?? [];
 
 	return (
-		<>
-			{/* Backdrop */}
-			<div className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm" onClick={onClose} />
-
-			{/* Slide-in panel */}
-			<div className="fixed right-0 top-0 bottom-0 z-50 w-full max-w-lg bg-background border-l border-border shadow-2xl overflow-y-auto flex flex-col">
-				{/* Panel header */}
-				<div className="flex items-center justify-between px-6 py-4 border-b border-border sticky top-0 bg-background z-10">
-					<h2 className="text-base font-black text-foreground">Chi tiết người dùng</h2>
-					<button
-						onClick={onClose}
-						className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted hover:bg-surface-hover hover:text-foreground transition-colors"
-					>
-						<Icon name="close" className="h-4 w-4" />
-					</button>
-				</div>
-
-				<div className="flex-1 px-6 py-5 space-y-6">
-					{/* User identity card */}
-					<div className="flex items-start gap-4">
-						{userSummary.image ? (
-							<img
-								src={userSummary.image}
-								alt={userSummary.name}
-								className="h-14 w-14 rounded-full object-cover border-2 border-border shrink-0"
-							/>
-						) : (
-							<div className="h-14 w-14 rounded-full bg-surface-hover border-2 border-border flex items-center justify-center shrink-0">
-								<span className="text-xl font-black text-muted">
-									{userSummary.name.charAt(0).toUpperCase()}
-								</span>
-							</div>
-						)}
-						<div className="flex-1 min-w-0">
-							<h3 className="text-lg font-black text-foreground">{userSummary.name}</h3>
-							<p className="text-sm text-muted break-all">{userSummary.email}</p>
-							<div className="mt-2 flex items-center gap-2">
-								<select
-									value={currentRole}
-									onChange={handleRoleChange}
-									disabled={roleChanging}
-									className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer focus:outline-none disabled:opacity-60 ${ROLE_COLORS[currentRole]}`}
-								>
-									{(['student', 'admin'] as UserRole[]).map((r) => (
-										<option key={r} value={r}>
-											{r === 'admin' ? 'Admin' : 'Người dùng'}
-										</option>
-									))}
-								</select>
-								<span className="text-xs text-muted">
-									{userSummary.createdAt
-										? `Đăng ký ${formatDistanceToNow(userSummary.createdAt)}`
-										: 'Người dùng cũ'}
-								</span>
-							</div>
-						</div>
-					</div>
-
-					{loading ? (
-						<div className="space-y-3">
-							{[1, 2, 3, 4].map((i) => (
-								<div key={i} className="h-16 rounded-xl bg-surface-hover animate-pulse" />
-							))}
-						</div>
-					) : detail ? (
-						<>
-							{/* Account info */}
-							<div className="rounded-xl border border-border bg-surface p-4 space-y-2">
-								<p className="text-xs font-bold uppercase tracking-widest text-muted mb-3">
-									Thông tin tài khoản
-								</p>
-								<Row
-									label="Ngày đăng ký"
-									value={detail.createdAt ? formatDateTime(detail.createdAt) : '—'}
-								/>
-								<Row
-									label="Cập nhật lần cuối"
-									value={detail.updatedAt ? formatDateTime(detail.updatedAt) : '—'}
-								/>
-								<Row
-									label="Lần đăng nhập cuối"
-									value={detail.lastLoginDate ? formatDateTime(detail.lastLoginDate) : '—'}
-								/>
-							</div>
-
-							{/* Enrollment stats bar */}
-							<div className="grid grid-cols-3 gap-3">
-								<StatCard
-									label="Đang học"
-									value={activeEnrollments.length}
-									accent={activeEnrollments.length > 0}
-								/>
-								<StatCard label="Tổng khóa" value={detail.enrollments.length} />
-								<StatCard label="Đã hủy" value={revokedEnrollments.length} />
-							</div>
-
-							{/* Active enrollments */}
-							{activeEnrollments.length > 0 && (
-								<Section title="Khóa học đang ghi danh">
-									{activeEnrollments.map((e) => {
-										const pct =
-											e.totalLessons > 0
-												? Math.round((e.completedLessons / e.totalLessons) * 100)
-												: 0;
-										return (
-											<div
-												key={e.id}
-												className="rounded-lg border border-border bg-surface p-3 space-y-2"
-											>
-												<div className="flex items-start justify-between gap-2">
-													<p className="text-sm font-semibold text-foreground truncate">
-														{e.courseTitle}
-													</p>
-													<span className="shrink-0 text-xs font-bold rounded-full px-2 py-0.5 border bg-green-100 text-green-700 border-green-200 dark:bg-green-950/40 dark:text-green-400 dark:border-green-900/40">
-														Active
-													</span>
-												</div>
-												<div>
-													<div className="flex items-baseline justify-between text-xs text-muted mb-1">
-														<span>
-															{e.completedLessons}/{e.totalLessons} bài
-														</span>
-														<span className="font-mono">{pct}%</span>
-													</div>
-													<div className="h-1 overflow-hidden rounded-full bg-surface-hover">
-														<div
-															className="h-full bg-accent transition-[width] duration-400"
-															style={{ width: `${pct}%` }}
-														/>
-													</div>
-												</div>
-												<p className="text-xs text-muted">
-													Ghi danh {formatDistanceToNow(e.enrolledAt)}
-												</p>
-											</div>
-										);
-									})}
-								</Section>
-							)}
-
-							{/* Revoked enrollments */}
-							{revokedEnrollments.length > 0 && (
-								<Section title="Ghi danh đã hủy">
-									{revokedEnrollments.map((e) => (
-										<div
-											key={e.id}
-											className="flex items-center justify-between rounded-lg border border-border bg-surface px-3 py-2.5"
-										>
-											<p className="text-sm text-foreground truncate">{e.courseTitle}</p>
-											<span className="shrink-0 ml-3 text-xs font-bold rounded-full px-2 py-0.5 border bg-surface-hover text-muted border-border">
-												Đã hủy
-											</span>
-										</div>
-									))}
-								</Section>
-							)}
-
-							{/* Empty state */}
-							{detail.enrollments.length === 0 && (
-								<div className="rounded-xl border border-dashed border-border p-8 text-center text-muted text-sm">
-									Người dùng chưa được ghi danh khóa học nào
-								</div>
-							)}
-						</>
+		<AdminDrawer
+			open
+			size="sm"
+			title={userSummary.name}
+			subtitle={userSummary.email}
+			onClose={onClose}
+			closeLabel="Đóng chi tiết người dùng"
+		>
+			<div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-secondary px-3.5 py-3">
+				<div className="flex items-center gap-3 min-w-0">
+					{userSummary.image ? (
+						<img
+							src={userSummary.image}
+							alt={userSummary.name}
+							className="h-10 w-10 shrink-0 rounded-full border border-border object-cover"
+						/>
 					) : (
-						<div className="rounded-xl border border-dashed border-border p-8 text-center text-muted text-sm">
-							Không thể tải thông tin người dùng
-						</div>
+						<span className={styles.avatar} aria-hidden="true">
+							{userSummary.name.charAt(0).toUpperCase()}
+						</span>
 					)}
+					<div className="min-w-0">
+						<p className="text-xs font-medium text-foreground">Vai trò hệ thống</p>
+						<p className={styles.meta}>
+							{userSummary.createdAt
+								? `Đăng ký ${formatDistanceToNow(userSummary.createdAt)}`
+								: 'Tài khoản cũ'}
+						</p>
+					</div>
 				</div>
+				<select
+					aria-label="Vai trò người dùng"
+					value={currentRole}
+					onChange={handleRoleChange}
+					disabled={roleChanging}
+					className={pageStyles.inlineSelect}
+				>
+					{(['student', 'admin'] as UserRole[]).map((r) => (
+						<option key={r} value={r}>
+							{r === 'admin' ? 'Admin' : 'Người dùng'}
+						</option>
+					))}
+				</select>
 			</div>
-		</>
-	);
-}
 
-function StatCard({ label, value, accent }: { label: string; value: number; accent?: boolean }) {
-	return (
-		<div className="rounded-xl border border-border bg-surface p-3 text-center">
-			<p
-				className={`text-xl font-black tabular-nums ${accent ? 'text-accent' : 'text-foreground'}`}
-			>
-				{value}
-			</p>
-			<p className="text-xs text-muted mt-0.5 font-semibold">{label}</p>
-		</div>
-	);
-}
+			{loading ? (
+				<div className="space-y-2.5">
+					{[1, 2, 3].map((i) => (
+						<div key={i} className={`${styles.skeleton} h-14 w-full`} />
+					))}
+				</div>
+			) : detail ? (
+				<>
+					<dl className="grid grid-cols-3 gap-2.5">
+						<div className="rounded-lg border border-border bg-surface p-3 text-center">
+							<dt className={styles.meta}>Đang học</dt>
+							<dd className="mt-1 text-lg font-semibold tabular-nums text-accent">
+								{activeEnrollments.length}
+							</dd>
+						</div>
+						<div className="rounded-lg border border-border bg-surface p-3 text-center">
+							<dt className={styles.meta}>Tổng khóa</dt>
+							<dd className="mt-1 text-lg font-semibold tabular-nums text-foreground">
+								{detail.enrollments.length}
+							</dd>
+						</div>
+						<div className="rounded-lg border border-border bg-surface p-3 text-center">
+							<dt className={styles.meta}>Đã hủy</dt>
+							<dd className="mt-1 text-lg font-semibold tabular-nums text-muted">
+								{revokedEnrollments.length}
+							</dd>
+						</div>
+					</dl>
 
-function Row({ label, value }: { label: string; value: string | number }) {
-	return (
-		<div className="flex items-center justify-between text-sm">
-			<span className="text-muted">{label}</span>
-			<span className="font-semibold text-foreground">{value}</span>
-		</div>
-	);
-}
+					<section aria-label="Thông tin tài khoản">
+						<h3 className="text-xs font-semibold text-muted">Thông tin tài khoản</h3>
+						<dl className="mt-2 divide-y divide-border border-y border-border text-sm">
+							<div className="flex items-center justify-between py-2">
+								<dt className="text-muted">Ngày đăng ký</dt>
+								<dd className="font-medium tabular-nums text-foreground">
+									{detail.createdAt ? formatDateTime(detail.createdAt) : '—'}
+								</dd>
+							</div>
+							<div className="flex items-center justify-between py-2">
+								<dt className="text-muted">Cập nhật lần cuối</dt>
+								<dd className="font-medium tabular-nums text-foreground">
+									{detail.updatedAt ? formatDateTime(detail.updatedAt) : '—'}
+								</dd>
+							</div>
+							<div className="flex items-center justify-between py-2">
+								<dt className="text-muted">Đăng nhập cuối</dt>
+								<dd className="font-medium tabular-nums text-foreground">
+									{detail.lastLoginDate ? formatDateTime(detail.lastLoginDate) : '—'}
+								</dd>
+							</div>
+						</dl>
+					</section>
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-	return (
-		<div className="space-y-2">
-			<p className="text-xs font-bold uppercase tracking-widest text-muted">{title}</p>
-			<div className="space-y-2">{children}</div>
-		</div>
+					{activeEnrollments.length > 0 ? (
+						<section aria-label="Khóa học đang ghi danh" className="space-y-2">
+							<h3 className="text-xs font-semibold text-muted">Khóa học đang ghi danh</h3>
+							{activeEnrollments.map((e) => {
+								const pct =
+									e.totalLessons > 0 ? Math.round((e.completedLessons / e.totalLessons) * 100) : 0;
+								return (
+									<div
+										key={e.id}
+										className="space-y-2 rounded-lg border border-border bg-surface p-3"
+									>
+										<div className="flex items-center justify-between gap-2">
+											<p className="truncate text-sm font-semibold text-foreground">
+												{e.courseTitle}
+											</p>
+											<AdminBadge tone="success" dot>
+												Đang học
+											</AdminBadge>
+										</div>
+										<div className="flex items-baseline justify-between text-xs text-muted tabular-nums">
+											<span>
+												{e.completedLessons}/{e.totalLessons} bài
+											</span>
+											<span className="font-medium text-foreground">{pct}%</span>
+										</div>
+										<div className={pageStyles.progressTrack}>
+											<div className={pageStyles.progressFill} style={{ width: `${pct}%` }} />
+										</div>
+										<p className={styles.meta}>Ghi danh {formatDistanceToNow(e.enrolledAt)}</p>
+									</div>
+								);
+							})}
+						</section>
+					) : null}
+
+					{revokedEnrollments.length > 0 ? (
+						<section aria-label="Ghi danh đã hủy" className="space-y-2">
+							<h3 className="text-xs font-semibold text-muted">Ghi danh đã hủy</h3>
+							{revokedEnrollments.map((e) => (
+								<div
+									key={e.id}
+									className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface px-3 py-2"
+								>
+									<p className="truncate text-sm text-foreground">{e.courseTitle}</p>
+									<AdminBadge>Đã hủy</AdminBadge>
+								</div>
+							))}
+						</section>
+					) : null}
+
+					{detail.enrollments.length === 0 ? (
+						<p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
+							Người dùng chưa ghi danh khóa học nào.
+						</p>
+					) : null}
+				</>
+			) : (
+				<p className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted">
+					Không thể tải thông tin chi tiết.
+				</p>
+			)}
+		</AdminDrawer>
 	);
 }

@@ -1,5 +1,8 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge, AdminButton, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -215,291 +218,284 @@ export default function EditPostForm({ initial }: { initial: AdminPost }) {
 	}, []);
 
 	return (
-		<div className="mx-auto max-w-6xl px-6 py-8">
-			<header className="flex flex-wrap items-start justify-between gap-4">
-				<div>
-					<h1 className="text-2xl font-bold tracking-tight">Chỉnh sửa bài viết</h1>
-					<p className="mt-1 text-sm text-muted font-mono">ID: {initial.id}</p>
-				</div>
-				<div className="flex flex-wrap items-center gap-3">
-					<Link
-						className="text-sm text-muted underline underline-offset-4 hover:text-foreground"
-						href="/admin/posts"
-					>
-						← Danh sách
-					</Link>
-					<Link
-						className="text-sm text-muted underline underline-offset-4 hover:text-foreground"
-						href="/admin/posts/create"
-					>
-						+ Viết mới
-					</Link>
-					{isPublished ? (
-						<Link
-							className="text-sm text-muted underline underline-offset-4 hover:text-foreground"
-							href={`/trai-nghiem/${slug}`}
-							target="_blank"
-						>
-							Xem public ↗
-						</Link>
-					) : null}
-					<button
-						onClick={onSave}
-						disabled={saveState.status === 'saving'}
-						className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-sm transition-colors hover:bg-accent-hover disabled:opacity-50"
-						title="⌘S"
-					>
-						{saveState.status === 'saving' ? (
-							<>
-								<span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-foreground/30 border-t-accent-foreground" />
-								Đang lưu…
-							</>
-						) : saveState.status === 'saved' ? (
-							'✓ Đã lưu'
-						) : (
-							'Lưu thay đổi'
-						)}
-					</button>
-				</div>
-			</header>
-
-			{/* Status messages */}
-			{saveState.status === 'error' ? (
-				<div className="mt-4 flex items-center gap-2 rounded-lg border border-error/30 bg-error-subtle px-4 py-2.5 text-sm text-error">
-					<span>⚠</span> {saveState.message}
-				</div>
-			) : null}
-			{saveState.status === 'saved' ? (
-				<div className="mt-4 flex items-center gap-2 rounded-lg border border-success/30 bg-success-subtle px-4 py-2.5 text-sm text-success">
-					<span>✓</span> Đã lưu thành công.
-				</div>
-			) : null}
-			{isDirty && saveState.status !== 'saving' ? (
-				<div className="mt-2 flex items-center gap-1.5 text-xs text-warning">
-					<span className="inline-block h-1.5 w-1.5 rounded-full bg-warning" />
-					Có thay đổi chưa lưu
-				</div>
-			) : null}
-			{isLegacyMarkdown ? (
-				<div className="mt-3 flex items-center gap-2 rounded-lg border border-blue-300/30 bg-blue-50 px-4 py-2.5 text-sm text-blue-700 dark:border-blue-500/20 dark:bg-blue-950/30 dark:text-blue-300">
-					<Icon name="info" className="h-4 w-4 shrink-0" />
-					Bài viết này đang ở định dạng Markdown cũ. Khi lưu, nội dung sẽ được chuyển sang HTML.
-				</div>
-			) : null}
-
-			<section className="mt-6 grid gap-4 md:grid-cols-2">
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Tiêu đề</div>
-					<input
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						placeholder="Tiêu đề bài viết"
-					/>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Slug</div>
-					<input
-						value={slug}
-						onChange={(e) => {
-							setSlugManuallyEdited(true);
-							setSlug(slugify(e.target.value));
-						}}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm outline-none transition-colors focus:border-accent"
-						placeholder="tieu-de-bai-viet"
-					/>
-					<p className="mt-1 text-xs text-muted">Tự động từ tiêu đề. Chỉnh để tuỳ chỉnh URL.</p>
-				</label>
-
-				<label className="block md:col-span-2">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Tóm tắt <span className="text-muted/60 normal-case tracking-normal">(tuỳ chọn)</span>
-					</div>
-					<textarea
-						value={summary}
-						onChange={(e) => setSummary(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						rows={2}
-						placeholder="Mô tả ngắn cho SEO (không bắt buộc)"
-					/>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Chủ đề (legacy)
-					</div>
-					<select
-						value={category}
-						onChange={(e) => setCategory(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-					>
-						{POST_CATEGORIES.map((c) => (
-							<option key={c} value={c}>
-								{c}
-							</option>
-						))}
-					</select>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Pillar</div>
-					<select
-						value={pillarSlug}
-						onChange={(e) => setPillarSlug(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-					>
-						<option value="">— Chưa gán —</option>
-						{JOURNAL_PILLARS.map((p) => (
-							<option key={p.slug} value={p.slug}>
-								{p.label}
-							</option>
-						))}
-					</select>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Content type
-					</div>
-					<select
-						value={contentType}
-						onChange={(e) => setContentType(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-					>
-						<option value="">— Chưa gán —</option>
-						{JOURNAL_CONTENT_TYPES.map((t) => (
-							<option key={t.slug} value={t.slug}>
-								{t.label}
-							</option>
-						))}
-					</select>
-				</label>
-
-				<div className="block md:col-span-2">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Collections
-					</div>
-					<div className="mt-2 flex flex-wrap gap-3">
-						{JOURNAL_COLLECTIONS.map((c) => {
-							const checked = collectionSlugs.includes(c.slug);
-							return (
-								<label key={c.slug} className="inline-flex items-center gap-2 text-sm">
-									<input
-										type="checkbox"
-										checked={checked}
-										onChange={() => {
-											setCollectionSlugs((prev) =>
-												checked ? prev.filter((s) => s !== c.slug) : [...prev, c.slug],
-											);
-										}}
-									/>
-									{c.title}
-								</label>
-							);
-						})}
-					</div>
-				</div>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Chapter Number
-					</div>
-					<input
-						type="number"
-						min="1"
-						value={chapterNumber}
-						onChange={(e) => setChapterNumber(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						placeholder="VD: 1, 2, 3..."
-					/>
-					<p className="mt-1 text-xs text-muted">
-						Số thứ tự chapter. Hiển thị dạng &quot;Chapter 1&quot;, &quot;Chapter 2&quot;…
-					</p>
-				</label>
-
-				<div className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Tags</div>
-					<div className="mt-1.5">
-						<TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
-					</div>
-				</div>
-
-				<ThumbnailUpload value={thumbnailUrl} onChange={setThumbnailUrl} />
-
-				<div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2">
-					<label className="flex items-center gap-2.5">
-						<input
-							type="checkbox"
-							checked={isPublished}
-							onChange={(e) => setIsPublished(e.target.checked)}
-							className="h-4 w-4 rounded border-border accent-accent"
-						/>
-						<span className="text-sm font-medium">Xuất bản</span>
+		<div className={`${styles.page} ${styles.wide}`}>
+			<AdminPageHeader
+				breadcrumbs={[{ label: 'Bài viết', href: '/admin/posts' }]}
+				title="Chỉnh sửa bài viết"
+				badge={
+					<AdminBadge tone={isPublished ? 'success' : 'warning'} dot>
+						{isPublished ? 'Đã xuất bản' : 'Bản nháp'}
+					</AdminBadge>
+				}
+				description={<span className="font-mono text-xs">ID: {initial.id}</span>}
+				actions={
+					<>
+						<AdminLink href="/admin/posts" icon="back" tone="quiet" size="sm">
+							Danh sách
+						</AdminLink>
+						<AdminLink href="/admin/posts/create" icon="plus" tone="secondary" size="sm">
+							Viết mới
+						</AdminLink>
 						{isPublished ? (
-							<span className="rounded-full bg-success-subtle px-2 py-0.5 text-xs font-bold text-success">
-								LIVE
-							</span>
-						) : (
-							<span className="rounded-full bg-warning-subtle px-2 py-0.5 text-xs font-bold text-warning">
-								DRAFT
-							</span>
-						)}
-					</label>
-					<label className="flex items-center gap-2.5">
-						<input
-							type="checkbox"
-							checked={isPinned}
-							onChange={(e) => setIsPinned(e.target.checked)}
-							className="h-4 w-4 rounded border-border accent-accent"
-						/>
-						<span className="text-sm font-medium">📌 Ghim</span>
-						{isPinned ? (
-							<span className="rounded-full bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
-								PINNED
-							</span>
+							<Link
+								className={`${styles.button} ${styles.secondary} ${styles.buttonSm}`}
+								href={`/trai-nghiem/${slug}`}
+								target="_blank"
+							>
+								Xem public ↗
+							</Link>
 						) : null}
-					</label>
-					<label className="flex items-center gap-2.5">
-						<input
-							type="checkbox"
-							checked={isFeatured}
-							onChange={(e) => setIsFeatured(e.target.checked)}
-							className="h-4 w-4 rounded border-border accent-accent"
-						/>
-						<span className="text-sm font-medium">Editor’s choice</span>
-					</label>
-				</div>
-			</section>
+						<AdminButton
+							type="button"
+							tone="primary"
+							size="sm"
+							onClick={() => void onSave()}
+							disabled={saveState.status === 'saving'}
+						>
+							{saveState.status === 'saving'
+								? 'Đang lưu…'
+								: saveState.status === 'saved'
+									? 'Đã lưu'
+									: 'Lưu thay đổi'}
+						</AdminButton>
+					</>
+				}
+			/>
 
-			<section className="mt-6">
-				<DualLanguageEditor
-					contentVi={content}
-					contentEn={contentEn}
-					onChangeVi={setContent}
-					onChangeEn={setContentEn}
-					onImageUpload={uploadImage}
-					placeholderVi="Nội dung tiếng Việt..."
-					placeholderEn="English content..."
-				/>
-				<div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted">
-					<span>{wordCount.toLocaleString()} từ</span>
-					<span>{charCount.toLocaleString()} ký tự</span>
-					<span>~{Math.max(1, Math.round(wordCount / 200))} phút đọc</span>
-					{isDirty ? (
-						<span className="flex items-center gap-1 text-warning">
-							<span className="inline-block h-1.5 w-1.5 rounded-full bg-warning" />
-							Chưa lưu
+			<div className={styles.stack}>
+				{saveState.status === 'error' ? (
+					<div className={styles.feedback} data-error="true" role="alert">
+						{saveState.message}
+					</div>
+				) : null}
+				{saveState.status === 'saved' ? (
+					<div className={styles.feedback} role="status">
+						Đã lưu thành công.
+					</div>
+				) : null}
+				{isLegacyMarkdown ? (
+					<div className="flex items-center gap-2 rounded-lg border border-accent-border bg-accent-subtle px-4 py-2.5 text-sm text-accent">
+						<Icon name="info" className="h-4 w-4 shrink-0" />
+						Bài viết này đang ở định dạng Markdown cũ. Khi lưu, nội dung sẽ được chuyển sang HTML.
+					</div>
+				) : null}
+
+				<section className={styles.card} aria-label="Thông tin & phân loại">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>Thông tin &amp; phân loại</h2>
+						{isDirty && saveState.status !== 'saving' ? (
+							<AdminBadge tone="warning" dot>
+								Có thay đổi chưa lưu
+							</AdminBadge>
+						) : null}
+					</header>
+					<div className="grid gap-4 p-5 md:grid-cols-2">
+						<label className={styles.field}>
+							<span>Tiêu đề</span>
+							<input
+								value={title}
+								onChange={(e) => setTitle(e.target.value)}
+								className={styles.control}
+								placeholder="Tiêu đề bài viết"
+							/>
+						</label>
+
+						<label className={styles.field}>
+							<span>Slug</span>
+							<input
+								value={slug}
+								onChange={(e) => {
+									setSlugManuallyEdited(true);
+									setSlug(slugify(e.target.value));
+								}}
+								className={`${styles.control} font-mono`}
+								placeholder="tieu-de-bai-viet"
+							/>
+							<span className="text-xs font-normal text-muted">
+								Tự động từ tiêu đề. Chỉnh để tùy chỉnh URL.
+							</span>
+						</label>
+
+						<label className={`${styles.field} md:col-span-2`}>
+							<span>Tóm tắt (tùy chọn)</span>
+							<textarea
+								value={summary}
+								onChange={(e) => setSummary(e.target.value)}
+								className={styles.control}
+								rows={2}
+								placeholder="Mô tả ngắn cho SEO (không bắt buộc)"
+							/>
+						</label>
+
+						<label className={styles.field}>
+							<span>Chủ đề (legacy)</span>
+							<select
+								value={category}
+								onChange={(e) => setCategory(e.target.value)}
+								className={styles.control}
+							>
+								{POST_CATEGORIES.map((c) => (
+									<option key={c} value={c}>
+										{c}
+									</option>
+								))}
+							</select>
+						</label>
+
+						<label className={styles.field}>
+							<span>Pillar</span>
+							<select
+								value={pillarSlug}
+								onChange={(e) => setPillarSlug(e.target.value)}
+								className={styles.control}
+							>
+								<option value="">— Chưa gán —</option>
+								{JOURNAL_PILLARS.map((p) => (
+									<option key={p.slug} value={p.slug}>
+										{p.label}
+									</option>
+								))}
+							</select>
+						</label>
+
+						<label className={styles.field}>
+							<span>Content type</span>
+							<select
+								value={contentType}
+								onChange={(e) => setContentType(e.target.value)}
+								className={styles.control}
+							>
+								<option value="">— Chưa gán —</option>
+								{JOURNAL_CONTENT_TYPES.map((t) => (
+									<option key={t.slug} value={t.slug}>
+										{t.label}
+									</option>
+								))}
+							</select>
+						</label>
+
+						<label className={styles.field}>
+							<span>Chapter Number</span>
+							<input
+								type="number"
+								min="1"
+								value={chapterNumber}
+								onChange={(e) => setChapterNumber(e.target.value)}
+								className={`${styles.control} tabular-nums`}
+								placeholder="VD: 1, 2, 3..."
+							/>
+							<span className="text-xs font-normal text-muted">
+								Số thứ tự chapter. Hiển thị dạng &quot;Chapter 1&quot;, &quot;Chapter 2&quot;…
+							</span>
+						</label>
+
+						<div className={`${styles.field} md:col-span-2`}>
+							<span>Collections</span>
+							<div className="flex flex-wrap gap-3 pt-1">
+								{JOURNAL_COLLECTIONS.map((c) => {
+									const checked = collectionSlugs.includes(c.slug);
+									return (
+										<label
+											key={c.slug}
+											className="inline-flex items-center gap-2 text-sm font-normal text-foreground"
+										>
+											<input
+												type="checkbox"
+												checked={checked}
+												className="h-4 w-4 rounded border-border accent-accent"
+												onChange={() => {
+													setCollectionSlugs((prev) =>
+														checked ? prev.filter((s) => s !== c.slug) : [...prev, c.slug],
+													);
+												}}
+											/>
+											{c.title}
+										</label>
+									);
+								})}
+							</div>
+						</div>
+
+						<div className={styles.field}>
+							<span>Tags</span>
+							<TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
+						</div>
+
+						<ThumbnailUpload value={thumbnailUrl} onChange={setThumbnailUrl} />
+
+						<div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-4 md:col-span-2">
+							<label className="flex items-center gap-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isPublished}
+									onChange={(e) => setIsPublished(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span className="font-medium">Xuất bản</span>
+								<AdminBadge tone={isPublished ? 'success' : 'warning'}>
+									{isPublished ? 'LIVE' : 'DRAFT'}
+								</AdminBadge>
+							</label>
+							<label className="flex items-center gap-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isPinned}
+									onChange={(e) => setIsPinned(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span className="font-medium">Ghim nổi bật</span>
+								{isPinned ? <AdminBadge tone="accent">PINNED</AdminBadge> : null}
+							</label>
+							<label className="flex items-center gap-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isFeatured}
+									onChange={(e) => setIsFeatured(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span className="font-medium">Editor’s choice</span>
+							</label>
+						</div>
+					</div>
+				</section>
+
+				<section className={styles.card} aria-label="Nội dung bài viết">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>Nội dung bài viết</h2>
+						<span className="text-xs text-muted tabular-nums">
+							{wordCount.toLocaleString('vi-VN')} từ · ~{Math.max(1, Math.round(wordCount / 200))}{' '}
+							phút đọc
 						</span>
-					) : saveState.status === 'saved' ? (
-						<span className="text-success">✓ Đã lưu</span>
-					) : null}
-					<span className="ml-auto text-xs">
-						<kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">⌘S</kbd>{' '}
-						lưu nhanh
-					</span>
-				</div>
-			</section>
+					</header>
+					<div className="p-5">
+						<DualLanguageEditor
+							contentVi={content}
+							contentEn={contentEn}
+							onChangeVi={setContent}
+							onChangeEn={setContentEn}
+							onImageUpload={uploadImage}
+							placeholderVi="Nội dung tiếng Việt..."
+							placeholderEn="English content..."
+						/>
+						<div className="mt-3 flex flex-wrap items-center gap-4 border-t border-border pt-3 text-xs text-muted tabular-nums">
+							<span>{wordCount.toLocaleString('vi-VN')} từ</span>
+							<span>{charCount.toLocaleString('vi-VN')} ký tự</span>
+							<span>~{Math.max(1, Math.round(wordCount / 200))} phút đọc</span>
+							{isDirty ? (
+								<span className="text-warning">Có thay đổi chưa lưu</span>
+							) : saveState.status === 'saved' ? (
+								<span className="text-success">Đã lưu</span>
+							) : null}
+							<span className="ml-auto">
+								<kbd className="rounded border border-border bg-surface-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
+									⌘S
+								</kbd>{' '}
+								lưu nhanh
+							</span>
+						</div>
+					</div>
+				</section>
+			</div>
 		</div>
 	);
 }

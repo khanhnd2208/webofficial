@@ -1,9 +1,13 @@
 'use client';
 
-import { Icon } from '@/components/ui/Icon';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+
+import pageStyles from '@/components/admin/AdminPages.module.css';
+import { AdminButton, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { Icon } from '@/components/ui/Icon';
 
 interface PostFiltersProps {
 	currentPublished?: string;
@@ -15,6 +19,8 @@ interface PostFiltersProps {
 	currentDateTo?: string;
 	allTags: string[];
 	allCategories: string[];
+	shownCount: number;
+	totalCount: number;
 }
 
 const STATUS_OPTIONS = [
@@ -57,6 +63,8 @@ export default function PostFilters({
 	currentDateTo,
 	allTags,
 	allCategories,
+	shownCount,
+	totalCount,
 }: PostFiltersProps) {
 	const router = useRouter();
 	const [search, setSearch] = useState(currentSearch);
@@ -102,62 +110,51 @@ export default function PostFilters({
 	}
 
 	return (
-		<section className="mt-6 space-y-3">
-			{/* Row 1: Status tabs + search + sort */}
-			<div className="flex flex-wrap items-center gap-3">
-				{/* Status pills */}
-				<div className="flex items-center gap-1 rounded-lg border border-border bg-surface p-1">
-					{STATUS_OPTIONS.map((opt) => (
-						<Link
-							key={opt.value}
-							className={`inline-flex min-h-11 items-center rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-								currentPublished === opt.value
-									? 'bg-foreground text-background shadow-sm'
-									: 'text-muted hover:text-foreground'
-							}`}
-							href={buildUrl({
-								published: opt.value,
-								tag: currentTag,
-								category: currentCategory,
-								search: currentSearch || undefined,
-								sort: currentSort,
-								dateFrom: currentDateFrom,
-								dateTo: currentDateTo,
-							})}
-						>
-							{opt.label}
-						</Link>
-					))}
-				</div>
+		<>
+			<nav aria-label="Lọc trạng thái bài viết" className={pageStyles.inboxTabsBar}>
+				{STATUS_OPTIONS.map((opt) => (
+					<Link
+						key={opt.value}
+						className={pageStyles.inboxTab}
+						aria-current={currentPublished === opt.value ? 'true' : undefined}
+						href={buildUrl({
+							published: opt.value,
+							tag: currentTag,
+							category: currentCategory,
+							search: currentSearch || undefined,
+							sort: currentSort,
+							dateFrom: currentDateFrom,
+							dateTo: currentDateTo,
+						})}
+					>
+						{opt.label}
+					</Link>
+				))}
+			</nav>
 
-				{/* Search */}
-				<form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-1">
-					<div className="relative flex-1 max-w-xs">
-						<Icon
-							name="search"
-							className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
-						/>
+			<div className={pageStyles.inboxFilterRow}>
+				<form onSubmit={handleSearchSubmit} className="flex flex-1 items-center gap-2">
+					<label className={pageStyles.inboxSearchBox}>
+						<span className="sr-only">Tìm bài viết</span>
+						<Icon name="search" size={14} className={pageStyles.inboxSearchIcon} />
 						<input
 							type="text"
 							value={search}
 							onChange={(e) => setSearch(e.target.value)}
 							placeholder="Tìm bài viết…"
-							className="min-h-11 w-full rounded-lg border border-border bg-surface py-2 pl-9 pr-3 text-xs outline-none transition-colors placeholder:text-muted focus:border-accent"
+							className={pageStyles.inboxSearchInput}
 						/>
-					</div>
-					<button
-						type="submit"
-						className="min-h-11 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium transition-colors hover:bg-surface-hover"
-					>
+					</label>
+					<AdminButton type="submit" tone="secondary" size="sm">
 						Tìm
-					</button>
+					</AdminButton>
 				</form>
 
-				{/* Sort */}
 				<select
+					aria-label="Sắp xếp bài viết"
 					value={currentSort || 'updated'}
 					onChange={(e) => navigateWithFilters({ sort: e.target.value })}
-					className="min-h-11 rounded-lg border border-border bg-surface px-3 py-2 text-xs outline-none transition-colors focus:border-accent"
+					className={pageStyles.inboxSelect}
 				>
 					{SORT_OPTIONS.map((opt) => (
 						<option key={opt.value} value={opt.value}>
@@ -166,27 +163,25 @@ export default function PostFilters({
 					))}
 				</select>
 
-				{/* Toggle advanced */}
-				<button
+				<AdminButton
 					type="button"
+					tone={showAdvanced ? 'primary' : 'secondary'}
+					size="sm"
+					icon="filter"
 					onClick={() => setShowAdvanced((v) => !v)}
-					className={`inline-flex min-h-11 items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-						showAdvanced
-							? 'border-accent bg-accent-subtle text-accent'
-							: 'border-border bg-surface text-muted hover:text-foreground'
-					}`}
 				>
-					<Icon name="expand_more" className="h-3.5 w-3.5" />
 					Bộ lọc
-				</button>
+				</AdminButton>
+
+				<span className={pageStyles.inboxCountMeta}>
+					Hiển thị {shownCount} / {totalCount} bài viết
+				</span>
 			</div>
 
-			{/* Row 2: Advanced filters */}
-			{showAdvanced && (
-				<div className="flex flex-wrap items-end gap-3 rounded-xl border border-border bg-surface p-4">
-					{/* Category */}
-					<label className="block min-w-35">
-						<span className="text-xs font-medium uppercase tracking-wider text-muted">Chủ đề</span>
+			{showAdvanced ? (
+				<div className="flex flex-wrap items-end gap-3 border-b border-border bg-surface px-3.5 py-3">
+					<label className={`${styles.field} min-w-36`}>
+						Chủ đề
 						<select
 							value={currentCategory || 'all'}
 							onChange={(e) =>
@@ -194,7 +189,7 @@ export default function PostFilters({
 									category: e.target.value === 'all' ? undefined : e.target.value,
 								})
 							}
-							className="mt-1 block min-h-11 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
+							className={styles.control}
 						>
 							<option value="all">Tất cả chủ đề</option>
 							{allCategories.map((c) => (
@@ -205,13 +200,12 @@ export default function PostFilters({
 						</select>
 					</label>
 
-					{/* Tag */}
-					<label className="block min-w-35">
-						<span className="text-xs font-medium uppercase tracking-wider text-muted">Tag</span>
+					<label className={`${styles.field} min-w-36`}>
+						Tag
 						<select
 							value={currentTag || ''}
 							onChange={(e) => navigateWithFilters({ tag: e.target.value || undefined })}
-							className="mt-1 block min-h-11 w-full rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
+							className={styles.control}
 						>
 							<option value="">Tất cả tags</option>
 							{allTags.map((t) => (
@@ -222,39 +216,31 @@ export default function PostFilters({
 						</select>
 					</label>
 
-					{/* Date from */}
-					<label className="block">
-						<span className="text-xs font-medium uppercase tracking-wider text-muted">Từ ngày</span>
+					<label className={styles.field}>
+						Từ ngày
 						<input
 							type="date"
 							value={currentDateFrom || ''}
 							onChange={(e) => navigateWithFilters({ dateFrom: e.target.value || undefined })}
-							className="mt-1 block min-h-11 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
+							className={styles.control}
 						/>
 					</label>
 
-					{/* Date to */}
-					<label className="block">
-						<span className="text-xs font-medium uppercase tracking-wider text-muted">
-							Đến ngày
-						</span>
+					<label className={styles.field}>
+						Đến ngày
 						<input
 							type="date"
 							value={currentDateTo || ''}
 							onChange={(e) => navigateWithFilters({ dateTo: e.target.value || undefined })}
-							className="mt-1 block min-h-11 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs outline-none focus:border-accent"
+							className={styles.control}
 						/>
 					</label>
 
-					{/* Clear */}
-					<Link
-						href="/admin/posts"
-						className="inline-flex min-h-11 items-center rounded-md border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:bg-surface-hover hover:text-foreground"
-					>
+					<AdminLink href="/admin/posts" tone="quiet" size="sm">
 						Xoá bộ lọc
-					</Link>
+					</AdminLink>
 				</div>
-			)}
-		</section>
+			) : null}
+		</>
 	);
 }

@@ -1,8 +1,10 @@
-import Link from 'next/link';
-
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { myspaceTestsService } from '@/features/myspace-tests';
+import { AdminBadge, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { AdminTabs } from '@/components/admin/AdminTabs';
 import { routes } from '@/config/routes';
+import { myspaceTestsService } from '@/features/myspace-tests';
+
 import QuestionsClient from './QuestionsClient';
 
 export const dynamic = 'force-dynamic';
@@ -28,37 +30,44 @@ export default async function QuestionsPage({
 	]);
 
 	return (
-		<div className="mx-auto max-w-5xl px-6 py-8">
+		<div className={`${styles.page} ${styles.wide}`}>
 			<AdminPageHeader
-				eyebrow="My Space Tests"
+				breadcrumbs={[{ label: 'Bài kiểm tra My Space', href: routes.admin.myspaceTests }]}
 				title="Ngân hàng câu hỏi"
-				description={`${total} câu`}
+				badge={<AdminBadge>{total.toLocaleString('vi-VN')} câu</AdminBadge>}
 				actions={
-					<div className="flex flex-wrap gap-2">
-						<Link
-							href={routes.admin.myspaceQuestionsImport}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider"
-						>
-							Import
-						</Link>
-						<Link
-							href={routes.admin.myspaceTests}
-							className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider"
-						>
-							← Bài test
-						</Link>
-					</div>
+					<AdminLink href={routes.admin.myspaceQuestionsImport} tone="primary" size="sm">
+						Import thông minh
+					</AdminLink>
 				}
 			/>
 
-			<QuestionsClient
-				initialItems={items}
-				subjects={meta.subjects}
-				topicsBySubjectId={meta.topicsBySubjectId}
-				initialSubjectId={sp.subjectId ?? ''}
-				initialTopic={sp.topic ?? ''}
-				initialQ={sp.q ?? ''}
-			/>
+			<div className={styles.stack}>
+				<AdminTabs
+					ariaLabel="Mục Bài kiểm tra My Space"
+					activeId="questions"
+					tabs={[
+						{ id: 'tests', label: 'Bài test', href: routes.admin.myspaceTests },
+						{
+							id: 'questions',
+							label: 'Ngân hàng câu hỏi',
+							count: total,
+							href: routes.admin.myspaceQuestions,
+						},
+						{ id: 'subjects', label: 'Môn học', href: routes.admin.myspaceSubjects },
+						{ id: 'analytics', label: 'Thống kê làm bài', href: routes.admin.myspaceTestAnalytics },
+					]}
+				/>
+
+				<QuestionsClient
+					initialItems={items}
+					subjects={meta.subjects}
+					topicsBySubjectId={meta.topicsBySubjectId}
+					initialSubjectId={sp.subjectId ?? ''}
+					initialTopic={sp.topic ?? ''}
+					initialQ={sp.q ?? ''}
+				/>
+			</div>
 		</div>
 	);
 }

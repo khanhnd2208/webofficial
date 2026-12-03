@@ -1,5 +1,8 @@
 'use client';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge, AdminButton, AdminCard, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -257,205 +260,215 @@ export default function CreatePostPage() {
 	}
 
 	return (
-		<div className="mx-auto max-w-6xl px-6 py-8">
-			<header className="flex flex-wrap items-start justify-between gap-4">
-				<div>
-					<h1 className="text-2xl font-bold tracking-tight">Viết bài mới</h1>
-					<p className="mt-1 text-sm text-foreground-secondary">
-						Soạn thảo WYSIWYG — tự động lưu nháp.
-					</p>
-				</div>
-				<div className="flex items-center gap-3">
-					<Link
-						className="text-sm text-muted underline underline-offset-4 hover:text-foreground"
-						href="/admin/posts"
-					>
-						← Danh sách
-					</Link>
-					<button
-						onClick={onSave}
-						disabled={saveState.status === 'saving' || saveState.status === 'saved'}
-						className="inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-foreground shadow-sm transition-colors hover:bg-accent-hover disabled:opacity-50"
-						title="⌘S"
-					>
-						{saveState.status === 'saving' ? (
-							<>
-								<span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-foreground/30 border-t-accent-foreground" />
-								Đang lưu…
-							</>
-						) : saveState.status === 'saved' ? (
-							'✓ Đã lưu'
-						) : (
-							'Lưu bài'
-						)}
-					</button>
-				</div>
-			</header>
+		<div className={`${styles.page} ${styles.wide}`}>
+			<AdminPageHeader
+				breadcrumbs={[{ label: 'Bài viết', href: '/admin/posts' }]}
+				title="Viết bài mới"
+				badge={
+					<AdminBadge tone={isPublished ? 'success' : 'warning'} dot>
+						{isPublished ? 'Xuất bản ngay' : 'Bản nháp'}
+					</AdminBadge>
+				}
+				description="Soạn thảo song ngữ WYSIWYG — tự động lưu nháp mỗi 5 giây."
+				actions={
+					<>
+						<AdminLink href="/admin/posts" icon="back" tone="quiet" size="sm">
+							Danh sách
+						</AdminLink>
+						<AdminButton
+							type="button"
+							tone="primary"
+							size="sm"
+							onClick={() => void onSave()}
+							disabled={saveState.status === 'saving' || saveState.status === 'saved'}
+						>
+							{saveState.status === 'saving'
+								? 'Đang lưu…'
+								: saveState.status === 'saved'
+									? 'Đã lưu'
+									: 'Lưu bài'}
+						</AdminButton>
+					</>
+				}
+			/>
 
-			{/* Draft restored notice */}
-			{draftRestored && saveState.status === 'idle' ? (
-				<div className="mt-4 flex items-center gap-3 rounded-lg border border-warning/30 bg-warning-subtle px-4 py-2.5 text-sm">
-					<Icon name="note" className="h-4 w-4 shrink-0 text-warning" />
-					<span className="text-foreground-secondary">Đã khôi phục bản nháp tự động.</span>
-					<button
-						onClick={clearDraft}
-						className="ml-auto text-xs font-medium text-warning underline underline-offset-2 hover:text-foreground"
-					>
-						Xoá nháp, viết mới
-					</button>
-				</div>
-			) : null}
-
-			{saveState.status === 'error' ? (
-				<div className="mt-4 flex items-center gap-2 rounded-lg border border-error/30 bg-error-subtle px-4 py-2.5 text-sm text-error">
-					<span>⚠</span> {saveState.message}
-				</div>
-			) : null}
-			{saveState.status === 'saved' ? (
-				<div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-success/30 bg-success-subtle px-4 py-2.5 text-sm text-success">
-					<span>✓ Đã lưu thành công!</span>
-					<Link className="font-medium underline underline-offset-2" href="/admin/posts">
-						Về danh sách
-					</Link>
-					<Link
-						className="font-medium underline underline-offset-2"
-						href={`/trai-nghiem/${saveState.slug}`}
-						target="_blank"
-					>
-						Xem bài viết ↗
-					</Link>
-					<button
-						onClick={clearDraft}
-						className="ml-auto text-xs font-medium underline underline-offset-2"
-					>
-						Viết bài mới
-					</button>
-				</div>
-			) : null}
-
-			<section className="mt-6 grid gap-4 md:grid-cols-2">
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Tiêu đề</div>
-					<input
-						value={title}
-						onChange={(e) => setTitle(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						placeholder="Tiêu đề bài viết"
-					/>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Slug</div>
-					<input
-						value={slug}
-						onChange={(e) => {
-							setSlugManuallyEdited(true);
-							setSlug(slugify(e.target.value));
-						}}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-sm outline-none transition-colors focus:border-accent"
-						placeholder="tieu-de-bai-viet"
-					/>
-					<p className="mt-1 text-xs text-muted">Tự động từ tiêu đề. Chỉnh để tuỳ chỉnh URL.</p>
-				</label>
-
-				<label className="block md:col-span-2">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Tóm tắt <span className="text-muted/60 normal-case tracking-normal">(tuỳ chọn)</span>
+			<div className={styles.stack}>
+				{draftRestored && saveState.status === 'idle' ? (
+					<div className="flex flex-wrap items-center gap-3 rounded-lg border border-warning-border bg-warning-subtle px-4 py-2.5 text-sm text-foreground">
+						<Icon name="note" className="h-4 w-4 shrink-0 text-warning" />
+						<span>Đã khôi phục bản nháp tự động từ trình duyệt.</span>
+						<button
+							type="button"
+							onClick={clearDraft}
+							className="ml-auto text-xs font-medium text-warning underline underline-offset-2 hover:text-foreground"
+						>
+							Xóa nháp, viết mới
+						</button>
 					</div>
-					<textarea
-						value={summary}
-						onChange={(e) => setSummary(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						rows={2}
-						placeholder="Mô tả ngắn cho SEO (không bắt buộc)"
-					/>
-				</label>
+				) : null}
 
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Chủ đề</div>
-					<select
-						value={category}
-						onChange={(e) => setCategory(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-					>
-						{POST_CATEGORIES.map((c) => (
-							<option key={c} value={c}>
-								{c}
-							</option>
-						))}
-					</select>
-				</label>
-
-				<label className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">
-						Chapter Number
+				{saveState.status === 'error' ? (
+					<div className={styles.feedback} data-error="true" role="alert">
+						{saveState.message}
 					</div>
-					<input
-						type="number"
-						min="1"
-						value={chapterNumber}
-						onChange={(e) => setChapterNumber(e.target.value)}
-						className="mt-1.5 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm outline-none transition-colors focus:border-accent"
-						placeholder="VD: 1, 2, 3..."
-					/>
-					<p className="mt-1 text-xs text-muted">
-						Số thứ tự chapter. Hiển thị dạng &quot;Chapter 1&quot;, &quot;Chapter 2&quot;…
-					</p>
-				</label>
+				) : null}
 
-				<div className="block">
-					<div className="text-xs font-semibold uppercase tracking-wider text-muted">Tags</div>
-					<div className="mt-1.5">
-						<TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
+				{saveState.status === 'saved' ? (
+					<div className={`${styles.feedback} flex flex-wrap items-center gap-3`} role="status">
+						<span>Đã lưu bài viết thành công.</span>
+						<Link className="font-medium underline underline-offset-2" href="/admin/posts">
+							Về danh sách
+						</Link>
+						<Link
+							className="font-medium underline underline-offset-2"
+							href={`/trai-nghiem/${saveState.slug}`}
+							target="_blank"
+						>
+							Xem bài viết ↗
+						</Link>
+						<button
+							type="button"
+							onClick={clearDraft}
+							className="ml-auto text-xs font-medium underline underline-offset-2"
+						>
+							Viết bài mới
+						</button>
 					</div>
-				</div>
+				) : null}
 
-				<ThumbnailUpload value={thumbnailUrl} onChange={setThumbnailUrl} />
+				<AdminCard title="Thông tin bài viết">
+					<div className="grid gap-4 p-5 md:grid-cols-2">
+						<label className={styles.field}>
+							<span>Tiêu đề</span>
+							<input
+								value={title}
+								onChange={(e) => setTitle(e.target.value)}
+								className={styles.control}
+								placeholder="Tiêu đề bài viết"
+							/>
+						</label>
 
-				<div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-2">
-					<label className="flex items-center gap-2.5">
-						<input
-							type="checkbox"
-							checked={isPublished}
-							onChange={(e) => setIsPublished(e.target.checked)}
-							className="h-4 w-4 rounded border-border accent-accent"
+						<label className={styles.field}>
+							<span>Slug</span>
+							<input
+								value={slug}
+								onChange={(e) => {
+									setSlugManuallyEdited(true);
+									setSlug(slugify(e.target.value));
+								}}
+								className={`${styles.control} font-mono`}
+								placeholder="tieu-de-bai-viet"
+							/>
+							<span className="text-xs font-normal text-muted">
+								Tự động từ tiêu đề. Chỉnh để tùy chỉnh URL.
+							</span>
+						</label>
+
+						<label className={`${styles.field} md:col-span-2`}>
+							<span>Tóm tắt (tùy chọn)</span>
+							<textarea
+								value={summary}
+								onChange={(e) => setSummary(e.target.value)}
+								className={styles.control}
+								rows={2}
+								placeholder="Mô tả ngắn cho SEO (không bắt buộc)"
+							/>
+						</label>
+
+						<label className={styles.field}>
+							<span>Chủ đề</span>
+							<select
+								value={category}
+								onChange={(e) => setCategory(e.target.value)}
+								className={styles.control}
+							>
+								{POST_CATEGORIES.map((c) => (
+									<option key={c} value={c}>
+										{c}
+									</option>
+								))}
+							</select>
+						</label>
+
+						<label className={styles.field}>
+							<span>Chapter Number</span>
+							<input
+								type="number"
+								min="1"
+								value={chapterNumber}
+								onChange={(e) => setChapterNumber(e.target.value)}
+								className={`${styles.control} tabular-nums`}
+								placeholder="VD: 1, 2, 3..."
+							/>
+							<span className="text-xs font-normal text-muted">
+								Số thứ tự chapter. Hiển thị dạng &quot;Chapter 1&quot;, &quot;Chapter 2&quot;…
+							</span>
+						</label>
+
+						<div className={styles.field}>
+							<span>Tags</span>
+							<TagInput tags={tags} onChange={setTags} suggestions={tagSuggestions} />
+						</div>
+
+						<ThumbnailUpload value={thumbnailUrl} onChange={setThumbnailUrl} />
+
+						<div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-4 md:col-span-2">
+							<label className="flex items-center gap-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isPublished}
+									onChange={(e) => setIsPublished(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span className="font-medium">Xuất bản ngay</span>
+								<span className="text-xs text-muted">(Bỏ chọn để lưu nháp)</span>
+							</label>
+							<label className="flex items-center gap-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isPinned}
+									onChange={(e) => setIsPinned(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span className="font-medium">Ghim nổi bật</span>
+								<span className="text-xs text-muted">(Hiển thị ưu tiên trên trang chủ)</span>
+							</label>
+						</div>
+					</div>
+				</AdminCard>
+
+				<section className={styles.card} aria-label="Nội dung bài viết">
+					<header className={styles.cardHeader}>
+						<h2 className={styles.cardTitle}>Nội dung bài viết</h2>
+						<span className="text-xs text-muted tabular-nums">
+							{wordCount.toLocaleString('vi-VN')} từ · ~{Math.max(1, Math.round(wordCount / 200))}{' '}
+							phút đọc
+						</span>
+					</header>
+					<div className="p-5">
+						<DualLanguageEditor
+							contentVi={content}
+							contentEn={contentEn}
+							onChangeVi={setContent}
+							onChangeEn={setContentEn}
+							onImageUpload={uploadImage}
+							placeholderVi="Bắt đầu viết bài tiếng Việt..."
+							placeholderEn="Start writing in English..."
 						/>
-						<span className="text-sm font-medium">Xuất bản ngay</span>
-						<span className="text-xs text-muted">(Nếu không chọn, bài sẽ ở trạng thái nháp)</span>
-					</label>
-					<label className="flex items-center gap-2.5">
-						<input
-							type="checkbox"
-							checked={isPinned}
-							onChange={(e) => setIsPinned(e.target.checked)}
-							className="h-4 w-4 rounded border-border accent-accent"
-						/>
-						<span className="text-sm font-medium">📌 Ghim</span>
-						<span className="text-xs text-muted">(Hiển thị nổi bật trên trang chủ)</span>
-					</label>
-				</div>
-			</section>
-
-			<section className="mt-6">
-				<DualLanguageEditor
-					contentVi={content}
-					contentEn={contentEn}
-					onChangeVi={setContent}
-					onChangeEn={setContentEn}
-					onImageUpload={uploadImage}
-					placeholderVi="Bắt đầu viết bài tiếng Việt..."
-					placeholderEn="Start writing in English..."
-				/>
-				<div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-muted">
-					<span>{wordCount.toLocaleString()} từ</span>
-					<span>{charCount.toLocaleString()} ký tự</span>
-					<span>~{Math.max(1, Math.round(wordCount / 200))} phút đọc</span>
-					<span className="ml-auto text-xs">
-						<kbd className="rounded border border-border px-1.5 py-0.5 font-mono text-xs">⌘S</kbd>{' '}
-						lưu nhanh · Nháp tự động lưu mỗi 5s
-					</span>
-				</div>
-			</section>
+						<div className="mt-3 flex flex-wrap items-center gap-4 border-t border-border pt-3 text-xs text-muted tabular-nums">
+							<span>{wordCount.toLocaleString('vi-VN')} từ</span>
+							<span>{charCount.toLocaleString('vi-VN')} ký tự</span>
+							<span>~{Math.max(1, Math.round(wordCount / 200))} phút đọc</span>
+							<span className="ml-auto">
+								<kbd className="rounded border border-border bg-surface-secondary px-1.5 py-0.5 font-mono text-xs text-foreground">
+									⌘S
+								</kbd>{' '}
+								lưu nhanh · Tự động lưu nháp mỗi 5 giây
+							</span>
+						</div>
+					</div>
+				</section>
+			</div>
 		</div>
 	);
 }

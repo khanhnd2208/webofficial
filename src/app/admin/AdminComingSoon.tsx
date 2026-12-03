@@ -2,16 +2,16 @@
  * Shared placeholder for admin surfaces not yet built in later phases.
  */
 
-import Link from 'next/link';
-
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
 
 export function AdminComingSoon({
 	title,
 	description,
 	backHref = routes.admin.home,
-	backLabel = '← Tổng quan',
+	backLabel = 'Về Tổng quan',
 }: {
 	title: string;
 	description: string;
@@ -19,26 +19,21 @@ export function AdminComingSoon({
 	backLabel?: string;
 }) {
 	return (
-		<div className="mx-auto max-w-3xl px-6 py-10">
+		<div className={styles.page}>
 			<AdminPageHeader
-				eyebrow="Hệ thống"
 				title={title}
 				description={description}
 				actions={
-					<Link
-						href={backHref}
-						className="text-xs font-bold uppercase tracking-widest text-muted hover:text-foreground"
-					>
+					<AdminLink href={backHref} icon="back" tone="quiet" size="sm">
 						{backLabel}
-					</Link>
+					</AdminLink>
 				}
 			/>
-			<div className="mt-8">
-				<AdminEmptyState
-					title="Chưa mở"
-					description="Đang chuẩn bị trong giai đoạn tiếp theo của tái cấu trúc Duy Khánh."
-				/>
-			</div>
+			<AdminEmptyState
+				icon="settings"
+				title="Đang trong lộ trình hoàn thiện"
+				description="Chức năng này sẽ được mở khóa khi hoàn tất các module vận hành chính."
+			/>
 		</div>
 	);
 }
