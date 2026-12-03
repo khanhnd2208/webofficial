@@ -3,11 +3,20 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import {
+	useCallback,
+	useEffect,
+	useId,
+	useRef,
+	useState,
+	type FocusEvent,
+	type MouseEvent,
+} from 'react';
 
 import { AdminIcon, type AdminIconName } from '@/components/admin/AdminIcon';
 import styles from '@/components/admin/AdminStudio.module.css';
-import { McIcon, type McIconName } from '@/components/myclass/ui/McIcon';
+import workspaceStyles from '@/components/admin/AdminWorkspace.module.css';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import {
 	getAdminNavGroupsForPath,
 	isAdminNavActive,
@@ -25,9 +34,13 @@ const ADMIN_NAV_ICONS: Record<string, AdminIconName> = {
 	[routes.admin.inquiries]: 'inbox',
 	[routes.admin.learnAnalytics]: 'analytics',
 	[routes.admin.recallAnalytics]: 'recallAnalytics',
+	[routes.admin.fmt2026]: 'gift',
 	[routes.mySpaceTeaching]: 'teaching',
+	[routes.myCoursesManage]: 'courses',
 	[routes.mySpaceTeachingRecallAnalytics]: 'recallAnalytics',
 };
+
+type TooltipState = { label: string; top: number } | null;
 
 function NavItem({
 	href,
@@ -39,33 +52,51 @@ function NavItem({
 	count,
 	leavesAdmin,
 	onNavigate,
+	onHoverTip,
 	testId,
 }: {
 	href: string;
 	label: string;
-	icon: McIconName;
+	icon: IconName;
 	mark?: AdminIconName;
 	collapsed: boolean;
 	active?: boolean;
 	count?: number;
 	leavesAdmin?: boolean;
 	onNavigate?: () => void;
+	onHoverTip?: (tip: TooltipState) => void;
 	testId?: string;
 }) {
 	const adminIcon = mark ?? ADMIN_NAV_ICONS[href];
 	const counted = count ? count.toLocaleString('vi-VN') : null;
+	const tipLabel = counted ? `${label} (${counted} mới)` : label;
+
+	function showTip(event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) {
+		if (!collapsed || !onHoverTip) return;
+		const rect = event.currentTarget.getBoundingClientRect();
+		onHoverTip({ label: tipLabel, top: rect.top + rect.height / 2 });
+	}
+
+	function hideTip() {
+		if (collapsed && onHoverTip) onHoverTip(null);
+	}
+
 	return (
 		<Link
 			href={href}
 			aria-label={collapsed ? (counted ? `${label}, ${counted} mới` : label) : undefined}
 			aria-current={active ? 'page' : undefined}
-			title={collapsed ? (counted ? `${label} (${counted} mới)` : label) : undefined}
+			title={collapsed ? tipLabel : undefined}
 			onClick={onNavigate}
+			onMouseEnter={showTip}
+			onMouseLeave={hideTip}
+			onFocus={showTip}
+			onBlur={hideTip}
 			data-testid={testId}
 			data-collapsed={collapsed}
 			className={styles.navItem}
 		>
-			{adminIcon ? <AdminIcon name={adminIcon} size={20} /> : <McIcon name={icon} size={20} />}
+			{adminIcon ? <AdminIcon name={adminIcon} size={17} /> : <Icon name={icon} size={17} />}
 			<span className={collapsed ? styles.tooltip : 'min-w-0 flex-1 truncate'}>{label}</span>
 			{counted ? (
 				<span className={collapsed ? styles.navDot : styles.navCount}>
@@ -75,7 +106,7 @@ function NavItem({
 			) : null}
 			{leavesAdmin && !collapsed ? (
 				<span className={styles.navExit} title="Mở ngoài trang quản trị">
-					<AdminIcon name="external" size={14} />
+					<AdminIcon name="external" size={13} />
 					<span className="sr-only"> (ngoài trang quản trị)</span>
 				</span>
 			) : null}
@@ -87,18 +118,59 @@ function NavBody({
 	collapsed,
 	counts,
 	onNavigate,
+	onOpenPalette,
+	showSearch = false,
+	onHoverTip,
 }: {
 	collapsed: boolean;
 	counts: Partial<Record<string, number>>;
 	onNavigate?: () => void;
+	onOpenPalette?: () => void;
+	showSearch?: boolean;
+	onHoverTip?: (tip: TooltipState) => void;
 }) {
 	const pathname = usePathname();
 	const { data: session } = useSession();
 	const archived = isArchivedAdminPath(pathname);
 	const groups = getAdminNavGroupsForPath(pathname);
+
+	function showTip(label: string) {
+		return (event: MouseEvent<HTMLElement> | FocusEvent<HTMLElement>) => {
+			if (!collapsed || !onHoverTip) return;
+			const rect = event.currentTarget.getBoundingClientRect();
+			onHoverTip({ label, top: rect.top + rect.height / 2 });
+		};
+	}
+
+	const hideTip = () => {
+		if (collapsed && onHoverTip) onHoverTip(null);
+	};
+
 	return (
 		<>
-			<nav className={styles.nav} aria-label={archived ? 'Kho lưu trữ' : 'Quản trị'}>
+			{showSearch && onOpenPalette ? (
+				<div className={workspaceStyles.sidebarSearch}>
+					<button
+						type="button"
+						onClick={() => {
+							onNavigate?.();
+							onOpenPalette();
+						}}
+						data-collapsed={collapsed}
+						aria-label="Tìm nhanh"
+						className={workspaceStyles.sidebarSearchBtn}
+					>
+						<Icon name="search" size={15} />
+						<span className="flex-1 text-left">Tìm nhanh…</span>
+					</button>
+				</div>
+			) : null}
+
+			<nav
+				className={styles.nav}
+				aria-label={archived ? 'Kho lưu trữ' : 'Quản trị'}
+				onScroll={hideTip}
+			>
 				<NavItem
 					href={archived ? routes.admin.archive : routes.admin.home}
 					label={archived ? 'Kho lưu trữ' : 'Tổng quan'}
@@ -106,27 +178,32 @@ function NavBody({
 					collapsed={collapsed}
 					active={pathname === (archived ? routes.admin.archive : routes.admin.home)}
 					onNavigate={onNavigate}
+					onHoverTip={onHoverTip}
 				/>
 				{groups.map(({ group, items }) => (
-					<div key={group} className="mt-5">
+					<div key={group} className="mt-4">
 						{collapsed ? (
-							<div className="mx-3 mb-2 border-t border-border" aria-hidden="true" />
+							<div className="mx-2 mb-2 border-t border-border" aria-hidden="true" />
 						) : (
 							<p className={styles.navGroup}>{group}</p>
 						)}
-						{items.map((item) => (
-							<NavItem
-								key={item.href}
-								{...item}
-								count={counts[item.href]}
-								collapsed={collapsed}
-								active={!item.leavesAdmin && isAdminNavActive(pathname, item.href, item.exact)}
-								onNavigate={onNavigate}
-							/>
-						))}
+						<div className="grid gap-0.5">
+							{items.map((item) => (
+								<NavItem
+									key={item.href}
+									{...item}
+									count={counts[item.href]}
+									collapsed={collapsed}
+									active={!item.leavesAdmin && isAdminNavActive(pathname, item.href, item.exact)}
+									onNavigate={onNavigate}
+									onHoverTip={onHoverTip}
+								/>
+							))}
+						</div>
 					</div>
 				))}
 			</nav>
+
 			<div className={styles.account}>
 				<NavItem
 					href={archived ? routes.admin.home : routes.admin.archive}
@@ -135,6 +212,7 @@ function NavBody({
 					mark={archived ? 'back' : 'archive'}
 					collapsed={collapsed}
 					onNavigate={onNavigate}
+					onHoverTip={onHoverTip}
 					testId={archived ? 'archive-sidebar-back' : 'admin-archive-link'}
 				/>
 				<NavItem
@@ -145,19 +223,22 @@ function NavBody({
 					leavesAdmin
 					collapsed={collapsed}
 					onNavigate={onNavigate}
+					onHoverTip={onHoverTip}
 				/>
 				{session?.user && (
-					<div className="mt-2 border-t border-border pt-2">
+					<div className="mt-1.5 border-t border-border pt-2">
 						<div
-							className={`flex items-center gap-3 px-2 py-2 ${collapsed ? 'justify-center' : ''}`}
+							className={`flex items-center gap-2.5 px-2 py-1.5 ${collapsed ? 'justify-center' : ''}`}
 							title={session.user.name ?? 'Admin'}
 						>
 							<span className={styles.avatar} aria-hidden="true">
 								{(session.user.name ?? 'A')[0].toUpperCase()}
 							</span>
 							{!collapsed && (
-								<div className="min-w-0">
-									<p className="truncate font-semibold">{session.user.name ?? 'Admin'}</p>
+								<div className="min-w-0 flex-1">
+									<p className="truncate text-xs font-semibold text-foreground">
+										{session.user.name ?? 'Admin'}
+									</p>
 									<p className={`${styles.meta} truncate`}>
 										{session.user.email ?? 'Quản trị viên'}
 									</p>
@@ -169,12 +250,15 @@ function NavBody({
 							aria-label="Đăng xuất"
 							title="Đăng xuất"
 							onClick={() => void signOutTo(routes.home)}
-							className={`${styles.navItem} w-full`}
+							onMouseEnter={showTip('Đăng xuất')}
+							onMouseLeave={hideTip}
+							onFocus={showTip('Đăng xuất')}
+							onBlur={hideTip}
+							className={`${styles.navItem} mt-0.5 w-full`}
 							data-collapsed={collapsed}
 						>
-							<AdminIcon name="logout" />
+							<AdminIcon name="logout" size={17} />
 							{!collapsed && <span>Đăng xuất</span>}
-							{collapsed && <span className={styles.tooltip}>Đăng xuất</span>}
 						</button>
 					</div>
 				)}
@@ -183,29 +267,45 @@ function NavBody({
 	);
 }
 
-/** Responsive admin chrome: drawer below 1024px, fixed sidebar from 1024px. */
+/** Responsive admin chrome: drawer below 1024px, collapsible sidebar from 1024px. */
 export default function AdminSidebar({
 	initialCollapsed = false,
+	collapsed: controlledCollapsed,
+	onToggleCollapsed,
+	onOpenPalette,
 	newInquiries = 0,
 }: {
 	initialCollapsed?: boolean;
+	collapsed?: boolean;
+	onToggleCollapsed?: () => void;
+	onOpenPalette?: () => void;
 	/** NEW contact messages, shown as a count on the inbox entry. */
 	newInquiries?: number;
 }) {
 	const counts = { [routes.admin.inquiries]: newInquiries };
-	const [collapsed, setCollapsed] = useState(initialCollapsed);
+	const [internalCollapsed, setInternalCollapsed] = useState(initialCollapsed);
+	const collapsed = controlledCollapsed ?? internalCollapsed;
 	const [drawerOpen, setDrawerOpen] = useState(false);
+	const [tooltip, setTooltip] = useState<TooltipState>(null);
 	const drawerId = useId();
 	const pathname = usePathname();
 	const menuButtonRef = useRef<HTMLButtonElement>(null);
 	const drawerRef = useRef<HTMLElement>(null);
 
 	const closeDrawer = useCallback(() => setDrawerOpen(false), []);
-	function toggleCollapsed() {
-		const next = !collapsed;
-		setCollapsed(next);
-		document.cookie = `${SIDEBAR_COOKIE}=${next ? '1' : '0'}; Path=/admin; Max-Age=31536000; SameSite=Lax`;
-	}
+
+	const toggleCollapsed = useCallback(() => {
+		setTooltip(null);
+		if (onToggleCollapsed) {
+			onToggleCollapsed();
+			return;
+		}
+		setInternalCollapsed((prev) => {
+			const next = !prev;
+			document.cookie = `${SIDEBAR_COOKIE}=${next ? '1' : '0'}; Path=/admin; Max-Age=31536000; SameSite=Lax`;
+			return next;
+		});
+	}, [onToggleCollapsed]);
 
 	const archived = isArchivedAdminPath(pathname);
 	const brandHref = archived ? routes.admin.archive : routes.admin.home;
@@ -214,10 +314,10 @@ export default function AdminSidebar({
 	const showMobileCrumb = pathname !== brandHref && routeMeta.label !== brandLabel;
 
 	useEffect(() => {
-		// Close the mobile drawer after navigation. Route is the source of truth;
-		// an effect keeps this out of render-phase state updates.
-		// eslint-disable-next-line react-hooks/set-state-in-effect -- close on pathname change
+		// Close the mobile drawer and clear hover tooltip on route change.
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- sync UI chrome on pathname change
 		setDrawerOpen(false);
+		setTooltip(null);
 	}, [pathname]);
 
 	useEffect(() => {
@@ -281,40 +381,52 @@ export default function AdminSidebar({
 				<button
 					ref={menuButtonRef}
 					type="button"
-					className={`${styles.button} ${styles.quiet} relative shrink-0 !px-3`}
+					className={`${styles.button} ${styles.quiet} relative shrink-0 !px-2.5`}
 					aria-label={drawerOpen ? 'Đóng menu' : 'Mở menu'}
 					aria-expanded={drawerOpen}
 					aria-controls={drawerId}
 					data-testid="admin-menu-button"
 					onClick={() => setDrawerOpen((v) => !v)}
 				>
-					<McIcon name="menu" size={20} />
+					<Icon name="menu" size={19} />
 					{newInquiries > 0 && !drawerOpen ? (
 						<span className={styles.mobileBadgeDot} aria-hidden="true" />
 					) : null}
 				</button>
 				<div className="flex min-w-0 flex-1 items-center gap-1.5">
-					<Link href={brandHref} className="shrink-0 font-semibold">
+					<Link href={brandHref} className="shrink-0 text-sm font-semibold text-foreground">
 						{brandLabel}
 					</Link>
 					{showMobileCrumb ? (
 						<>
-							<McIcon name="chevron_right" size={16} className="shrink-0 text-muted opacity-55" />
+							<Icon name="chevron_right" size={14} className="shrink-0 text-muted opacity-55" />
 							<span className="min-w-0 truncate text-sm font-medium text-foreground-secondary">
 								{routeMeta.label}
 							</span>
 						</>
 					) : null}
 				</div>
+				{onOpenPalette ? (
+					<button
+						type="button"
+						onClick={onOpenPalette}
+						className={`${styles.button} ${styles.quiet} shrink-0 !px-2`}
+						aria-label="Tìm nhanh"
+						title="Tìm nhanh (⌘K)"
+					>
+						<Icon name="search" size={18} />
+					</button>
+				) : null}
 				<Link
 					href={routes.toc}
-					className={`${styles.button} ${styles.quiet} shrink-0 !px-2.5`}
+					className={`${styles.button} ${styles.quiet} shrink-0 !px-2`}
 					aria-label="Xem website"
 					title="Xem website"
 				>
-					<AdminIcon name="toc" size={20} />
+					<AdminIcon name="toc" size={18} />
 				</Link>
 			</header>
+
 			{drawerOpen && (
 				<div className={styles.drawerLayer} role="presentation">
 					<button
@@ -334,38 +446,67 @@ export default function AdminSidebar({
 						className={styles.drawer}
 					>
 						<div className={styles.brand}>
-							<span className="font-semibold">{brandLabel}</span>
+							<span className={styles.brandLink}>
+								<span className={styles.brandMark} data-variant={archived ? 'archive' : 'main'}>
+									{archived ? <AdminIcon name="archive" size={14} /> : 'DK'}
+								</span>
+								<span>{brandLabel}</span>
+							</span>
 							<button
 								type="button"
 								onClick={closeDrawer}
-								className={`${styles.button} ${styles.quiet} !px-3`}
+								className={`${styles.button} ${styles.quiet} !px-2`}
 								aria-label="Đóng"
 							>
-								<McIcon name="close" size={20} />
+								<Icon name="close" size={18} />
 							</button>
 						</div>
-						<NavBody collapsed={false} counts={counts} onNavigate={closeDrawer} />
+						<NavBody
+							collapsed={false}
+							counts={counts}
+							onNavigate={closeDrawer}
+							onOpenPalette={onOpenPalette}
+							showSearch
+						/>
 					</aside>
 				</div>
 			)}
+
 			<aside className={styles.sidebar} data-collapsed={collapsed}>
 				<div className={styles.brand}>
 					{!collapsed && (
-						<Link href={brandHref} className="font-semibold">
-							{brandLabel}
+						<Link href={brandHref} className={styles.brandLink}>
+							<span className={styles.brandMark} data-variant={archived ? 'archive' : 'main'}>
+								{archived ? <AdminIcon name="archive" size={14} /> : 'DK'}
+							</span>
+							<span className="truncate">{brandLabel}</span>
 						</Link>
 					)}
 					<button
 						type="button"
 						onClick={toggleCollapsed}
-						className={`${styles.button} ${styles.quiet} !px-3 ${collapsed ? 'mx-auto' : ''}`}
+						className={`${styles.button} ${styles.quiet} ${styles.buttonSm} !px-2 ${collapsed ? 'mx-auto' : ''}`}
 						aria-label={collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
-						title={collapsed ? 'Mở rộng sidebar' : 'Thu gọn sidebar'}
+						title={collapsed ? 'Mở rộng sidebar ([)' : 'Thu gọn sidebar ([)'}
 					>
-						<McIcon name={collapsed ? 'chevron_right' : 'chevron_left'} size={20} />
+						<Icon name={collapsed ? 'chevron_right' : 'sidebar'} size={17} />
 					</button>
 				</div>
-				<NavBody collapsed={collapsed} counts={counts} />
+				<NavBody
+					collapsed={collapsed}
+					counts={counts}
+					onOpenPalette={onOpenPalette}
+					onHoverTip={setTooltip}
+				/>
+				{collapsed && tooltip ? (
+					<span
+						role="tooltip"
+						className={styles.floatingTooltip}
+						style={{ top: `${tooltip.top}px` }}
+					>
+						{tooltip.label}
+					</span>
+				) : null}
 			</aside>
 		</>
 	);
