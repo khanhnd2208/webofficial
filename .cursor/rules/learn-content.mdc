@@ -40,7 +40,7 @@ alwaysApply: false
 
 - Seed scripts create a course once and skip it if it exists. They never update
   production content.
-- Edit live content in Learn Studio (`/my-space/courses/<slug>/studio`) or
+- Edit live content in Learn Studio (`/khoa-hoc/<slug>/studio`) or
   through the admin API with an admin session:
   `PATCH /api/admin/learn/sections/[id]`, `POST /api/admin/learn/lessons/[id]/sections`,
   `PUT /api/admin/learn/courses/[id]/outline`. Save a manual revision

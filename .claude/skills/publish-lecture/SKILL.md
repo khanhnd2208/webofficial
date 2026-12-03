@@ -28,7 +28,7 @@ rules this procedure relies on.
 
 Production can differ from the files: authors also edit in Studio.
 
-- Open `https://toiladuykhanh.com/my-space/courses/<course>/studio` in the
+- Open `https://toiladuykhanh.com/khoa-hoc/<course>/studio` in the
   browser where the user is already signed in as admin. Never ask for, type, or
   store a password or session token.
 - Read the live lesson and sections. List the differences for the user:
