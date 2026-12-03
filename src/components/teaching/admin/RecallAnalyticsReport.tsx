@@ -87,24 +87,15 @@ export function RecallAnalyticsReport({
 	return (
 		<div className={`${adminStyles.page} ${adminStyles.wide}`}>
 			<AdminPageHeader
-				eyebrow="Thống kê giảng dạy"
 				title="Thống kê Active Recall"
 				description="Theo dõi mức độ ôn tập ẩn danh theo lớp và bộ thẻ, đối chiếu trực tiếp với kết quả Kiểm tra bài cũ (Arena)."
 				actions={
-					<>
-						<Link
-							href={routes.mySpaceTeaching}
-							className={`${adminStyles.button} ${adminStyles.quiet}`}
-						>
-							← Quản lý giảng dạy
-						</Link>
-						<Link
-							href={routes.admin.learnAnalytics}
-							className={`${adminStyles.button} ${adminStyles.secondary}`}
-						>
-							Chuyển sang Thống kê khóa học →
-						</Link>
-					</>
+					<Link
+						href={routes.mySpaceTeaching}
+						className={`${adminStyles.button} ${adminStyles.secondary} ${adminStyles.buttonSm}`}
+					>
+						Lớp & môn học ↗
+					</Link>
 				}
 			/>
 

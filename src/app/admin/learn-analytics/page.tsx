@@ -1,8 +1,8 @@
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import { AdminForbidden } from '@/components/admin/AdminForbidden';
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminLink } from '@/components/admin/AdminPrimitives';
 import adminStyles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
 import {
@@ -103,16 +103,29 @@ export default async function LearnAnalyticsPage({ searchParams }: Props) {
 	return (
 		<div className={`${adminStyles.page} ${adminStyles.wide}`}>
 			<AdminPageHeader
-				eyebrow="Thống kê giảng dạy"
 				title="Thống kê khóa học"
 				description="Theo dõi người học thực tế, phễu hoàn thành bài giảng – câu hỏi phản biện và nhịp học theo giờ Việt Nam."
 				actions={
-					<Link
-						href={routes.admin.recallAnalytics}
-						className={`${adminStyles.button} ${adminStyles.secondary}`}
-					>
-						Chuyển sang Thống kê Recall →
-					</Link>
+					selectedCourse && selectedCourse !== 'all' ? (
+						<>
+							<AdminLink
+								href={routes.learnCourse(selectedCourse)}
+								icon="external"
+								tone="quiet"
+								size="sm"
+							>
+								Xem khóa
+							</AdminLink>
+							<AdminLink
+								href={routes.learnStudio(selectedCourse)}
+								icon="edit"
+								tone="secondary"
+								size="sm"
+							>
+								Mở Studio
+							</AdminLink>
+						</>
+					) : null
 				}
 			/>
 
@@ -131,7 +144,7 @@ export default async function LearnAnalyticsPage({ searchParams }: Props) {
 			/>
 
 			{!courses.length ? (
-				<div className="mt-8">
+				<div className="mt-6">
 					<AdminEmptyState
 						icon="analytics"
 						title="Chưa có khóa học"

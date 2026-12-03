@@ -8,7 +8,6 @@ import { AnalyticsMethodology, analyticsStyles, formatDayVi } from '@/components
 import { AdminButton } from '@/components/admin/AdminPrimitives';
 import adminStyles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
-import { routes } from '@/config/routes';
 import { LEARN_RANGE_PRESETS } from '@/features/learn/studyReportTime';
 import { learnExportHref, learnReportHref } from './reportPresentation';
 
@@ -79,35 +78,37 @@ export function LearnFilterBar({
 		selectedCourse === 'all' ? 'courses' : activeTab === 'curriculum' ? 'curriculum' : 'learners';
 
 	return (
-		<div className="space-y-3">
-			<div className={adminStyles.toolbar}>
-				<label className={adminStyles.field}>
-					Khóa học
-					<select
-						name="course"
-						disabled={!courses.length}
-						value={selectedCourse}
-						onChange={(event) => handleCourseChange(event.target.value)}
-						className={adminStyles.control}
-					>
-						{!courses.length ? (
-							<option value="">Chưa có khóa học</option>
-						) : (
-							<>
-								{courses.length > 1 ? <option value="all">Tất cả khóa học</option> : null}
-								{courses.map((course) => (
-									<option key={course.id} value={course.slug}>
-										{course.title}
-									</option>
-								))}
-							</>
-						)}
-					</select>
-				</label>
+		<div className={analyticsStyles.controlWrap}>
+			<div className={analyticsStyles.controlBar}>
+				<div className={analyticsStyles.controlSelects}>
+					<label className={analyticsStyles.controlField}>
+						<span className={analyticsStyles.controlFieldLabel}>Khóa học</span>
+						<select
+							name="course"
+							disabled={!courses.length}
+							value={selectedCourse}
+							onChange={(event) => handleCourseChange(event.target.value)}
+							className={analyticsStyles.controlSelect}
+						>
+							{!courses.length ? (
+								<option value="">Chưa có khóa học</option>
+							) : (
+								<>
+									{courses.length > 1 ? <option value="all">Tất cả khóa học</option> : null}
+									{courses.map((course) => (
+										<option key={course.id} value={course.slug}>
+											{course.title}
+										</option>
+									))}
+								</>
+							)}
+						</select>
+					</label>
+				</div>
 
 				{courses.length > 0 ? (
-					<div className={analyticsStyles.filterChipRow}>
-						<nav aria-label="Khoảng thời gian" className={adminStyles.chips}>
+					<div className={analyticsStyles.controlRight}>
+						<nav aria-label="Khoảng thời gian" className={analyticsStyles.presetGroup}>
 							{LEARN_RANGE_PRESETS.map((value) => (
 								<Link
 									key={value}
@@ -116,7 +117,7 @@ export function LearnFilterBar({
 										days: value,
 										tab: activeTab,
 									})}
-									className={adminStyles.chip}
+									className={analyticsStyles.presetItem}
 									aria-current={range.presetDays === value ? 'true' : undefined}
 								>
 									{value} ngày
@@ -124,40 +125,29 @@ export function LearnFilterBar({
 							))}
 							<button
 								type="button"
-								className={adminStyles.chip}
+								className={analyticsStyles.presetItem}
 								aria-current={showCustom && range.presetDays === null ? 'true' : undefined}
 								aria-expanded={showCustom}
 								onClick={() => setShowCustom((value) => !value)}
 							>
-								<Icon name="calendar_month" size={16} />
+								<Icon name="calendar_month" size={14} />
 								Tùy chọn
 							</button>
 						</nav>
 
 						<a
 							href={learnExportHref(baseState, exportView)}
-							className={`${adminStyles.button} ${adminStyles.secondary}`}
+							className={`${adminStyles.button} ${adminStyles.secondary} ${adminStyles.buttonSm}`}
 						>
-							<Icon name="download" size={16} />
+							<Icon name="download" size={14} />
 							Tải CSV
 						</a>
-
-						{selectedCourse && selectedCourse !== 'all' ? (
-							<nav className={adminStyles.chips} aria-label="Mở khóa học">
-								<Link href={routes.learnStudio(selectedCourse)} className={adminStyles.chip}>
-									Mở Studio
-								</Link>
-								<Link href={routes.learnCourse(selectedCourse)} className={adminStyles.chip}>
-									Xem khóa
-								</Link>
-							</nav>
-						) : null}
 					</div>
 				) : null}
 			</div>
 
 			{showCustom && courses.length > 0 ? (
-				<form onSubmit={handleCustomSubmit} className={adminStyles.toolbar}>
+				<form onSubmit={handleCustomSubmit} className={analyticsStyles.customRangeBar}>
 					<label className={adminStyles.field}>
 						Từ ngày
 						<input
@@ -179,18 +169,19 @@ export function LearnFilterBar({
 							className={adminStyles.control}
 						/>
 					</label>
-					<AdminButton type="submit" icon="filter">
+					<AdminButton type="submit" icon="filter" size="sm">
 						Áp dụng khoảng ngày
 					</AdminButton>
 				</form>
 			) : null}
 
 			{courses.length > 0 ? (
-				<div className="flex flex-wrap items-center justify-between gap-3">
+				<div className={analyticsStyles.controlMetaRow}>
 					<p className="text-xs text-muted tabular-nums">
-						Đang xem: <strong>{formatDayVi(range.startIso)}</strong> –{' '}
-						<strong>{formatDayVi(range.endIso)}</strong> ({range.spanDays} ngày) · So sánh với{' '}
-						{formatDayVi(range.prevStartIso)} – {formatDayVi(range.prevEndIso)}
+						Đang xem: <strong className="text-foreground">{formatDayVi(range.startIso)}</strong> –{' '}
+						<strong className="text-foreground">{formatDayVi(range.endIso)}</strong> (
+						{range.spanDays} ngày) · So sánh với {formatDayVi(range.prevStartIso)} –{' '}
+						{formatDayVi(range.prevEndIso)}
 					</p>
 					<AnalyticsMethodology items={LEARN_METHODOLOGY} />
 				</div>
