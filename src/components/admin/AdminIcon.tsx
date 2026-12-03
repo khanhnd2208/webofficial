@@ -8,6 +8,8 @@ const ICON_MAP = {
 	recallAnalytics: 'trending_up',
 	archive: 'archive',
 	teaching: 'school',
+	courses: 'library_books',
+	gift: 'workspace_premium',
 	search: 'search',
 	filter: 'filter_list',
 	back: 'arrow_back',
@@ -24,8 +26,30 @@ const ICON_MAP = {
 	story: 'note',
 	contact: 'mail',
 	space: 'grid',
+	sidebar: 'sidebar',
+	close: 'close',
+	menu: 'menu',
+	chevronLeft: 'chevron_left',
+	chevronRight: 'chevron_right',
+	plus: 'add',
+	check: 'check',
+	edit: 'edit',
+	settings: 'settings',
+	users: 'groups',
+	posts: 'assignment',
+	keyboard: 'keyboard',
 } as const satisfies Record<string, IconName>;
+
 export type AdminIconName = keyof typeof ICON_MAP;
-export function AdminIcon({ name, size = 20 }: { name: AdminIconName; size?: number }) {
-	return <Icon name={ICON_MAP[name]} size={size} data-icon={name} />;
+
+export function AdminIcon({
+	name,
+	size = 18,
+	className,
+}: {
+	name: AdminIconName;
+	size?: number;
+	className?: string;
+}) {
+	return <Icon name={ICON_MAP[name]} size={size} className={className} data-icon={name} />;
 }
