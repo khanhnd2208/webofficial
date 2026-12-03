@@ -127,7 +127,7 @@ export function CaseStudyIndex({
 					</button>
 				</section>
 			</div>
-			<CreatorSurvey />
+			<CreatorSurvey scope={basePath} />
 		</main>
 	);
 }
