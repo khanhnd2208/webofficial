@@ -59,15 +59,6 @@
 	outline: none;
 }
 
-.titleNum {
-	display: block;
-	margin-bottom: 0.2rem;
-	font-size: 0.45em;
-	font-weight: 600;
-	letter-spacing: 0.02em;
-	color: var(--ink-secondary);
-}
-
 .lead {
 	max-width: 52ch;
 	margin-top: 0.75rem;
@@ -261,12 +252,6 @@
 	}
 }
 
-.introNum {
-	font-size: 0.875rem;
-	font-weight: 650;
-	color: var(--ink-secondary);
-}
-
 .introTitle {
 	max-width: 22ch;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
@@ -278,24 +263,39 @@
 }
 
 .introQuote {
-	max-width: 34ch;
+	max-width: 36ch;
 	margin: 0.5rem 0;
-	padding-top: 0.875rem;
+	padding-top: 1rem;
 	border-top: 1px solid var(--hairline);
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
 	font-size: 1.125rem;
-	font-style: italic;
 	line-height: 1.55;
 	color: var(--ink-secondary);
 }
 
 .introLine {
-	margin-top: 0.625rem;
+	margin-top: 0.75rem;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
 	font-size: 1rem;
-	font-style: italic;
 	line-height: 1.55;
 	color: var(--ink-secondary);
+}
+
+/* The original saying (often Chinese) on its own line: upright, since CJK has no italic. */
+.saying {
+	font-size: 1.2em;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	color: var(--ink);
+	word-break: keep-all;
+	text-wrap: balance;
+}
+
+.translation {
+	margin-top: 1rem;
+	font-size: 0.95em;
+	font-style: italic;
+	text-wrap: pretty;
 }
 
 .introCard .drawButton {

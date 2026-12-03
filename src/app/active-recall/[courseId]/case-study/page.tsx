@@ -29,7 +29,7 @@ export default async function CourseCaseStudyIndexPage({ params }: PageProps) {
 			cases={index.cases}
 			basePath={routes.publicCourseCaseStudy(courseId)}
 			backHref={routes.publicCourseRecall(courseId)}
-			backLabel="Ôn tập"
+			backLabel="Review"
 		/>
 	);
 }

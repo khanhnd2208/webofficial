@@ -78,7 +78,7 @@ export function CaseStudyIndex({
 	return (
 		<main className={styles.page}>
 			<div className={styles.inner}>
-				<nav className={styles.crumbs} aria-label="Điều hướng">
+				<nav className={styles.crumbs} aria-label="Navigation">
 					<Link href={backHref} className={styles.back}>
 						<Icon name="arrow_back" size={16} aria-hidden="true" />
 						{backLabel}
@@ -86,14 +86,14 @@ export function CaseStudyIndex({
 				</nav>
 				<header className={styles.head}>
 					<p className={styles.kicker}>Case Study · {title}</p>
-					<h1 className={styles.title}>Giải case</h1>
+					<h1 className={styles.title}>Solve a case</h1>
 					<p className={styles.lead}>
-						Hệ thống chọn ngẫu nhiên một case cho bạn. Đọc phần giới thiệu, lật thẻ để xem toàn bộ
-						case và câu hỏi, tự trả lời rồi kiểm tra bằng gợi ý hoặc đáp án mẫu.
+						You get a random case. Read the intro, open the card to see the full case and its
+						questions, answer on your own, then check with the hints or the model answers.
 					</p>
 				</header>
 
-				<section className={styles.stage} aria-label="Chọn case ngẫu nhiên">
+				<section className={styles.stage} aria-label="Draw a random case">
 					<div
 						className={styles.stageDisplay}
 						aria-live="polite"
@@ -110,8 +110,8 @@ export function CaseStudyIndex({
 								<span className={styles.stageIcon} aria-hidden="true">
 									<Icon name="shuffle" size={28} />
 								</span>
-								<span className={styles.stageTitle}>Case tiếp theo đang chờ bạn</span>
-								<span className={styles.muted}>Mỗi lần bấm là một tình huống mới.</span>
+								<span className={styles.stageTitle}>Your next case is waiting</span>
+								<span className={styles.muted}>Every draw is a new situation.</span>
 							</>
 						)}
 					</div>
@@ -122,7 +122,7 @@ export function CaseStudyIndex({
 						disabled={Boolean(rolling)}
 					>
 						<Icon name="shuffle" size={20} aria-hidden="true" />
-						{rolling ? 'Đang chọn…' : 'Chọn ngẫu nhiên một case'}
+						{rolling ? 'Drawing…' : 'Draw a random case'}
 					</button>
 				</section>
 			</div>
