@@ -50,7 +50,8 @@
 
 .controlSelect {
 	min-height: var(--admin-control-h, 34px);
-	max-width: 240px;
+	max-width: min(240px, 100%);
+	min-width: 0;
 	padding: 4px 10px;
 	border: 1px solid var(--border-strong);
 	border-radius: var(--admin-r-sm, 7px);
@@ -82,16 +83,25 @@
 	align-items: center;
 	gap: 8px;
 	margin-left: auto;
+	max-width: 100%;
+	min-width: 0;
 }
 
 .presetGroup {
 	display: inline-flex;
 	align-items: center;
 	gap: 2px;
+	max-width: 100%;
+	overflow-x: auto;
+	scrollbar-width: none;
 	padding: 2px;
 	border: 1px solid var(--border);
 	border-radius: var(--admin-r-sm, 7px);
 	background: var(--surface-secondary, var(--background));
+}
+
+.presetGroup::-webkit-scrollbar {
+	display: none;
 }
 
 .presetItem {
