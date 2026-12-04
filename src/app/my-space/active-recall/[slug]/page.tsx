@@ -46,6 +46,8 @@ export default async function ActiveRecallDeckPage({
 	return (
 		<ActiveRecallPlayer
 			deck={deck}
+			backHref={routes.activeRecall}
+			backLabel="Active Recall"
 			showViToggle
 			testHref={routes.activeRecallDeckTest(deck.slug)}
 		/>

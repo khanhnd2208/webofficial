@@ -709,6 +709,36 @@ describe('ActiveRecallPlayer', () => {
 		expect(screen.getByText('Question one')).toBeVisible();
 	});
 
+	it('drags the card with a sideways finger and slides the next card in from that side', () => {
+		render(<ActiveRecallPlayer deck={deck} />);
+		const card = () => screen.getByRole('button', { name: /Thẻ câu hỏi/ });
+
+		fireEvent.pointerDown(card(), { pointerType: 'touch', clientX: 200, clientY: 100 });
+		fireEvent.pointerMove(card(), { pointerType: 'touch', clientX: 150, clientY: 102 });
+		expect(card()).toHaveAttribute('data-dragging', 'true');
+		expect(card().style.getPropertyValue('--rc-drag-x')).toBe('-50px');
+
+		fireEvent.pointerMove(card(), { pointerType: 'touch', clientX: 90, clientY: 104 });
+		fireEvent.pointerUp(card(), { pointerType: 'touch', clientX: 90, clientY: 104 });
+		expect(screen.getByText('Question two')).toBeVisible();
+		expect(card()).not.toHaveAttribute('data-dragging');
+		expect(card().style.getPropertyValue('--rc-drag-x')).toBe('');
+		expect(card()).toHaveAttribute('data-enter', 'next');
+
+		fireEvent.pointerDown(card(), { pointerType: 'touch', clientX: 80, clientY: 100 });
+		fireEvent.pointerUp(card(), { pointerType: 'touch', clientX: 200, clientY: 104 });
+		expect(card()).toHaveAttribute('data-enter', 'prev');
+	});
+
+	it('leaves the card in place while the finger scrolls vertically', () => {
+		render(<ActiveRecallPlayer deck={deck} />);
+		const card = screen.getByRole('button', { name: /Thẻ câu hỏi/ });
+		fireEvent.pointerDown(card, { pointerType: 'touch', clientX: 100, clientY: 100 });
+		fireEvent.pointerMove(card, { pointerType: 'touch', clientX: 112, clientY: 160 });
+		fireEvent.pointerMove(card, { pointerType: 'touch', clientX: 170, clientY: 170 });
+		expect(card).not.toHaveAttribute('data-dragging');
+	});
+
 	it('does not change card on a mostly vertical touch drag', () => {
 		render(<ActiveRecallPlayer deck={deck} />);
 		const card = screen.getByRole('button', { name: /Thẻ câu hỏi/ });
