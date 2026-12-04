@@ -18,7 +18,7 @@ Tài liệu không gắn với một phần code cụ thể (định hướng, k
 2. Bản đồ trỏ tới tài liệu không còn tồn tại, hoặc một mẫu đường dẫn không còn khớp file nào.
 3. Pull request sửa code được theo dõi mà không sửa tài liệu tương ứng.
 
-Trên máy, lệnh so với `origin/main`. Trong CI, lệnh so với nhánh gốc của pull request.
+Trên máy, lệnh so với `origin/main` và đọc dòng miễn trong các commit của nhánh. Trong CI, lệnh so với nhánh gốc của pull request và đọc commit của pull request qua GitHub API, nên nhánh đã merge `main` vào vẫn được tính đúng.
 
 ## Khi CI báo tài liệu chưa cập nhật
 

@@ -4,9 +4,10 @@
  *
  *   node scripts/docs/check.mjs                       map check + diff against origin/main
  *   node scripts/docs/check.mjs --map-only            map check only
- *   node scripts/docs/check.mjs --base <sha> --head <sha> --commits <n> --message-head <sha>
+ *   node scripts/docs/check.mjs --base <sha> --head <sha> --messages-file <file>   (CI)
  */
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { DOC_MAP, EXEMPT_DIRS, NARRATIVE_DOCS } from './doc-map.mjs';
 
 const TRAILER = 'Docs-not-needed';
@@ -118,12 +119,11 @@ function main() {
 
 	const head = arg('--head') ?? 'HEAD';
 	const base = arg('--base') ?? git(['merge-base', 'origin/main', head]).trim();
-	const commits = arg('--commits');
-	const messageHead = arg('--message-head') ?? head;
+	const messagesFile = arg('--messages-file');
 	const changes = parseNameStatus(git(['diff', '--name-status', '-M', base, head]));
-	const messages = commits
-		? git(['log', '--format=%B', '-n', commits, messageHead])
-		: git(['log', '--format=%B', `${base}..${messageHead}`]);
+	const messages = messagesFile
+		? readFileSync(messagesFile, 'utf8')
+		: git(['log', '--format=%B', `${base}..${head}`]);
 
 	const stale = findStaleDocs({ changes, messages });
 	if (stale.size === 0) {
