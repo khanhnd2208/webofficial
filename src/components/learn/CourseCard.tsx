@@ -59,7 +59,7 @@ export default function CourseCard({
 				}`}
 			>
 				<span
-					className={`relative block aspect-video w-full overflow-hidden rounded-lg border border-hairline bg-paper ${
+					className={`course-card-media relative block aspect-video w-full overflow-hidden rounded-lg border border-hairline bg-paper ${
 						isFeature ? 'md:col-span-5' : ''
 					}`}
 				>

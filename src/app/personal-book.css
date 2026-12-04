@@ -1804,6 +1804,15 @@ html[data-cover-atmosphere='night'] .editorial-surface:not([data-atmosphere-read
 	color: #f4e8cd;
 }
 
+/* Course covers are drawn on cream paper; at night they would glare against the indigo page. */
+.editorial-surface[data-atmosphere='night'] .course-card-media > *,
+html[data-cover-atmosphere='night']
+	.editorial-surface:not([data-atmosphere-ready='true'])
+	.course-card-media
+	> * {
+	filter: brightness(0.72) saturate(0.85);
+}
+
 .editorial-surface__wash {
 	position: absolute;
 	inset-inline: 0;
