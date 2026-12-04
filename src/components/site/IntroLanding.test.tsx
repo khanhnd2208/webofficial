@@ -53,9 +53,9 @@ describe('IntroLanding', () => {
 		expect(screen.getByTestId('intro-open-toc')).toHaveAttribute('href', '/muc-luc');
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 		const toggle = screen.getByTestId('cover-atmosphere-toggle');
-		expect(toggle).toHaveTextContent('Đón đêm sao');
+		expect(toggle).toHaveTextContent('Giao diện tối');
 		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
-		expect(toggle).toHaveAttribute('aria-label', 'Đón đêm sao — Chuyển sang giao diện tối');
+		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện tối');
 	});
 
 	it('honors pre-paint html[data-cover-atmosphere] without flash and cleans up on unmount', () => {
@@ -63,7 +63,7 @@ describe('IntroLanding', () => {
 		const { unmount } = render(<IntroLanding />);
 
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'night');
-		expect(screen.getByTestId('cover-atmosphere-toggle')).toHaveTextContent('Đón nắng sớm');
+		expect(screen.getByTestId('cover-atmosphere-toggle')).toHaveTextContent('Giao diện sáng');
 
 		unmount();
 		expect(document.documentElement.dataset.coverAtmosphere).toBeUndefined();
@@ -76,7 +76,7 @@ describe('IntroLanding', () => {
 		fireEvent.click(toggle);
 
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'night');
-		expect(toggle).toHaveTextContent('Đón nắng sớm');
+		expect(toggle).toHaveTextContent('Giao diện sáng');
 		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
 
 		fireEvent.click(toggle);

@@ -38,7 +38,7 @@ describe('PublicEditorialShell', () => {
 
 		const toggle = screen.getByTestId('editorial-atmosphere-toggle');
 		expect(toggle).toHaveAttribute('aria-pressed', 'false');
-		expect(toggle).toHaveAttribute('aria-label', 'Đón đêm sao — Chuyển sang giao diện tối');
+		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện tối');
 		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
 
 		fireEvent.click(toggle);
@@ -47,7 +47,7 @@ describe('PublicEditorialShell', () => {
 		expect(document.documentElement.dataset.coverAtmosphere).toBe('night');
 		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
 		expect(toggle).toHaveAttribute('aria-pressed', 'true');
-		expect(toggle).toHaveAttribute('aria-label', 'Đón nắng sớm — Chuyển sang giao diện sáng');
+		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện sáng');
 		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện sáng (Đón nắng sớm)');
 	});
 

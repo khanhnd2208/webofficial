@@ -6,19 +6,23 @@ export interface AtmosphereToggleCopy {
 	ariaLabel: string;
 }
 
-/** Shared labels and tooltips so every Dawn/Night toggle names light/dark mode explicitly. */
+/**
+ * Shared labels for every Dawn/Night toggle. The visible label names the mode it switches to in
+ * plain words, so a first-time visitor knows what the button does; the poetic names stay in the
+ * tooltip.
+ */
 export function atmosphereToggleCopy(atmosphere: CoverAtmosphere): AtmosphereToggleCopy {
 	if (atmosphere === 'night') {
 		return {
-			label: 'Đón nắng sớm',
+			label: 'Giao diện sáng',
 			hint: 'Chuyển sang giao diện sáng (Đón nắng sớm)',
-			ariaLabel: 'Đón nắng sớm — Chuyển sang giao diện sáng',
+			ariaLabel: 'Chuyển sang giao diện sáng',
 		};
 	}
 	return {
-		label: 'Đón đêm sao',
+		label: 'Giao diện tối',
 		hint: 'Chuyển sang giao diện tối (Đón đêm sao)',
-		ariaLabel: 'Đón đêm sao — Chuyển sang giao diện tối',
+		ariaLabel: 'Chuyển sang giao diện tối',
 	};
 }
 
@@ -44,7 +48,7 @@ let activeBloomToken = 0;
 let activeViewTransition: ViewTransitionLike | null = null;
 
 /**
- * Interruptible full-viewport atmosphere transition shared by `/` and `/muc-luc`.
+ * Interruptible full-viewport atmosphere transition shared by the public pages.
  * Rapid clicks cancel any in-flight View Transition and stamp a monotonic token so
  * stale `.finally()` handlers never strip `.cover-blooming` mid-bloom or drop clicks.
  */
@@ -132,7 +136,7 @@ export function runAtmosphereViewTransition(options: {
 export const COVER_ATMOSPHERE_STORAGE_KEY = 'dk-cover-atmosphere-v1';
 
 /**
- * Synchronous pre-paint bootstrap shared by `/` and `/muc-luc` so evening visitors
+ * Synchronous pre-paint bootstrap shared by the public pages so evening visitors
  * open straight into Night indigo at 0ms (no Dawn flash). Without JS, SSR stays warm Dawn paper.
  */
 export const COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT = `(()=>{try{var p=new URLSearchParams(location.search).get('mode');var s=sessionStorage.getItem('${COVER_ATMOSPHERE_STORAGE_KEY}');var h=new Date().getHours();var m=p==='dawn'||p==='night'?p:s==='dawn'||s==='night'?s:(h>=6&&h<18?'dawn':'night');document.documentElement.dataset.coverAtmosphere=m;}catch(e){}})();`;
