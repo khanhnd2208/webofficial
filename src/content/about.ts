@@ -18,7 +18,7 @@ export const aboutHero = {
 
 export const aboutHeroActions = {
 	eyebrow: 'Chương 01 · Về tôi',
-	backToToc: 'Về Mục lục',
+	backToHome: 'Về trang chủ',
 	primaryCta: 'Gửi lời nhắn',
 	channelsCta: 'Liên hệ trực tiếp',
 	learningCta: 'Ghé Học tập',

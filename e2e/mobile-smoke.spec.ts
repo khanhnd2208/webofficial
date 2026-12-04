@@ -5,19 +5,12 @@ test.describe('Mobile public smoke', () => {
 		await page.goto('/');
 		await expect(page.getByTestId('intro-home')).toBeVisible();
 		await expect(page.getByRole('heading', { level: 1, name: /Trở thành/i })).toBeVisible();
-		await expect(page.getByRole('link', { name: /Mở mục lục/i }).first()).toBeVisible();
-	});
-
-	test('table of contents keeps touch navigation available', async ({ page }) => {
-		await page.goto('/muc-luc');
-		await expect(page.getByTestId('gate-home').filter({ visible: true })).toBeVisible();
-		await expect(page.getByRole('heading', { level: 1, name: 'Bạn muốn ghé đâu?' })).toBeVisible();
-		await expect(page.getByTestId('gate-item-about')).toBeVisible();
-		await expect(page.getByTestId('gate-item-learning')).toBeVisible();
+		await expect(page.getByTestId('cover-door-about')).toBeInViewport();
+		await expect(page.getByTestId('cover-door-learning')).toBeInViewport();
 	});
 
 	test('public surfaces do not overflow horizontally', async ({ page }) => {
-		for (const path of ['/', '/muc-luc', '/ve-toi']) {
+		for (const path of ['/', '/ve-toi', '/khoa-hoc']) {
 			await page.goto(path);
 			expect(
 				await page.evaluate(
@@ -25,15 +18,5 @@ test.describe('Mobile public smoke', () => {
 				),
 			).toBe(true);
 		}
-	});
-
-	test('the focused table of contents stays within a phone width', async ({ page }) => {
-		await page.goto('/muc-luc');
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
-		expect(
-			await page.evaluate(
-				() => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
-			),
-		).toBe(true);
 	});
 });

@@ -37,11 +37,10 @@ test.describe('archived public learning surfaces', () => {
 		}
 	});
 
-	test('sends the retired My Space hub to Mục lục, which leads to Học tập', async ({ page }) => {
+	test('sends the retired My Space hub to the cover, which leads to Học tập', async ({ page }) => {
 		await page.goto('/my-space');
-		await expect(page).toHaveURL(/\/muc-luc$/);
-		await expect(page.getByTestId('gate-home')).toHaveCount(1);
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
-		await expect(page.getByTestId('gate-item-learning')).toHaveAttribute('href', '/khoa-hoc');
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+		await expect(page.locator('[data-testid^="cover-door-"]')).toHaveCount(2);
+		await expect(page.getByTestId('cover-door-learning')).toHaveAttribute('href', '/khoa-hoc');
 	});
 });

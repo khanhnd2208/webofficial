@@ -8,7 +8,7 @@ import JourneyTransition from './JourneyTransition';
 import { isInternalChromePath } from '@/config/navigation';
 
 /**
- * Light entrance on public routes. Intro and Mục lục play the journey transition;
+ * Light entrance on public routes. The cover plays the journey transition;
  * workspaces with their own chrome get no entrance.
  */
 export default function MainContent({ children }: { children: ReactNode }) {
@@ -20,7 +20,7 @@ export default function MainContent({ children }: { children: ReactNode }) {
 
 	return (
 		<div id="main-content">
-			{pathname === '/' || pathname === '/muc-luc' ? (
+			{pathname === '/' ? (
 				<JourneyTransition page={pathname}>{children}</JourneyTransition>
 			) : (
 				<RouteEntrance key={pathname}>{children}</RouteEntrance>

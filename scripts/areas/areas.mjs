@@ -88,7 +88,6 @@ export const AREAS = {
 		paths: [
 			'src/app/page.tsx',
 			'src/app/opengraph-image.tsx',
-			'src/app/muc-luc',
 			'src/app/khoa-hoc',
 			'src/app/ghi-chep',
 			'src/app/ve-toi',

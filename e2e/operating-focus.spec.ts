@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test';
 import { addAdminSession } from './helpers/adminSession';
 
 test.describe('Focused operating mode', () => {
-	test('mục lục links to Về tôi and Học tập only', async ({ page }) => {
-		await page.goto('/muc-luc');
+	test('the cover links to Về tôi and Học tập only', async ({ page }) => {
+		await page.goto('/');
 		const gate = page.getByRole('navigation', { name: 'Mục lục' });
-		await expect(gate.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
+		await expect(gate.getByRole('link')).toHaveCount(2);
+		await expect(gate.getByTestId('cover-door-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(gate.locator('a[href="/du-an"],a[href="/dich-vu"]')).toHaveCount(0);
 		await expect(gate.getByRole('link', { name: /Trải nghiệm/i })).toHaveCount(0);
 		await expect(gate.getByRole('link', { name: /Học tập/i })).toHaveAttribute('href', '/khoa-hoc');
@@ -30,16 +31,16 @@ test.describe('Focused operating mode', () => {
 		expect(xml).not.toContain('/vocabulary');
 	});
 
-	test('admin reaches Teaching from the account menu; Mục lục stays the same', async ({
+	test('admin reaches Teaching from the account menu; the cover stays the same', async ({
 		page,
 		context,
 	}) => {
 		await addAdminSession(context);
 		await page.goto('/my-space');
-		await expect(page).toHaveURL(/\/muc-luc$/);
-		await expect(page.getByTestId('gate-home')).toBeVisible();
-		// The old My Space hub now lands on Mục lục; admins see the same two doors.
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+		await expect(page.getByTestId('intro-home')).toBeVisible();
+		// The old My Space hub lands on the cover; admins see the same two doors.
+		await expect(page.locator('[data-testid^="cover-door-"]')).toHaveCount(2);
 		await page.getByTestId('site-auth-chip').first().click();
 		await expect(page.getByRole('link', { name: 'Lớp & môn học' })).toHaveAttribute(
 			'href',

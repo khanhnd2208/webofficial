@@ -3,15 +3,16 @@ import { test, expect } from '@playwright/test';
 import { addAdminSession } from './helpers/adminSession';
 
 test.describe('Public pages smoke', () => {
-	test('homepage is an intro cover that opens the mục lục', async ({ page }) => {
+	test('homepage is an intro cover with the two doors', async ({ page }) => {
 		await page.goto('/');
 		await expect(page).toHaveTitle(/Duy Khánh — Trở thành/i);
 		await expect(page.getByTestId('intro-home')).toBeVisible();
 		await expect(page.getByRole('heading', { level: 1, name: /Trở thành/i })).toBeVisible();
 		await expect(page.getByText('[động từ]').locator('visible=true')).toBeVisible();
 		await expect(page.getByText(/Chưa xong/i).locator('visible=true')).toBeVisible();
-		await expect(page.locator('a[href="/muc-luc"]').last()).toBeVisible();
-		// The cover wears the same floating header as Mục lục, with direct Về tôi and Học tập links.
+		await expect(page.getByTestId('cover-door-about')).toHaveAttribute('href', '/ve-toi');
+		await expect(page.getByTestId('cover-door-learning')).toHaveAttribute('href', '/khoa-hoc');
+		// The cover also wears the floating header, with direct Về tôi and Học tập links.
 		await expect(page.getByTestId('site-header')).toBeVisible();
 		await expect(page.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
@@ -32,74 +33,35 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByText('PODCAST', { exact: true })).toHaveCount(0);
 	});
 
-	test('mục lục shows the active public doors at once', async ({ page }) => {
+	test('the old contents page redirects to the cover', async ({ page }) => {
 		await page.goto('/muc-luc');
-		await expect(page.getByTestId('gate-home')).toBeVisible();
-		const gate = page.getByRole('navigation', { name: 'Mục lục' });
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
-		await expect(page.getByTestId('gate-item-about')).toContainText('Về tôi');
-		await expect(page.getByTestId('gate-item-learning')).toHaveAttribute('href', '/khoa-hoc');
-		await expect(page.getByTestId('gate-item-learning')).toContainText('Học tập');
-		await expect(gate.getByRole('link')).toHaveCount(2);
-		await expect(gate.getByRole('link', { name: /Trải nghiệm/i })).toHaveCount(0);
-		await expect(gate.locator('a[href="/du-an"],a[href="/dich-vu"]')).toHaveCount(0);
-		await expect(gate.getByRole('link', { name: /Active Recall/i })).toHaveCount(0);
-		await expect(page.getByTestId('site-header-contact')).toBeVisible();
-		await expect(page.getByTestId('site-header-contact')).toHaveText('Gửi lời nhắn', {
-			useInnerText: true,
-		});
-		await expect(page.getByTestId('site-header-home')).toBeVisible();
-		await expect(page.getByTestId('site-auth-chip')).toBeVisible();
-		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+		await expect(page.getByTestId('intro-home')).toBeVisible();
 	});
 
-	test('intro opens the mục lục without JavaScript', async ({ browser }) => {
+	test('the cover doors open without JavaScript', async ({ browser }) => {
 		const context = await browser.newContext({ javaScriptEnabled: false });
 		const page = await context.newPage();
 		await page.goto('/');
 
 		await expect(page.getByRole('heading', { level: 1, name: /Trở thành/i })).toBeVisible();
-		await page
-			.getByRole('link', { name: /Mở mục lục/i })
-			.first()
-			.click();
-		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-item-locked')).toHaveCount(0);
 		// Every door is a plain link, so it still opens with JavaScript off.
-		await page.getByTestId('gate-item-learning').click();
+		await page.getByTestId('cover-door-learning').click();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 		await context.close();
 	});
 
-	test('Mục lục shows visitors exactly the two doors', async ({ page }) => {
+	test('the cover stays without horizontal overflow at critical widths', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await page.goto('/muc-luc');
-		const doors = page.getByTestId('gate-home').filter({ visible: true });
-		await expect(doors).toBeVisible();
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
-		await page.getByTestId('gate-item-learning').click();
-		await expect(page).toHaveURL(/\/khoa-hoc$/);
-	});
-
-	test('intro and mục lục stay without horizontal overflow at critical widths', async ({
-		page,
-	}) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-
-		for (const path of ['/', '/muc-luc'] as const) {
-			await page.goto(path);
-			for (const width of [320, 390, 768, 1024, 1440]) {
-				await page.setViewportSize({ width, height: 900 });
-				if (path === '/') {
-					await expect(page.getByTestId('intro-home')).toBeVisible();
-				} else {
-					await expect(page.getByTestId('gate-home').filter({ visible: true })).toBeVisible();
-				}
-				const hasOverflow = await page.evaluate(
-					() => document.documentElement.scrollWidth > document.documentElement.clientWidth,
-				);
-				expect(hasOverflow).toBe(false);
-			}
+		await page.goto('/');
+		for (const width of [320, 390, 768, 1024, 1440]) {
+			await page.setViewportSize({ width, height: 900 });
+			await expect(page.getByTestId('intro-home')).toBeVisible();
+			await expect(page.getByTestId('cover-door-learning')).toBeVisible();
+			const hasOverflow = await page.evaluate(
+				() => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+			);
+			expect(hasOverflow).toBe(false);
 		}
 	});
 
@@ -109,7 +71,7 @@ test.describe('Public pages smoke', () => {
 	}) => {
 		await addAdminSession(context);
 		await page.setViewportSize({ width: 320, height: 700 });
-		await page.goto('/muc-luc');
+		await page.goto('/ve-toi');
 		await expect(page.getByTestId('site-auth-chip')).toHaveAttribute('data-auth-state', 'admin');
 		const home = await page.getByTestId('site-header-home').boundingBox();
 		const about = await page.getByTestId('site-header-nav-about').boundingBox();
@@ -151,9 +113,9 @@ test.describe('Public pages smoke', () => {
 		await page.goto('/goc-cua-khanh');
 		await expect(page).toHaveURL(/\/ve-toi$/);
 		await page.goto('/hoc');
-		await expect(page).toHaveURL(/\/muc-luc$/);
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 		await page.goto('/archive');
-		await expect(page).toHaveURL(/\/muc-luc$/);
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 	});
 
 	test('contact page offers a quiet single message flow', async ({ page }) => {
@@ -178,10 +140,10 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByRole('heading', { name: 'Chính sách bảo mật' })).toBeVisible();
 	});
 
-	test('retired writing, growth and blog links land on mục lục', async ({ page }) => {
+	test('retired writing, growth and blog links land on the cover', async ({ page }) => {
 		for (const path of ['/bai-viet', '/phat-trien-ban-than', '/blog']) {
 			await page.goto(path);
-			await expect(page).toHaveURL(/\/muc-luc$/);
+			await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 		}
 	});
 
@@ -226,20 +188,19 @@ test.describe('Public pages smoke', () => {
 });
 
 test.describe('Navigation', () => {
-	test('intro opens mục lục, which replaces classic header navigation', async ({ page }) => {
+	test('the cover doors replace classic header navigation', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 800 });
 		await page.goto('/');
 		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);
 		await expect(page.getByRole('button', { name: 'Mở menu' })).toHaveCount(0);
-		await page.locator('a[href="/muc-luc"]').last().click();
-		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('site-header-contact')).toBeVisible();
+		await page.getByTestId('cover-door-about').click();
+		await expect(page).toHaveURL(/\/ve-toi$/);
 	});
 
 	test('contact rail opens a quick message panel', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/muc-luc');
+		await page.goto('/khoa-hoc');
 		const trigger = page.getByTestId('site-header-contact');
 		await expect(trigger).toHaveText('Gửi lời nhắn', { useInnerText: true });
 		await trigger.click();
@@ -248,7 +209,7 @@ test.describe('Navigation', () => {
 		await expect(page.getByLabel('Email')).toBeVisible();
 		await expect(page.getByRole('textbox', { name: 'Lời nhắn' })).toBeVisible();
 		await expect(page.getByRole('link', { name: /Mở trang liên hệ đầy đủ/i })).toBeVisible();
-		await expect(page).toHaveURL(/\/muc-luc/);
+		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
 
 	test('mobile header provides one-tap Về tôi and Học tập links without an extra contact chip', async ({
@@ -268,17 +229,11 @@ test.describe('Navigation', () => {
 		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
 	});
 
-	test('the wordmark returns to the mục lục', async ({ page }) => {
+	test('the wordmark returns to the cover', async ({ page }) => {
 		await page.goto('/ve-toi');
 		await page.getByTestId('site-header-home').click();
-		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-home').filter({ visible: true })).toBeVisible();
-	});
-
-	test('mục lục wordmark stays on the mục lục', async ({ page }) => {
-		await page.goto('/muc-luc');
-		await expect(page.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
-		await expect(page.getByTestId('intro-back')).toHaveCount(0);
+		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
+		await expect(page.getByTestId('intro-home')).toBeVisible();
 	});
 });
 

@@ -381,6 +381,12 @@ html[data-cover-atmosphere='night'] .cover-folio .cover-sunlight-wash {
 	color: color-mix(in srgb, var(--folio-ink) 78%, var(--leaf));
 }
 
+/* The two doors (Về tôi, Học tập) sit side by side and wrap on the narrowest phones. */
+.cover-folio .cover-doors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 12px;
+}
 /* Handcrafted literary bookplate invitation (replaces heavy boxy SaaS button) */
 .cover-folio .cover-cta {
 	position: relative;
@@ -711,7 +717,14 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		justify-content: center;
 		gap: 8px;
 		margin-bottom: 4px;
-		letter-spacing: 0.1em;
+	}
+	.cover-folio .cover-doors {
+		justify-content: center;
+		gap: 0 8px;
+	}
+	.cover-folio .cover-doors .cover-cta {
+		gap: 10px;
+		padding: 0 16px 0 14px;
 	}
 	.cover-folio .cover-author::before {
 		width: 18px;

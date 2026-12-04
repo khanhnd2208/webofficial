@@ -89,11 +89,11 @@ export function AdminCommandPalette({
 			{
 				id: 'site-toc',
 				group: 'Không gian ngoài Admin',
-				label: 'Xem website (Mục lục)',
+				label: 'Xem website',
 				description: 'Mở trang công khai của website',
-				keywords: 'public site website muc luc',
+				keywords: 'public site website trang chu muc luc',
 				icon: 'toc',
-				href: routes.toc,
+				href: routes.home,
 			},
 		];
 

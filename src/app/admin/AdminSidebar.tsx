@@ -216,7 +216,7 @@ function NavBody({
 					testId={archived ? 'archive-sidebar-back' : 'admin-archive-link'}
 				/>
 				<NavItem
-					href={routes.toc}
+					href={routes.home}
 					label="Xem website"
 					icon="open_in_new"
 					mark="toc"
@@ -418,7 +418,7 @@ export default function AdminSidebar({
 					</button>
 				) : null}
 				<Link
-					href={routes.toc}
+					href={routes.home}
 					className={`${styles.button} ${styles.quiet} shrink-0 !px-2`}
 					aria-label="Xem website"
 					title="Xem website"

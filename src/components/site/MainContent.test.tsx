@@ -65,7 +65,7 @@ describe('persistent internal layouts', () => {
 		}
 	});
 	it('keeps the transition boundary on public pages', () => {
-		route.pathname = '/muc-luc';
+		route.pathname = '/';
 		render(<MainContent>Public content</MainContent>);
 		expect(screen.getByTestId('public-transition')).toHaveTextContent('Public content');
 	});

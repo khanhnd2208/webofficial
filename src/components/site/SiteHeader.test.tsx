@@ -39,7 +39,7 @@ beforeEach(() => {
 describe('SiteHeader', () => {
 	it('renders persistent Về tôi and Học tập links, trail, and a unified contact label', () => {
 		render(<SiteHeader />);
-		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/');
 		expect(screen.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
 		expect(screen.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
 		expect(screen.getByRole('navigation', { name: 'Điều hướng chính' })).toBeVisible();
@@ -69,7 +69,7 @@ describe('SiteHeader', () => {
 	it.each(['/khoa-hoc', '/lop'])('marks Học tập as the current page at %s', (path) => {
 		pathname.current = path;
 		render(<SiteHeader />);
-		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/');
 		expect(screen.getByTestId('site-header-nav-learning')).toHaveAttribute('aria-current', 'page');
 		expect(screen.queryByRole('navigation', { name: 'Đường dẫn' })).toBeNull();
 	});
@@ -82,20 +82,14 @@ describe('SiteHeader', () => {
 		expect(screen.getByText('ITM')).toHaveAttribute('aria-current', 'page');
 	});
 
-	it('floats the same header over the cover as over Mục lục', () => {
+	it('floats over the cover and marks the wordmark as the current page there', () => {
 		pathname.current = '/';
 		render(<SiteHeader />);
 		const header = screen.getByTestId('site-header');
 		expect(header.className).toContain('fixed');
-		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/muc-luc');
-		expect(screen.getByTestId('site-header-home')).not.toHaveAttribute('aria-current');
-		expect(screen.getByTestId('site-header-contact')).toBeInTheDocument();
-	});
-
-	it('marks the wordmark as the current page on Mục lục', () => {
-		pathname.current = '/muc-luc';
-		render(<SiteHeader />);
+		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/');
 		expect(screen.getByTestId('site-header-home')).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('site-header-contact')).toBeInTheDocument();
 	});
 
 	it('hides the sign-in chip and leaves the divider as last-child on /dang-nhap', () => {

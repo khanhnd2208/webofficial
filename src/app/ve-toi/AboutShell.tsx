@@ -49,10 +49,10 @@ interface AboutShellProps {
 
 /**
  * Interactive book-chapter shell for `/ve-toi` (Chương 01 · Về tôi):
- * - Shares Dawn/Night atmosphere seamlessly with `/` and `/muc-luc` (0ms pre-paint bootstrap,
+ * - Shares Dawn/Night atmosphere seamlessly with `/` and the other public pages (0ms pre-paint bootstrap,
  *   zero white flash, same multi-lobe watercolor View Transition bloom).
  * - Renders SSR children immediately with zero hidden opacity so no-JS reading works cleanly.
- * - Closes with the archival book colophon matching `/muc-luc`.
+ * - Closes with the archival book colophon used on the other public pages.
  */
 export default function AboutShell({ children }: AboutShellProps) {
 	const { reduced } = useMotionTier();

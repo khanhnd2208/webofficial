@@ -58,21 +58,17 @@ for (const width of [375, 1440]) {
 	test(`public reading surfaces remain legible at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		for (const [name, path, heading] of [
-			['toc', '/muc-luc', 'Bạn muốn ghé đâu?'],
 			['discovery', '/khoa-hoc', 'Một điều mới bắt đầu từ đây.'],
 		]) {
 			await page.goto(path);
 			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
 			const intro = page
 				.getByText(
-					name === 'toc'
-						? 'Một chút về tôi. Và những điều để học.'
-						: 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.',
+					'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.',
 					{ exact: true },
 				)
 				.filter({ visible: true });
-			// Mục lục sets its lead in --type-subhead (public design tokens, #22).
-			await expect(intro).toHaveCSS('font-size', name === 'toc' ? '15px' : '17px');
+			await expect(intro).toHaveCSS('font-size', '17px');
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true,
 			);
@@ -114,7 +110,7 @@ test.describe('Public accessibility, Dawn/Night unity, and multi-role audit chec
 	test('guest public routes keep clean heading order and WCAG 2.5.8 target sizes', async ({
 		page,
 	}) => {
-		const routes = ['/', '/muc-luc', '/ve-toi', '/khoa-hoc', '/lop'];
+		const routes = ['/', '/ve-toi', '/khoa-hoc', '/lop'];
 		for (const viewport of [
 			{ width: 375, height: 812 },
 			{ width: 1440, height: 900 },
