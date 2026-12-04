@@ -711,7 +711,6 @@ html.cover-blooming .cover-folio[data-js] .cover-plate-frame .cover-layer-night 
 		justify-content: center;
 		gap: 8px;
 		margin-bottom: 4px;
-		letter-spacing: 0.1em;
 	}
 	.cover-folio .cover-author::before {
 		width: 18px;
