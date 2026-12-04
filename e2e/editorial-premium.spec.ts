@@ -34,14 +34,12 @@ test.describe('Editorial premium public experience', () => {
 		expect(introBox!.x + introBox!.width / 2).toBeLessThan(250);
 	});
 
-	test('routes visitors from intro through My Space to Courses', async ({ page }) => {
+	test('routes visitors from the cover straight to Courses', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await page.goto('/');
-		await page.locator('a[href="/muc-luc"]').last().click();
-		await expect(page).toHaveURL(/\/muc-luc/);
-		await expect(page.getByTestId('gate-item-about')).toHaveAttribute('href', '/ve-toi');
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
-		await page.getByTestId('gate-item-learning').click();
+		await expect(page.getByTestId('cover-door-about')).toHaveAttribute('href', '/ve-toi');
+		await expect(page.locator('[data-testid^="cover-door-"]')).toHaveCount(2);
+		await page.getByTestId('cover-door-learning').click();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
 

@@ -8,8 +8,7 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 
 | Path | Purpose |
 |------|---------|
-| `/` | Intro cover |
-| `/muc-luc` | Mục lục: the site map and main entry |
+| `/` | Cover and main entry, with the two doors **Về tôi** and **Học tập** |
 | `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
 | `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. `?xem=quan-ly` is the admin's course management view |
@@ -18,7 +17,7 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
 | `/fmt2026`, `/unreleased`, `/unreleasedgift` | Event pages |
 
-`/my-space` itself has no page; only its sub-paths exist.
+`/my-space` itself has no page; it redirects to `/`, and only its sub-paths exist.
 
 ## Teaching: student side
 
@@ -73,7 +72,7 @@ These pages do not render the public navigation or footer, and most are disallow
 | From | Destination |
 |------|-------------|
 | `/lien-he`, `/gioi-thieu`, `/trai-nghiem/*`, `/du-an/*`, `/dich-vu`, `/dong-hanh/*`, `/giang-day`, `/case-study/*`, `/goc-cua-khanh/*` | `/ve-toi` |
-| `/bai-viet/*`, `/phat-trien-ban-than/*`, `/archive`, `/hoc`, `/hoc/chuong-trinh`, `/blog/*` | `/muc-luc` |
+| `/muc-luc` (the former contents page, retired 2026-12), `/bai-viet/*`, `/phat-trien-ban-than/*`, `/archive`, `/hoc`, `/hoc/chuong-trinh`, `/blog/*` | `/` |
 | `/hoc/khoa-hoc/*`, `/tai-khoan/hoc`, `/kham-pha-khoa-hoc`, `/dashboard`, `/my-space/courses`, `/admin/courses/*`, `/admin/enrollments` | `/khoa-hoc` |
 | `/login`, `/profile` | `/dang-nhap`, `/tai-khoan` |
 

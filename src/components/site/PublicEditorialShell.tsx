@@ -43,7 +43,7 @@ interface PublicEditorialShellProps {
  * Shared public editorial shell for Học tập (/khoa-hoc, /khoa-hoc/[slug], /lop, /lop/[slug]).
  *
  * Keeps the warm sunlit rag paper & starlit midnight indigo atmosphere in sync with `/`,
- * `/muc-luc`, and `/ve-toi`, and clears `html[data-cover-atmosphere]` on unmount so teacher,
+ * and `/ve-toi`, and clears `html[data-cover-atmosphere]` on unmount so teacher,
  * admin, studio, and My Class surfaces stay on their own light palettes.
  */
 export default function PublicEditorialShell({

@@ -5,7 +5,7 @@ import { routes } from '@/config/routes';
 import HistoryBackButton from './HistoryBackButton';
 
 /**
- * Body of every 404: says what was missing in plain words and always offers Mục lục (the site's
+ * Body of every 404: says what was missing in plain words and always offers the cover (the site's
  * map) plus the page the visitor came from, never a dead end.
  */
 export default function NotFoundPanel({
@@ -38,14 +38,14 @@ export default function NotFoundPanel({
 						</Link>
 					) : null}
 					<Link
-						href={routes.toc}
+						href={routes.home}
 						className={
 							primary
 								? 'inline-flex min-h-11 items-center justify-center rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover'
 								: 'inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:bg-foreground-secondary'
 						}
 					>
-						Mở mục lục
+						Về trang chủ
 					</Link>
 				</div>
 				<HistoryBackButton className="mt-5 text-sm font-semibold text-foreground-secondary hover:text-foreground" />

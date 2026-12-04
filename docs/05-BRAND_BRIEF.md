@@ -33,13 +33,12 @@ product-style heroes.
 
 | Route | What a visitor does there |
 | --- | --- |
-| `/` | Meets the cover and chooses where to go |
-| `/muc-luc` | Table of contents: **Về tôi** and **Học tập** |
+| `/` | Meets the cover and picks one of its two doors, **Về tôi** or **Học tập** |
 | `/ve-toi` | Reads who Khánh is and sends a message |
 | `/khoa-hoc`, `/lop` | **Học tập**: self-paced courses and class pages |
 
-Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`
-([01-ROUTE_MAP.md](./01-ROUTE_MAP.md)).
+Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`;
+the former contents page `/muc-luc` redirects to `/` ([01-ROUTE_MAP.md](./01-ROUTE_MAP.md)).
 
 ## Imagery
 

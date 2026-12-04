@@ -1,4 +1,4 @@
-/* Clean sequential page dissolve between `/` and `/muc-luc`:
+/* Clean sequential page dissolve when entering the cover `/`:
  * zero overlap ghosting and normal blending (avoids Chromium's plus-lighter grey wash). */
 ::view-transition-group(.journey-crossfade) {
 	animation-duration: 320ms;

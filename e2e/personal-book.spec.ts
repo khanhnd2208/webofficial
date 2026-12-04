@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 
 test.use({ video: 'on' });
 
-const pages = ['/', '/muc-luc', '/ve-toi'];
+const pages = ['/', '/ve-toi'];
 for (const width of [320, 390, 768, 1024, 1440]) {
 	test(`personal book remains readable at ${width}px`, async ({ page }, testInfo) => {
 		await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
@@ -15,10 +15,12 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 				.toBe(true);
 			if (path === '/') {
 				await expect(page.getByText('Nguyễn Duy Khánh', { exact: true })).toBeVisible();
-				await expect(page.getByTestId('intro-open-toc')).toBeInViewport({ ratio: 1 });
-				expect(
-					await page.getByTestId('intro-open-toc').evaluate((el) => getComputedStyle(el).position),
-				).not.toBe('fixed');
+				for (const door of ['cover-door-about', 'cover-door-learning']) {
+					await expect(page.getByTestId(door)).toBeInViewport({ ratio: 1 });
+					expect(
+						await page.getByTestId(door).evaluate((el) => getComputedStyle(el).position),
+					).not.toBe('fixed');
+				}
 			}
 			if (path === '/ve-toi') {
 				await expect(page.getByTestId('contact-linkedin')).toBeVisible();
@@ -104,18 +106,16 @@ test('public reading and native links survive without JavaScript', async ({ brow
 		expect(hidden).toEqual([]);
 	}
 	await page.goto('/');
-	await page.getByTestId('intro-open-toc').click();
-	await expect(page).toHaveURL(/\/muc-luc$/);
-	await page.getByTestId('gate-item-about').click();
+	await page.getByTestId('cover-door-about').click();
 	await expect(page).toHaveURL(/\/ve-toi$/);
 	await context.close();
 });
 
-test('Về tôi opens from Mục lục with the keyboard and reduced motion', async ({ page }) => {
+test('Về tôi opens from the cover with the keyboard and reduced motion', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/muc-luc');
-	await page.getByTestId('gate-item-about').focus();
+	await page.goto('/');
+	await page.getByTestId('cover-door-about').focus();
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/ve-toi$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
@@ -165,9 +165,9 @@ test('short desktop and 200-percent-equivalent reflow keep content reachable', a
 				true,
 			);
 			if (path === '/') {
-				await page.getByTestId('intro-open-toc').focus();
+				await page.getByTestId('cover-door-learning').focus();
 				await page.keyboard.press('Enter');
-				await expect(page).toHaveURL(/\/muc-luc$/);
+				await expect(page).toHaveURL(/\/khoa-hoc$/);
 			}
 		}
 	}

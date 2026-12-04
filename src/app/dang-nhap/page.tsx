@@ -54,16 +54,19 @@ export default async function LoginPage({
 	const errorMessage = authErrorMessage(sp?.error);
 	const backLabel = destinationLabel(from);
 	// "Quay lại" must not lead a signed-out visitor straight back here.
-	const backIsToc = from === routes.home || (!session?.user && isSignInRequiredPath(from));
-	const backHref = backIsToc ? routes.toc : from;
-	const backText = backIsToc ? 'Mục lục' : (backLabel ?? 'trang trước');
-	const continueText = from === routes.home ? 'Mục lục' : (backLabel ?? 'trang trước');
+	const backIsHome = from === routes.home || (!session?.user && isSignInRequiredPath(from));
+	const backHref = backIsHome ? routes.home : from;
+	const backText = backIsHome ? 'trang chủ' : (backLabel ?? 'trang trước');
+	const continueText = from === routes.home ? 'trang chủ' : (backLabel ?? 'trang trước');
 
 	return (
 		<div className="mx-auto min-h-svh max-w-6xl px-5 sm:px-8">
 			<main className="flex min-h-[calc(100svh-var(--site-header-height))] items-start justify-center pb-12 pt-10 sm:items-center sm:py-16">
 				<div className="w-full max-w-sm rounded-xl border border-hairline bg-canvas p-6 sm:p-8">
-					<Link href={routes.toc} className="text-xs font-medium text-ink-secondary hover:text-ink">
+					<Link
+						href={routes.home}
+						className="text-xs font-medium text-ink-secondary hover:text-ink"
+					>
 						{SITE_NAME}
 					</Link>
 					{session?.user ? (
@@ -75,7 +78,7 @@ export default async function LoginPage({
 							</p>
 							<div className="mt-6 space-y-3">
 								<Link
-									href={from === routes.home ? routes.toc : from}
+									href={from}
 									data-testid="login-continue"
 									className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-canvas"
 								>

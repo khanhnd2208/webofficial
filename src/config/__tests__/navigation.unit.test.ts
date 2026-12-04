@@ -8,7 +8,6 @@ import {
 	isInternalChromePath,
 	isSignInRequiredPath,
 	isSiteHeaderPath,
-	isTocPath,
 	PRIMARY_NAV_LINKS,
 } from '@/config/navigation';
 import {
@@ -35,11 +34,9 @@ describe('brand identity', () => {
 });
 
 describe('public chrome', () => {
-	it('keeps intro and Mục lục as distinct public shells', () => {
+	it('makes the cover the only entry, with the old contents page redirecting to it', () => {
 		expect(routes.home).toBe('/');
-		expect(routes.toc).toBe('/muc-luc');
-		expect(isTocPath('/muc-luc')).toBe(true);
-		expect(isTocPath('/')).toBe(false);
+		expect(PUBLIC_REDIRECTS.find((r) => r.source === '/muc-luc')?.destination).toBe('/');
 	});
 
 	it('gives workspaces their own chrome but keeps the course catalog public', () => {
@@ -83,7 +80,6 @@ describe('sign-in gates', () => {
 		}
 		for (const path of [
 			'/',
-			'/muc-luc',
 			'/lop/hrm-1',
 			'/hoc/khoa-hoc/quan-tri',
 			'/my-space',
@@ -95,8 +91,8 @@ describe('sign-in gates', () => {
 		}
 	});
 
-	it('signs out onto Mục lục only when the page would demand sign-in again', () => {
-		expect(afterSignOutPath('/khoa-hoc/itm#bai-2')).toBe(routes.toc);
+	it('signs out onto the cover only when the page would demand sign-in again', () => {
+		expect(afterSignOutPath('/khoa-hoc/itm#bai-2')).toBe(routes.home);
 		expect(afterSignOutPath('/gioi-thieu#dich-vu')).toBe('/gioi-thieu#dich-vu');
 	});
 });
@@ -119,9 +115,9 @@ describe('redirect map', () => {
 		]) {
 			expect(bySource[retired]).toBe(routes.contact);
 		}
-		expect(bySource['/bai-viet']).toBe(routes.toc);
-		expect(bySource['/hoc']).toBe(routes.toc);
-		expect(bySource['/hoc/chuong-trinh']).toBe(routes.toc);
+		expect(bySource['/bai-viet']).toBe(routes.home);
+		expect(bySource['/hoc']).toBe(routes.home);
+		expect(bySource['/hoc/chuong-trinh']).toBe(routes.home);
 		expect(bySource['/hoc/khoa-hoc/:path*']).toBe(routes.learnCourses);
 		expect(bySource['/tai-khoan/hoc']).toBe(routes.learnCourses);
 	});
@@ -152,7 +148,7 @@ describe('writing adapters', () => {
 describe('route map', () => {
 	it('keeps the public destinations and internal route constants', () => {
 		expect(routes.contact).toBe('/ve-toi');
-		expect(routes.toc).toBe('/muc-luc');
+		expect(routes.home).toBe('/');
 		expect(routes.learnCourses).toBe('/khoa-hoc');
 		expect(routes.classes).toBe('/lop');
 		expect(routes.mySpace).toBe('/my-space');
@@ -168,7 +164,6 @@ describe('site header trail', () => {
 			['Học tập', '/khoa-hoc'],
 		]);
 		expect(getActivePrimaryNav('/')).toBeNull();
-		expect(getActivePrimaryNav('/muc-luc')).toBeNull();
 		expect(getActivePrimaryNav('/ve-toi')).toBe('about');
 		expect(getActivePrimaryNav('/khoa-hoc')).toBe('learning');
 		expect(getActivePrimaryNav('/khoa-hoc/itm')).toBe('learning');
@@ -176,8 +171,8 @@ describe('site header trail', () => {
 		expect(getActivePrimaryNav('/lop/hrm-01')).toBe('learning');
 	});
 
-	it('names the page after Mục lục, and only the parent on a detail page', () => {
-		expect(getSiteTrail('/muc-luc')).toEqual([]);
+	it('names the page after the wordmark, and only the parent on a detail page', () => {
+		expect(getSiteTrail('/')).toEqual([]);
 		expect(getSiteTrail('/khoa-hoc')).toEqual([{ label: 'Học tập' }]);
 		expect(getSiteTrail('/lop')).toEqual([{ label: 'Học tập' }]);
 		expect(getSiteTrail('/ve-toi')).toEqual([{ label: 'Về tôi' }]);
@@ -196,7 +191,6 @@ describe('site header trail', () => {
 
 	it('shows the header on public catalogs and hides it on intro, teaching, readers and rooms', () => {
 		for (const path of [
-			'/muc-luc',
 			'/khoa-hoc',
 			'/khoa-hoc?category=all',
 			'/kham-pha-khoa-hoc',

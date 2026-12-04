@@ -45,14 +45,19 @@ document first.
 | Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
 | Ghi chép | `/ghi-chep` | 2026-09 |
 
-The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/ve-toi`) and
+The public map is the cover (`/`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
-account menu) is the only public navigation; admin workspaces are linked from the account menu.
+account menu) is the only other public navigation; admin workspaces are linked from the account menu.
+The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`.
+
+On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
+does not glare against the indigo page. The atmosphere toggle's visible label is the plain mode it
+switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live in its tooltip.
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Editorial** | `/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
+| **Editorial** | `/`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
@@ -92,7 +97,7 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 `src/app/globals.css` (`.editorial-*`, `.premium-*`), and
 `src/app/personal-book.css` (`.editorial-surface`, `.editorial-colophon`).
 
-- Unified Dawn palette across every public/student page (`/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
+- Unified Dawn palette across every public/student page (`/`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
 - Unified Night atmosphere (`data-cover-atmosphere="night"`, synced via `sessionStorage` and `PublicEditorialShell`): midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
 - Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
 - Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).

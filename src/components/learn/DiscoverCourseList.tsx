@@ -53,7 +53,7 @@ export default function DiscoverCourseList({ courses }: { courses: DiscoverCours
 				<p className="mt-3 text-body leading-relaxed text-ink-secondary">
 					Khi một khóa học được mở, bạn sẽ xem được nội dung ở đây.
 				</p>
-				<Link href={routes.toc} className="editorial-text-link mt-8">
+				<Link href={routes.home} className="editorial-text-link mt-8">
 					<span>Trở về mục lục</span>
 					<span aria-hidden="true" className="text-accent">
 						→

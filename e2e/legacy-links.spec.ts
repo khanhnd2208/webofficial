@@ -75,10 +75,10 @@ test.describe('Links shared with students keep working', () => {
 			const response = await page.goto(path);
 			expect(response?.status()).toBe(200);
 			await expect(page).toHaveURL(/\/khoa-hoc$/);
-			// The site header's wordmark is the way back to Mục lục.
+			// The site header's wordmark is the way back to the cover.
 			await expect(page.getByTestId('site-header-home').filter({ visible: true })).toHaveAttribute(
 				'href',
-				'/muc-luc',
+				'/',
 			);
 		}
 	});
@@ -138,19 +138,19 @@ test.describe('Links shared with students keep working', () => {
 			await context.clearCookies();
 			const board = await page.goto(`/lop/${slug}`);
 			expect(board?.status()).toBe(200);
-			// The site header's wordmark leads back to Mục lục; the trail leads to the class list.
+			// The site header's wordmark leads back to the cover; the trail leads to the class list.
 			await expect(page.getByTestId('site-header-home').filter({ visible: true })).toHaveAttribute(
 				'href',
-				'/muc-luc',
+				'/',
 			);
 			await expect(page.getByRole('link', { name: 'Lớp học', exact: true })).toHaveAttribute(
 				'href',
 				'/lop',
 			);
 
-			// An old #my-space bookmark just opens the flat Mục lục. The class shortcut lives on Admin.
+			// An old Mục lục bookmark lands on the cover. The class shortcut lives on Admin.
 			await page.goto('/muc-luc#my-space');
-			await expect(page.getByTestId('gate-item-learning')).toBeVisible();
+			await expect(page.getByTestId('cover-door-learning')).toBeVisible();
 			await expect(page.getByTestId('recent-classes')).toHaveCount(0);
 			await addAdminSession(context);
 			await page.goto('/admin');
@@ -172,6 +172,6 @@ test.describe('Links shared with students keep working', () => {
 		const response = await page.goto('/lop/no-such-class-ever');
 		expect(response?.status()).toBe(404);
 		await expect(page.getByRole('heading', { name: 'Chưa mở được trang lớp này' })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Mở mục lục' })).toBeVisible();
+		await expect(page.getByRole('link', { name: 'Về trang chủ' })).toBeVisible();
 	});
 });

@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vitest';
  * My Class, admin, lesson readers and in-room game UI stay out of this pass.
  */
 const ROOTS = [
-	'src/app/muc-luc',
 	'src/app/page.tsx',
 	'src/app/personal-book.css',
 	'src/app/gioi-thieu',
@@ -121,7 +120,6 @@ describe('public design system guard', () => {
 
 	it('avoids infinite background CSS loops on book surfaces (WCAG 2.2.2)', () => {
 		const ambientSheets = [
-			'src/app/muc-luc/toc.module.css',
 			'src/app/ve-toi/about.module.css',
 			'src/components/site/cover/folio.css',
 			'src/components/site/cover/living-cover.css',

@@ -43,14 +43,15 @@ describe('IntroLanding', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('renders the canonical book-cover copy, role, TOC link, and atmosphere toggle', () => {
+	it('renders the canonical book-cover copy, role, both doors, and atmosphere toggle', () => {
 		render(<IntroLanding />);
 
 		expect(screen.getByText('Nguyễn Duy Khánh')).toBeInTheDocument();
 		expect(screen.getByText('Giảng viên Quản trị')).toBeInTheDocument();
 		expect(screen.getByRole('heading', { level: 1, name: 'Trở thành' })).toBeInTheDocument();
 		expect(screen.getByTestId('cover-orientation')).toHaveTextContent(/khóa học tự học/i);
-		expect(screen.getByTestId('intro-open-toc')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('cover-door-about')).toHaveAttribute('href', '/ve-toi');
+		expect(screen.getByTestId('cover-door-learning')).toHaveAttribute('href', '/khoa-hoc');
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 		const toggle = screen.getByTestId('cover-atmosphere-toggle');
 		expect(toggle).toHaveTextContent('Giao diện tối');

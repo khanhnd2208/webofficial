@@ -13,7 +13,6 @@ describe('public marketing content', () => {
 	it('keeps the intro cover short and dictionary-like', () => {
 		expect(introPage.headline).toBe('Trở thành');
 		expect(introPage.partOfSpeech).toBe('[động từ]');
-		expect(introPage.cta).toBe('Mở mục lục');
 		expect(introPage.lines).toEqual(['Chưa xong.', 'Và có lẽ, đó mới là điều hay.']);
 		expect(introPage.year).toBe('2026');
 	});

@@ -94,9 +94,9 @@ export default function ContactPage() {
 								</span>
 								<span>{aboutHeroActions.eyebrow}</span>
 							</p>
-							<Link href={routes.toc} className={styles.backLink} data-testid="about-back-toc">
+							<Link href={routes.home} className={styles.backLink} data-testid="about-back-home">
 								<span aria-hidden="true">←</span>
-								<span>{aboutHeroActions.backToToc}</span>
+								<span>{aboutHeroActions.backToHome}</span>
 							</Link>
 						</div>
 

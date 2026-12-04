@@ -2,8 +2,8 @@
  * Navigation configuration for the public chrome: the site header (wordmark, trail, contact
  * button, account menu) and the rules for which paths show it or require sign-in.
  *
- * The public IA is intro (`/`) → Mục lục (`/muc-luc`) with two doors, Về tôi and Học tập.
- * The doors themselves live in `src/app/muc-luc/TocDoors.tsx`.
+ * The public IA is the cover (`/`) with two doors, Về tôi and Học tập (`PRIMARY_NAV_LINKS`),
+ * which the cover and the header both show.
  */
 
 import { routes } from './routes';
@@ -23,7 +23,7 @@ export const PRIMARY_NAV_LINKS: readonly PrimaryNavItem[] = [
 	{ id: 'learning', href: routes.learnCourses, label: 'Học tập' },
 ];
 
-/** Active primary section for the given pathname, or null on cover / Mục lục / utility pages. */
+/** Active primary section for the given pathname, or null on the cover and utility pages. */
 export function getActivePrimaryNav(pathname: string): PrimaryNavItem['id'] | null {
 	const path = barePath(pathname);
 	if (path === routes.contact) return 'about';
@@ -83,11 +83,11 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 }
 
 /**
- * Where "Đăng xuất" lands: the same page when it stays readable signed out, otherwise Mục lục so
+ * Where "Đăng xuất" lands: the same page when it stays readable signed out, otherwise the cover so
  * nobody is bounced straight into the login page they just left.
  */
 export function afterSignOutPath(location: string): string {
-	return isSignInRequiredPath(location) ? routes.toc : location;
+	return isSignInRequiredPath(location) ? routes.home : location;
 }
 
 /** True when a signed-out visitor opening this path would be sent to the login page. */
@@ -95,11 +95,6 @@ export function isSignInRequiredPath(location: string): boolean {
 	const pathname = location.split(/[?#]/)[0] || routes.home;
 	if (pathname === routes.learnCourses) return false;
 	return SIGN_IN_REQUIRED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
-}
-
-/** Mục lục destination menu. */
-export function isTocPath(pathname: string): boolean {
-	return pathname === routes.toc;
 }
 
 /** Quiz play surface — owns its own back chrome. */
@@ -137,7 +132,7 @@ function barePath(pathname: string): string {
  */
 export function getSiteTrail(pathname: string): SiteCrumb[] {
 	const path = barePath(pathname);
-	if (path === routes.toc) return [];
+	if (path === routes.home) return [];
 	if (path === routes.learnCourses || path === routes.classes) {
 		return [{ label: 'Học tập' }];
 	}
@@ -161,7 +156,7 @@ export function getSiteTrail(pathname: string): SiteCrumb[] {
 }
 
 /**
- * Sticky public header. The cover and Mục lục share it so the bar stays put between them.
+ * Sticky public header. On the cover it floats over the artwork.
  * Absent on teaching, admin, course readers, game rooms, quiz play and the UNRELEASED event pages.
  */
 export function isSiteHeaderPath(pathname: string): boolean {

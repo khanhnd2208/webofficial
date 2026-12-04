@@ -7,11 +7,9 @@
 
 export const routes = {
 	// ─── Public marketing ─────────────────────────────────────────────────────
-	/** Cover / entry — "Trở thành" intro before the destination menu. */
+	/** Cover and entry: "Trở thành" with the two doors, Về tôi and Học tập. */
 	home: '/',
-	/** Table of contents — two doors, Về tôi and Học tập. */
-	toc: '/muc-luc',
-	/** Parent of the Teaching and course workspaces; the bare path redirects to Mục lục. */
+	/** Parent of the Teaching and course workspaces; the bare path redirects to the cover. */
 	mySpace: '/my-space',
 	publicCourseRecallRoot: '/active-recall',
 	publicCourseRecall: (courseId: string) =>
@@ -229,7 +227,7 @@ export const LEARN_COURSE_ALIASES: ReadonlyArray<{ source: string; destination: 
 /**
  * Permanent redirect map for retired marketing URLs.
  * Legacy hubs point directly to their replacement sections; hubs with no replacement land on
- * Mục lục (the site map), not the intro cover, so an old link never strands a visitor.
+ * the cover, whose two doors lead on, so an old link never strands a visitor.
  * Lab/course detail URLs stay reachable (noindex) via /archive; only hubs redirect.
  */
 export const PUBLIC_REDIRECTS: ReadonlyArray<{
@@ -252,13 +250,14 @@ export const PUBLIC_REDIRECTS: ReadonlyArray<{
 	{ source: '/giang-day', destination: routes.contact, permanent: true },
 	{ source: '/goc-cua-khanh', destination: routes.contact, permanent: true },
 	{ source: '/goc-cua-khanh/:path*', destination: routes.contact, permanent: true },
-	{ source: '/bai-viet', destination: routes.toc, permanent: true },
-	{ source: '/bai-viet/:path*', destination: routes.toc, permanent: true },
-	{ source: '/phat-trien-ban-than', destination: routes.toc, permanent: true },
-	{ source: '/phat-trien-ban-than/:path*', destination: routes.toc, permanent: true },
-	{ source: '/archive', destination: routes.toc, permanent: true },
-	{ source: '/hoc', destination: routes.toc, permanent: true },
-	{ source: '/hoc/chuong-trinh', destination: routes.toc, permanent: true },
+	{ source: '/muc-luc', destination: routes.home, permanent: true },
+	{ source: '/bai-viet', destination: routes.home, permanent: true },
+	{ source: '/bai-viet/:path*', destination: routes.home, permanent: true },
+	{ source: '/phat-trien-ban-than', destination: routes.home, permanent: true },
+	{ source: '/phat-trien-ban-than/:path*', destination: routes.home, permanent: true },
+	{ source: '/archive', destination: routes.home, permanent: true },
+	{ source: '/hoc', destination: routes.home, permanent: true },
+	{ source: '/hoc/chuong-trinh', destination: routes.home, permanent: true },
 	// The retired Chương–Bài course system: its readers now use the self-paced courses.
 	{ source: '/hoc/khoa-hoc', destination: routes.learnCourses, permanent: true },
 	{ source: '/hoc/khoa-hoc/:path*', destination: routes.learnCourses, permanent: true },

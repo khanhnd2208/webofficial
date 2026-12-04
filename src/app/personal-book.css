@@ -1502,7 +1502,7 @@
 	object-fit: cover;
 }
 
-/* Shared organic multi-lobe atmosphere transition and `/muc-luc` Night header harmony */
+/* Shared organic multi-lobe atmosphere transition and the Night header harmony */
 @property --cover-bloom-r1 {
 	syntax: '<length>';
 	inherits: true;
