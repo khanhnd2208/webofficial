@@ -141,6 +141,20 @@ jobs:
       - name: Area map check
         run: npm run areas:check
 
+      - name: Document map check
+        run: npm run docs:check -- --map-only
+
+      - name: Documents in step with code
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMITS: ${{ github.event.pull_request.commits }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          git fetch --no-tags --depth="$COMMITS" origin "$HEAD_SHA"
+          npm run docs:check -- --base "$BASE_SHA" --head HEAD --commits "$COMMITS" --message-head "$HEAD_SHA"
+
       # App packages fail at moderate. Dev tooling fails at high only: ESLint and its
       # plugins pin minimatch versions with no patched release (GHSA-g3hv-75wg-m249).
       - name: Dependency audit (app packages)

@@ -1,10 +1,49 @@
 # 09 — Design System
 
-**Status:** active
-**Last updated:** 2026-11-29
+**Status:** active — the only design source of truth. Root `DESIGN.md` only points here.
+**Last updated:** 2026-12-04
 
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
+Brand and voice: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md). `npm run docs:check` fails a pull
+request that changes the stylesheets or primitives below without changing this file
+([docs-freshness.md](./docs-freshness.md)).
+
+## Rules for every surface
+
+These hold everywhere, whatever the palette. A surface section below may be stricter, never looser.
+
+1. **Tokens only.** Colours and font families come from the surface's tokens; no raw hex in
+   components (`scripts/design-lint.mjs` enforces this in TSX).
+2. **One primary action per task region.** Secondary actions step down to quiet or text styles.
+3. **Labels are sentence case.** No uppercase, tracked labels on Vietnamese text; diacritics
+   collide and wide tracking reads as decoration. The one exception is the My Class outline
+   section level, described below.
+4. **No decorative effects.** No hue-to-hue gradients on surfaces, gradient text, glows,
+   coloured shadows, emoji used as icons, or looping animation on things that are not live.
+   Skeletons may pulse while content loads.
+5. **Motion names its properties.** Transition `color`, `background-color`, `border-color`,
+   `opacity` or `transform`; never `transition: all` and never width, height, top or left.
+   Every animation has a `prefers-reduced-motion` fallback.
+6. **Visible focus.** Every interactive element has a `:focus-visible` ring; coarse-pointer
+   targets are at least 44px.
+7. **Real content.** Never invent figures, quotes or logos; placeholders look like real data.
+8. **Controls say what they do.** A poetic label may sit beside the control, but its accessible
+   name and tooltip say the plain action (for example, the atmosphere toggle names the theme it
+   switches to).
+
+## Frozen surfaces
+
+Not in active use. They are kept running but get no redesign; fix only breakage. They may still
+break the rules above until someone revives them, and reviving one means bringing it up to this
+document first.
+
+| Surface | Routes | Last design work |
+| --- | --- | --- |
+| Vocabulary | `/vocabulary/**`, `src/components/vocab` | 2026-10 |
+| Messages and Lucky Card | `/messages`, `/m/[slug]`, `/admin/tools/messages`, `/admin/tools/lucky-card` | archived in `moduleRegistry` |
+| Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
+| Ghi chép | `/ghi-chep` | 2026-09 |
 
 The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`

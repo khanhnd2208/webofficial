@@ -14,7 +14,7 @@ Tài liệu này giải thích cách repo hướng dẫn AI agent (Claude Code, 
 
 Luật theo đường dẫn hiện có: `my-class-ui`, `learn-content`, `prisma`, `vps-deploy`. Mỗi luật chỉ viết một lần trong `.cursor/rules/`. Frontmatter có cả `globs` (Cursor) và `paths` (Claude), hai danh sách phải giống nhau.
 
-Skill hiện có: `ship-change` (từ tạo nhánh đến deploy) và `publish-lecture` (đưa bài giảng lên production).
+Skill hiện có: `ship-change` (từ tạo nhánh đến deploy), `publish-lecture` (đưa bài giảng lên production) và `design-boss` (thiết kế boss cho Arena).
 
 ## 2. Luật mềm và luật cứng
 
@@ -29,6 +29,7 @@ Chữ trong `AGENTS.md` là hướng dẫn: model thường làm theo nhưng kh�
 | Đọc file cồng kềnh (`package-lock.json` 526 KB, `.next/`, `coverage/`, báo cáo HTML 160 KB, PDF) | `permissions.deny` |
 | Sửa nhầm việc dở của người khác trong thư mục chính | Hook SessionStart báo khi thư mục chính có file chưa commit |
 | Code sai khu, file quá 800 dòng, sai format, bản đồ khu lệch | ESLint, Prettier, `areas:check` trong pre-commit và CI |
+| Sửa code mà không cập nhật tài liệu mô tả nó | `docs:check` trong CI (`docs/docs-freshness.md`) |
 
 Codex và Cursor không đọc `.claude/settings.json`. Với các tool đó, hàng rào cứng là CI, hook pre-commit và branch protection trên GitHub (xem mục 5).
 

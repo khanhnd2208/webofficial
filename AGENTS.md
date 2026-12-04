@@ -48,6 +48,13 @@ The user directs agents in plain language and does not read diffs. A short reque
 - Source files stay under 800 lines (ESLint `max-lines`). Files above that are capped in `eslint.config.mjs`: split them, never raise a cap.
 - API routes use the wrappers in `src/lib/apiUtils.ts`.
 
+## Documents
+
+- A change is not done until the documents that describe it are true. `scripts/docs/doc-map.mjs` says which document covers which code; `npm run docs:check` (and CI) fails when watched code changes without its document. Guide: `docs/docs-freshness.md`.
+- Fix the document in the same pull request. Use a `Docs-not-needed: <doc> - <reason>` commit trailer only when the document is still accurate.
+- Design rules live only in `docs/09-DESIGN_SYSTEM.md`; root `DESIGN.md` is a pointer. Frozen surfaces listed there get fixes, not redesigns.
+- New documents go into the map. A document that stops being true moves to `docs/archive/`.
+
 ## Commits
 
 - Conventional Commits: `type(scope): summary` (`feat`, `fix`, `refactor`, `perf`, `style`, `docs`, `test`, `chore`, `ci`, `build`). The body says why.
@@ -61,7 +68,7 @@ Run these once your commits are done; CI repeats them on the pull request.
 
 ```bash
 npm run typecheck && npm run lint -- --max-warnings=0 && npm run format:check \
-  && npm run areas:check && npm run test:unit && npm run test:component
+  && npm run areas:check && npm run docs:check && npm run test:unit && npm run test:component
 ```
 
 - Also run `npm run test:integration` when you change services, repositories, models, or API routes (it uses the local PostgreSQL from `.env.test`).
