@@ -16,7 +16,8 @@
 | [docs/03-CODING_STANDARDS.md](./docs/03-CODING_STANDARDS.md)   | API patterns, type safety rules, naming conventions — **read before contributing** |
 | [docs/04-ADR_AND_CHANGELOG.md](./docs/04-ADR_AND_CHANGELOG.md) | Architecture Decision Records and refactoring history                              |
 | [docs/05-BRAND_BRIEF.md](./docs/05-BRAND_BRIEF.md)             | Current editorial brand and visual direction                                       |
-| [docs/09-DESIGN_SYSTEM.md](./docs/09-DESIGN_SYSTEM.md)         | Editorial vs My Class Study Tool visual grammars                                   |
+| [docs/09-DESIGN_SYSTEM.md](./docs/09-DESIGN_SYSTEM.md)         | The design system: shared rules, every surface's palette, frozen surfaces          |
+| [docs/docs-freshness.md](./docs/docs-freshness.md) | How documents stay in step with code (`npm run docs:check`) |
 | [docs/06-CONTENT_INVENTORY.md](./docs/06-CONTENT_INVENTORY.md) | Current public content and preserved internal domains                              |
 | [docs/areas.md](./docs/areas.md) | Area map (Classroom, Portfolio, Tools) and import rules |
 | [docs/arena-assets.md](./docs/arena-assets.md) | Adding hero and boss art to the Kiểm tra bài cũ game |
