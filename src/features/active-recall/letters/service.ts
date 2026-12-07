@@ -2,6 +2,7 @@ import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
 import { recallHasContent, sanitizeRecallHtml } from '../richText';
+import { youtubeVideoId } from './music';
 import type { RecallLetterInput } from './schemas';
 import type {
 	AdminRecallLetter,
@@ -15,6 +16,8 @@ const adminSelect = {
 	title: true,
 	bodyHtml: true,
 	signature: true,
+	postscript: true,
+	musicUrl: true,
 	status: true,
 	publishedAt: true,
 	updatedAt: true,
@@ -26,6 +29,8 @@ type AdminRow = {
 	title: string;
 	bodyHtml: string;
 	signature: string;
+	postscript: string;
+	musicUrl: string;
 	status: RecallLetterStatus;
 	publishedAt: Date | null;
 	updatedAt: Date;
@@ -38,6 +43,8 @@ function toAdmin(row: AdminRow): AdminRecallLetter {
 		title: row.title,
 		bodyHtml: row.bodyHtml,
 		signature: row.signature,
+		postscript: row.postscript,
+		musicUrl: row.musicUrl,
 		status: row.status,
 		classIds: row.classes.map((link) => link.classId),
 		publishedAt: row.publishedAt?.toISOString() ?? null,
@@ -116,6 +123,8 @@ export async function createRecallLetter(courseId: string, input: RecallLetterIn
 			title: input.title,
 			bodyHtml,
 			signature: input.signature,
+			postscript: input.postscript,
+			musicUrl: input.musicUrl,
 			status: input.status,
 			publishedAt: input.status === 'PUBLISHED' ? new Date() : null,
 			classes: { create: classIds.map((classId) => ({ classId })) },
@@ -147,6 +156,8 @@ export async function updateRecallLetter(
 				title: input.title,
 				bodyHtml,
 				signature: input.signature,
+				postscript: input.postscript,
+				musicUrl: input.musicUrl,
 				status: input.status,
 				publishedAt: publishedAtFor(current, input.status),
 				classes: { create: classIds.map((classId) => ({ classId })) },
@@ -194,6 +205,8 @@ const publicSelect = {
 	title: true,
 	bodyHtml: true,
 	signature: true,
+	postscript: true,
+	musicUrl: true,
 	publishedAt: true,
 	updatedAt: true,
 	_count: { select: { classes: true } },
@@ -204,6 +217,8 @@ type PublicRow = {
 	title: string;
 	bodyHtml: string;
 	signature: string;
+	postscript: string;
+	musicUrl: string;
 	publishedAt: Date | null;
 	updatedAt: Date;
 	_count: { classes: number };
@@ -215,6 +230,8 @@ function toPublic(row: PublicRow): PublicRecallLetter {
 		title: row.title,
 		bodyHtml: sanitizeRecallHtml(row.bodyHtml),
 		signature: row.signature,
+		postscript: row.postscript,
+		musicVideoId: youtubeVideoId(row.musicUrl),
 		publishedAt: (row.publishedAt ?? row.updatedAt).toISOString(),
 		forClass: row._count.classes > 0,
 	};

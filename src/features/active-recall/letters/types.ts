@@ -12,6 +12,8 @@ export type AdminRecallLetter = {
 	title: string;
 	bodyHtml: string;
 	signature: string;
+	postscript: string;
+	musicUrl: string;
 	status: RecallLetterStatus;
 	/** Empty means the whole course. */
 	classIds: string[];
@@ -30,6 +32,9 @@ export type PublicRecallLetter = {
 	title: string;
 	bodyHtml: string;
 	signature: string;
+	postscript: string;
+	/** YouTube video to play while the letter is open. */
+	musicVideoId: string | null;
 	publishedAt: string;
 	/** True when addressed to this class only, not the whole course. */
 	forClass: boolean;

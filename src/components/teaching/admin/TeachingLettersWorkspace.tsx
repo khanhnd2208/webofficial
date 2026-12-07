@@ -6,13 +6,19 @@ import { useId, useMemo, useState } from 'react';
 import RecallRichTextEditor from '@/components/active-recall/RecallRichTextEditor';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { McIcon } from '@/components/myclass/ui';
-import { StudioButton, StudioField, StudioInput } from '@/components/myclass/admin/studio';
+import {
+	StudioButton,
+	StudioField,
+	StudioInput,
+	StudioTextarea,
+} from '@/components/myclass/admin/studio';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingQuickMenu } from '@/components/teaching/admin/TeachingQuickMenu';
 import { TeachingEmpty } from '@/components/teaching/ui/TeachingElements';
 import { Toast } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
+import { youtubeVideoId } from '@/features/active-recall/letters/music';
 import type {
 	AdminRecallLetter,
 	AdminRecallLetterBoard,
@@ -23,6 +29,8 @@ type Draft = {
 	title: string;
 	bodyHtml: string;
 	signature: string;
+	postscript: string;
+	musicUrl: string;
 	audience: 'course' | 'classes';
 	classIds: string[];
 };
@@ -34,7 +42,15 @@ const dateFormat = new Intl.DateTimeFormat('vi-VN', {
 });
 
 function emptyDraft(signature: string): Draft {
-	return { title: '', bodyHtml: '', signature, audience: 'course', classIds: [] };
+	return {
+		title: '',
+		bodyHtml: '',
+		signature,
+		postscript: '',
+		musicUrl: '',
+		audience: 'course',
+		classIds: [],
+	};
 }
 
 function errorText(reason: unknown) {
@@ -71,7 +87,10 @@ export function TeachingLettersWorkspace({
 	);
 	const sentCount = board.letters.filter((letter) => letter.status === 'PUBLISHED').length;
 	const editingPublished = editing !== null && editing !== 'new' && editing.status === 'PUBLISHED';
+	const musicError =
+		draft.musicUrl.trim() && !youtubeVideoId(draft.musicUrl) ? 'Cần là link YouTube.' : null;
 	const canSave =
+		!musicError &&
 		draft.title.trim().length > 0 &&
 		draft.bodyHtml.replace(/<[^>]+>/g, '').trim().length > 0 &&
 		(draft.audience === 'course' || draft.classIds.length > 0);
@@ -93,6 +112,8 @@ export function TeachingLettersWorkspace({
 			title: letter.title,
 			bodyHtml: letter.bodyHtml,
 			signature: letter.signature,
+			postscript: letter.postscript,
+			musicUrl: letter.musicUrl,
 			audience: letter.classIds.length ? 'classes' : 'course',
 			classIds: letter.classIds,
 		});
@@ -119,6 +140,8 @@ export function TeachingLettersWorkspace({
 			title: draft.title,
 			bodyHtml: draft.bodyHtml,
 			signature: draft.signature,
+			postscript: draft.postscript,
+			musicUrl: draft.musicUrl,
 			classIds: draft.audience === 'classes' ? draft.classIds : [],
 			status,
 		};
@@ -316,12 +339,44 @@ export function TeachingLettersWorkspace({
 							/>
 						</div>
 
-						<StudioField label="Ký tên" hint="Hiện ở cuối thư, ví dụ: Thầy Khánh.">
+						<div className="grid gap-4 sm:grid-cols-2">
+							<StudioField
+								label="Ký tên"
+								hint="Xuống dòng được, ví dụ: Người chấm điểm hơi gắt, rồi Thầy Khánh."
+							>
+								<StudioTextarea
+									rows={2}
+									maxLength={200}
+									value={draft.signature}
+									onChange={(event) =>
+										setDraft((current) => ({ ...current, signature: event.target.value }))
+									}
+								/>
+							</StudioField>
+							<StudioField label="Tái bút" hint="Không bắt buộc. Hiện nhỏ, nghiêng, dưới chữ ký.">
+								<StudioTextarea
+									rows={2}
+									maxLength={1000}
+									value={draft.postscript}
+									onChange={(event) =>
+										setDraft((current) => ({ ...current, postscript: event.target.value }))
+									}
+								/>
+							</StudioField>
+						</div>
+
+						<StudioField
+							label="Nhạc nền"
+							hint="Không bắt buộc. Dán link YouTube; nhạc tự phát khi học viên mở thư và dừng khi đóng."
+							error={musicError}
+						>
 							<StudioInput
-								maxLength={120}
-								value={draft.signature}
+								type="url"
+								inputMode="url"
+								value={draft.musicUrl}
+								placeholder="https://www.youtube.com/watch?v=…"
 								onChange={(event) =>
-									setDraft((current) => ({ ...current, signature: event.target.value }))
+									setDraft((current) => ({ ...current, musicUrl: event.target.value }))
 								}
 							/>
 						</StudioField>

@@ -966,7 +966,12 @@ model RecallLetter {
   title       String
   /// Sanitized rich text (same subset as recall cards).
   bodyHtml    String        @db.Text
+  /// May span lines, e.g. a closing phrase above the name.
   signature   String        @default("")
+  /// Tái bút, shown small under the signature.
+  postscript  String        @default("") @db.Text
+  /// YouTube link played while the letter is open; empty for none.
+  musicUrl    String        @default("")
   status      PublishStatus @default(DRAFT)
   publishedAt DateTime?
   createdAt   DateTime      @default(now())

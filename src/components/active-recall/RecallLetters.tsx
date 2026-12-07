@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
+import { youtubeEmbedUrl } from '@/features/active-recall/letters/music';
 import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
 
 import styles from './RecallLetters.module.css';
@@ -85,6 +86,13 @@ export default function RecallLetters({
 	const unread = read ? letters.filter((letter) => !read.has(letter.id)).length : 0;
 
 	const [openIndex, setOpenIndex] = useState<number | null>(null);
+	const playerRef = useRef<HTMLIFrameElement>(null);
+	const [musicOn, setMusicOn] = useState(true);
+	// Each letter opens with its song playing.
+	const showLetter = useCallback((index: number) => {
+		setOpenIndex(index);
+		setMusicOn(true);
+	}, []);
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const scrollRef = useRef<HTMLDivElement>(null);
 	const progressRef = useRef<HTMLSpanElement>(null);
@@ -93,9 +101,19 @@ export default function RecallLetters({
 
 	const open = useCallback(() => {
 		const firstUnread = read ? letters.findIndex((letter) => !read.has(letter.id)) : -1;
-		setOpenIndex(firstUnread >= 0 ? firstUnread : 0);
-	}, [letters, read]);
+		showLetter(firstUnread >= 0 ? firstUnread : 0);
+	}, [letters, read, showLetter]);
 	const close = useCallback(() => setOpenIndex(null), []);
+
+	function toggleMusic() {
+		const next = !musicOn;
+		setMusicOn(next);
+		// YouTube's iframe API listens for these commands (enablejsapi=1).
+		playerRef.current?.contentWindow?.postMessage(
+			JSON.stringify({ event: 'command', func: next ? 'playVideo' : 'pauseVideo', args: [] }),
+			'*',
+		);
+	}
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -180,6 +198,18 @@ export default function RecallLetters({
 								<span aria-hidden="true" className={styles.kickerSep} />
 								<time dateTime={current.publishedAt}>{formatDate(current.publishedAt)}</time>
 							</p>
+							{current.musicVideoId ? (
+								<button
+									type="button"
+									className={styles.musicToggle}
+									onClick={toggleMusic}
+									aria-pressed={musicOn}
+									aria-label={musicOn ? 'Tắt nhạc' : 'Bật nhạc'}
+									title={musicOn ? 'Tắt nhạc' : 'Bật nhạc'}
+								>
+									<Icon name={musicOn ? 'volume_up' : 'volume_off'} size={18} />
+								</button>
+							) : null}
 							<button type="button" className={styles.close} onClick={close} aria-label="Đóng">
 								<Icon name="close" size={18} />
 							</button>
@@ -195,7 +225,34 @@ export default function RecallLetters({
 									// Sanitized on the server with the recall rich-text allowlist.
 									dangerouslySetInnerHTML={{ __html: current.bodyHtml }}
 								/>
-								{current.signature ? <p className={styles.signature}>{current.signature}</p> : null}
+								{current.signature ? (
+									<p className={styles.signature}>
+										{current.signature.split('\n').map((line, index) => (
+											<span key={index}>{line}</span>
+										))}
+									</p>
+								) : null}
+								{current.postscript ? (
+									<p className={styles.postscript}>{current.postscript}</p>
+								) : null}
+								{current.musicVideoId ? (
+									<figure className={styles.music}>
+										<iframe
+											key={current.id}
+											ref={playerRef}
+											className={styles.player}
+											src={youtubeEmbedUrl(current.musicVideoId)}
+											title="Bài hát gửi kèm thư"
+											allow="autoplay; encrypted-media; picture-in-picture"
+											referrerPolicy="strict-origin-when-cross-origin"
+											data-testid="recall-letter-music"
+										/>
+										<figcaption className={styles.musicNote}>
+											<Icon name="music" size={15} aria-hidden="true" />
+											Bài hát gửi kèm thư · tự phát khi mở, bấm biểu tượng loa để tắt.
+										</figcaption>
+									</figure>
+								) : null}
 							</div>
 							<footer className={styles.footer}>
 								{letters.length > 1 ? (
@@ -203,7 +260,7 @@ export default function RecallLetters({
 										<button
 											type="button"
 											className={styles.pageButton}
-											onClick={() => setOpenIndex(openIndex - 1)}
+											onClick={() => showLetter(openIndex - 1)}
 											disabled={openIndex === 0}
 										>
 											<Icon name="chevron_left" size={16} aria-hidden="true" />
@@ -215,7 +272,7 @@ export default function RecallLetters({
 										<button
 											type="button"
 											className={styles.pageButton}
-											onClick={() => setOpenIndex(openIndex + 1)}
+											onClick={() => showLetter(openIndex + 1)}
 											disabled={openIndex === letters.length - 1}
 										>
 											Cũ hơn
