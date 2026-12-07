@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
 
@@ -29,7 +29,41 @@ const letters: PublicRecallLetter[] = [
 ];
 
 describe('RecallLetters', () => {
-	beforeEach(() => localStorage.clear());
+	const fetchMock = vi.fn();
+	beforeEach(() => {
+		localStorage.clear();
+		fetchMock.mockReset().mockResolvedValue({ ok: true });
+		vi.stubGlobal('fetch', fetchMock);
+	});
+	const reports = () =>
+		fetchMock.mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string));
+
+	it('counts letters read before counting began, then each new first open, once', async () => {
+		localStorage.setItem('recall-letters:read', JSON.stringify(['old']));
+		const { unmount } = render(<RecallLetters letters={letters} classSlug="lop-a" />);
+		await waitFor(() =>
+			expect(reports()).toEqual([{ letterIds: ['old'], before: true, classSlug: 'lop-a' }]),
+		);
+		expect(fetchMock.mock.calls[0][0]).toBe('/api/active-recall/letters/opened');
+
+		fireEvent.click(screen.getByTestId('recall-letters-trigger'));
+		await waitFor(() =>
+			expect(reports()[1]).toEqual({ letterIds: ['new'], before: false, classSlug: 'lop-a' }),
+		);
+		await waitFor(() =>
+			expect(JSON.parse(localStorage.getItem('recall-letters:reported') ?? '[]')).toEqual([
+				'old',
+				'new',
+			]),
+		);
+		unmount();
+
+		// Coming back, or opening them again, sends nothing more.
+		render(<RecallLetters letters={letters} />);
+		fireEvent.click(screen.getByTestId('recall-letters-trigger'));
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+	});
 
 	it('renders nothing without letters', () => {
 		const { container } = render(<RecallLetters letters={[]} />);

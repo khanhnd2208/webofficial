@@ -3,11 +3,13 @@ import { prisma } from '@/lib/prisma';
 
 import { recallHasContent, sanitizeRecallHtml } from '../richText';
 import { youtubeVideoId } from './music';
+import { emptyRecallLetterOpenStats, getRecallLetterOpenStats } from './opens';
 import type { RecallLetterInput } from './schemas';
 import type {
 	AdminRecallLetter,
 	AdminRecallLetterBoard,
 	PublicRecallLetter,
+	RecallLetterOpenStats,
 	RecallLetterStatus,
 } from './types';
 
@@ -37,7 +39,10 @@ type AdminRow = {
 	classes: { classId: string }[];
 };
 
-function toAdmin(row: AdminRow): AdminRecallLetter {
+function toAdmin(
+	row: AdminRow,
+	opens: RecallLetterOpenStats = emptyRecallLetterOpenStats(),
+): AdminRecallLetter {
 	return {
 		id: row.id,
 		title: row.title,
@@ -49,7 +54,14 @@ function toAdmin(row: AdminRow): AdminRecallLetter {
 		classIds: row.classes.map((link) => link.classId),
 		publishedAt: row.publishedAt?.toISOString() ?? null,
 		updatedAt: row.updatedAt.toISOString(),
+		opens,
 	};
+}
+
+/** After an edit the Studio list keeps showing how many have opened it. */
+async function toAdminWithOpens(row: AdminRow) {
+	const stats = await getRecallLetterOpenStats({ letterId: row.id });
+	return toAdmin(row, stats.get(row.id));
 }
 
 async function requireCourse(courseId: string) {
@@ -91,7 +103,7 @@ function cleanBody(bodyHtml: string) {
 
 export async function getAdminRecallLetterBoard(courseId: string): Promise<AdminRecallLetterBoard> {
 	await requireCourse(courseId);
-	const [letters, classes] = await Promise.all([
+	const [letters, classes, opens] = await Promise.all([
 		prisma.recallLetter.findMany({
 			where: { courseId },
 			orderBy: [{ updatedAt: 'desc' }],
@@ -102,9 +114,10 @@ export async function getAdminRecallLetterBoard(courseId: string): Promise<Admin
 			orderBy: [{ status: 'asc' }, { term: 'desc' }, { classCode: 'asc' }],
 			select: { id: true, classCode: true, groupNo: true, term: true, status: true },
 		}),
+		getRecallLetterOpenStats({ courseId }),
 	]);
 	return {
-		letters: letters.map(toAdmin),
+		letters: letters.map((row) => toAdmin(row, opens.get(row.id))),
 		classes: classes.map((item) => ({
 			id: item.id,
 			label: `Lớp ${item.classCode || item.groupNo}${item.status === 'ARCHIVED' ? ' (lưu trữ)' : ''}`,
@@ -165,7 +178,7 @@ export async function updateRecallLetter(
 			select: adminSelect,
 		});
 	});
-	return toAdmin(saved);
+	return toAdminWithOpens(saved);
 }
 
 /** A letter sent for the first time (or again after a draft) gets today's date. */
@@ -189,7 +202,7 @@ export async function setRecallLetterStatus(
 		data: { status, publishedAt: publishedAtFor(current, status) },
 		select: adminSelect,
 	});
-	return toAdmin(saved);
+	return toAdminWithOpens(saved);
 }
 
 export async function deleteRecallLetter(courseId: string, letterId: string) {

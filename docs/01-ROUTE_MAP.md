@@ -46,7 +46,7 @@ group **Giảng dạy**). The pages keep the `/my-space/teaching` prefix.
 | `/my-space/teaching/courses/[courseId]` | One course, tabs **Lớp theo kỳ** and **Active Recall** (`?tab=classes`, `?tab=recall`) |
 | `/my-space/teaching/courses/[courseId]/recall/new`, `…/recall/[deckId]` | Create or edit a deck |
 | `/my-space/teaching/courses/[courseId]/case-study` | Case Study: on/off switch, import, show/hide cases. See `docs/deployment/CASE-STUDY.md` |
-| `/my-space/teaching/courses/[courseId]/letters` | Thư: write letters to the whole course or chosen classes; learners open them from the envelope on Active Recall. API: `/api/admin/teaching/courses/[courseId]/letters` |
+| `/my-space/teaching/courses/[courseId]/letters` | Thư: write letters to the whole course or chosen classes; learners open them from the envelope on Active Recall. Each letter shows how many browsers opened it, split by class page. API: `/api/admin/teaching/courses/[courseId]/letters`; learners' browsers report first opens to `/api/active-recall/letters/opened` |
 | `/my-space/teaching/courses/[courseId]/arena`, `/my-space/teaching/[classId]/arena` | Kiểm tra bài cũ |
 | `/my-space/teaching/recall-analytics` | Active Recall statistics. See `docs/deployment/ACTIVE-RECALL-ANALYTICS.md` |
 

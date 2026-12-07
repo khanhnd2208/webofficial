@@ -7,6 +7,15 @@ export type RecallLetterClassOption = {
 	term: string;
 };
 
+/** How many browsers have opened a letter, counted once each. */
+export type RecallLetterOpenStats = {
+	total: number;
+	/** Of total: read before opens were counted, reported on a later visit. */
+	beforeTracking: number;
+	/** classId is empty for the course page. */
+	byClass: { classId: string; count: number }[];
+};
+
 export type AdminRecallLetter = {
 	id: string;
 	title: string;
@@ -19,6 +28,7 @@ export type AdminRecallLetter = {
 	classIds: string[];
 	publishedAt: string | null;
 	updatedAt: string;
+	opens: RecallLetterOpenStats;
 };
 
 export type AdminRecallLetterBoard = {
