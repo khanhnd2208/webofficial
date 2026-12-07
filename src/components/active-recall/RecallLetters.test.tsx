@@ -36,6 +36,7 @@ describe('RecallLetters', () => {
 		render(<RecallLetters letters={letters} />);
 		const trigger = screen.getByTestId('recall-letters-trigger');
 		expect(trigger).toHaveAccessibleName('Thư từ giảng viên, 2 thư chưa đọc');
+		expect(screen.getByTestId('recall-letters-dot')).toBeInTheDocument();
 
 		fireEvent.click(trigger);
 		const dialog = screen.getByTestId('recall-letter-dialog');
@@ -47,6 +48,7 @@ describe('RecallLetters', () => {
 		fireEvent.click(within(dialog).getByRole('button', { name: /Cũ hơn/ }));
 		expect(within(dialog).getByRole('heading', { name: 'Chào mừng' })).toBeInTheDocument();
 		expect(trigger).toHaveAccessibleName('Thư từ giảng viên, 2 thư');
+		expect(screen.queryByTestId('recall-letters-dot')).not.toBeInTheDocument();
 
 		fireEvent.click(within(dialog).getByRole('button', { name: 'Đóng thư' }));
 		expect(within(dialog).queryByRole('heading')).not.toBeInTheDocument();
