@@ -979,8 +979,24 @@ model RecallLetter {
 
   course  TeachingCourse      @relation(fields: [courseId], references: [id], onDelete: Cascade)
   classes RecallLetterClass[]
+  opens   RecallLetterOpen[]
 
   @@index([courseId, status, publishedAt(sort: Desc)])
+}
+
+/// The first time an anonymous browser opened a letter. visitorId is the
+/// hashed recall_visitor cookie, as in RecallStudySession; admins are not counted.
+model RecallLetterOpen {
+  letterId       String
+  visitorId      String
+  /// Class page it was opened from; empty for the course page. Snapshot, no FK.
+  classId        String       @default("")
+  firstOpenedAt  DateTime     @default(now())
+  /// Read in this browser before opens were counted, reported on a later visit.
+  beforeTracking Boolean      @default(false)
+  letter         RecallLetter @relation(fields: [letterId], references: [id], onDelete: Cascade)
+
+  @@id([letterId, visitorId])
 }
 
 model RecallLetterClass {
