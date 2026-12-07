@@ -8,6 +8,8 @@ import {
 	type CpPolicy,
 	type CpResult,
 } from './domain/cp';
+import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
+
 import type { ArenaGroup } from './domain/recallArena';
 import type { TeachingClassSetupInput } from './schemas';
 
@@ -406,6 +408,8 @@ export interface PublicClassBoard {
 	recallDecks?: PublicRecallDeckListItem[];
 	/** Case Study entries students can open; 0 when switched off. */
 	caseStudyCount?: number;
+	/** Lecturer letters behind the envelope in Ôn tập. */
+	letters?: PublicRecallLetter[];
 }
 
 export type PublicAttendanceBoard = PublicClassBoard;

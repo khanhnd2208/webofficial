@@ -6,7 +6,10 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { parseDeckHeading } from '@/features/active-recall/deckHeading';
 import { Icon } from '@/components/ui/Icon';
 
+import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
+
 import { parseProgressSnapshot, progressSnapshot, subscribeDeckProgress } from './deckProgress';
+import RecallLetters from './RecallLetters';
 import styles from './RecallCourseIndex.module.css';
 
 export type RecallIndexDeck = {
@@ -74,6 +77,7 @@ export default function RecallCourseIndex({
 	groups,
 	testHref,
 	caseStudy,
+	letters = [],
 }: {
 	kicker?: string;
 	title: string;
@@ -81,6 +85,8 @@ export default function RecallCourseIndex({
 	testHref?: string;
 	/** Case Study entry under the last lesson, when the lecturer switched it on. */
 	caseStudy?: { href: string };
+	/** Letters from the lecturer, opened from the envelope beside the kicker. */
+	letters?: PublicRecallLetter[];
 }) {
 	const decks = useMemo(() => groups.flatMap((group) => group.decks), [groups]);
 	const snapshot = useSyncExternalStore(
@@ -114,7 +120,10 @@ export default function RecallCourseIndex({
 		<main className={styles.page}>
 			<div className={styles.inner}>
 				<header className={styles.head}>
-					<p className={styles.kicker}>{kicker}</p>
+					<div className={styles.kickerRow}>
+						<p className={styles.kicker}>{kicker}</p>
+						<RecallLetters letters={letters} />
+					</div>
 					<h1 className={styles.title}>{title}</h1>
 					<p className={styles.lead}>
 						Đọc câu hỏi, tự trả lời trong đầu, rồi lật thẻ và tự chấm. Thẻ nào chưa nhớ sẽ được ôn

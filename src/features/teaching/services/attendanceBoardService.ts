@@ -19,7 +19,11 @@ import type {
 import { notFound } from './classService';
 import { mapClass, mapSession, mapTutorial, policyFromClass } from './mappers';
 import { mapPublicClassNote } from './classNoteService';
-import { countOpenCaseStudies, listPublishedRecallDecksForClass } from '@/features/active-recall';
+import {
+	countOpenCaseStudies,
+	listPublishedRecallDecksForClass,
+	listRecallLettersForClass,
+} from '@/features/active-recall';
 
 function boardPath(slug: string | null): string | null {
 	if (!slug) return null;
@@ -150,9 +154,10 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 		};
 	});
 
-	const [recallDecks, caseStudyCount] = await Promise.all([
+	const [recallDecks, caseStudyCount, letters] = await Promise.all([
 		listPublishedRecallDecksForClass(row.id),
 		countOpenCaseStudies(row.courseId),
+		listRecallLettersForClass(row.courseId, row.id),
 	]);
 
 	return {
@@ -195,6 +200,7 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 			cardCount: deck.cardCount,
 		})),
 		caseStudyCount,
+		letters,
 	};
 }
 
