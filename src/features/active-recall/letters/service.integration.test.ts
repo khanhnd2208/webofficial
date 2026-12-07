@@ -45,7 +45,12 @@ describe('Recall letters with PostgreSQL', () => {
 		return { course, classA, classB };
 	}
 
-	const base = { signature: 'Thầy Khánh', classIds: [] as string[] };
+	const base = {
+		signature: 'Thầy Khánh',
+		postscript: '',
+		musicUrl: '',
+		classIds: [] as string[],
+	};
 
 	it('shows course letters everywhere and class letters only to that class', async () => {
 		const { course, classA, classB } = await fixture();
@@ -70,6 +75,7 @@ describe('Recall letters with PostgreSQL', () => {
 		});
 
 		expect(toCourse.bodyHtml).not.toContain('script');
+		expect((await listRecallLettersForCourse(course.id))[0].musicVideoId).toBeNull();
 		expect(toCourse.publishedAt).not.toBeNull();
 
 		expect((await listRecallLettersForCourse(course.id)).map((l) => l.title)).toEqual(['Cả môn']);
@@ -101,11 +107,20 @@ describe('Recall letters with PostgreSQL', () => {
 			...base,
 			title: 'Thư đã sửa',
 			bodyHtml: '<p>Nội dung mới</p>',
+			signature: 'Người chấm điểm hơi gắt,\nThầy Khánh.',
+			postscript: '(Viết một mạch)',
+			musicUrl: 'https://youtu.be/dQw4w9WgXcQ',
 			classIds: [classB.id],
 			status: 'PUBLISHED',
 			expectedUpdatedAt: draft.updatedAt,
 		});
 		expect(sent.classIds).toEqual([classB.id]);
+		const [shown] = await listRecallLettersForClass(course.id, classB.id);
+		expect(shown).toMatchObject({
+			signature: 'Người chấm điểm hơi gắt,\nThầy Khánh.',
+			postscript: '(Viết một mạch)',
+			musicVideoId: 'dQw4w9WgXcQ',
+		});
 		expect(sent.publishedAt).not.toBeNull();
 		expect(await listRecallLettersForClass(course.id, classA.id)).toEqual([]);
 
