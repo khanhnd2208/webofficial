@@ -53,7 +53,7 @@ export function RecallDeckList({
 			{letters.length ? (
 				<div className="recall-board-letters">
 					<p>Giảng viên có thư gửi lớp mình.</p>
-					<RecallLetters letters={letters} />
+					<RecallLetters letters={letters} classSlug={slug} />
 				</div>
 			) : null}
 

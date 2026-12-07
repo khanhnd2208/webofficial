@@ -14,6 +14,7 @@ import { Icon } from '@/components/ui/Icon';
 import { youtubeEmbedUrl } from '@/features/active-recall/letters/music';
 import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
 
+import { reportLetterOpens } from './letterOpens';
 import styles from './RecallLetters.module.css';
 
 const READ_KEY = 'recall-letters:read';
@@ -71,19 +72,33 @@ function formatDate(iso: string) {
 
 /**
  * The envelope on Active Recall: letters the lecturer sent to this course or
- * class. Which ones were opened is remembered in this browser only.
+ * class. Which ones were opened is remembered in this browser; the first open
+ * of each is also reported so Studio can count readers.
  */
 export default function RecallLetters({
 	letters,
+	classSlug,
 	className,
 }: {
 	letters: PublicRecallLetter[];
+	/** The class page the envelope sits on, for per-class counts. */
+	classSlug?: string;
 	className?: string;
 }) {
 	// null on the server and first paint, so the unread count never flashes wrong.
 	const raw = useSyncExternalStore(subscribe, readIds, () => null);
 	const read = useMemo(() => parseIds(raw), [raw]);
 	const unread = read ? letters.filter((letter) => !read.has(letter.id)).length : 0;
+
+	// Letters read before opens were counted still count, once, on the first
+	// visit after: the read list already holds them when the page loads.
+	const backfilled = useRef(false);
+	useEffect(() => {
+		if (!read || backfilled.current) return;
+		backfilled.current = true;
+		const earlier = letters.filter((letter) => read.has(letter.id)).map((letter) => letter.id);
+		if (earlier.length) reportLetterOpens(earlier, true, classSlug);
+	}, [read, letters, classSlug]);
 
 	const [openIndex, setOpenIndex] = useState<number | null>(null);
 	const playerRef = useRef<HTMLIFrameElement>(null);
@@ -132,11 +147,12 @@ export default function RecallLetters({
 
 	useEffect(() => {
 		if (!current) return;
+		reportLetterOpens([current.id], false, classSlug);
 		markRead(current.id);
 		// Each letter starts at its top.
 		if (scrollRef.current) scrollRef.current.scrollTop = 0;
 		trackProgress();
-	}, [current, trackProgress]);
+	}, [current, trackProgress, classSlug]);
 
 	useEffect(() => {
 		if (openIndex === null) return;
