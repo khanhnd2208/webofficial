@@ -922,6 +922,7 @@ model TeachingCourse {
   decks      ActiveRecallDeck[]
   arenaTurns TeachingArenaTurn[]
   cases      RecallCaseStudy[]
+  letters    RecallLetter[]
 
   @@index([status, updatedAt(sort: Desc)])
   @@index([updatedAt(sort: Desc)])
@@ -954,6 +955,38 @@ model RecallCaseStudy {
 
   @@unique([courseId, lessonNumber, number])
   @@index([courseId, status])
+}
+
+/// A letter from the lecturer, shown behind the envelope on Active Recall.
+/// No class rows means the whole course: the course page and every class.
+/// With class rows, only those classes' Ôn tập tab shows it.
+model RecallLetter {
+  id          String        @id @default(cuid())
+  courseId    String
+  title       String
+  /// Sanitized rich text (same subset as recall cards).
+  bodyHtml    String        @db.Text
+  signature   String        @default("")
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  course  TeachingCourse      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  classes RecallLetterClass[]
+
+  @@index([courseId, status, publishedAt(sort: Desc)])
+}
+
+model RecallLetterClass {
+  letterId String
+  classId  String
+
+  letter RecallLetter  @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  class  TeachingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@id([letterId, classId])
+  @@index([classId])
 }
 
 model TeachingClassRecallDeck {
@@ -1075,6 +1108,7 @@ model TeachingClass {
   groupBoards TeachingGroupBoard[]
   notes       TeachingClassNote[]
   recallDecks TeachingClassRecallDeck[]
+  letters     RecallLetterClass[]
 
   @@unique([courseCode, groupNo, term])
   @@unique([courseCode, classCode, term])
