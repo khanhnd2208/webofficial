@@ -100,6 +100,20 @@ export function TeachingLettersWorkspace({
 		return letter.classIds.map((id) => classLabel.get(id) ?? 'Lớp đã xoá').join(', ');
 	}
 
+	/** "Đã mở: 42 máy" with the split by class page; nothing for drafts never sent. */
+	function opensText(letter: AdminRecallLetter) {
+		const { total, beforeTracking, byClass } = letter.opens;
+		if (!total) return letter.status === 'DRAFT' ? '' : 'Chưa ai mở';
+		const parts = [...byClass]
+			.sort((a, b) => b.count - a.count)
+			.map(
+				(item) =>
+					`${item.classId ? (classLabel.get(item.classId) ?? 'Lớp đã xoá') : 'Trang môn'}: ${item.count}`,
+			);
+		const earlier = beforeTracking ? ` (${beforeTracking} máy đọc trước khi đếm)` : '';
+		return `Đã mở: ${total} máy${earlier} · ${parts.join(' · ')}`;
+	}
+
 	function startNew() {
 		setError('');
 		setDraft(emptyDraft(lastSignature));
@@ -425,6 +439,14 @@ export function TeachingLettersWorkspace({
 									<p className="mt-1 truncate text-xs text-ink-secondary">
 										{statusText(letter)} · {audienceText(letter)}
 									</p>
+									{opensText(letter) ? (
+										<p
+											className="mt-0.5 text-xs text-ink-tertiary"
+											data-testid="recall-letter-opens"
+										>
+											{opensText(letter)}
+										</p>
+									) : null}
 								</button>
 								<div className="shrink-0 pr-2">
 									<TeachingQuickMenu
