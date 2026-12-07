@@ -86,6 +86,8 @@ export default function RecallLetters({
 
 	const [openIndex, setOpenIndex] = useState<number | null>(null);
 	const dialogRef = useRef<HTMLDialogElement>(null);
+	const scrollRef = useRef<HTMLDivElement>(null);
+	const progressRef = useRef<HTMLSpanElement>(null);
 	const titleId = useId();
 	const current = openIndex === null ? null : letters[openIndex];
 
@@ -102,9 +104,21 @@ export default function RecallLetters({
 		if (!current && dialog.open) dialog.close();
 	}, [current]);
 
+	const trackProgress = useCallback(() => {
+		const scroller = scrollRef.current;
+		const bar = progressRef.current;
+		if (!scroller || !bar) return;
+		const room = scroller.scrollHeight - scroller.clientHeight;
+		bar.style.transform = `scaleX(${room > 0 ? Math.min(scroller.scrollTop / room, 1) : 1})`;
+	}, []);
+
 	useEffect(() => {
-		if (current) markRead(current.id);
-	}, [current]);
+		if (!current) return;
+		markRead(current.id);
+		// Each letter starts at its top.
+		if (scrollRef.current) scrollRef.current.scrollTop = 0;
+		trackProgress();
+	}, [current, trackProgress]);
 
 	useEffect(() => {
 		if (openIndex === null) return;
@@ -135,7 +149,7 @@ export default function RecallLetters({
 			>
 				<span className={styles.envelope} aria-hidden="true">
 					<Icon name="mail" size={18} />
-					{unread > 0 ? <span className={styles.dot} /> : null}
+					{unread > 0 ? <span className={styles.dot} data-testid="recall-letters-dot" /> : null}
 				</span>
 				<span className={styles.triggerText} aria-hidden="true">
 					{unread > 0 ? `${unread} thư mới` : 'Thư'}
@@ -158,58 +172,64 @@ export default function RecallLetters({
 			>
 				{current && openIndex !== null ? (
 					<article className={styles.sheet}>
-						<header className={styles.sheetHead}>
+						<header className={styles.bar}>
 							<p className={styles.kicker}>
-								<Icon name="mail" size={14} aria-hidden="true" />
-								<span>{current.forClass ? 'Thư gửi lớp' : 'Thư gửi cả môn'}</span>
-								<span aria-hidden="true">·</span>
+								<span className={styles.kickerType}>
+									{current.forClass ? 'Thư gửi lớp' : 'Thư gửi cả môn'}
+								</span>
+								<span aria-hidden="true" className={styles.kickerSep} />
 								<time dateTime={current.publishedAt}>{formatDate(current.publishedAt)}</time>
 							</p>
 							<button type="button" className={styles.close} onClick={close} aria-label="Đóng">
 								<Icon name="close" size={18} />
 							</button>
+							<span ref={progressRef} className={styles.progress} aria-hidden="true" />
 						</header>
-						<h2 id={titleId} className={styles.title}>
-							{current.title}
-						</h2>
-						<div
-							className={styles.body}
-							// Sanitized on the server with the recall rich-text allowlist.
-							dangerouslySetInnerHTML={{ __html: current.bodyHtml }}
-						/>
-						{current.signature ? <p className={styles.signature}>{current.signature}</p> : null}
-						<footer className={styles.footer}>
-							{letters.length > 1 ? (
-								<div className={styles.pager}>
-									<button
-										type="button"
-										className={styles.pageButton}
-										onClick={() => setOpenIndex(openIndex - 1)}
-										disabled={openIndex === 0}
-									>
-										<Icon name="chevron_left" size={16} aria-hidden="true" />
-										Mới hơn
-									</button>
-									<span className={styles.pageCount}>
-										{openIndex + 1}/{letters.length}
-									</span>
-									<button
-										type="button"
-										className={styles.pageButton}
-										onClick={() => setOpenIndex(openIndex + 1)}
-										disabled={openIndex === letters.length - 1}
-									>
-										Cũ hơn
-										<Icon name="chevron_right" size={16} aria-hidden="true" />
-									</button>
-								</div>
-							) : (
-								<span />
-							)}
-							<button type="button" className={styles.done} onClick={close}>
-								Đóng thư
-							</button>
-						</footer>
+						<div ref={scrollRef} className={styles.scroller} onScroll={trackProgress}>
+							<div className={styles.paper}>
+								<h2 id={titleId} className={styles.title}>
+									{current.title}
+								</h2>
+								<div
+									className={styles.body}
+									// Sanitized on the server with the recall rich-text allowlist.
+									dangerouslySetInnerHTML={{ __html: current.bodyHtml }}
+								/>
+								{current.signature ? <p className={styles.signature}>{current.signature}</p> : null}
+							</div>
+							<footer className={styles.footer}>
+								{letters.length > 1 ? (
+									<div className={styles.pager}>
+										<button
+											type="button"
+											className={styles.pageButton}
+											onClick={() => setOpenIndex(openIndex - 1)}
+											disabled={openIndex === 0}
+										>
+											<Icon name="chevron_left" size={16} aria-hidden="true" />
+											Mới hơn
+										</button>
+										<span className={styles.pageCount}>
+											{openIndex + 1}/{letters.length}
+										</span>
+										<button
+											type="button"
+											className={styles.pageButton}
+											onClick={() => setOpenIndex(openIndex + 1)}
+											disabled={openIndex === letters.length - 1}
+										>
+											Cũ hơn
+											<Icon name="chevron_right" size={16} aria-hidden="true" />
+										</button>
+									</div>
+								) : (
+									<span />
+								)}
+								<button type="button" className={styles.done} onClick={close}>
+									Đóng thư
+								</button>
+							</footer>
+						</div>
 					</article>
 				) : null}
 			</dialog>

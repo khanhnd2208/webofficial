@@ -1,12 +1,14 @@
 /* Envelope trigger and letter sheet on Active Recall (editorial tokens). */
 
 .trigger {
+	/* Notification red: brighter than --error so a new letter reads as an alert. */
+	--letter-alert: #e5372b;
 	display: inline-flex;
 	flex-shrink: 0;
 	align-items: center;
-	gap: 0.5rem;
+	gap: 0.55rem;
 	min-height: 2.75rem;
-	padding: 0 0.95rem 0 0.75rem;
+	padding: 0 1rem 0 0.8rem;
 	border: 1px solid var(--hairline);
 	border-radius: 999px;
 	background: var(--surface-elevated);
@@ -19,8 +21,12 @@
 		background-color var(--ui-duration-hover, 150ms) var(--ui-ease, ease);
 }
 
+:global(.dark) .trigger {
+	--letter-alert: #ff5a4e;
+}
+
 .trigger:hover {
-	border-color: color-mix(in srgb, var(--bronze, #8a5634) 45%, var(--hairline));
+	border-color: color-mix(in srgb, var(--ink) 28%, var(--hairline));
 }
 
 .trigger:focus-visible {
@@ -28,26 +34,25 @@
 	outline-offset: 2px;
 }
 
-.trigger[data-unread] {
-	border-color: color-mix(in srgb, var(--bronze, #8a5634) 55%, var(--hairline));
-	background: var(--accent-subtle, #f5ebdc);
-}
-
 .envelope {
 	position: relative;
 	display: inline-flex;
-	color: var(--bronze, #8a5634);
+	color: var(--ink-secondary);
+}
+
+.trigger[data-unread] .envelope {
+	color: var(--ink);
 }
 
 .dot {
 	position: absolute;
-	top: -2px;
-	right: -3px;
-	width: 8px;
-	height: 8px;
-	border: 2px solid var(--accent-subtle, #f5ebdc);
+	top: -4px;
+	right: -5px;
+	width: 9px;
+	height: 9px;
+	border: 2px solid var(--surface-elevated);
 	border-radius: 999px;
-	background: var(--bronze, #8a5634);
+	background: var(--letter-alert);
 	box-sizing: content-box;
 }
 
@@ -58,31 +63,37 @@
 /* ─── Letter ─────────────────────────────────────────────────────────────── */
 
 .dialog {
-	width: min(100% - 1.5rem, 36rem);
-	max-height: min(92dvh, 46rem);
+	--letter-pad: clamp(1.25rem, 0.6rem + 3.2vw, 3rem);
+	width: min(100% - 2rem, 42rem);
+	max-width: none;
+	max-height: min(100dvh - 3rem, 52rem);
 	margin: auto;
 	padding: 0;
 	border: 1px solid var(--hairline);
-	border-radius: 18px;
+	border-radius: 20px;
 	background: var(--surface-elevated);
 	color: var(--ink);
-	box-shadow: 0 24px 60px -24px rgb(20 18 14 / 0.45);
-	overflow: auto;
-	overscroll-behavior: contain;
-}
-
-.dialog::backdrop {
-	background: rgb(20 18 14 / 0.42);
+	box-shadow:
+		0 1px 2px rgb(20 18 14 / 0.06),
+		0 30px 80px -30px rgb(20 18 14 / 0.4);
+	overflow: hidden;
 }
 
 .dialog[open] {
-	animation: letter-in var(--ui-duration-control, 250ms) var(--ui-ease, ease) both;
+	display: flex;
+	flex-direction: column;
+	animation: letter-in 280ms var(--ui-ease, ease) both;
+}
+
+.dialog::backdrop {
+	background: rgb(24 21 16 / 0.5);
+	backdrop-filter: blur(2px);
 }
 
 @keyframes letter-in {
 	from {
 		opacity: 0;
-		transform: translateY(10px);
+		transform: translateY(12px) scale(0.99);
 	}
 	to {
 		opacity: 1;
@@ -97,45 +108,70 @@
 }
 
 .sheet {
-	padding: 1.25rem 1.5rem 1.25rem;
-	/* A thin bronze rule along the top edge, like letterhead. */
-	border-top: 3px solid var(--bronze, #8a5634);
-	border-radius: 18px 18px 0 0;
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	flex-direction: column;
 }
 
-.sheetHead {
+/* Sticky bar: who and when, close, and how far you have read. */
+.bar {
+	position: relative;
 	display: flex;
-	align-items: flex-start;
+	flex-shrink: 0;
+	align-items: center;
 	justify-content: space-between;
 	gap: 1rem;
+	padding: 0.7rem 0.75rem 0.7rem var(--letter-pad);
+	border-bottom: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
 }
 
 .kicker {
 	display: inline-flex;
+	min-width: 0;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 0.4rem;
-	padding-top: 0.6rem;
+	gap: 0.55rem;
 	font-size: 0.8125rem;
-	font-weight: 600;
+	color: var(--ink-secondary);
+}
+
+.kickerType {
+	font-weight: 650;
 	color: var(--bronze, #8a5634);
 }
 
-.kicker time {
-	font-weight: 500;
-	color: var(--ink-secondary);
+.kickerSep {
+	width: 3px;
+	height: 3px;
+	border-radius: 999px;
+	background: currentColor;
+	opacity: 0.6;
+}
+
+.progress {
+	position: absolute;
+	right: 0;
+	bottom: -1px;
+	left: 0;
+	height: 2px;
+	background: var(--bronze, #8a5634);
+	transform: scaleX(0);
+	transform-origin: left center;
+	transition: transform 80ms linear;
 }
 
 .close {
 	display: inline-flex;
+	flex-shrink: 0;
 	align-items: center;
 	justify-content: center;
 	width: 2.75rem;
 	height: 2.75rem;
-	margin: 0 -0.6rem 0 0;
 	border-radius: 999px;
 	color: var(--ink-secondary);
 	cursor: pointer;
+	transition: background-color var(--ui-duration-hover, 150ms) var(--ui-ease, ease);
 }
 
 .close:hover {
@@ -143,22 +179,50 @@
 	color: var(--ink);
 }
 
+.scroller {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+}
+
+.paper {
+	padding: clamp(1.5rem, 1rem + 2vw, 2.5rem) var(--letter-pad) 0;
+}
+
 .title {
-	margin-top: 0.5rem;
+	max-width: 30ch;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-size: clamp(1.5rem, 1.25rem + 1.2vw, 2rem);
+	font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
 	font-weight: 500;
 	line-height: 1.15;
 	letter-spacing: -0.02em;
 	text-wrap: balance;
 }
 
-.body {
+.title::after {
+	content: '';
+	display: block;
+	width: 2.5rem;
+	height: 2px;
 	margin-top: 1.1rem;
-	font-size: 1rem;
-	line-height: 1.75;
-	color: var(--ink);
-	overflow-wrap: anywhere;
+	border-radius: 2px;
+	background: var(--bronze, #8a5634);
+}
+
+/* Serif body at reading size: a letter, not a form. */
+.body {
+	max-width: 36rem;
+	margin-top: 1.5rem;
+	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.15rem);
+	line-height: 1.78;
+	color: color-mix(in srgb, var(--ink) 92%, var(--ink-secondary));
+	overflow-wrap: break-word;
+	hanging-punctuation: first;
+	text-wrap: pretty;
 }
 
 .body :global(p) + :global(p),
@@ -166,7 +230,7 @@
 .body :global(p) + :global(ol),
 .body :global(ul) + :global(p),
 .body :global(ol) + :global(p) {
-	margin-top: 0.85em;
+	margin-top: 1.05em;
 }
 
 .body :global(ul),
@@ -183,21 +247,27 @@
 }
 
 .body :global(li) + :global(li) {
-	margin-top: 0.3em;
+	margin-top: 0.35em;
+}
+
+.body :global(li)::marker {
+	color: var(--bronze, #8a5634);
 }
 
 .body :global(strong),
 .body :global(b) {
 	font-weight: 650;
+	color: var(--ink);
 }
 
 .signature {
-	margin-top: 1.5rem;
+	max-width: 36rem;
+	margin-top: 2.25rem;
 	text-align: right;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
-	font-size: 1.0625rem;
+	font-size: 1.3rem;
 	font-style: italic;
-	color: var(--ink-secondary);
+	color: var(--ink);
 }
 
 .footer {
@@ -206,15 +276,16 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
-	margin-top: 1.5rem;
-	padding-top: 1rem;
-	border-top: 1px solid var(--hairline);
+	margin: 2.25rem var(--letter-pad) 0;
+	padding: 1rem 0 max(1.25rem, env(safe-area-inset-bottom));
+	border-top: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
 }
 
 .pager {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.25rem;
+	margin-left: -0.6rem;
 }
 
 .pageButton {
@@ -250,13 +321,18 @@
 
 .done {
 	min-height: 2.75rem;
-	padding: 0 1.1rem;
+	padding: 0 1.25rem;
 	border-radius: 999px;
 	background: var(--ink);
 	color: var(--surface-elevated);
 	font-size: 0.875rem;
 	font-weight: 600;
 	cursor: pointer;
+	transition: opacity var(--ui-duration-hover, 150ms) var(--ui-ease, ease);
+}
+
+.done:hover {
+	opacity: 0.88;
 }
 
 .done:focus-visible,
@@ -266,8 +342,28 @@
 	outline-offset: 2px;
 }
 
-@media (max-width: 30rem) {
-	.sheet {
-		padding-inline: 1.1rem;
+/* Phones: a sheet from the bottom with the full height for reading. */
+@media (max-width: 40rem) {
+	.dialog {
+		width: 100%;
+		max-height: calc(100dvh - 1.5rem);
+		margin: auto 0 0;
+		border-width: 1px 0 0;
+		border-radius: 20px 20px 0 0;
+	}
+
+	.dialog[open] {
+		animation-name: letter-up;
+	}
+
+	@keyframes letter-up {
+		from {
+			transform: translateY(24px);
+			opacity: 0;
+		}
+		to {
+			transform: none;
+			opacity: 1;
+		}
 	}
 }
