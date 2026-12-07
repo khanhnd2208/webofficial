@@ -227,6 +227,10 @@ export function TeachingCourseWorkspace({
 							<McIcon name="assignment" size={16} />
 							<span>Case Study</span>
 						</Link>
+						<Link href={routes.mySpaceTeachingLetters(course.id)}>
+							<McIcon name="mail" size={16} />
+							<span>Thư</span>
+						</Link>
 						<Link
 							href={`${routes.mySpaceTeachingRecallAnalytics}?course=${encodeURIComponent(course.id)}`}
 						>

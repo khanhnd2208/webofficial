@@ -26,7 +26,7 @@ Students open a class link from the lecturer. No sign-in is needed.
 | Path | Purpose |
 |------|---------|
 | `/lop` | Class pages opened on this device (admins also see active classes) |
-| `/lop/[slug]` | Class page: Active Recall decks, with the Case Study entry under the last lesson |
+| `/lop/[slug]` | Class page: Active Recall decks, with the Case Study entry under the last lesson and the lecturer's letters behind the envelope |
 | `/lop/[slug]/active-recall/[deckSlug]` | Study one deck |
 | `/lop/[slug]/test-yourself` | Tự kiểm tra (boss game) over the class decks |
 | `/lop/[slug]/case-study`, `/lop/[slug]/case-study/[caseId]` | Case Study: random picker and one case |
@@ -46,6 +46,7 @@ group **Giảng dạy**). The pages keep the `/my-space/teaching` prefix.
 | `/my-space/teaching/courses/[courseId]` | One course, tabs **Lớp theo kỳ** and **Active Recall** (`?tab=classes`, `?tab=recall`) |
 | `/my-space/teaching/courses/[courseId]/recall/new`, `…/recall/[deckId]` | Create or edit a deck |
 | `/my-space/teaching/courses/[courseId]/case-study` | Case Study: on/off switch, import, show/hide cases. See `docs/deployment/CASE-STUDY.md` |
+| `/my-space/teaching/courses/[courseId]/letters` | Thư: write letters to the whole course or chosen classes; learners open them from the envelope on Active Recall. API: `/api/admin/teaching/courses/[courseId]/letters` |
 | `/my-space/teaching/courses/[courseId]/arena`, `/my-space/teaching/[classId]/arena` | Kiểm tra bài cũ |
 | `/my-space/teaching/recall-analytics` | Active Recall statistics. See `docs/deployment/ACTIVE-RECALL-ANALYTICS.md` |
 

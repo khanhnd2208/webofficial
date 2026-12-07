@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import { useSyncExternalStore } from 'react';
 
+import RecallLetters from '@/components/active-recall/RecallLetters';
 import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
 import { parseDeckHeading } from '@/features/active-recall/deckHeading';
+import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
 import type { PublicRecallDeckListItem } from '@/features/teaching/types';
-
 
 /** Deck ids this browser has opened before; the player saves its place per deck. */
 function readStartedDecks(decks: PublicRecallDeckListItem[]): string {
@@ -25,11 +26,14 @@ export function RecallDeckList({
 	slug,
 	decks,
 	caseStudyCount = 0,
+	letters = [],
 }: {
 	slug: string;
 	decks: PublicRecallDeckListItem[];
 	/** Case Study entry under the last lesson; hidden at 0. */
 	caseStudyCount?: number;
+	/** Lecturer letters; the envelope sits above the list when there are any. */
+	letters?: PublicRecallLetter[];
 }) {
 	const started = useSyncExternalStore(
 		() => () => {},
@@ -46,6 +50,12 @@ export function RecallDeckList({
 			aria-labelledby="public-tab-recall"
 			className="public-notes-panel recall-board"
 		>
+			{letters.length ? (
+				<div className="recall-board-letters">
+					<p>Giảng viên có thư gửi lớp mình.</p>
+					<RecallLetters letters={letters} />
+				</div>
+			) : null}
 
 			{decks.length ? (
 				<>

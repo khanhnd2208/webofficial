@@ -85,7 +85,8 @@ Teaching owns its light palette through `data-surface="teaching"`; do not set th
 - Mobile class headers stay compact, tabs scroll, and management opens a bottom sheet. Full metadata remains available in the eyebrow title and accessible text.
 - Teaching styles live in `src/components/teaching/ui/styles/`; experience access and choice styles are separate CSS Modules. Shared studio primitives still provide controls and typography.
 - Paper rulings are reserved for empty states. Tables and form surfaces remain flat; shared hover/control transitions use 150/250ms and respect reduced motion.
-- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks. The deck player and **Test yourself** (class or public) use the site’s editorial tokens and follow the `.dark` theme. The projected classroom Arena keeps its dedicated dark boss room.
+- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks, cases or letters. The deck player and **Test yourself** (class or public) use the site’s editorial tokens and follow the `.dark` theme. The projected classroom Arena keeps its dedicated dark boss room.
+- Lecturer letters sit behind an envelope pill (`RecallLetters`): beside the kicker on `/active-recall/[courseId]`, above the list in a class's **Ôn tập** tab. Unread letters fill the pill with `--accent-subtle` and add a static 6px bronze dot, never a pulse. The letter opens as a modal sheet with a 3px bronze top rule, serif title, sans body and an italic serif signature; it follows the `.dark` theme. Which letters were opened is kept in localStorage only.
 
 See [Teaching implementation and verification](./teaching-ui-standardization.md) for the route checklist and acceptance checks.
 

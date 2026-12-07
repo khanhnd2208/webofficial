@@ -18,6 +18,14 @@
 	padding-bottom: 1.5rem;
 }
 
+.kickerRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-height: 2.75rem;
+}
+
 .kicker {
 	font-size: 0.75rem;
 	font-weight: 700;
