@@ -91,6 +91,9 @@ export const routes = {
 		`/my-space/teaching/courses/${courseId}/recall/${deckId}` as const,
 	mySpaceTeachingCaseStudy: (courseId: string) =>
 		`/my-space/teaching/courses/${courseId}/case-study` as const,
+	/** Letters learners open from the envelope on Active Recall. */
+	mySpaceTeachingLetters: (courseId: string) =>
+		`/my-space/teaching/courses/${courseId}/letters` as const,
 	mySpaceTeachingClass: (id: string) => `/my-space/teaching/${id}` as const,
 	/** Kiểm tra bài cũ for a whole course; a class id ticks that class first. */
 	mySpaceTeachingArena: (courseId: string, classId?: string) =>
