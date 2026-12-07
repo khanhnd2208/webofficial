@@ -83,7 +83,11 @@ test.describe('Recall letters', () => {
 			await page.getByLabel('Tiêu đề').fill('Trước buổi kiểm tra giữa kỳ');
 			await page.locator('.ProseMirror').click();
 			await page.keyboard.type('Các bạn nhớ ôn kỹ bài 1 trước thứ Hai nhé.');
-			await page.getByLabel('Ký tên').fill('Thầy Khánh');
+			await page.getByLabel('Ký tên').fill('Người chấm điểm hơi gắt,\nThầy Khánh');
+			await page.getByLabel('Tái bút').fill('(Viết một mạch)');
+			await page.getByLabel('Nhạc nền').fill('https://vimeo.com/1');
+			await expect(page.getByText('Cần là link YouTube.')).toBeVisible();
+			await page.getByLabel('Nhạc nền').fill('https://youtu.be/qJOD8YlCSHU');
 			await shot(page, 'admin-compose');
 			await page.locator('form').getByRole('button', { name: 'Gửi thư' }).click();
 			await page.getByRole('dialog').getByRole('button', { name: 'Gửi thư' }).click();
@@ -115,6 +119,13 @@ test.describe('Recall letters', () => {
 				letter.getByRole('heading', { name: 'Trước buổi kiểm tra giữa kỳ' }),
 			).toBeVisible();
 			await expect(letter.getByText('Thầy Khánh')).toBeVisible();
+			await expect(letter.getByText('(Viết một mạch)')).toBeVisible();
+			await expect(letter.getByTestId('recall-letter-music')).toHaveAttribute(
+				'src',
+				/youtube-nocookie\.com\/embed\/qJOD8YlCSHU/,
+			);
+			await letter.getByRole('button', { name: 'Tắt nhạc' }).click();
+			await expect(letter.getByRole('button', { name: 'Bật nhạc' })).toBeVisible();
 			await expect(letter.getByText('Riêng lớp 07')).toHaveCount(0);
 			await shot(page, 'course-letter');
 			await letter.getByRole('button', { name: 'Đóng thư' }).click();
