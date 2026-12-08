@@ -21,6 +21,7 @@ import { mapClass, mapSession, mapTutorial, policyFromClass } from './mappers';
 import { mapPublicClassNote } from './classNoteService';
 import {
 	countOpenCaseStudies,
+	getRecallClosureForCourse,
 	listPublishedRecallDecksForClass,
 	listRecallLettersForClass,
 } from '@/features/active-recall';
@@ -154,10 +155,11 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 		};
 	});
 
-	const [recallDecks, caseStudyCount, letters] = await Promise.all([
+	const [recallDecks, caseStudyCount, letters, recallClosure] = await Promise.all([
 		listPublishedRecallDecksForClass(row.id),
 		countOpenCaseStudies(row.courseId),
 		listRecallLettersForClass(row.courseId, row.id),
+		getRecallClosureForCourse(row.courseId),
 	]);
 
 	return {
@@ -201,6 +203,7 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 		})),
 		caseStudyCount,
 		letters,
+		recallClosure,
 	};
 }
 

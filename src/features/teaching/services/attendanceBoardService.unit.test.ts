@@ -12,6 +12,7 @@ vi.mock('@/features/active-recall', () => ({
 	listPublishedRecallDecksForClass: vi.fn(async () => []),
 	countOpenCaseStudies: vi.fn(async () => 0),
 	listRecallLettersForClass: vi.fn(async () => []),
+	getRecallClosureForCourse: vi.fn(async () => ({ closed: false })),
 }));
 
 function boardClass(overrides: Record<string, unknown> = {}) {

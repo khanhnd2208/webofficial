@@ -43,7 +43,7 @@ group **Giảng dạy**). The pages keep the `/my-space/teaching` prefix.
 | `/my-space/teaching` | Lớp và môn học: courses and active classes |
 | `/my-space/teaching/new`, `/my-space/teaching/import` | Create or import a class |
 | `/my-space/teaching/[classId]` | One class: attendance, students, sharing, setup (`?tab=`) |
-| `/my-space/teaching/courses/[courseId]` | One course, tabs **Lớp theo kỳ** and **Active Recall** (`?tab=classes`, `?tab=recall`) |
+| `/my-space/teaching/courses/[courseId]` | One course, tabs **Lớp theo kỳ** and **Active Recall** (`?tab=classes`, `?tab=recall`). The Active Recall tab holds **Hẹn giờ đóng ôn tập**: a close time and a reopen time (Vietnam time, either may be empty) during which every learner page of the course's Active Recall, Test yourself, Case Study and letters, on the course link and every class link, shows "Ôn tập đang tạm đóng" instead. API: `/api/admin/teaching/courses/[courseId]/recall-closure` |
 | `/my-space/teaching/courses/[courseId]/recall/new`, `…/recall/[deckId]` | Create or edit a deck |
 | `/my-space/teaching/courses/[courseId]/case-study` | Case Study: on/off switch, import, show/hide cases. See `docs/deployment/CASE-STUDY.md` |
 | `/my-space/teaching/courses/[courseId]/letters` | Thư: write letters to the whole course or chosen classes; learners open them from the envelope on Active Recall. Each letter shows how many browsers opened it, split by class page. API: `/api/admin/teaching/courses/[courseId]/letters`; learners' browsers report first opens to `/api/active-recall/letters/opened` |

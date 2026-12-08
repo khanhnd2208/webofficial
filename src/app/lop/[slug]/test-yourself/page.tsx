@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import RecallTestYourself from '@/components/active-recall/test-yourself/RecallTestYourself';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getRecallTestForClass } from '@/features/active-recall';
+import { getRecallClosureForClass, getRecallTestForClass } from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ClassRecallTestPage({ params, searchParams }: PageProps) {
 	const [{ slug }, { deck }] = await Promise.all([params, searchParams]);
 	const source = await getSource(slug);
-	if (!source) notFound();
+	if (!source) {
+		const closure = await getRecallClosureForClass(slug);
+		if (closure.closed)
+			return (
+				<RecallClosedPanel
+					closure={closure}
+					back={{ href: routes.teachingPublicClass(slug), label: 'Về trang lớp' }}
+				/>
+			);
+		notFound();
+	}
 
 	return (
 		<RecallTestYourself

@@ -1,4 +1,4 @@
-import type { PublishStatus } from '@prisma/client';
+import type { Prisma, PublishStatus } from '@prisma/client';
 
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
@@ -11,6 +11,7 @@ import {
 } from '@/features/teaching/domain/courseIdentity';
 
 import { prepareRecallCardsForSave } from './cards';
+import { recallOpenCourseWhere } from './closure';
 import { compareRecallDeckTitles } from './deckOrder';
 import {
 	persistRecallCardWrites,
@@ -35,6 +36,14 @@ function cardFingerprint(question: string, answer: string) {
 }
 
 const publishedDeckWhere = { status: 'PUBLISHED', cards: { some: {} } } as const;
+
+/** Published decks whose course has not closed Active Recall right now. */
+function learnerDeckWhere() {
+	return {
+		...publishedDeckWhere,
+		course: recallOpenCourseWhere(),
+	} satisfies Prisma.ActiveRecallDeckWhereInput;
+}
 
 const cardSelect = {
 	id: true,
@@ -189,7 +198,7 @@ async function resolveDeckCourse(input: {
 /** Active courses that have at least one published deck, for the legacy index's course picker. */
 export async function listPublishedRecallCourses() {
 	const courses = await prisma.teachingCourse.findMany({
-		where: { status: 'ACTIVE', decks: { some: publishedDeckWhere } },
+		where: { status: 'ACTIVE', ...recallOpenCourseWhere(), decks: { some: publishedDeckWhere } },
 		orderBy: { courseName: 'asc' },
 		select: {
 			id: true,
@@ -207,7 +216,7 @@ export async function listPublishedRecallCourses() {
 
 export async function getPublishedRecallCourse(courseId: string) {
 	const course = await prisma.teachingCourse.findUnique({
-		where: { id: courseId, status: 'ACTIVE' },
+		where: { id: courseId, status: 'ACTIVE', ...recallOpenCourseWhere() },
 		select: {
 			courseName: true,
 			decks: {
@@ -236,7 +245,12 @@ export async function getPublishedRecallCourse(courseId: string) {
 
 export async function getPublishedRecallDeckForCourse(courseId: string, slug: string) {
 	const row = await prisma.activeRecallDeck.findUnique({
-		where: { slug, courseId, course: { status: 'ACTIVE' }, ...publishedDeckWhere },
+		where: {
+			slug,
+			courseId,
+			...publishedDeckWhere,
+			course: { status: 'ACTIVE', ...recallOpenCourseWhere() },
+		},
 		select: {
 			id: true,
 			title: true,
@@ -260,7 +274,7 @@ export async function listPublishedRecallDecksForClass(classId: string) {
 		where: {
 			classId,
 			enabled: true,
-			deck: publishedDeckWhere,
+			deck: learnerDeckWhere(),
 		},
 		orderBy: [{ displayOrder: 'asc' }, { createdAt: 'asc' }],
 		include: {
@@ -283,7 +297,7 @@ export async function listPublishedRecallDecksForClass(classId: string) {
 
 export async function getPublishedRecallDeck(slug: string) {
 	const row = await prisma.activeRecallDeck.findFirst({
-		where: { slug, ...publishedDeckWhere },
+		where: { slug, ...learnerDeckWhere() },
 		include: {
 			course: { select: courseSelect },
 			cards: { orderBy: { position: 'asc' }, select: cardSelect },
@@ -303,8 +317,7 @@ export async function getPublishedRecallDeckForClass(classSlug: string, deckSlug
 		where: {
 			slug: deckSlug,
 			courseId: teachingClass.courseId,
-			status: 'PUBLISHED',
-			cards: { some: {} },
+			...learnerDeckWhere(),
 			classLinks: { some: { classId: teachingClass.id, enabled: true } },
 		},
 		include: {
@@ -320,7 +333,7 @@ export async function resolvePublicClassSlugForDeck(deckSlug: string) {
 	const row = await prisma.teachingClassRecallDeck.findFirst({
 		where: {
 			enabled: true,
-			deck: { slug: deckSlug, status: 'PUBLISHED', cards: { some: {} } },
+			deck: { slug: deckSlug, ...learnerDeckWhere() },
 			class: { attendanceVisible: true, status: 'ACTIVE', publicSlug: { not: null } },
 		},
 		orderBy: [{ class: { updatedAt: 'desc' } }, { classId: 'desc' }],

@@ -70,7 +70,7 @@ describe('class-scoped Active Recall queries', () => {
 				where: {
 					classId: 'class-1',
 					enabled: true,
-					deck: { status: 'PUBLISHED', cards: { some: {} } },
+					deck: { status: 'PUBLISHED', cards: { some: {} }, course: { OR: expect.any(Array) } },
 				},
 			}),
 		);
@@ -110,6 +110,7 @@ describe('class-scoped Active Recall queries', () => {
 					courseId: 'course-1',
 					status: 'PUBLISHED',
 					cards: { some: {} },
+					course: { OR: expect.any(Array) },
 					classLinks: { some: { classId: 'class-1', enabled: true } },
 				},
 			}),
@@ -124,7 +125,12 @@ describe('class-scoped Active Recall queries', () => {
 			expect.objectContaining({
 				where: {
 					enabled: true,
-					deck: { slug: 'hrm-lesson-1', status: 'PUBLISHED', cards: { some: {} } },
+					deck: {
+						slug: 'hrm-lesson-1',
+						status: 'PUBLISHED',
+						cards: { some: {} },
+						course: { OR: expect.any(Array) },
+					},
 					class: { attendanceVisible: true, status: 'ACTIVE', publicSlug: { not: null } },
 				},
 				orderBy: [{ class: { updatedAt: 'desc' } }, { classId: 'desc' }],

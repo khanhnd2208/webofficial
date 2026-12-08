@@ -2,6 +2,7 @@ import type { Prisma } from '@prisma/client';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
+import { recallOpenCourseWhere } from '../closure';
 import { parseCaseStudies } from './parser';
 import { storedCaseHintsSchema, storedCaseQuestionsSchema } from './schemas';
 import type {
@@ -236,7 +237,7 @@ const publishedCases = { status: 'PUBLISHED' } as const;
 /** The course behind a public course page, when Case Study is switched on. */
 async function openCourse(courseId: string) {
 	const course = await prisma.teachingCourse.findUnique({
-		where: { id: courseId, status: 'ACTIVE', caseStudyEnabled: true },
+		where: { id: courseId, status: 'ACTIVE', caseStudyEnabled: true, ...recallOpenCourseWhere() },
 		select: { id: true, courseName: true },
 	});
 	return course ? { courseId: course.id, title: course.courseName } : null;
@@ -249,7 +250,7 @@ async function openClassCourse(classSlug: string) {
 			publicSlug: classSlug,
 			attendanceVisible: true,
 			status: 'ACTIVE',
-			course: { status: 'ACTIVE', caseStudyEnabled: true },
+			course: { status: 'ACTIVE', caseStudyEnabled: true, ...recallOpenCourseWhere() },
 		},
 		select: { courseId: true, course: { select: { courseName: true } } },
 	});

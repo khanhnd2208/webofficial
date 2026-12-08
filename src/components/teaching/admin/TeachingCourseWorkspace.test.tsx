@@ -55,11 +55,18 @@ function deck(overrides: Partial<ActiveRecallDeckListItem> = {}): ActiveRecallDe
 	};
 }
 
+const openClosure = { closedFrom: null, closedUntil: null, closedNow: false };
+
 describe('TeachingCourseWorkspace', () => {
 	it('shows compact recall rows and keeps the menu outside the open link', () => {
 		render(
 			<TeachingPopoverRoot>
-				<TeachingCourseWorkspace course={course()} decks={[deck()]} tab="recall" />
+				<TeachingCourseWorkspace
+					closure={openClosure}
+					course={course()}
+					decks={[deck()]}
+					tab="recall"
+				/>
 			</TeachingPopoverRoot>,
 		);
 		expect(screen.getByText('Lesson 1')).toBeInTheDocument();
@@ -85,6 +92,7 @@ describe('TeachingCourseWorkspace', () => {
 			render(
 				<TeachingPopoverRoot>
 					<TeachingCourseWorkspace
+						closure={openClosure}
 						course={course()}
 						decks={[deck({ status: 'PUBLISHED' })]}
 						tab="recall"
@@ -116,6 +124,7 @@ describe('TeachingCourseWorkspace', () => {
 		render(
 			<TeachingPopoverRoot>
 				<TeachingCourseWorkspace
+					closure={openClosure}
 					course={course()}
 					decks={[deck({ classLinkCount: 2 })]}
 					tab="recall"
@@ -138,6 +147,7 @@ describe('TeachingCourseWorkspace', () => {
 		render(
 			<TeachingPopoverRoot>
 				<TeachingCourseWorkspace
+					closure={openClosure}
 					course={course({ status: 'ARCHIVED', canArchive: true })}
 					decks={[deck({ status: 'ARCHIVED' })]}
 					tab="recall"
@@ -151,6 +161,7 @@ describe('TeachingCourseWorkspace', () => {
 		render(
 			<TeachingPopoverRoot>
 				<TeachingCourseWorkspace
+					closure={openClosure}
 					course={course({ deckCount: 3 })}
 					decks={[
 						deck({ id: 'deck-10', title: 'HRM - Lecture 10' }),

@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { CaseStudyPlayer } from '@/components/active-recall/case-study/CaseStudyPlayer';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getCaseStudyForCourse } from '@/features/active-recall';
+import { getCaseStudyForCourse, getRecallClosureForCourse } from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CourseCaseStudyPage({ params }: PageProps) {
 	const { courseId, caseId } = await params;
 	const detail = await getDetail(courseId, caseId);
-	if (!detail) notFound();
+	if (!detail) {
+		const closure = await getRecallClosureForCourse(courseId);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 	return (
 		<CaseStudyPlayer
 			key={detail.caseStudy.id}

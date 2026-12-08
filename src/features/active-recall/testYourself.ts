@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 
+import { recallOpenCourseWhere } from './closure';
 import { compareRecallDeckTitles } from './deckOrder';
 import type { ActiveRecallStudyDeck } from './types';
 
@@ -31,7 +32,7 @@ const publishedWithCards = { status: 'PUBLISHED', cards: { some: {} } } as const
 
 export async function getRecallTestForCourse(courseId: string): Promise<RecallTestSource | null> {
 	const course = await prisma.teachingCourse.findUnique({
-		where: { id: courseId, status: 'ACTIVE' },
+		where: { id: courseId, status: 'ACTIVE', ...recallOpenCourseWhere() },
 		select: {
 			courseName: true,
 			decks: { where: publishedWithCards, select: testDeckSelect },
@@ -48,7 +49,12 @@ export async function getRecallTestForCourse(courseId: string): Promise<RecallTe
 
 export async function getRecallTestForClass(classSlug: string): Promise<RecallTestSource | null> {
 	const teachingClass = await prisma.teachingClass.findFirst({
-		where: { publicSlug: classSlug, attendanceVisible: true, status: 'ACTIVE' },
+		where: {
+			publicSlug: classSlug,
+			attendanceVisible: true,
+			status: 'ACTIVE',
+			course: recallOpenCourseWhere(),
+		},
 		select: {
 			id: true,
 			courseId: true,
