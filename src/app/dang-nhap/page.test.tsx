@@ -37,7 +37,7 @@ describe('login page', () => {
 	it('offers the compact Google flow and a safe return link', async () => {
 		await show({ from: '/khoa-hoc/ai50' });
 		expect(screen.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
-		expect(screen.getByTestId('login-back')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('login-back')).toHaveAttribute('href', '/');
 		expect(screen.getByText(/Chỉ dùng tên và email Google/)).toBeVisible();
 		fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
 		await waitFor(() =>
@@ -63,7 +63,7 @@ describe('login page', () => {
 		expect(screen.getByTestId('login-signed-in')).toHaveTextContent(
 			'teacher@example.com với quyền admin',
 		);
-		expect(screen.getByTestId('login-continue')).toHaveAttribute('href', '/muc-luc');
+		expect(screen.getByTestId('login-continue')).toHaveAttribute('href', '/');
 		expect(screen.queryByRole('button', { name: 'Tiếp tục với Google' })).toBeNull();
 		fireEvent.click(screen.getByRole('button', { name: 'Đăng xuất để dùng tài khoản khác' }));
 		expect(mocks.signOut).toHaveBeenCalledWith('/dang-nhap?from=%2F&chon=1');

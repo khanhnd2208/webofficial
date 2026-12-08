@@ -19,9 +19,14 @@ import { TeachingArenaLauncher } from '@/components/teaching/admin/TeachingArena
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingClassCards } from '@/components/teaching/admin/TeachingClassCards';
 import { TeachingQuickMenu } from '@/components/teaching/admin/TeachingQuickMenu';
+import { RecallClosurePanel } from '@/components/teaching/admin/RecallClosurePanel';
 import { Dialog, Toast } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
-import type { ActiveRecallDeckListItem, ActiveRecallStatus } from '@/features/active-recall';
+import type {
+	ActiveRecallDeckListItem,
+	ActiveRecallStatus,
+	AdminRecallClosure,
+} from '@/features/active-recall';
 import {
 	collectTermSuggestions,
 	formatDependencySummary,
@@ -53,10 +58,12 @@ export function TeachingCourseWorkspace({
 	course,
 	decks,
 	tab,
+	closure,
 }: {
 	course: TeachingCourseListItem;
 	decks: ActiveRecallDeckListItem[];
 	tab: 'classes' | 'recall';
+	closure: AdminRecallClosure;
 }) {
 	const router = useRouter();
 	const { confirm, dialog } = useAdminConfirm();
@@ -223,6 +230,14 @@ export function TeachingCourseWorkspace({
 						>
 							<TeachingIcon name="recall" size={18} /> Active Recall
 						</Link>
+						<Link href={routes.mySpaceTeachingCaseStudy(course.id)}>
+							<McIcon name="assignment" size={16} />
+							<span>Case Study</span>
+						</Link>
+						<Link href={routes.mySpaceTeachingLetters(course.id)}>
+							<McIcon name="mail" size={16} />
+							<span>Thư</span>
+						</Link>
 						<Link
 							href={`${routes.mySpaceTeachingRecallAnalytics}?course=${encodeURIComponent(course.id)}`}
 						>
@@ -279,6 +294,7 @@ export function TeachingCourseWorkspace({
 								</div>
 							) : null}
 						</div>
+						<RecallClosurePanel courseId={course.id} initial={closure} />
 						{sortedDecks.length > 0 ? (
 							<div className="flex flex-wrap items-center justify-between gap-2">
 								<label className="min-w-0 flex-1 sm:max-w-xs">

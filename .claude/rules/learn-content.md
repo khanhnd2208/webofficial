@@ -1,1 +1,0 @@
-../../.cursor/rules/learn-content.mdc

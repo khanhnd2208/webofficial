@@ -33,7 +33,7 @@ export default async function MySpaceTeachingLayout({ children }: { children: Re
 							className="flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink-secondary"
 						>
 							<Link
-								href={routes.toc}
+								href={routes.home}
 								className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-semibold text-ink transition-colors hover:text-accent"
 							>
 								{SITE_NAME}

@@ -1502,7 +1502,7 @@
 	object-fit: cover;
 }
 
-/* Shared organic multi-lobe atmosphere transition and `/muc-luc` Night header harmony */
+/* Shared organic multi-lobe atmosphere transition and the Night header harmony */
 @property --cover-bloom-r1 {
 	syntax: '<length>';
 	inherits: true;
@@ -1802,6 +1802,15 @@ html[data-cover-atmosphere='night'] .editorial-surface:not([data-atmosphere-read
 	color-scheme: dark;
 	background-color: #0e1925;
 	color: #f4e8cd;
+}
+
+/* Course covers are drawn on cream paper; at night they would glare against the indigo page. */
+.editorial-surface[data-atmosphere='night'] .course-card-media > *,
+html[data-cover-atmosphere='night']
+	.editorial-surface:not([data-atmosphere-ready='true'])
+	.course-card-media
+	> * {
+	filter: brightness(0.72) saturate(0.85);
 }
 
 .editorial-surface__wash {

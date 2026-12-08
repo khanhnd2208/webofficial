@@ -15,6 +15,7 @@
 		"format:check": "prettier --check .",
 		"areas:check": "node scripts/areas/sync.mjs",
 		"areas:sync": "node scripts/areas/sync.mjs --write",
+		"docs:check": "node scripts/docs/check.mjs",
 		"typecheck": "tsc --noEmit",
 		"test": "vitest run",
 		"test:watch": "vitest",
@@ -39,7 +40,7 @@
 		"db:migrate:deploy": "npx prisma migrate deploy",
 		"db:studio": "npx prisma studio",
 		"deploy:vps": "bash scripts/deploy-vps.sh",
-		"test:lint-tooling": "node --test scripts/vendor/next-eslint-glob/*.test.mjs scripts/design-lint.test.mjs",
+		"test:lint-tooling": "node --test scripts/vendor/next-eslint-glob/*.test.mjs scripts/design-lint.test.mjs scripts/docs/check.test.mjs",
 		"test:deploy-tooling": "node --test scripts/deploy-prune-releases.test.mjs"
 	},
 	"prisma": {

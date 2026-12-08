@@ -1,6 +1,10 @@
 import Link from 'next/link';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
+
 import SpaceTestForm from '../SpaceTestForm';
 
 export const metadata = {
@@ -9,23 +13,31 @@ export const metadata = {
 
 export default function NewSpaceTestPage() {
 	return (
-		<div className="mx-auto max-w-3xl px-6 py-8">
-			<p className="text-xs font-bold uppercase tracking-widest text-muted">My Space Tests</p>
-			<h1 className="mt-1 text-2xl font-black tracking-tight text-foreground">Tạo bài test</h1>
-			<p className="mt-2 text-sm text-muted">
-				Chọn môn, đặt tên và số câu. Khuyến nghị dùng{' '}
-				<Link href={routes.admin.myspaceQuestionsImport} className="underline underline-offset-2">
-					import thông minh
-				</Link>{' '}
-				để tạo bài kèm câu hỏi.
-			</p>
-			<Link
-				href={routes.admin.myspaceTests}
-				className="mt-3 inline-block text-sm text-muted hover:text-foreground"
-			>
-				← Danh sách
-			</Link>
-			<SpaceTestForm />
+		<div className={styles.page}>
+			<AdminPageHeader
+				breadcrumbs={[{ label: 'Bài kiểm tra My Space', href: routes.admin.myspaceTests }]}
+				title="Tạo bài test"
+				description={
+					<>
+						Chọn môn, đặt tên và số câu. Khuyến nghị dùng{' '}
+						<Link
+							href={routes.admin.myspaceQuestionsImport}
+							className="font-medium text-accent hover:underline"
+						>
+							import thông minh
+						</Link>{' '}
+						để tạo bài kèm câu hỏi.
+					</>
+				}
+				actions={
+					<AdminLink href={routes.admin.myspaceTests} icon="back" tone="quiet" size="sm">
+						Danh sách
+					</AdminLink>
+				}
+			/>
+			<div className="max-w-3xl">
+				<SpaceTestForm />
+			</div>
 		</div>
 	);
 }

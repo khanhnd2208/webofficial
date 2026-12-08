@@ -18,6 +18,14 @@
 	padding-bottom: 1.5rem;
 }
 
+.kickerRow {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+	min-height: 2.75rem;
+}
+
 .kicker {
 	font-size: 0.75rem;
 	font-weight: 700;
@@ -462,4 +470,16 @@
 	.resume:hover .actionArrow {
 		transform: none;
 	}
+}
+
+/* ── Course picker (legacy index) ────────────────────────────────────────── */
+
+.courseList {
+	margin: 1.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.courseList .actionTitle {
+	white-space: normal;
 }

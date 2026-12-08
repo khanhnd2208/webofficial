@@ -1,10 +1,14 @@
-import { Suspense } from 'react';
-import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import { Suspense } from 'react';
+
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminBadge } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { auth } from '@/lib/auth';
 import { getAdminUserList } from '@/services/userManagementService';
-import UsersTable from './UsersTable';
 import type { UserRole } from '@/types/user';
+
+import UsersTable from './UsersTable';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,28 +38,11 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
 	const result = await getAdminUserList({ page, pageSize: 20, search, role, sortBy, sortDir });
 
 	return (
-		<div className="mx-auto max-w-6xl px-6 py-8 space-y-6">
+		<div className={styles.page}>
 			<AdminPageHeader
-				eyebrow="Hệ thống"
 				title="Người dùng"
-				description={`${result.total} tài khoản trong hệ thống`}
-				actions={
-					<div className="flex gap-2 text-xs flex-wrap">
-						{(['all', 'student', 'admin'] as const).map((r) => (
-							<a
-								key={r}
-								href={`/admin/users?role=${r}&search=${search}&sortBy=${sortBy}&sortDir=${sortDir}`}
-								className={`px-3 py-1.5 rounded-full border font-semibold transition-colors ${
-									role === r
-										? 'bg-foreground text-background border-foreground'
-										: 'border-border text-muted hover:border-border-hover hover:text-foreground'
-								}`}
-							>
-								{r === 'all' ? 'Tất cả' : r === 'student' ? 'Người dùng' : 'Admin'}
-							</a>
-						))}
-					</div>
-				}
+				badge={<AdminBadge>{result.total.toLocaleString('vi-VN')} tài khoản</AdminBadge>}
+				description="Tra cứu tài khoản đã đăng ký, phân quyền quản trị và xem lịch sử ghi danh."
 			/>
 
 			<Suspense fallback={null}>

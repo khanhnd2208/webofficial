@@ -41,7 +41,7 @@ Vocabulary thuộc khu này vì bài từ vựng trong My Class dùng lại tran
 
 Trang công khai, bài viết, dịch vụ, và khóa học tự học.
 
-- `src/app/page.tsx`, `muc-luc`, `ghi-chep`, `ve-toi`, `chinh-sach`, `khoa-hoc`
+- `src/app/page.tsx`, `ghi-chep`, `ve-toi`, `chinh-sach`, `khoa-hoc`
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
 - `src/features/posts`, `learn`, `inquiries`
 - `src/components/learn`, `marketing`, `contact`
@@ -100,7 +100,7 @@ ESLint (`no-restricted-imports`) cấm file của một khu import module của 
 | Khu vừa sửa                                   | Spec chạy thêm                                                                        |
 | --------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Giới thiệu và khóa học                        | `editorial-premium`, `personal-book` |
-| Quản lý lớp                                   | `active-recall*`, `teaching-*`, `admin-workspace`, `my-class`, `myspace-tests`, và `teaching-groups` (bật cờ nhóm) |
+| Quản lý lớp                                   | `active-recall*`, `recall-letters`, `teaching-*`, `admin-workspace`, `my-class`, `myspace-tests`, và `teaching-groups` (bật cờ nhóm) |
 | Công cụ riêng                                 | không có (chỉ smoke)                                                                  |
 | Phần dùng chung, hoặc file chưa thuộc khu nào | toàn bộ spec ở trên                                                                   |
 

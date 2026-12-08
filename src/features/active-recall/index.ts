@@ -5,3 +5,7 @@ export * from './schemas';
 export * from './service';
 export * from './types';
 export * from './testYourself';
+export * from './caseStudy';
+export * from './letters';
+export * from './closure';
+export * from './closureTime';

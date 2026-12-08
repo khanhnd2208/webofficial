@@ -1,7 +1,8 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { AdminLink } from '@/components/admin/AdminPrimitives';
+import pageStyles from '@/components/admin/AdminPages.module.css';
 import { InquiryBadge } from '@/components/admin/InquiryBadges';
 import {
 	adminDate,
@@ -59,51 +60,55 @@ export default async function AdminInquiryDetailPage({
 			<AdminPageHeader
 				breadcrumbs={[{ label: 'Hộp thư liên hệ', href: returnHref }]}
 				title={inquiry.name}
+				badge={<InquiryBadge status={inquiry.status} />}
 				description={
-					<>
-						<a href={`mailto:${inquiry.email}`} className="underline">
+					<span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+						<a href={`mailto:${inquiry.email}`} className="font-medium text-accent hover:underline">
 							{inquiry.email}
 						</a>
-						{inquiry.organization ? ` · ${inquiry.organization}` : ''}
-						{' · '}
-						<time dateTime={inquiry.createdAt} title={sentAt}>
-							{relativeTime(inquiry.createdAt)}
-						</time>
-						{' · '}
-						{sentAt}
-						{' · '}
-						<InquiryBadge status={inquiry.status} />
-					</>
+						{inquiry.organization ? <span>· {inquiry.organization}</span> : null}
+						<span>
+							·{' '}
+							<time dateTime={inquiry.createdAt} title={sentAt}>
+								{relativeTime(inquiry.createdAt)}
+							</time>{' '}
+							({sentAt})
+						</span>
+					</span>
 				}
 				actions={
 					<>
+						<nav aria-label="Liên hệ liền kề" className={pageStyles.segmentedNav}>
+							{adjacent.previousId ? (
+								<Link
+									href={detailHref(adjacent.previousId)}
+									className={pageStyles.segmentedNavItem}
+								>
+									← Trước
+								</Link>
+							) : (
+								<span className={pageStyles.segmentedNavItem} aria-disabled="true">
+									← Trước
+								</span>
+							)}
+							{adjacent.nextId ? (
+								<Link href={detailHref(adjacent.nextId)} className={pageStyles.segmentedNavItem}>
+									Sau →
+								</Link>
+							) : (
+								<span className={pageStyles.segmentedNavItem} aria-disabled="true">
+									Sau →
+								</span>
+							)}
+						</nav>
+						<CopyEmailButton email={inquiry.email} />
 						<a href={replyHref} className={`${styles.button} ${styles.primary}`}>
 							Trả lời qua email
 						</a>
-						<CopyEmailButton email={inquiry.email} />
 					</>
 				}
 			/>
-			<nav aria-label="Liên hệ liền kề" className={styles.adjacent}>
-				{adjacent.previousId ? (
-					<AdminLink href={detailHref(adjacent.previousId)} icon="back" tone="quiet">
-						Trước
-					</AdminLink>
-				) : (
-					<span className={`${styles.button} ${styles.quiet}`} aria-disabled="true">
-						Trước
-					</span>
-				)}
-				{adjacent.nextId ? (
-					<AdminLink href={detailHref(adjacent.nextId)} tone="quiet">
-						Sau <span aria-hidden="true">→</span>
-					</AdminLink>
-				) : (
-					<span className={`${styles.button} ${styles.quiet}`} aria-disabled="true">
-						Sau
-					</span>
-				)}
-			</nav>
+
 			<InquiryAdminActions
 				key={inquiry.id}
 				inquiryId={inquiry.id}

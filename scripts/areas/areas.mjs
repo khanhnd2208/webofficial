@@ -65,6 +65,8 @@ export const AREAS = {
 		],
 		e2e: [
 			'e2e/active-recall-admin.spec.ts',
+			'e2e/case-study.spec.ts',
+			'e2e/recall-letters.spec.ts',
 			'e2e/active-recall.spec.ts',
 			'e2e/active-recall-analytics.spec.ts',
 			'e2e/admin-workspace.spec.ts',
@@ -87,7 +89,6 @@ export const AREAS = {
 		paths: [
 			'src/app/page.tsx',
 			'src/app/opengraph-image.tsx',
-			'src/app/muc-luc',
 			'src/app/khoa-hoc',
 			'src/app/ghi-chep',
 			'src/app/ve-toi',

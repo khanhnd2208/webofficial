@@ -1,10 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminButton, AdminCard, AdminLink } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import MusicTrackSelect from '@/components/messages/MusicTrackSelect';
 import ThumbnailUpload from '@/components/forms/ThumbnailUpload';
 import { routes } from '@/config/routes';
@@ -209,138 +211,143 @@ export default function CreateMessagePage() {
 	}, [onSave]);
 
 	return (
-		<div className="min-h-screen pb-20">
-			<div className="border-b border-border">
-				<div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-6 py-6">
-					<div>
-						<Link href={routes.admin.messages} className="text-xs text-muted hover:text-foreground">
-							← Quay lại
-						</Link>
-						<h1 className="mt-1 text-xl font-bold text-foreground">Tạo lời nhắn mới</h1>
-					</div>
-					<button
-						type="button"
-						onClick={() => void onSave()}
-						disabled={saveState.status === 'saving'}
-						className="rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
-					>
-						{saveState.status === 'saving' ? 'Đang lưu...' : 'Lưu & tạo QR'}
-					</button>
-				</div>
-			</div>
+		<div className={styles.page}>
+			<AdminPageHeader
+				breadcrumbs={[
+					{ label: 'Công cụ', href: routes.admin.tools },
+					{ label: 'Lời nhắn QR', href: routes.admin.messages },
+				]}
+				title="Tạo lời nhắn mới"
+				description="Soạn lời nhắn kèm nhạc nền, ảnh bìa và xuất mã QR chia sẻ."
+				actions={
+					<>
+						<AdminLink href={routes.admin.messages} icon="back" tone="quiet" size="sm">
+							Danh sách
+						</AdminLink>
+						<AdminButton
+							type="button"
+							tone="primary"
+							size="sm"
+							onClick={() => void onSave()}
+							disabled={saveState.status === 'saving'}
+						>
+							{saveState.status === 'saving' ? 'Đang lưu…' : 'Lưu & tạo QR'}
+						</AdminButton>
+					</>
+				}
+			/>
 
-			<div className="mx-auto max-w-4xl space-y-8 px-6 py-8">
-				{draftRestored && (
-					<p className="rounded-xl border border-accent/20 bg-accent/5 px-4 py-3 text-sm text-foreground-secondary">
+			<div className={`max-w-4xl ${styles.stack}`}>
+				{draftRestored ? (
+					<div className={styles.feedback} role="status">
 						Đã khôi phục bản nháp từ lần trước.
-					</p>
-				)}
+					</div>
+				) : null}
 
-				{saveState.status === 'error' && (
-					<p className="rounded-xl border border-error/20 bg-error/5 px-4 py-3 text-sm text-error">
+				{saveState.status === 'error' ? (
+					<div className={styles.feedback} data-error="true" role="alert">
 						{saveState.message}
-					</p>
-				)}
+					</div>
+				) : null}
 
-				<section className="grid gap-4 sm:grid-cols-2">
-					<div>
-						<label className="text-xs font-semibold uppercase tracking-wider text-muted">
-							Tên người nhận
-						</label>
-						<input
-							type="text"
-							value={recipientName}
-							onChange={(e) => setRecipientName(e.target.value)}
-							placeholder="Minh, Lan, ..."
-							className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
+				<AdminCard title="Thông tin lời nhắn">
+					<div className={`p-5 ${styles.stack}`}>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<label className={styles.field}>
+								<span>Tên người nhận</span>
+								<input
+									type="text"
+									value={recipientName}
+									onChange={(e) => setRecipientName(e.target.value)}
+									placeholder="Minh, Lan, ..."
+									className={styles.control}
+								/>
+							</label>
+							<label className={styles.field}>
+								<span>Tiêu đề lời nhắn</span>
+								<input
+									type="text"
+									value={title}
+									onChange={(e) => setTitle(e.target.value)}
+									placeholder="Gửi đến người thương..."
+									className={`${styles.control} font-medium`}
+								/>
+							</label>
+						</div>
+
+						<ThumbnailUpload
+							value={coverImageUrl}
+							onChange={setCoverImageUrl}
+							uploadEndpoint="/api/messages/upload"
 						/>
 					</div>
-					<div>
-						<label className="text-xs font-semibold uppercase tracking-wider text-muted">
-							Tiêu đề lời nhắn
-						</label>
-						<input
-							type="text"
-							value={title}
-							onChange={(e) => setTitle(e.target.value)}
-							placeholder="Gửi đến người thương..."
-							className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-3 text-lg font-semibold text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
-						/>
+				</AdminCard>
+
+				<AdminCard title="Nội dung & nhạc nền">
+					<div className={`p-5 ${styles.stack}`}>
+						<div className={styles.field}>
+							<span>Nội dung lời nhắn</span>
+							<MessageEditorWithFont
+								content={content}
+								onChange={setContent}
+								onImageUpload={uploadImage}
+								displayFont={displayFont}
+								onFontChange={setDisplayFont}
+								placeholder="Viết lời nhắn của bạn..."
+							/>
+						</div>
+						<MusicTrackSelect value={musicTrack} onChange={setMusicTrack} />
 					</div>
-				</section>
+				</AdminCard>
 
-				<section>
-					<ThumbnailUpload
-						value={coverImageUrl}
-						onChange={setCoverImageUrl}
-						uploadEndpoint="/api/messages/upload"
-					/>
-				</section>
+				<AdminCard title="Phát hành & bảo mật">
+					<div className={`p-5 ${styles.stack}`}>
+						<div className="grid gap-4 sm:grid-cols-2">
+							<label className={styles.field}>
+								<span>Ngày hết hạn (tùy chọn)</span>
+								<input
+									type="date"
+									value={expiresAt}
+									onChange={(e) => setExpiresAt(e.target.value)}
+									className={styles.control}
+								/>
+							</label>
 
-				<section>
-					<label className="mb-3 block text-xs font-semibold uppercase tracking-wider text-muted">
-						Nội dung lời nhắn
-					</label>
-					<MessageEditorWithFont
-						content={content}
-						onChange={setContent}
-						onImageUpload={uploadImage}
-						displayFont={displayFont}
-						onFontChange={setDisplayFont}
-						placeholder="Viết lời nhắn của bạn..."
-					/>
-				</section>
+							<label className="flex items-center gap-2.5 self-end rounded-lg border border-border bg-surface-secondary px-3 py-2 text-sm text-foreground">
+								<input
+									type="checkbox"
+									checked={isPublished}
+									onChange={(e) => setIsPublished(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span>Xuất bản ngay (cho phép quét QR)</span>
+							</label>
+						</div>
 
-				<section>
-					<MusicTrackSelect value={musicTrack} onChange={setMusicTrack} />
-				</section>
-
-				<section className="grid gap-6 sm:grid-cols-2">
-					<div>
-						<label className="text-xs font-semibold uppercase tracking-wider text-muted">
-							Ngày hết hạn (tùy chọn)
-						</label>
-						<input
-							type="date"
-							value={expiresAt}
-							onChange={(e) => setExpiresAt(e.target.value)}
-							className="mt-2 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
-						/>
+						<div className="rounded-lg border border-border bg-surface-secondary p-4">
+							<label className="flex items-center gap-2.5 text-sm font-medium text-foreground">
+								<input
+									type="checkbox"
+									checked={usePassword}
+									onChange={(e) => setUsePassword(e.target.checked)}
+									className="h-4 w-4 rounded border-border accent-accent"
+								/>
+								<span>Bảo vệ bằng mã 8 chữ số</span>
+							</label>
+							{usePassword ? (
+								<input
+									type="text"
+									inputMode="numeric"
+									maxLength={8}
+									value={password}
+									onChange={(e) => setPassword(e.target.value.replace(/\D/g, '').slice(0, 8))}
+									placeholder="12345678"
+									className={`${styles.control} mt-3 max-w-xs text-center font-mono text-base font-semibold tracking-[0.25em]`}
+								/>
+							) : null}
+						</div>
 					</div>
-
-					<label className="flex items-center gap-3 self-end rounded-xl border border-border bg-surface px-4 py-3">
-						<input
-							type="checkbox"
-							checked={isPublished}
-							onChange={(e) => setIsPublished(e.target.checked)}
-							className="h-4 w-4 rounded border-border text-accent"
-						/>
-						<span className="text-sm text-foreground">Xuất bản ngay (cho phép quét QR)</span>
-					</label>
-				</section>
-
-				<section className="rounded-2xl border border-border bg-surface-secondary/30 p-5">
-					<label className="flex items-center gap-3">
-						<input
-							type="checkbox"
-							checked={usePassword}
-							onChange={(e) => setUsePassword(e.target.checked)}
-							className="h-4 w-4 rounded border-border text-accent"
-						/>
-						<span className="text-sm font-medium text-foreground">Bảo vệ bằng mã 8 chữ số</span>
-					</label>
-					{usePassword && (
-						<input
-							type="text"
-							inputMode="numeric"
-							maxLength={8}
-							value={password}
-							onChange={(e) => setPassword(e.target.value.replace(/\D/g, '').slice(0, 8))}
-							placeholder="12345678"
-							className="mt-3 w-full max-w-xs rounded-xl border border-border bg-surface px-4 py-2.5 text-center text-lg font-bold tracking-[0.3em] text-foreground outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
-						/>
-					)}
-				</section>
+				</AdminCard>
 			</div>
 		</div>
 	);

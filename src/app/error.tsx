@@ -39,10 +39,10 @@ export default function Error({
 						Thử lại
 					</button>
 					<Link
-						href={routes.toc}
+						href={routes.home}
 						className="text-sm font-semibold text-foreground-secondary hover:text-foreground"
 					>
-						Mở mục lục
+						Về trang chủ
 					</Link>
 				</div>
 				{error.digest ? (

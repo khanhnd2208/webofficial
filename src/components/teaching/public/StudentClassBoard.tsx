@@ -26,6 +26,7 @@ import {
 	type GradebookView,
 	type PublicSection,
 } from './publicBoardNav';
+import { RecallClosedNotice } from './RecallClosedNotice';
 import { RecallDeckList } from './RecallDeckList';
 import { StudentHome } from './StudentHome';
 import { readStudentIdentity, writeStudentIdentity } from './studentIdentity';
@@ -54,7 +55,11 @@ export function StudentClassBoard({
 	initialTutorialId?: string;
 }) {
 	const recallDecks = board.recallDecks ?? [];
-	const recallEnabled = recallDecks.length > 0;
+	const caseStudyCount = board.caseStudyCount ?? 0;
+	const letters = board.letters ?? [];
+	const recallClosure = board.recallClosure?.closed ? board.recallClosure : null;
+	const recallEnabled =
+		Boolean(recallClosure) || recallDecks.length > 0 || caseStudyCount > 0 || letters.length > 0;
 	const navOptions = useMemo(
 		() => ({ groupBoardEnabled, notesEnabled, recallEnabled }),
 		[groupBoardEnabled, notesEnabled, recallEnabled],
@@ -329,8 +334,17 @@ export function StudentClassBoard({
 				</div>
 			) : null}
 
-			{recallEnabled && section === 'recall' ? (
-				<RecallDeckList slug={board.slug} decks={recallDecks} />
+			{recallClosure && section === 'recall' ? (
+				<RecallClosedNotice reopensAt={recallClosure.reopensAt} />
+			) : null}
+
+			{recallEnabled && !recallClosure && section === 'recall' ? (
+				<RecallDeckList
+					slug={board.slug}
+					decks={recallDecks}
+					caseStudyCount={caseStudyCount}
+					letters={letters}
+				/>
 			) : null}
 
 			{groupBoardEnabled && section === 'groups' ? (

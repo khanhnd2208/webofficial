@@ -1,69 +1,53 @@
 # Brand brief — Duy Khánh
 
-**Status:** owner-approved direction, implemented September 2026
-**Last updated:** 2026-09-05
+**Status:** current
+**Last updated:** 2026-12-04
 
-## A personal book still being written
+Who the site speaks for, how it sounds, and what a visitor should remember. Colours, type,
+spacing and components live in [09-DESIGN_SYSTEM.md](./09-DESIGN_SYSTEM.md); this file never
+repeats their values.
 
-Visitors should understand and remember Khánh first. Projects provide evidence of
-his thinking and work; services invite a conversation about working together.
+## Identity
 
-The cover keeps **Trở thành**, **[động từ]**, and **Chưa xong. Và có lẽ, đó mới là
-điều hay.** The illustrated explorer, landscape, warm paper, and personal English
-quotation belong to the identity. Do not replace them with generic sales copy.
+| Item | Value |
+| --- | --- |
+| Wordmark | Duy Khánh |
+| Full name | Nguyễn Duy Khánh |
+| Credentials | Giảng viên, Khoa Quản trị Kinh doanh và Du lịch, Trường Đại học Hà Nội |
+| Production URL | https://toiladuykhanh.com |
+| Idea | A personal book that is still being written: _Trở thành_ — _Chưa xong. Và có lẽ, đó mới là điều hay._ |
 
-Keep the voice calm, specific, sincere, and evidence-aware. Preserve the owner's
-personal expressions. Never invent affiliations, outcomes, dates, or testimonials.
+The cover, night and moon atmosphere, the illustrated explorer and landscape, warm paper and
+the serif display face belong to the identity. Do not replace them with generic sales copy or
+product-style heroes.
 
-## Public reading journey
+## Voice
 
-- `/`: a book cover, with the author's name and an immediately usable “Mở mục lục”.
-- `/muc-luc`: aligned, numbered entries with visible descriptions; ordinary links.
-- `/gioi-thieu`: portrait illustration, personal introduction, and chapters A/B/C
-  about work, classrooms, and personal projects. School names do not imply a
-  particular relationship beyond what the owner has supplied.
-- `/du-an`: a horizontal dossier from 1024px; vertical reading below 1024px. Each
-  project includes a summary, role, status, and a distinct conceptual cover.
-- `/dich-vu`: three editorial sections, native expandable details, relevant project
-  links, three questions about the learner/context/outcome, and an invitation to write.
+- Calm, specific, sincere, evidence-aware. First person Vietnamese (`Tôi…`).
+- Concrete classroom and learning detail over generic leadership language.
+- Keep the owner's own phrasing. Never invent numbers, testimonials, affiliations, dates,
+  e-mails, social links or outcomes.
+- Contact is a conversation, not a pitch: `Gửi lời nhắn`, not sales calls to action.
 
-My Space remains a destination. My Class and admin retain their separate Study
-Tool grammar; see [09-DESIGN_SYSTEM.md](./09-DESIGN_SYSTEM.md).
+## Public journey
 
-## Graphic system
+| Route | What a visitor does there |
+| --- | --- |
+| `/` | Meets the cover and picks one of its two doors, **Về tôi** or **Học tập** |
+| `/ve-toi` | Reads who Khánh is and sends a message |
+| `/khoa-hoc`, `/lop` | **Học tập**: self-paced courses and class pages |
 
-- Warm canvas `#F8F7F4`, paper `#F1EFEA`, ink `#171717`, readable secondary ink
-  `#595650`, bronze `#765625`. Sunlight yellow belongs to illustration, not small text.
-- Source Serif 4: headings, personal quotations, and cover. Inter: reading text.
-  Mono: indices and notes; the table of contents deliberately keeps a typewriter voice.
-- Cover typography has its own generous scale. Content H1: about 40–64px desktop,
-  32–40px mobile. Body: 16–18px, line height about 1.65–1.75. Informative captions:
-  at least 13px. Test Vietnamese accents and text enlargement.
-- Prefer fine rules, chapter indices, modest asymmetry, and a single journey stroke.
-  Reduce nested frames, heavy shadows, and generic icon grids.
-- Project covers may use muted paper tints and original SVG diagrams grounded in
-  existing project content. Label conceptual covers “Minh họa ý tưởng dự án”.
-  A conceptual cover is not documentary evidence of delivered work.
-- The existing portrait is an illustration, captioned “Chân dung minh họa”.
-- Keep login available, visually quiet. Mobile contact links stay in the reading
-  flow; desktop contact rail retains the existing quick-contact panel.
+Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`;
+the former contents page `/muc-luc` redirects to `/` ([01-ROUTE_MAP.md](./01-ROUTE_MAP.md)).
 
-## Motion and robustness
+## Imagery
 
-Motion supports opening, progression, and feedback. The cover arrives in 750–850ms;
-section movement is at most 8px over 350ms; the journey stroke draws in 800ms.
-Parallax uses small translation and fixed overscan, without pointer-triggered zoom.
-No enforced navigation delay, sibling dimming, or perpetual blinking is needed.
+- Illustrations follow `public/brand/prompts.json`, so new art matches the existing line style.
+- Show people, places, classrooms or real artefacts. No abstract AI gradients, glowing shapes or
+  stock dashboards.
+- A conceptual illustration is not evidence of delivered work; caption it as an illustration.
 
-HTML content is visible before hydration. Native links and details work without
-JavaScript. Respect reduced-motion preferences and keep primary controls reachable.
-Do not stack a route-wide entrance over these pages' section animations.
+## Robustness
 
-## Implementation and verification
-
-`src/app/personal-book.css` scopes visual rules to the five public pages. Existing
-URLs, contact payloads, project records, and backend contracts are retained.
-`e2e/personal-book.spec.ts` covers responsive layouts, no-JS reading, native
-navigation, project dragging versus clicking, keyboard use, reduced motion, short
-screens, and zoom-equivalent reflow. Screenshots, video, and rendering measurements
-are QA artifacts; local measurements are not field Core Web Vitals.
+Public HTML is readable before hydration; links and `details` work without JavaScript. Motion
+respects reduced-motion preferences. Vietnamese accents and 200% text zoom must not clip.

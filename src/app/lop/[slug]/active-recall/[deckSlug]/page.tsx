@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import ActiveRecallPlayer from '@/components/active-recall/ActiveRecallPlayer';
-import { getPublishedRecallDeckForClass } from '@/features/active-recall';
+import { getPublishedRecallDeckForClass, getRecallClosureForClass } from '@/features/active-recall';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,17 @@ export default async function PublicClassRecallDeckPage({
 }) {
 	const { slug, deckSlug } = await params;
 	const deck = await getPublishedRecallDeckForClass(slug, deckSlug);
-	if (!deck) notFound();
+	if (!deck) {
+		const closure = await getRecallClosureForClass(slug);
+		if (closure.closed)
+			return (
+				<RecallClosedPanel
+					closure={closure}
+					back={{ href: routes.teachingPublicClass(slug), label: 'Về trang lớp' }}
+				/>
+			);
+		notFound();
+	}
 	return (
 		<ActiveRecallPlayer
 			deck={deck}

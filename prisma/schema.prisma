@@ -28,10 +28,10 @@ model VocabSet {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  words               Word[]
-  userVocabSets       UserVocabSet[]
-  gameScores          GameScore[]
-  myClassAssignments  MyClassVocabAssignment[]
+  words              Word[]
+  userVocabSets      UserVocabSet[]
+  gameScores         GameScore[]
+  myClassAssignments MyClassVocabAssignment[]
 
   @@index([ownerId])
   @@index([isArchived, updatedAt(sort: Desc)])
@@ -41,18 +41,18 @@ model VocabSet {
 // Individual vocabulary term belonging to a VocabSet.
 // Soft-delete via isDeleted=true to hide from UI without losing data.
 model Word {
-  id           String   @id @default(cuid())
-  vocabSetId   String
-  term         String
-  definition   String
-  partOfSpeech String   @default("")
-  example      String   @default("")
-  pronunciation String  @default("")
-  meaningEn     String  @default("")
-  meaningVi     String  @default("")
-  isDeleted    Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(cuid())
+  vocabSetId    String
+  term          String
+  definition    String
+  partOfSpeech  String   @default("")
+  example       String   @default("")
+  pronunciation String   @default("")
+  meaningEn     String   @default("")
+  meaningVi     String   @default("")
+  isDeleted     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   // ── v2: NDK's Explanation & Guess Who hints ──────────────────────────────
   ndkExplanation String? // Teacher's personal explanation (nullable)
@@ -70,13 +70,13 @@ model Word {
 // status='active'       → visible in user's library
 // status='soft_deleted' → hidden from UI, can be restored on re-download
 model UserVocabSet {
-  id             String              @id @default(cuid())
+  id             String             @id @default(cuid())
   userId         String // MongoDB User._id
   vocabSetId     String
-  status         UserVocabSetStatus  @default(active)
-  source         UserVocabSetSource  @default(STORE)
+  status         UserVocabSetStatus @default(active)
+  source         UserVocabSetSource @default(STORE)
   sourceCourseId String?
-  addedAt        DateTime            @default(now())
+  addedAt        DateTime           @default(now())
   deletedAt      DateTime?
 
   vocabSet VocabSet @relation(fields: [vocabSetId], references: [id], onDelete: Cascade)
@@ -154,9 +154,9 @@ model ActiveRecallDeck {
   updatedAt   DateTime      @updatedAt
   publishedAt DateTime?
 
-  course      TeachingCourse             @relation(fields: [courseId], references: [id], onDelete: Restrict)
-  cards       ActiveRecallCard[]
-  classLinks  TeachingClassRecallDeck[]
+  course     TeachingCourse            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  cards      ActiveRecallCard[]
+  classLinks TeachingClassRecallDeck[]
 
   @@index([status, position, updatedAt(sort: Desc)])
   @@index([courseId, status, position])
@@ -535,7 +535,7 @@ model MyClassLesson {
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
-  course           MyClassCourse             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  course           MyClassCourse            @relation(fields: [courseId], references: [id], onDelete: Cascade)
   sections         MyClassSection[]
   placements       MyClassTestPlacement[]
   vocabAssignments MyClassVocabAssignment[]
@@ -768,20 +768,20 @@ model MyClassTestAttempt {
 }
 
 model MyClassAttemptAnswer {
-  id               String               @id @default(cuid())
-  attemptId        String
-  questionId       String
-  typeSnapshot     MyClassQuestionType  @default(MCQ_SINGLE)
-  stemSnapshot     String               @db.Text
-  optionsSnapshot  Json
-  answerSnapshot   Json
-  response         Json
-  correctKey       String?
-  chosenKey        String?
-  explanation      String               @default("") @db.Text
-  earned           Float                @default(0)
-  max              Float                @default(1)
-  isCorrect        Boolean
+  id              String              @id @default(cuid())
+  attemptId       String
+  questionId      String
+  typeSnapshot    MyClassQuestionType @default(MCQ_SINGLE)
+  stemSnapshot    String              @db.Text
+  optionsSnapshot Json
+  answerSnapshot  Json
+  response        Json
+  correctKey      String?
+  chosenKey       String?
+  explanation     String              @default("") @db.Text
+  earned          Float               @default(0)
+  max             Float               @default(1)
+  isCorrect       Boolean
 
   attempt  MyClassTestAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   question MyClassQuestion    @relation(fields: [questionId], references: [id], onDelete: Restrict)
@@ -790,12 +790,12 @@ model MyClassAttemptAnswer {
 }
 
 model MyClassAttemptKuEvidence {
-  id              String @id @default(cuid())
-  attemptId       String
-  knowledgeUnitId String
-  weight          Float
-  correctCount    Float
-  questionCount   Float
+  id                         String  @id @default(cuid())
+  attemptId                  String
+  knowledgeUnitId            String
+  weight                     Float
+  correctCount               Float
+  questionCount              Float
   knowledgeUnitSlugSnapshot  String?
   knowledgeUnitTitleSnapshot String?
   rawResponseCount           Int?
@@ -813,9 +813,9 @@ model MyClassKuProgress {
   userId          String?
   guestId         String?
   actorKey        String
-	firstViewedAt   DateTime?
-	lastViewedAt    DateTime?
-	completedAt     DateTime?
+  firstViewedAt   DateTime?
+  lastViewedAt    DateTime?
+  completedAt     DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -915,12 +915,103 @@ model TeachingCourse {
   createdAt  DateTime             @default(now())
   updatedAt  DateTime             @updatedAt
 
+  /// Shows the Case Study entry under Active Recall for this course.
+  caseStudyEnabled  Boolean   @default(false)
+  /// Active Recall is closed to learners while recallClosedFrom <= now < recallClosedUntil.
+  /// A null bound is open-ended; both null means never closed.
+  recallClosedFrom  DateTime?
+  recallClosedUntil DateTime?
+
   classes    TeachingClass[]
   decks      ActiveRecallDeck[]
   arenaTurns TeachingArenaTurn[]
+  cases      RecallCaseStudy[]
+  letters    RecallLetter[]
 
   @@index([status, updatedAt(sort: Desc)])
   @@index([updatedAt(sort: Desc)])
+}
+
+/// A practice case under Active Recall. `source` is the authored block the
+/// other fields are parsed from; editing re-parses it.
+model RecallCaseStudy {
+  id           String        @id @default(cuid())
+  courseId     String
+  lessonNumber Int           @default(0)
+  lessonTitle  String        @default("")
+  number       Int
+  title        String
+  /// Teaser shown on the intro card before the case opens.
+  intro        String        @default("") @db.Text
+  context      String        @db.Text
+  /// Lecturer-only; never sent to students.
+  teacherNote  String        @default("") @db.Text
+  /// [{ label, correct }]
+  hints        Json
+  /// [{ label, prompt, answer, mistake }]
+  questions    Json
+  source       String        @db.Text
+  status       PublishStatus @default(PUBLISHED)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  course TeachingCourse @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, lessonNumber, number])
+  @@index([courseId, status])
+}
+
+/// A letter from the lecturer, shown behind the envelope on Active Recall.
+/// No class rows means the whole course: the course page and every class.
+/// With class rows, only those classes' Ôn tập tab shows it.
+model RecallLetter {
+  id          String        @id @default(cuid())
+  courseId    String
+  title       String
+  /// Sanitized rich text (same subset as recall cards).
+  bodyHtml    String        @db.Text
+  /// May span lines, e.g. a closing phrase above the name.
+  signature   String        @default("")
+  /// Tái bút, shown small under the signature.
+  postscript  String        @default("") @db.Text
+  /// YouTube link played while the letter is open; empty for none.
+  musicUrl    String        @default("")
+  status      PublishStatus @default(DRAFT)
+  publishedAt DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  course  TeachingCourse      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  classes RecallLetterClass[]
+  opens   RecallLetterOpen[]
+
+  @@index([courseId, status, publishedAt(sort: Desc)])
+}
+
+/// The first time an anonymous browser opened a letter. visitorId is the
+/// hashed recall_visitor cookie, as in RecallStudySession; admins are not counted.
+model RecallLetterOpen {
+  letterId       String
+  visitorId      String
+  /// Class page it was opened from; empty for the course page. Snapshot, no FK.
+  classId        String       @default("")
+  firstOpenedAt  DateTime     @default(now())
+  /// Read in this browser before opens were counted, reported on a later visit.
+  beforeTracking Boolean      @default(false)
+  letter         RecallLetter @relation(fields: [letterId], references: [id], onDelete: Cascade)
+
+  @@id([letterId, visitorId])
+}
+
+model RecallLetterClass {
+  letterId String
+  classId  String
+
+  letter RecallLetter  @relation(fields: [letterId], references: [id], onDelete: Cascade)
+  class  TeachingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@id([letterId, classId])
+  @@index([classId])
 }
 
 model TeachingClassRecallDeck {
@@ -996,45 +1087,45 @@ enum TeachingLearningExperience {
 }
 
 model TeachingClass {
-  id                         String              @id @default(cuid())
-  courseId                   String
-  courseCode                 String
-  courseName                 String
-  groupNo                    String
+  id                               String              @id @default(cuid())
+  courseId                         String
+  courseCode                       String
+  courseName                       String
+  groupNo                          String
   /// Canonical class identifier; groupNo is retained for backwards-compatible imports.
-  classCode                  String              @default("")
-  term                       String
-  credits                    Int?
-  lecturerName               String              @default("")
-  lecturerCode               String              @default("")
-  totalWeeks                 Int                 @default(10)
+  classCode                        String              @default("")
+  term                             String
+  credits                          Int?
+  lecturerName                     String              @default("")
+  lecturerCode                     String              @default("")
+  totalWeeks                       Int                 @default(10)
   /// Maximum points awarded for attendance. Attendance + CP must equal 10.
-  attendanceMaxPoints        Decimal             @default(5) @db.Decimal(4, 2)
+  attendanceMaxPoints              Decimal             @default(5) @db.Decimal(4, 2)
   /// Maximum points awarded for class participation.
-  cpMaxPoints                Decimal             @default(5) @db.Decimal(4, 2)
+  cpMaxPoints                      Decimal             @default(5) @db.Decimal(4, 2)
   /// Legacy field retained for backwards-compatible imports; use absenceDeductionPoints.
-  cpPerAbsence               Decimal             @default(0.5) @db.Decimal(4, 2)
+  cpPerAbsence                     Decimal             @default(0.5) @db.Decimal(4, 2)
   /// Legacy field retained for backwards-compatible imports; CP weekly values remain 0/0.5/1/2.
-  maxParticipationPerSession Decimal             @default(2) @db.Decimal(4, 2)
-  absenceDeductionPoints     Decimal             @default(0.5) @db.Decimal(4, 2)
-  lateDeductionPoints        Decimal             @default(0.5) @db.Decimal(4, 2)
-  lateCountsTowardAbsenceThreshold Boolean        @default(true)
-  giftDeductionPoints        Decimal             @default(1) @db.Decimal(4, 2)
-  absenceThresholdPercent    Int                 @default(20)
-  exceedingAbsenceZeroesAttendance Boolean       @default(false)
-  lateGraceMinutes           Int                 @default(15)
-  status                     TeachingClassStatus @default(ACTIVE)
-  publicSlug                 String?             @unique
-  publicTitle                String              @default("")
-  publicSummary              String              @default("")
-  publicDescription          String              @default("")
-  publicAnnouncement         String              @default("")
-  attendanceVisible          Boolean             @default(false)
-  classRules                 String              @default("")
-  createdAt                  DateTime            @default(now())
-  updatedAt                  DateTime            @updatedAt
+  maxParticipationPerSession       Decimal             @default(2) @db.Decimal(4, 2)
+  absenceDeductionPoints           Decimal             @default(0.5) @db.Decimal(4, 2)
+  lateDeductionPoints              Decimal             @default(0.5) @db.Decimal(4, 2)
+  lateCountsTowardAbsenceThreshold Boolean             @default(true)
+  giftDeductionPoints              Decimal             @default(1) @db.Decimal(4, 2)
+  absenceThresholdPercent          Int                 @default(20)
+  exceedingAbsenceZeroesAttendance Boolean             @default(false)
+  lateGraceMinutes                 Int                 @default(15)
+  status                           TeachingClassStatus @default(ACTIVE)
+  publicSlug                       String?             @unique
+  publicTitle                      String              @default("")
+  publicSummary                    String              @default("")
+  publicDescription                String              @default("")
+  publicAnnouncement               String              @default("")
+  attendanceVisible                Boolean             @default(false)
+  classRules                       String              @default("")
+  createdAt                        DateTime            @default(now())
+  updatedAt                        DateTime            @updatedAt
 
-  course      TeachingCourse           @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  course      TeachingCourse            @relation(fields: [courseId], references: [id], onDelete: Restrict)
   tutorials   TeachingTutorialClass[]
   enrollments TeachingEnrollment[]
   sessions    TeachingSession[]
@@ -1042,6 +1133,7 @@ model TeachingClass {
   groupBoards TeachingGroupBoard[]
   notes       TeachingClassNote[]
   recallDecks TeachingClassRecallDeck[]
+  letters     RecallLetterClass[]
 
   @@unique([courseCode, groupNo, term])
   @@unique([courseCode, classCode, term])
@@ -1066,16 +1158,16 @@ model TeachingClassPublicLink {
 }
 
 model TeachingClassNote {
-  id              String        @id @default(cuid())
-  classId         String
-  draftTitle      String        @default("")
-  draftHtml       String        @default("") @db.Text
-  publishedTitle  String?
-  publishedHtml   String?       @db.Text
-  displayOrder    Int           @default(0)
-  publishedAt     DateTime?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+  id             String    @id @default(cuid())
+  classId        String
+  draftTitle     String    @default("")
+  draftHtml      String    @default("") @db.Text
+  publishedTitle String?
+  publishedHtml  String?   @db.Text
+  displayOrder   Int       @default(0)
+  publishedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   class TeachingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
 
@@ -1122,26 +1214,26 @@ model TeachingStudent {
 }
 
 model TeachingEnrollment {
-  id              String                   @id @default(cuid())
-  classId         String
-  tutorialClassId String?
-  studentId       String
-  orderNo          Int
-  enrolledFromWeek Int                      @default(1)
-  status           TeachingEnrollmentStatus @default(ACTIVE)
-  giftCount        Int                      @default(0)
-  note             String                   @default("")
-  learningExperience TeachingLearningExperience?
-  learningExperienceSelectedAt DateTime?
-  learningExperienceChangeCount Int                     @default(0)
-  createdAt       DateTime                 @default(now())
-  updatedAt       DateTime                 @updatedAt
+  id                            String                      @id @default(cuid())
+  classId                       String
+  tutorialClassId               String?
+  studentId                     String
+  orderNo                       Int
+  enrolledFromWeek              Int                         @default(1)
+  status                        TeachingEnrollmentStatus    @default(ACTIVE)
+  giftCount                     Int                         @default(0)
+  note                          String                      @default("")
+  learningExperience            TeachingLearningExperience?
+  learningExperienceSelectedAt  DateTime?
+  learningExperienceChangeCount Int                         @default(0)
+  createdAt                     DateTime                    @default(now())
+  updatedAt                     DateTime                    @updatedAt
 
-  class         TeachingClass          @relation(fields: [classId], references: [id], onDelete: Cascade)
-  tutorialClass TeachingTutorialClass? @relation(fields: [tutorialClassId], references: [id], onDelete: SetNull)
-  student       TeachingStudent        @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  attendance    TeachingAttendance[]
-  participation TeachingParticipation[]
+  class           TeachingClass            @relation(fields: [classId], references: [id], onDelete: Cascade)
+  tutorialClass   TeachingTutorialClass?   @relation(fields: [tutorialClassId], references: [id], onDelete: SetNull)
+  student         TeachingStudent          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  attendance      TeachingAttendance[]
+  participation   TeachingParticipation[]
   groupAssignment TeachingGroupAssignment?
   arenaTurns      TeachingArenaTurn[]
 
@@ -1151,25 +1243,25 @@ model TeachingEnrollment {
 }
 
 model TeachingSession {
-  id                  String                   @id @default(cuid())
-  classId             String
-  tutorialClassId     String
-  weekNumber          Int
-  heldOn              DateTime?                @db.Date
-  topic               String                   @default("")
-  method              TeachingAttendanceMethod @default(ROLL_CALL)
-  isCancelled         Boolean                  @default(false)
-  attendanceTakenAt   DateTime?
-  attendanceTakenById String?
-  attendanceOpen      Boolean                  @default(false)
-  participationTakenAt DateTime?
+  id                     String                   @id @default(cuid())
+  classId                String
+  tutorialClassId        String
+  weekNumber             Int
+  heldOn                 DateTime?                @db.Date
+  topic                  String                   @default("")
+  method                 TeachingAttendanceMethod @default(ROLL_CALL)
+  isCancelled            Boolean                  @default(false)
+  attendanceTakenAt      DateTime?
+  attendanceTakenById    String?
+  attendanceOpen         Boolean                  @default(false)
+  participationTakenAt   DateTime?
   participationTakenById String?
-  participationOpen   Boolean                  @default(false)
-  createdAt           DateTime                 @default(now())
-  updatedAt           DateTime                 @updatedAt
+  participationOpen      Boolean                  @default(false)
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @updatedAt
 
-  class         TeachingClass         @relation(fields: [classId], references: [id], onDelete: Cascade)
-  tutorialClass TeachingTutorialClass @relation(fields: [tutorialClassId], references: [id], onDelete: Cascade)
+  class         TeachingClass           @relation(fields: [classId], references: [id], onDelete: Cascade)
+  tutorialClass TeachingTutorialClass   @relation(fields: [tutorialClassId], references: [id], onDelete: Cascade)
   attendance    TeachingAttendance[]
   participation TeachingParticipation[]
 
@@ -1178,17 +1270,17 @@ model TeachingSession {
 }
 
 model TeachingAttendance {
-  id                  String                    @id @default(cuid())
+  id                  String                   @id @default(cuid())
   sessionId           String
   enrollmentId        String
   status              TeachingAttendanceStatus
   /// Deprecated: CP now lives on TeachingParticipation.
-  participationPoints Decimal                   @default(0) @db.Decimal(4, 2)
-  note                String                    @default("")
+  participationPoints Decimal                  @default(0) @db.Decimal(4, 2)
+  note                String                   @default("")
   recordedById        String?
-  recordedAt          DateTime                  @default(now())
-  createdAt           DateTime                  @default(now())
-  updatedAt           DateTime                  @updatedAt
+  recordedAt          DateTime                 @default(now())
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
 
   session    TeachingSession    @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   enrollment TeachingEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
@@ -1265,11 +1357,11 @@ model TeachingGroupBoard {
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
-  class           TeachingClass @relation(fields: [classId], references: [id], onDelete: Cascade)
-  tutorialClass   TeachingTutorialClass @relation(fields: [tutorialClassId], references: [id], onDelete: Cascade)
-  groups          TeachingGroup[]
-  assignments     TeachingGroupAssignment[]
-  audits          TeachingGroupAudit[]
+  class         TeachingClass             @relation(fields: [classId], references: [id], onDelete: Cascade)
+  tutorialClass TeachingTutorialClass     @relation(fields: [tutorialClassId], references: [id], onDelete: Cascade)
+  groups        TeachingGroup[]
+  assignments   TeachingGroupAssignment[]
+  audits        TeachingGroupAudit[]
 
   @@index([classId])
 }
@@ -1282,8 +1374,8 @@ model TeachingGroup {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  board        TeachingGroupBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  assignments  TeachingGroupAssignment[]
+  board       TeachingGroupBoard        @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  assignments TeachingGroupAssignment[]
 
   @@unique([boardId, displayOrder])
   @@index([boardId, displayOrder])
@@ -1298,30 +1390,30 @@ model TeachingGroupAssignment {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  board        TeachingGroupBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  group        TeachingGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
-  enrollment   TeachingEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
+  board      TeachingGroupBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  group      TeachingGroup      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  enrollment TeachingEnrollment @relation(fields: [enrollmentId], references: [id], onDelete: Cascade)
 
   @@unique([groupId, slotIndex])
   @@index([boardId, groupId])
 }
 
 model TeachingGroupAudit {
-  id              String                  @id @default(cuid())
-  boardId         String
-  actor           TeachingGroupAuditActor
-  action          TeachingGroupAuditAction
+  id                String                   @id @default(cuid())
+  boardId           String
+  actor             TeachingGroupAuditActor
+  action            TeachingGroupAuditAction
   actorEnrollmentId String?
-  actorUserId     String?
-  enrollmentId    String?
-  fromGroupOrder  Int?
-  fromSlotIndex   Int?
-  toGroupOrder    Int?
-  toSlotIndex     Int?
-  metadata        Json?
-  createdAt       DateTime                @default(now())
+  actorUserId       String?
+  enrollmentId      String?
+  fromGroupOrder    Int?
+  fromSlotIndex     Int?
+  toGroupOrder      Int?
+  toSlotIndex       Int?
+  metadata          Json?
+  createdAt         DateTime                 @default(now())
 
-  board           TeachingGroupBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  board TeachingGroupBoard @relation(fields: [boardId], references: [id], onDelete: Cascade)
 
   @@index([boardId, createdAt])
 }
@@ -1351,12 +1443,12 @@ enum LearnSectionType {
 }
 
 model LearnCourse {
-  id          String           @id @default(cuid())
-  slug        String           @unique
-  title       String
-  subtitle    String           @default("")
-  description String           @default("") @db.Text
-  category    String           @default("")
+  id           String           @id @default(cuid())
+  slug         String           @unique
+  title        String
+  subtitle     String           @default("")
+  description  String           @default("") @db.Text
+  category     String           @default("")
   level        LearnCourseLevel @default(BASIC)
   status       PublishStatus    @default(DRAFT)
   /// Optional cover. Null keeps the default course artwork.
@@ -1364,7 +1456,7 @@ model LearnCourse {
   position     Int              @default(0)
   createdAt    DateTime         @default(now())
   updatedAt    DateTime         @updatedAt
-  publishedAt DateTime?
+  publishedAt  DateTime?
 
   lessons       LearnLesson[]
   progress      LearnSectionProgress[]
@@ -1389,28 +1481,28 @@ model LearnLesson {
 }
 
 model LearnSection {
-  id              String           @id @default(cuid())
-  lessonId        String
-  type            LearnSectionType @default(READING)
-  title           String
+  id               String           @id @default(cuid())
+  lessonId         String
+  type             LearnSectionType @default(READING)
+  title            String
   /// Null = estimate from the markdown word count.
-  durationMinutes Int?
+  durationMinutes  Int?
   /// Stored reading time so catalogs never load markdown, quiz, or discussion.
-  estimatedMinutes Int             @default(1)
-  summary         String           @default("") @db.Text
-  keyTakeaways    String[]         @default([])
-  markdown        String           @default("") @db.Text
+  estimatedMinutes Int              @default(1)
+  summary          String           @default("") @db.Text
+  keyTakeaways     String[]         @default([])
+  markdown         String           @default("") @db.Text
   /// { question, options[], correctIndex, explanation } shown inside a reading section.
-  checkpoint      Json?
+  checkpoint       Json?
   /// { passingScorePercent, timeLimitMinutes?, questions[] } for QUIZ and PRACTICE sections.
-  quiz            Json?
+  quiz             Json?
   /// { questions: [{ id, question, answer }] } for DISCUSSION sections.
-  discussion      Json?
-  position        Int              @default(0)
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  discussion       Json?
+  position         Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
-  lesson    LearnLesson             @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson    LearnLesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   progress  LearnSectionProgress[]
   revisions LearnSectionRevision[]
 
@@ -1506,21 +1598,21 @@ model LearnStudyLease {
 
 /// Anonymous browser identity; id is a hash, never the raw cookie.
 model RecallVisitor {
-  id               String   @id
-  publicId         String   @unique @default(uuid())
-  firstSeenAt      DateTime @default(now())
-  lastSeenAt       DateTime @default(now())
+  id               String               @id
+  publicId         String               @unique @default(uuid())
+  firstSeenAt      DateTime             @default(now())
+  lastSeenAt       DateTime             @default(now())
   currentSessionId String?
   sessions         RecallStudySession[]
   lease            RecallStudyLease?
 }
 
 model RecallStudySession {
-  id             String   @id @default(uuid())
+  id             String             @id @default(uuid())
   visitorId      String
-  startedAt      DateTime @default(now())
-  lastActivityAt DateTime @default(now())
-  visitor        RecallVisitor @relation(fields: [visitorId], references: [id], onDelete: Cascade)
+  startedAt      DateTime           @default(now())
+  lastActivityAt DateTime           @default(now())
+  visitor        RecallVisitor      @relation(fields: [visitorId], references: [id], onDelete: Cascade)
   visits         RecallStudyVisit[]
 
   @@index([visitorId, startedAt])
@@ -1528,22 +1620,22 @@ model RecallStudySession {
 
 /// Content identifiers and names are historical snapshots, without content cascades.
 model RecallStudyVisit {
-  id              String   @id
+  id              String              @id
   sessionId       String
   clientId        String
   deckId          String
   deckTitle       String
   courseId        String
   courseName      String
-  classId         String   @default("")
-  className       String   @default("")
-  classSlug       String   @default("")
-  openedAt        DateTime @default(now())
-  lastActivityAt  DateTime @default(now())
-  lastHeartbeatAt DateTime @default(now())
+  classId         String              @default("")
+  className       String              @default("")
+  classSlug       String              @default("")
+  openedAt        DateTime            @default(now())
+  lastActivityAt  DateTime            @default(now())
+  lastHeartbeatAt DateTime            @default(now())
   engagedAt       DateTime?
-  lastSequence    Int      @default(-1)
-  session         RecallStudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  lastSequence    Int                 @default(-1)
+  session         RecallStudySession  @relation(fields: [sessionId], references: [id], onDelete: Cascade)
   buckets         RecallStudyBucket[]
 
   @@index([sessionId, openedAt])
@@ -1552,13 +1644,13 @@ model RecallStudyVisit {
 }
 
 model RecallStudyBucket {
-  id            String   @id @default(uuid())
+  id            String           @id @default(uuid())
   visitId       String
-  day           DateTime @db.Date
-  opens         Int      @default(0)
-  interactions  Int      @default(0)
-  answerReveals Int      @default(0)
-  activeSeconds Int      @default(0)
+  day           DateTime         @db.Date
+  opens         Int              @default(0)
+  interactions  Int              @default(0)
+  answerReveals Int              @default(0)
+  activeSeconds Int              @default(0)
   visit         RecallStudyVisit @relation(fields: [visitId], references: [id], onDelete: Cascade)
 
   @@unique([visitId, day])
@@ -1567,7 +1659,7 @@ model RecallStudyBucket {
 
 /// Only one visible tab per anonymous browser can accumulate time.
 model RecallStudyLease {
-  visitorId       String   @id
+  visitorId       String        @id
   sessionId       String
   visitId         String
   clientId        String

@@ -3,10 +3,14 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { AdminDrawer } from '@/components/admin/AdminDrawer';
 import { AdminEmptyState, AdminErrorState } from '@/components/admin/AdminPageHeader';
+import pageStyles from '@/components/admin/AdminPages.module.css';
+import { AdminBadge, AdminButton, AdminCard } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { adminFetch } from '@/lib/admin/client';
 import type { McqQuestionDTO } from '@/features/myspace-tests';
+import { adminFetch } from '@/lib/admin/client';
 
 export default function QuestionsClient({
 	initialItems,
@@ -109,25 +113,21 @@ export default function QuestionsClient({
 
 	return (
 		<>
-			<div className="mt-8">
-				{error ? (
-					<div className="mb-4">
-						<AdminErrorState title="Không cập nhật được câu hỏi" description={error} />
-					</div>
-				) : null}
+			<div className={styles.stack}>
+				{error ? <AdminErrorState title="Không cập nhật được câu hỏi" description={error} /> : null}
 
-				<form onSubmit={applyFilters} className="flex flex-wrap items-end gap-3">
-					<label className="block text-xs">
-						<span className="font-bold uppercase tracking-widest text-muted">Môn</span>
+				<form onSubmit={applyFilters} className={styles.toolbar}>
+					<label className={styles.field}>
+						Môn học
 						<select
 							value={subjectId}
 							onChange={(e) => {
 								setSubjectId(e.target.value);
 								setTopic('');
 							}}
-							className="mt-1 block min-w-[12rem] rounded-lg border border-border bg-surface px-2 py-2"
+							className={styles.control}
 						>
-							<option value="">Tất cả</option>
+							<option value="">Tất cả môn</option>
 							{subjects.map((s) => (
 								<option key={s.id} value={s.id}>
 									{s.name}
@@ -135,15 +135,15 @@ export default function QuestionsClient({
 							))}
 						</select>
 					</label>
-					<label className="block text-xs">
-						<span className="font-bold uppercase tracking-widest text-muted">Topic</span>
+					<label className={styles.field}>
+						Chủ đề (Topic)
 						<select
 							value={topic}
 							onChange={(e) => setTopic(e.target.value)}
 							disabled={!subjectId}
-							className="mt-1 block min-w-[14rem] rounded-lg border border-border bg-surface px-2 py-2 disabled:opacity-50"
+							className={styles.control}
 						>
-							<option value="">Tất cả</option>
+							<option value="">Tất cả chủ đề</option>
 							{topics.map((t) => (
 								<option key={t} value={t}>
 									{t}
@@ -151,114 +151,127 @@ export default function QuestionsClient({
 							))}
 						</select>
 					</label>
-					<label className="block min-w-[12rem] flex-1 text-xs">
-						<span className="font-bold uppercase tracking-widest text-muted">Tìm</span>
+					<label className={styles.field}>
+						Tìm kiếm
 						<input
 							value={q}
 							onChange={(e) => setQ(e.target.value)}
-							placeholder="stem / topic…"
-							className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2"
+							placeholder="Nội dung câu hỏi / chủ đề…"
+							className={styles.control}
 						/>
 					</label>
-					<button
-						type="submit"
-						className="rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider text-background"
-					>
+					<AdminButton type="submit" icon="filter" size="sm">
 						Lọc
-					</button>
+					</AdminButton>
 				</form>
 
-				{editing ? (
-					<div className="mt-6 border border-border p-4">
-						<p className="text-xs font-bold uppercase tracking-widest text-muted">Sửa câu hỏi</p>
-						<label className="mt-3 block text-xs">
-							<span className="text-muted">Topic</span>
-							<input
-								value={editTopic}
-								onChange={(e) => setEditTopic(e.target.value)}
-								className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-							/>
-						</label>
-						<label className="mt-3 block text-xs">
-							<span className="text-muted">Stem</span>
-							<textarea
-								value={editStem}
-								onChange={(e) => setEditStem(e.target.value)}
-								rows={3}
-								className="mt-1 w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm"
-							/>
-						</label>
-						<div className="mt-3 flex gap-2">
-							<button
-								type="button"
-								disabled={busyId === editing.id}
-								onClick={() => void saveEdit()}
-								className="rounded-full bg-foreground px-4 py-2 text-xs font-bold uppercase tracking-wider text-background disabled:opacity-50"
-							>
-								Lưu
-							</button>
-							<button
-								type="button"
-								onClick={() => setEditing(null)}
-								className="rounded-full border border-border px-4 py-2 text-xs font-bold uppercase tracking-wider text-muted"
-							>
-								Hủy
-							</button>
-						</div>
-					</div>
-				) : null}
-
-				<div className="mt-6 divide-y divide-border border border-border">
+				<AdminCard title="Danh sách câu hỏi" count={initialItems.length}>
 					{initialItems.length === 0 ? (
-						<div className="p-4">
+						<div className="p-6">
 							<AdminEmptyState
+								icon="search"
 								title="Không có câu hỏi khớp bộ lọc"
 								description="Thử đổi môn, chủ đề hoặc từ khóa."
 							/>
 						</div>
 					) : (
-						initialItems.map((item) => (
-							<div key={item.id} className="flex flex-wrap items-start justify-between gap-3 p-4">
-								<div className="min-w-0 flex-1">
-									<p className="text-sm font-medium text-foreground">{item.stem}</p>
-									<p className="mt-1 text-xs text-muted">
-										{item.subjectName ?? '—'} · {item.topic} · Diff {item.difficulty} · Đáp án{' '}
-										{item.correctOption}
-										{item.classification ? ` · ${item.classification}` : ''}
-										{!item.isActive ? ' · ẩn' : ''}
-									</p>
-								</div>
-								<div className="flex shrink-0 flex-wrap gap-2">
-									<button
-										type="button"
-										disabled={busyId === item.id}
-										onClick={() => openEdit(item)}
-										className="rounded-full border border-border px-3 py-1 text-xs font-bold uppercase tracking-wider text-muted disabled:opacity-50"
-									>
-										Sửa
-									</button>
-									<button
-										type="button"
-										disabled={busyId === item.id}
-										onClick={() => toggleActive(item)}
-										className="rounded-full border border-border px-3 py-1 text-xs font-bold uppercase tracking-wider text-muted disabled:opacity-50"
-									>
-										{item.isActive ? 'Ẩn' : 'Hiện'}
-									</button>
-									<button
-										type="button"
-										disabled={busyId === item.id}
-										onClick={() => void onDelete(item)}
-										className="rounded-full border border-red-200 px-3 py-1 text-xs font-bold uppercase tracking-wider text-red-600 disabled:opacity-50"
-									>
-										Xóa
-									</button>
-								</div>
-							</div>
-						))
+						<ul className={styles.cardRows}>
+							{initialItems.map((item) => (
+								<li
+									key={item.id}
+									className="flex flex-wrap items-start justify-between gap-3 px-4 py-3"
+								>
+									<div className="min-w-0 flex-1">
+										<p className="text-sm font-medium text-foreground">{item.stem}</p>
+										<div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+											<span className={pageStyles.topicTag}>{item.subjectName ?? '—'}</span>
+											{item.topic ? (
+												<span className={pageStyles.topicTag}>{item.topic}</span>
+											) : null}
+											<span className={`${styles.meta} tabular-nums`}>
+												Độ khó {item.difficulty} · Đáp án {item.correctOption}
+												{item.classification ? ` · ${item.classification}` : ''}
+											</span>
+											{!item.isActive ? <AdminBadge tone="warning">Đang ẩn</AdminBadge> : null}
+										</div>
+									</div>
+									<div className="flex shrink-0 flex-wrap gap-1.5">
+										<AdminButton
+											type="button"
+											tone="secondary"
+											size="sm"
+											disabled={busyId === item.id}
+											onClick={() => openEdit(item)}
+										>
+											Sửa
+										</AdminButton>
+										<AdminButton
+											type="button"
+											tone="quiet"
+											size="sm"
+											disabled={busyId === item.id}
+											onClick={() => toggleActive(item)}
+										>
+											{item.isActive ? 'Ẩn' : 'Hiện'}
+										</AdminButton>
+										<AdminButton
+											type="button"
+											tone="danger"
+											size="sm"
+											disabled={busyId === item.id}
+											onClick={() => void onDelete(item)}
+										>
+											Xóa
+										</AdminButton>
+									</div>
+								</li>
+							))}
+						</ul>
 					)}
-				</div>
+				</AdminCard>
 			</div>
+
+			<AdminDrawer
+				open={Boolean(editing)}
+				size="sm"
+				title="Sửa câu hỏi"
+				subtitle={editing?.subjectName ?? undefined}
+				onClose={() => setEditing(null)}
+				footer={
+					<>
+						<AdminButton type="button" tone="secondary" size="sm" onClick={() => setEditing(null)}>
+							Hủy
+						</AdminButton>
+						<AdminButton
+							type="button"
+							size="sm"
+							pending={Boolean(editing && busyId === editing.id)}
+							onClick={() => void saveEdit()}
+						>
+							Lưu thay đổi
+						</AdminButton>
+					</>
+				}
+			>
+				<label className={styles.field}>
+					Chủ đề (Topic)
+					<input
+						value={editTopic}
+						onChange={(e) => setEditTopic(e.target.value)}
+						className={styles.control}
+					/>
+				</label>
+				<label className={styles.field}>
+					Nội dung câu hỏi (Stem)
+					<textarea
+						value={editStem}
+						onChange={(e) => setEditStem(e.target.value)}
+						rows={5}
+						className={styles.control}
+					/>
+				</label>
+			</AdminDrawer>
+
 			{dialog}
 		</>
 	);

@@ -6,7 +6,10 @@ import { useMemo, useSyncExternalStore } from 'react';
 import { parseDeckHeading } from '@/features/active-recall/deckHeading';
 import { Icon } from '@/components/ui/Icon';
 
+import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
+
 import { parseProgressSnapshot, progressSnapshot, subscribeDeckProgress } from './deckProgress';
+import RecallLetters from './RecallLetters';
 import styles from './RecallCourseIndex.module.css';
 
 export type RecallIndexDeck = {
@@ -73,11 +76,17 @@ export default function RecallCourseIndex({
 	title,
 	groups,
 	testHref,
+	caseStudy,
+	letters = [],
 }: {
 	kicker?: string;
 	title: string;
 	groups: RecallIndexGroup[];
 	testHref?: string;
+	/** Case Study entry under the last lesson, when the lecturer switched it on. */
+	caseStudy?: { href: string };
+	/** Letters from the lecturer, opened from the envelope beside the kicker. */
+	letters?: PublicRecallLetter[];
 }) {
 	const decks = useMemo(() => groups.flatMap((group) => group.decks), [groups]);
 	const snapshot = useSyncExternalStore(
@@ -111,7 +120,10 @@ export default function RecallCourseIndex({
 		<main className={styles.page}>
 			<div className={styles.inner}>
 				<header className={styles.head}>
-					<p className={styles.kicker}>{kicker}</p>
+					<div className={styles.kickerRow}>
+						<p className={styles.kicker}>{kicker}</p>
+						<RecallLetters letters={letters} />
+					</div>
 					<h1 className={styles.title}>{title}</h1>
 					<p className={styles.lead}>
 						Đọc câu hỏi, tự trả lời trong đầu, rồi lật thẻ và tự chấm. Thẻ nào chưa nhớ sẽ được ôn
@@ -276,6 +288,32 @@ export default function RecallCourseIndex({
 						</ol>
 					</section>
 				))}
+				{caseStudy ? (
+					<section className={styles.section} aria-labelledby="recall-case-study">
+						<div className={styles.sectionHead}>
+							<h2 id="recall-case-study" className={styles.sectionTitle}>
+								Vận dụng
+							</h2>
+						</div>
+						<Link href={caseStudy.href} className={styles.test}>
+							<span className={styles.actionIcon} aria-hidden="true">
+								<Icon name="assignment" size={20} />
+							</span>
+							<span className={styles.actionText}>
+								<span className={styles.actionTitle}>Case Study</span>
+								<span className={styles.actionMeta}>
+									Rút một tình huống ngẫu nhiên, tự trả lời rồi so với đáp án mẫu.
+								</span>
+							</span>
+							<Icon
+								name="arrow_forward"
+								size={18}
+								className={styles.actionArrow}
+								aria-hidden="true"
+							/>
+						</Link>
+					</section>
+				) : null}
 				<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
 			</div>
 		</main>

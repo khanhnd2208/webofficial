@@ -38,7 +38,7 @@ describe('AboutShell and portrait plate', () => {
 		const page = screen.getByTestId('about-page');
 		expect(page).toHaveAttribute('data-atmosphere', 'dawn');
 		const toggle = screen.getByTestId('about-atmosphere-toggle');
-		expect(toggle).toHaveTextContent('Đón đêm sao');
+		expect(toggle).toHaveTextContent('Giao diện tối');
 		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
 		expect(screen.getByTestId('about-portrait-atmosphere')).toHaveAttribute(
 			'title',
@@ -48,7 +48,7 @@ describe('AboutShell and portrait plate', () => {
 
 		fireEvent.click(screen.getByTestId('about-portrait-atmosphere'));
 		expect(page).toHaveAttribute('data-atmosphere', 'night');
-		expect(screen.getByTestId('about-atmosphere-toggle')).toHaveTextContent('Đón nắng sớm');
+		expect(screen.getByTestId('about-atmosphere-toggle')).toHaveTextContent('Giao diện sáng');
 		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
 
 		fireEvent.click(screen.getByTestId('about-atmosphere-toggle'));
@@ -65,7 +65,7 @@ describe('AboutShell and portrait plate', () => {
 		);
 
 		expect(screen.getByTestId('about-page')).toHaveAttribute('data-atmosphere', 'night');
-		expect(screen.getByTestId('about-atmosphere-toggle')).toHaveTextContent('Đón nắng sớm');
+		expect(screen.getByTestId('about-atmosphere-toggle')).toHaveTextContent('Giao diện sáng');
 
 		unmount();
 		expect(document.documentElement.dataset.coverAtmosphere).toBeUndefined();

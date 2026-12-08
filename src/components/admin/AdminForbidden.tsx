@@ -26,10 +26,10 @@ export function AdminForbidden({
 			</p>
 			<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
 				<Link
-					href={routes.toc}
+					href={routes.home}
 					className="inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background"
 				>
-					Mở mục lục
+					Về trang chủ
 				</Link>
 				<Link
 					href={loginHref}

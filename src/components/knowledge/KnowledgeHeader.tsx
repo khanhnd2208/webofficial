@@ -32,7 +32,7 @@ export default function KnowledgeHeader({
 							Đăng nhập
 						</Link>
 					) : null}
-					<Link href={routes.toc} className="mc-header-link">
+					<Link href={routes.home} className="mc-header-link">
 						Mục lục
 					</Link>
 				</div>

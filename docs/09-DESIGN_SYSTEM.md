@@ -1,19 +1,63 @@
 # 09 — Design System
 
-**Status:** active
-**Last updated:** 2026-11-29
+**Status:** active — the only design source of truth. Root `DESIGN.md` only points here.
+**Last updated:** 2026-12-04
 
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
+Brand and voice: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md). `npm run docs:check` fails a pull
+request that changes the stylesheets or primitives below without changing this file
+([docs-freshness.md](./docs-freshness.md)).
 
-The public map is intro (`/`) → Mục lục (`/muc-luc`) with two doors: **Về tôi** (`/ve-toi`) and
+## Rules for every surface
+
+These hold everywhere, whatever the palette. A surface section below may be stricter, never looser.
+
+1. **Tokens only.** Colours and font families come from the surface's tokens; no raw hex in
+   components (`scripts/design-lint.mjs` enforces this in TSX).
+2. **One primary action per task region.** Secondary actions step down to quiet or text styles.
+3. **Labels are sentence case.** No uppercase, tracked labels on Vietnamese text; diacritics
+   collide and wide tracking reads as decoration. The one exception is the My Class outline
+   section level, described below.
+4. **No decorative effects.** No hue-to-hue gradients on surfaces, gradient text, glows,
+   coloured shadows, emoji used as icons, or looping animation on things that are not live.
+   Skeletons may pulse while content loads.
+5. **Motion names its properties.** Transition `color`, `background-color`, `border-color`,
+   `opacity` or `transform`; never `transition: all` and never width, height, top or left.
+   Every animation has a `prefers-reduced-motion` fallback.
+6. **Visible focus.** Every interactive element has a `:focus-visible` ring; coarse-pointer
+   targets are at least 44px.
+7. **Real content.** Never invent figures, quotes or logos; placeholders look like real data.
+8. **Controls say what they do.** A poetic label may sit beside the control, but its accessible
+   name and tooltip say the plain action (for example, the atmosphere toggle names the theme it
+   switches to).
+
+## Frozen surfaces
+
+Not in active use. They are kept running but get no redesign; fix only breakage. They may still
+break the rules above until someone revives them, and reviving one means bringing it up to this
+document first.
+
+| Surface | Routes | Last design work |
+| --- | --- | --- |
+| Vocabulary | `/vocabulary/**`, `src/components/vocab` | 2026-10 |
+| Messages and Lucky Card | `/messages`, `/m/[slug]`, `/admin/tools/messages`, `/admin/tools/lucky-card` | archived in `moduleRegistry` |
+| Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
+| Ghi chép | `/ghi-chep` | 2026-09 |
+
+The public map is the cover (`/`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
-account menu) is the only public navigation; admin workspaces are linked from the account menu.
+account menu) is the only other public navigation; admin workspaces are linked from the account menu.
+The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`.
+
+On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
+does not glare against the indigo page. The atmosphere toggle's visible label is the plain mode it
+switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live in its tooltip.
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Editorial** | `/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
+| **Editorial** | `/`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
@@ -41,7 +85,8 @@ Teaching owns its light palette through `data-surface="teaching"`; do not set th
 - Mobile class headers stay compact, tabs scroll, and management opens a bottom sheet. Full metadata remains available in the eyebrow title and accessible text.
 - Teaching styles live in `src/components/teaching/ui/styles/`; experience access and choice styles are separate CSS Modules. Shared studio primitives still provide controls and typography.
 - Paper rulings are reserved for empty states. Tables and form surfaces remain flat; shared hover/control transitions use 150/250ms and respect reduced motion.
-- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks. The deck player and **Test yourself** (class or public) use the site’s editorial tokens and follow the `.dark` theme. The projected classroom Arena keeps its dedicated dark boss room.
+- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks, cases or letters. The deck player and **Test yourself** (class or public) use the site’s editorial tokens and follow the `.dark` theme. The projected classroom Arena keeps its dedicated dark boss room.
+- Lecturer letters sit behind an envelope pill (`RecallLetters`): beside the kicker on `/active-recall/[courseId]`, above the list in a class's **Ôn tập** tab. The pill stays neutral; unread letters add a static notification-red dot (`--letter-alert`, the one place a bright red is allowed) on the envelope and the label `n thư mới`, never a pulse. The letter opens as a modal with a sticky bar (who it is for, date, close, a 2px bronze reading-progress line), a serif title with a short bronze rule, a serif body at reading size held to about 36rem, and an italic serif signature that may span lines, then an optional small italic tái bút. A letter can carry a song: a YouTube link plays in the privacy-enhanced embed (visible at the end of the letter, the only third-party frame the CSP allows) from the moment the letter opens, a speaker button in the sticky bar pauses it, and closing the letter stops it. On phones it is a sheet from the bottom. It follows the `.dark` theme. Which letters were opened is kept in localStorage; the first open of each is also reported (once per browser, keyed by the anonymous `recall_visitor` cookie, lecturers not counted), and letters read before counting began are reported on the next visit. Studio's Thư list shows the count under each letter as one quiet tertiary line: `Đã mở: n máy`, how many were read before counting, then the split by class page.
 
 See [Teaching implementation and verification](./teaching-ui-standardization.md) for the route checklist and acceptance checks.
 
@@ -53,7 +98,7 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 `src/app/globals.css` (`.editorial-*`, `.premium-*`), and
 `src/app/personal-book.css` (`.editorial-surface`, `.editorial-colophon`).
 
-- Unified Dawn palette across every public/student page (`/`, `/muc-luc`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
+- Unified Dawn palette across every public/student page (`/`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
 - Unified Night atmosphere (`data-cover-atmosphere="night"`, synced via `sessionStorage` and `PublicEditorialShell`): midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
 - Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
 - Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
@@ -266,40 +311,46 @@ Enforcement: `.cursor/rules/my-class-ui.mdc` and
 
 ## Admin Studio
 
-Admin is a light-only workspace. Its CSS Module (`src/components/admin/AdminStudio.module.css`)
-scopes tokens to the shell; it never toggles the document theme. Nested My Class studios
-retain their `.mc` palette. Native confirmation dialogs remain in the Admin DOM subtree
-and inherit its tokens, including when displayed in the browser top layer.
+Admin is a light-only workspace modeled on Linear, Stripe Dashboard, and Notion. Its CSS Modules
+(`src/components/admin/AdminStudio.module.css` and `AdminWorkspace.module.css`) scope tokens to the
+shell; it never toggles the document theme. Nested My Class studios retain their `.mc` palette.
+Native confirmation dialogs remain in the Admin DOM subtree and inherit its tokens, including when
+displayed in the browser top layer.
 
-- Canvas `#F4F6FA`, paper `#FFFFFF`, ink `#172033`, secondary ink `#596579`,
-  accent `#365CCE`, active surface `#EAF0FF`, border `#DFE5EE`.
-- Inter: page title 28/36, section title 18/26, body 14/22, metadata 12/18.
-  Numbers use tabular figures. Controls 8px, panels 12px, dialogs 16px.
-- Desktop starts at 1024px. Sidebar 240px / collapsed 72px. The name "Admin Studio"
-  lives in the sidebar only. Below 1024px a 64px bar opens a drawer with focus trapping,
-  Escape and focus restoration. "Về Mục lục" is an in-app sidebar link.
-- Page measure 1200px; analytics 1440px. Gutters 16px mobile, 24px tablet, 32px desktop.
-- One primary action per task region. Use border separation and restrained elevation.
-  Color supplements explicit status labels. Controls have visible keyboard focus.
-- AdminIcon owns the admin glyphs (including inbox, archive, logout and retry).
-  Do not add those names to McIcon. Navigation 20px, actions 18px, empty states 32px.
-  Collapsed navigation exposes focus/hover labels. The collapsed state is read from
-  a cookie so the sidebar does not flash open.
-- Shared primitives: buttons, links, badges, statistics, pagination, page headers,
-  empty/error states and loading skeletons. Each field has an associated label.
-- Overview is a work queue: new inquiries, a short excerpt, and a failed-notification
-  alert when one exists. Inbox status filters are counted links in the URL; search and
-  topic still submit together. A page past the end clamps back. Rows show the sender,
-  one excerpt line, and relative time. Below 768px records become stacked cards.
-- Inquiry detail leads with reply and copy. A new inquiry can be marked reviewing in
-  one step. Suggested statuses sit above the full selector. Unsaved notes block
-  navigation through the shared leave guard. Previous and next stay inside the same
-  filters.
-- Existing internal notes populate the editor. Saves are explicit, unchanged drafts
-  cannot be submitted, failed saves preserve input, and refresh does not replace drafts.
-  All writes are locked while a request runs. Deletion requires confirmation.
-- Archive modules keep their status and task layouts; only the shell and archive hub
-  adopt Admin Studio. Teaching remains a separate workspace in My Space.
+- Canvas `#F4F6FA` (`rgb(244, 246, 250)`), paper `#FFFFFF`, subtle fill `#F8FAFC`, ink `#0F172A`,
+  secondary ink `#475569`, muted `#64748B`, accent `#2563EB`, active surface `#EFF6FF`, hairline
+  border `#E2E8F0`.
+- Inter: page title 20–22/28–30 (`-0.02em`), section title 15/22, body 13.5–14/20, metadata 12/18
+  (sentence case, never uppercase long accented Vietnamese). Numbers use tabular figures. Radius
+  tiers: 6–7px controls, 10px cards/tables/panels, 12px dialogs/drawers, 999px status pills.
+- Desktop-crisp density with automatic touch safety: controls and sidebar rows are `34px` on mouse
+  pointers (`30px` compact) and automatically expand to `44px` on `@media (pointer: coarse)`.
+- Unified App Frame (desktop ≥ 1024px): collapsible sidebar `244px` / `64px` (persisted via cookie;
+  toggled via button, `[` or `⌘B`), sticky `52px` `AdminTopBar` (live breadcrumbs, unread inquiry
+  pill, and `⌘K` Quick Jump trigger), and global `AdminCommandPalette` (`⌘K` / `Ctrl+K` with
+  Vietnamese diacritic-insensitive search across active and archived admin destinations). Below
+  1024px a `56px` mobile bar opens a drawer with focus trapping, Escape, and focus restoration.
+- Centered page measure `1240px` (`1400px` for wide/analytics views). Gutters 16px mobile, 24px
+  tablet, 32px desktop.
+- One primary action per task region. Hairline 1px borders and subtle micro-shadows replace heavy
+  elevation. Status badges combine subtle tinted fills, matching borders, and optional 6px dots.
+  Destructive actions use `useAdminConfirm` / `AdminConfirmDialog`, never `window.confirm`.
+- `AdminIcon` owns the admin icon map on top of the shared `Icon` renderer (`17px` nav, `14–15px`
+  actions, `22px` empty state badge). Collapsed sidebar items compute viewport-anchored tooltips
+  that stay aligned while scrolling.
+- Shared v2 primitives: `AdminPageHeader`, `AdminPrimitives` (`AdminButton`, `AdminLink`,
+  `AdminBadge`, `AdminStat`, `AdminKpiStrip`, `AdminCard`, `AdminPagination`), `AdminDrawer`
+  (unified Notion-style Side Peek also powering `AnalyticsDetailDrawer`), `AdminTabs` (shared
+  underline tabs + `AdminLocalNav`), `AdminFilterBar`, `AdminEmptyState`, `AdminErrorState`, and
+  loading skeletons.
+- Overview is a work queue: new inquiries, active classes, learning pulse, and a failed-notification
+  alert when one exists. Inbox status filters are counted links in the URL; search and topic submit
+  together. A page past the end clamps back. Below 768px inbox rows become stacked cards.
+- Inquiry detail leads with reply and copy, one-step mark reviewing, suggested statuses, shared
+  leave guard for unsaved notes, and adjacent navigation inside the same filters.
+- Archived modules keep their archive status and banner (`ArchiveBanner`) inside the Admin shell.
+  Teaching (`/my-space/teaching`) and Course Studio (`/khoa-hoc/[slug]/studio`) remain separate
+  dedicated workspaces.
 - Shared hover/control feedback uses 150/250ms. Reduced motion disables animation.
 
 

@@ -25,6 +25,7 @@ The application uses a hybrid data strategy:
 | Courses, modules, lessons, enrollments, lesson progress                                       | PostgreSQL | Prisma-backed repositories/services in `src/features`               |
 | My Space subjects, MCQ questions, tests, sessions, personal progress                          | PostgreSQL | Prisma-backed repositories/services in `src/features/myspace-tests` |
 | My Class courses, knowledge units, question bank, test library, placements, cohorts, attempts | PostgreSQL | Prisma-backed repositories/services in `src/features/my-class`      |
+| Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
 
 User IDs in PostgreSQL are strings that reference the MongoDB Auth.js user ID;
 there is no cross-database foreign key.

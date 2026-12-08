@@ -1,19 +1,29 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import AdminShell from './AdminShell';
 import { ArchiveBanner } from './ArchiveBanner';
 
-const navigation = vi.hoisted(() => ({ pathname: '/admin' }));
+const navigation = vi.hoisted(() => ({
+	pathname: '/admin',
+	push: vi.fn(),
+}));
 
 vi.mock('next/navigation', () => ({
 	usePathname: () => navigation.pathname,
+	useRouter: () => ({ push: navigation.push }),
 }));
 
 vi.mock('next-auth/react', () => ({
 	useSession: () => ({ data: { user: { name: 'Admin', role: 'admin' } }, status: 'authenticated' }),
 	signOut: vi.fn(),
 }));
+
+afterEach(() => {
+	cleanup();
+	navigation.push.mockReset();
+});
 
 describe('ArchiveBanner', () => {
 	it('warns that the module is archived and links back to main admin', () => {
@@ -47,9 +57,10 @@ describe('AdminShell', () => {
 		expect(screen.getByTestId('admin-archive-link')).toHaveAttribute('href', '/admin/archive');
 		expect(screen.queryByRole('link', { name: 'My Class' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Bài viết' })).not.toBeInTheDocument();
+		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Hộp thư liên hệ');
 	});
 
-	it('shows the number of new contact messages on the inbox entry', () => {
+	it('shows the number of new contact messages on the inbox entry and topbar pill', () => {
 		navigation.pathname = '/admin';
 		render(
 			<AdminShell newInquiries={3}>
@@ -58,6 +69,10 @@ describe('AdminShell', () => {
 		);
 
 		expect(screen.getByRole('link', { name: /Hộp thư liên hệ/ })).toHaveTextContent('3 mới');
+		expect(screen.getByRole('link', { name: '3 liên hệ mới' })).toHaveAttribute(
+			'href',
+			'/admin/inquiries?status=NEW',
+		);
 	});
 
 	it('announces the new-message count when the sidebar is collapsed', () => {
@@ -87,6 +102,7 @@ describe('AdminShell', () => {
 		expect(screen.getByRole('link', { name: 'My Class' })).toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Teaching' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Active Recall' })).not.toBeInTheDocument();
+		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Bài viết');
 	});
 
 	it('keeps My Class local navigation inside the archive shell', () => {
@@ -126,5 +142,47 @@ describe('AdminShell', () => {
 		expect(screen.getByTestId('admin-shell')).toHaveAttribute('data-variant', 'main');
 		expect(screen.queryByRole('link', { name: 'Active Recall' })).not.toBeInTheDocument();
 		expect(screen.getByRole('link', { name: /^Hộp thư liên hệ/ })).toBeInTheDocument();
+	});
+
+	it('opens the command palette with Cmd+K, supports diacritic-free search, and navigates', async () => {
+		navigation.pathname = '/admin';
+		const user = userEvent.setup();
+		render(
+			<AdminShell newInquiries={2}>
+				<p>Overview</p>
+			</AdminShell>,
+		);
+
+		expect(screen.queryByTestId('admin-command-palette')).not.toBeInTheDocument();
+		fireEvent.keyDown(document, { key: 'k', metaKey: true });
+
+		const palette = screen.getByTestId('admin-command-palette');
+		expect(palette).toBeInTheDocument();
+
+		const input = screen.getByRole('textbox', { name: 'Tìm trang quản trị' });
+		await user.type(input, 'nguoi dung');
+
+		expect(screen.getByRole('option', { name: /Người dùng/ })).toBeInTheDocument();
+		await user.keyboard('{Enter}');
+
+		expect(navigation.push).toHaveBeenCalledWith('/admin/users');
+		expect(screen.queryByTestId('admin-command-palette')).not.toBeInTheDocument();
+	});
+
+	it('toggles sidebar collapse with the [ shortcut outside inputs', () => {
+		navigation.pathname = '/admin';
+		render(
+			<AdminShell>
+				<input aria-label="Ô nhập" />
+			</AdminShell>,
+		);
+
+		expect(screen.getByRole('button', { name: 'Thu gọn sidebar' })).toBeInTheDocument();
+		const field = screen.getByRole('textbox', { name: 'Ô nhập' });
+		fireEvent.keyDown(field, { key: '[' });
+		expect(screen.getByRole('button', { name: 'Thu gọn sidebar' })).toBeInTheDocument();
+
+		fireEvent.keyDown(document, { key: '[' });
+		expect(screen.getByRole('button', { name: 'Mở rộng sidebar' })).toBeInTheDocument();
 	});
 });

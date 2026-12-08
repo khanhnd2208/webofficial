@@ -1,8 +1,10 @@
-import Link from 'next/link';
-
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
-import { myspaceTestsService } from '@/features/myspace-tests';
+import { AdminBadge } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
+import { AdminTabs } from '@/components/admin/AdminTabs';
 import { routes } from '@/config/routes';
+import { myspaceTestsService } from '@/features/myspace-tests';
+
 import SubjectsClient from './SubjectsClient';
 
 export const dynamic = 'force-dynamic';
@@ -15,22 +17,33 @@ export default async function SubjectsPage() {
 	const subjects = await myspaceTestsService.listSubjects();
 
 	return (
-		<div className="mx-auto max-w-3xl px-6 py-8">
+		<div className={styles.page}>
 			<AdminPageHeader
-				eyebrow="My Space Tests"
+				breadcrumbs={[{ label: 'Bài kiểm tra My Space', href: routes.admin.myspaceTests }]}
 				title="Môn học"
+				badge={<AdminBadge>{subjects.length} môn</AdminBadge>}
 				description="Tạo, đổi tên hoặc xóa môn. Không xóa được môn đang có bài test."
-				actions={
-					<Link
-						href={routes.admin.myspaceTests}
-						className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-xs font-bold uppercase tracking-wider"
-					>
-						← Bài test
-					</Link>
-				}
 			/>
 
-			<SubjectsClient initial={subjects} />
+			<div className={styles.stack}>
+				<AdminTabs
+					ariaLabel="Mục Bài kiểm tra My Space"
+					activeId="subjects"
+					tabs={[
+						{ id: 'tests', label: 'Bài test', href: routes.admin.myspaceTests },
+						{ id: 'questions', label: 'Ngân hàng câu hỏi', href: routes.admin.myspaceQuestions },
+						{
+							id: 'subjects',
+							label: 'Môn học',
+							count: subjects.length,
+							href: routes.admin.myspaceSubjects,
+						},
+						{ id: 'analytics', label: 'Thống kê làm bài', href: routes.admin.myspaceTestAnalytics },
+					]}
+				/>
+
+				<SubjectsClient initial={subjects} />
+			</div>
 		</div>
 	);
 }

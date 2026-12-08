@@ -41,15 +41,15 @@ test.describe('Teaching class dashboard (/lop/[slug])', () => {
 		await expect(page).toHaveURL(/\/dang-nhap/);
 	});
 
-	test('Teaching opens from the admin account menu, not from Mục lục', async ({
+	test('Teaching opens from the admin account menu, not from the cover', async ({
 		page,
 		context,
 	}) => {
-		await page.goto('/muc-luc');
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
+		await page.goto('/');
+		await expect(page.locator('[data-testid^="cover-door-"]')).toHaveCount(2);
 		await addAdminSession(context);
-		await page.goto('/muc-luc');
-		await expect(page.locator('[data-testid^="gate-item-"]')).toHaveCount(2);
+		await page.goto('/');
+		await expect(page.locator('[data-testid^="cover-door-"]')).toHaveCount(2);
 		await page.getByTestId('site-auth-chip').first().click();
 		await expect(page.getByRole('link', { name: 'Lớp & môn học' })).toHaveAttribute(
 			'href',

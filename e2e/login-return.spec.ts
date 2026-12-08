@@ -85,7 +85,7 @@ test.describe('Sign-in returns to where it started', () => {
 		await page.goto('/dang-nhap');
 		await expect(page).toHaveURL(/\/dang-nhap$/);
 		await expect(page.getByTestId('login-signed-in')).toContainText('quyền admin');
-		await expect(page.getByTestId('login-continue')).toHaveAttribute('href', '/muc-luc');
+		await expect(page.getByTestId('login-continue')).toHaveAttribute('href', '/');
 
 		// With a destination (a gate or a retry) it goes straight on.
 		await page.goto('/dang-nhap?from=%2Fve-toi');
@@ -96,7 +96,7 @@ test.describe('Sign-in returns to where it started', () => {
 		page,
 		context,
 	}) => {
-		await page.goto('/muc-luc');
+		await page.goto('/khoa-hoc');
 		await expect(page.getByTestId('site-auth-chip')).toHaveAttribute(
 			'data-auth-state',
 			'signed-out',
@@ -104,7 +104,7 @@ test.describe('Sign-in returns to where it started', () => {
 		await page.goto('/ve-toi');
 		await addStudentSession(context);
 		await page.goBack();
-		await expect(page).toHaveURL(/\/muc-luc$/);
+		await expect(page).toHaveURL(/\/khoa-hoc$/);
 		await expect(page.getByTestId('site-auth-chip')).toHaveAttribute(
 			'data-auth-state',
 			'signed-in',
@@ -132,12 +132,12 @@ test.describe('Sign-in returns to where it started', () => {
 		await context.addCookies([
 			{
 				name: 'authjs.callback-url',
-				value: `${baseURL}/muc-luc`,
+				value: `${baseURL}/khoa-hoc`,
 				url: baseURL ?? 'http://localhost:3000',
 			},
 		]);
 		await page.goto('/dang-nhap?error=OAuthCallbackError');
-		await expect(page).toHaveURL(/\/muc-luc$/);
+		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
 });
 

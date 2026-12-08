@@ -39,7 +39,9 @@ describe('Test yourself loaders', () => {
 		const source = await getRecallTestForCourse('course-1');
 
 		expect(mocks.courseFindUnique).toHaveBeenCalledWith(
-			expect.objectContaining({ where: { id: 'course-1', status: 'ACTIVE' } }),
+			expect.objectContaining({
+				where: { id: 'course-1', status: 'ACTIVE', OR: expect.any(Array) },
+			}),
 		);
 		expect(source?.title).toBe('HRM');
 		expect(source?.decks.map((item) => item.id)).toEqual(['d2', 'd10']);
@@ -66,7 +68,12 @@ describe('Test yourself loaders', () => {
 
 		expect(mocks.classFindFirst).toHaveBeenCalledWith(
 			expect.objectContaining({
-				where: { publicSlug: 'hrm-fall', attendanceVisible: true, status: 'ACTIVE' },
+				where: {
+					publicSlug: 'hrm-fall',
+					attendanceVisible: true,
+					status: 'ACTIVE',
+					course: { OR: expect.any(Array) },
+				},
 			}),
 		);
 		expect(mocks.linkFindMany).toHaveBeenCalledWith(

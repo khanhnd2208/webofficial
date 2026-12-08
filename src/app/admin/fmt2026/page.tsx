@@ -1,4 +1,5 @@
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
+import { AdminLink } from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
 import { AdminBoothPanel } from '@/features/fmt2026/components/AdminBoothPanel';
@@ -13,16 +14,11 @@ export default async function Fmt2026AdminPage() {
 		<div className={`${styles.page} ${styles.wide}`}>
 			<AdminPageHeader
 				title="Quầy quà FMT 2026"
-				description="Kho quà, tổng lượt và mã PIN cho máy ở booth. Chỉ lưu thời gian và món quà của từng lượt."
+				description="Quản lý kho quà, tổng lượt quay và mã PIN mở khóa cho máy tại booth. Chỉ lưu thời gian và món quà của từng lượt."
 				actions={
-					<a
-						href={routes.fmt2026}
-						target="_blank"
-						rel="noopener noreferrer"
-						className={`${styles.button} ${styles.quiet}`}
-					>
+					<AdminLink href={routes.fmt2026} icon="external" tone="secondary" size="sm" external>
 						Mở trang quay
-					</a>
+					</AdminLink>
 				}
 			/>
 			<AdminBoothPanel initial={overview} />

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { routes } from '@/config/routes';
+import { PRIMARY_NAV_LINKS } from '@/config/navigation';
 import { introPage } from '@/content/publicMarketing';
 
 interface CoverEditorialCopyProps {
@@ -16,6 +16,7 @@ interface CoverEditorialCopyProps {
  * - `[động từ]` carries a 44px touch target with a dictionary-note underline and unfolds the
  *   author's three short notes below the primary action (zero headline shift).
  * - `Chưa xong.` stays pure editorial serif prose with a finite 3-breath ink bar.
+ * - The two doors, Về tôi and Học tập, sit on the cover itself: there is no separate contents page.
  */
 export default function CoverEditorialCopy({ onWhisperChange }: CoverEditorialCopyProps) {
 	const [whisperIndex, setWhisperIndex] = useState<number>(-1);
@@ -100,13 +101,22 @@ export default function CoverEditorialCopy({ onWhisperChange }: CoverEditorialCo
 			<p className="cover-orientation" data-testid="cover-orientation">
 				{introPage.orientation}
 			</p>
-			<Link className="book-link cover-cta" href={routes.toc} data-testid="intro-open-toc">
-				<span className="cover-cta-seal" aria-hidden="true" />
-				<span className="cover-cta-text">{introPage.cta}</span>
-				<span className="cover-cta-arrow" aria-hidden="true">
-					→
-				</span>
-			</Link>
+			<nav className="cover-doors" aria-label="Mục lục">
+				{PRIMARY_NAV_LINKS.map((door) => (
+					<Link
+						key={door.id}
+						className="book-link cover-cta"
+						href={door.href}
+						data-testid={`cover-door-${door.id}`}
+					>
+						<span className="cover-cta-seal" aria-hidden="true" />
+						<span className="cover-cta-text">{door.label}</span>
+						<span className="cover-cta-arrow" aria-hidden="true">
+							→
+						</span>
+					</Link>
+				))}
+			</nav>
 			{activeWhisper ? (
 				<aside
 					id="cover-author-whisper"

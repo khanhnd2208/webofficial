@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 
 import { TeachingCourseWorkspace } from '@/components/teaching/admin/TeachingCourseWorkspace';
-import { listAdminRecallDecksForCourse } from '@/features/active-recall';
+import { getAdminRecallClosure, listAdminRecallDecksForCourse } from '@/features/active-recall';
 import { getTeachingCourseWorkspace } from '@/features/teaching';
 import { AppError } from '@/lib/appError';
 
@@ -23,6 +23,9 @@ export default async function TeachingCoursePage({
 		if (error instanceof AppError && error.status === 404) notFound();
 		throw error;
 	}
-	const decks = await listAdminRecallDecksForCourse(courseId);
-	return <TeachingCourseWorkspace course={course} decks={decks} tab={tab} />;
+	const [decks, closure] = await Promise.all([
+		listAdminRecallDecksForCourse(courseId),
+		getAdminRecallClosure(courseId),
+	]);
+	return <TeachingCourseWorkspace course={course} decks={decks} tab={tab} closure={closure} />;
 }

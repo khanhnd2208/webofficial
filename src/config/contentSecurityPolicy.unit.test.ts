@@ -20,4 +20,10 @@ describe('buildContentSecurityPolicy', () => {
 		expect(policy).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
 		expect(policy).toContain("font-src 'self' data: https://fonts.gstatic.com");
 	});
+
+	it('frames only this site and the privacy-enhanced YouTube player', () => {
+		expect(buildContentSecurityPolicy('production')).toContain(
+			"frame-src 'self' https://www.youtube-nocookie.com;",
+		);
+	});
 });

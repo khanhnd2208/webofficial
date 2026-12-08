@@ -651,7 +651,7 @@ html[data-cover-atmosphere='night']
 		transition: width var(--ui-duration-control) var(--ui-ease);
 	}
 
-	/* Keep Mở mục lục visible inside 390x844 even when a longer author whisper opens */
+	/* Keep the two doors visible inside 390x844 even when a longer author whisper opens */
 	.book-cover[data-whisper-open='true'] .cover-composition {
 		gap: 10px;
 		padding-block: 8px 16px;

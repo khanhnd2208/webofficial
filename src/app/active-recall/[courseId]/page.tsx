@@ -3,8 +3,14 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import RecallCourseIndex from '@/components/active-recall/RecallCourseIndex';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getPublishedRecallCourse } from '@/features/active-recall';
+import {
+	countOpenCaseStudies,
+	getPublishedRecallCourse,
+	getRecallClosureForCourse,
+	listRecallLettersForCourse,
+} from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,13 +27,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function PublicCourseRecallPage({ params }: PageProps) {
 	const { courseId } = await params;
-	const course = await getCourse(courseId);
-	if (!course) notFound();
+	const [course, caseCount, letters] = await Promise.all([
+		getCourse(courseId),
+		countOpenCaseStudies(courseId),
+		listRecallLettersForCourse(courseId),
+	]);
+	if (!course) {
+		const closure = await getRecallClosureForCourse(courseId);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 
 	return (
 		<RecallCourseIndex
 			title={course.courseName}
+			letters={letters}
 			testHref={routes.publicCourseRecallTest(courseId)}
+			caseStudy={caseCount > 0 ? { href: routes.publicCourseCaseStudy(courseId) } : undefined}
 			groups={[
 				{
 					id: 'lessons',

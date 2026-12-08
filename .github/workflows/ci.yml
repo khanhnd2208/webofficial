@@ -141,6 +141,23 @@ jobs:
       - name: Area map check
         run: npm run areas:check
 
+      - name: Document map check
+        run: npm run docs:check -- --map-only
+
+      - name: Documents in step with code
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+        # Waiver trailers come from the pull request's own commits, read through the API, so a
+        # branch that merged main in still finds them.
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --paginate \
+            --jq '.[].commit.message' > "$RUNNER_TEMP/pr-messages.txt"
+          npm run docs:check -- --base "$BASE_SHA" --head HEAD --messages-file "$RUNNER_TEMP/pr-messages.txt"
+
       # App packages fail at moderate. Dev tooling fails at high only: ESLint and its
       # plugins pin minimatch versions with no patched release (GHSA-g3hv-75wg-m249).
       - name: Dependency audit (app packages)
@@ -424,6 +441,7 @@ jobs:
             specs+=(
               e2e/active-recall-admin.spec.ts
               e2e/active-recall.spec.ts
+              e2e/recall-letters.spec.ts
               e2e/admin-workspace.spec.ts
               e2e/teaching-admin-workspace.spec.ts
               e2e/teaching-surface.spec.ts
