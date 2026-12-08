@@ -164,6 +164,8 @@ export function isSiteHeaderPath(pathname: string): boolean {
 	// A class page wears its own chrome; the Lớp học tab itself (/lop) is part of Học tập.
 	if (path !== routes.classes && isLopPath(path)) return false;
 	if (matchesPrefix(path, routes.publicCourseRecallRoot)) return false;
+	// A deck is a one-screen study tool with its own back button; the index keeps the header.
+	if (path.startsWith(`${routes.activeRecall}/`)) return false;
 	if (path.startsWith('/admin')) return false;
 	if (path.startsWith('/my-space/my-class')) return false;
 	if (path.startsWith('/my-space/teaching')) return false;

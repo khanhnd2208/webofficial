@@ -40,7 +40,17 @@ import { useRecallStudy } from './useRecallStudy';
 import { useScrollOverflow } from './useScrollOverflow';
 import './recall-player.css';
 
-type CardGesture = { x: number; y: number; skip: boolean; touch: boolean };
+type CardGesture = {
+	x: number;
+	y: number;
+	skip: boolean;
+	touch: boolean;
+	/** The card follows a sideways finger; off once the gesture reads as a scroll or a selection. */
+	canDrag: boolean;
+	dragging: boolean;
+};
+/** Which side the next card slides in from: after Next or grading, after Back, or none for a flip. */
+type CardEnter = 'next' | 'prev' | null;
 /** `review` runs only the cards not yet marked known. */
 type Scope = 'all' | 'review';
 
@@ -168,7 +178,16 @@ export default function ActiveRecallPlayer({
 	);
 	const rootRef = useRef<HTMLElement>(null);
 	const cardBodyRef = useRef<HTMLDivElement>(null);
-	const cardGesture = useRef<CardGesture>({ x: 0, y: 0, skip: false, touch: false });
+	const cardRef = useRef<HTMLElement>(null);
+	const cardGesture = useRef<CardGesture>({
+		x: 0,
+		y: 0,
+		skip: false,
+		touch: false,
+		canDrag: false,
+		dragging: false,
+	});
+	const [enter, setEnter] = useState<CardEnter>(null);
 	const byId = useMemo(() => new Map(deck.cards.map((card) => [card.id, card])), [deck.cards]);
 	const known = useMemo(
 		() => new Set(knownKey.split('|').filter((id) => byId.has(id))),
@@ -244,6 +263,7 @@ export default function ActiveRecallPlayer({
 			if (ids[next] && ids[next] !== currentId) {
 				recordStudy(false);
 				setCurrentId(ids[next]);
+				setEnter(direction === 1 ? 'next' : 'prev');
 			}
 			setRevealed(false);
 		},
@@ -253,6 +273,7 @@ export default function ActiveRecallPlayer({
 	const flip = useCallback(() => {
 		if (finished) return;
 		recordStudy(!revealed);
+		setEnter(null);
 		setRevealed((value) => !value);
 	}, [finished, recordStudy, revealed]);
 
@@ -266,25 +287,56 @@ export default function ActiveRecallPlayer({
 		[card, deck.id, finished, move, revealed],
 	);
 
+	/** Let go of the card: it glides back to the middle, or in with the next card. */
+	const releaseDrag = useCallback(() => {
+		cardGesture.current.dragging = false;
+		const node = cardRef.current;
+		if (!node) return;
+		delete node.dataset.dragging;
+		node.style.removeProperty('--rc-drag-x');
+		node.style.removeProperty('--rc-drag-tilt');
+	}, []);
+
 	const onCardPointerDown = useCallback((event: ReactPointerEvent<HTMLElement>) => {
+		const selected = hasTextSelection();
+		const touch = event.pointerType !== 'mouse';
 		cardGesture.current = {
 			x: event.clientX,
 			y: event.clientY,
-			skip: hasTextSelection(),
-			touch: event.pointerType !== 'mouse',
+			skip: selected,
+			touch,
+			canDrag: touch && !selected,
+			dragging: false,
 		};
 	}, []);
 
 	const onCardPointerMove = useCallback((event: ReactPointerEvent<HTMLElement>) => {
 		const gesture = cardGesture.current;
-		if (Math.hypot(event.clientX - gesture.x, event.clientY - gesture.y) > CARD_DRAG_PX) {
-			gesture.skip = true;
+		const dx = event.clientX - gesture.x;
+		const dy = event.clientY - gesture.y;
+		if (Math.hypot(dx, dy) > CARD_DRAG_PX) gesture.skip = true;
+		if (!gesture.canDrag) return;
+		if (!gesture.dragging) {
+			// Only a clearly sideways move picks the card up; anything else stays a scroll.
+			if (Math.abs(dx) < CARD_DRAG_PX) return;
+			if (Math.abs(dx) <= Math.abs(dy) * 1.5) {
+				gesture.canDrag = false;
+				return;
+			}
+			gesture.dragging = true;
 		}
+		const node = cardRef.current;
+		if (!node) return;
+		// Written straight to the element: a re-render per pointer move would stutter.
+		node.dataset.dragging = 'true';
+		node.style.setProperty('--rc-drag-x', `${dx}px`);
+		node.style.setProperty('--rc-drag-tilt', `${Math.max(-3, Math.min(3, dx / 80))}deg`);
 	}, []);
 
 	const onCardPointerUp = useCallback(
 		(event: ReactPointerEvent<HTMLElement>) => {
 			const gesture = cardGesture.current;
+			releaseDrag();
 			if (hasTextSelection()) {
 				gesture.skip = true;
 				return;
@@ -297,7 +349,7 @@ export default function ActiveRecallPlayer({
 				move(dx < 0 ? 1 : -1);
 			}
 		},
-		[move],
+		[move, releaseDrag],
 	);
 
 	const onCardClick = useCallback(() => {
@@ -500,6 +552,7 @@ export default function ActiveRecallPlayer({
 						/>
 					) : (
 						<article
+							ref={cardRef}
 							role="button"
 							tabIndex={0}
 							aria-label={
@@ -508,6 +561,7 @@ export default function ActiveRecallPlayer({
 							onPointerDown={onCardPointerDown}
 							onPointerMove={onCardPointerMove}
 							onPointerUp={onCardPointerUp}
+							onPointerCancel={releaseDrag}
 							onClick={onCardClick}
 							onKeyDown={(event) => {
 								if (event.key === ' ' || event.key === 'Enter') {
@@ -518,6 +572,7 @@ export default function ActiveRecallPlayer({
 							}}
 							className={`recall-card ${revealed ? 'is-revealed' : ''} ${splitView && hasVi ? 'is-split' : ''}`}
 							data-side={revealed ? 'answer' : 'question'}
+							data-enter={enter ?? undefined}
 						>
 							<div className="recall-card-head">
 								<p className="recall-card-kicker">{revealed ? 'Đáp án' : 'Câu hỏi'}</p>
@@ -546,6 +601,8 @@ export default function ActiveRecallPlayer({
 									ref={cardBodyRef}
 									onScrollCapture={() => {
 										cardGesture.current.skip = true;
+										cardGesture.current.canDrag = false;
+										if (cardGesture.current.dragging) releaseDrag();
 										scrollEdges.sync();
 									}}
 								>
