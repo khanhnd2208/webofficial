@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { CaseStudyIndex } from '@/components/active-recall/case-study/CaseStudyIndex';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getCaseStudyIndexForCourse } from '@/features/active-recall';
+import { getCaseStudyIndexForCourse, getRecallClosureForCourse } from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,7 +23,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function CourseCaseStudyIndexPage({ params }: PageProps) {
 	const { courseId } = await params;
 	const index = await getIndex(courseId);
-	if (!index) notFound();
+	if (!index) {
+		const closure = await getRecallClosureForCourse(courseId);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 	return (
 		<CaseStudyIndex
 			title={index.title}

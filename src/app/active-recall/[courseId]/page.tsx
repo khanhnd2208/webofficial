@@ -3,10 +3,12 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import RecallCourseIndex from '@/components/active-recall/RecallCourseIndex';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
 import {
 	countOpenCaseStudies,
 	getPublishedRecallCourse,
+	getRecallClosureForCourse,
 	listRecallLettersForCourse,
 } from '@/features/active-recall';
 
@@ -30,7 +32,11 @@ export default async function PublicCourseRecallPage({ params }: PageProps) {
 		countOpenCaseStudies(courseId),
 		listRecallLettersForCourse(courseId),
 	]);
-	if (!course) notFound();
+	if (!course) {
+		const closure = await getRecallClosureForCourse(courseId);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 
 	return (
 		<RecallCourseIndex

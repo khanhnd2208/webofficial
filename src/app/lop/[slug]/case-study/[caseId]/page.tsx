@@ -3,8 +3,9 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import { CaseStudyPlayer } from '@/components/active-recall/case-study/CaseStudyPlayer';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getCaseStudyForClass } from '@/features/active-recall';
+import { getCaseStudyForClass, getRecallClosureForClass } from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,7 +24,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ClassCaseStudyPage({ params }: PageProps) {
 	const { slug, caseId } = await params;
 	const detail = await getDetail(slug, caseId);
-	if (!detail) notFound();
+	if (!detail) {
+		const closure = await getRecallClosureForClass(slug);
+		if (closure.closed)
+			return (
+				<RecallClosedPanel
+					closure={closure}
+					back={{ href: routes.teachingPublicClass(slug), label: 'Về trang lớp' }}
+				/>
+			);
+		notFound();
+	}
 	return (
 		<CaseStudyPlayer
 			key={detail.caseStudy.id}

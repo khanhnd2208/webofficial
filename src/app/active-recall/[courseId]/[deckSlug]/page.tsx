@@ -3,8 +3,12 @@ import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
 import ActiveRecallPlayer from '@/components/active-recall/ActiveRecallPlayer';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import { routes } from '@/config/routes';
-import { getPublishedRecallDeckForCourse } from '@/features/active-recall';
+import {
+	getPublishedRecallDeckForCourse,
+	getRecallClosureForCourse,
+} from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,7 +28,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function PublicCourseRecallDeckPage({ params }: PageProps) {
 	const { courseId, deckSlug } = await params;
 	const deck = await getDeck(courseId, deckSlug);
-	if (!deck) notFound();
+	if (!deck) {
+		const closure = await getRecallClosureForCourse(courseId);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 
 	return (
 		<ActiveRecallPlayer

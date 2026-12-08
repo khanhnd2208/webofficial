@@ -916,7 +916,11 @@ model TeachingCourse {
   updatedAt  DateTime             @updatedAt
 
   /// Shows the Case Study entry under Active Recall for this course.
-  caseStudyEnabled Boolean @default(false)
+  caseStudyEnabled  Boolean   @default(false)
+  /// Active Recall is closed to learners while recallClosedFrom <= now < recallClosedUntil.
+  /// A null bound is open-ended; both null means never closed.
+  recallClosedFrom  DateTime?
+  recallClosedUntil DateTime?
 
   classes    TeachingClass[]
   decks      ActiveRecallDeck[]
