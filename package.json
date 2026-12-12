@@ -86,7 +86,7 @@
 		"isomorphic-dompurify": "^3.22.0",
 		"lowlight": "^3.3.0",
 		"mermaid": "^12.0.0",
-		"mongodb": "^6.21.0",
+		"mongodb": "^7.10.0",
 		"mongoose": "^9.12.1",
 		"nanoid": "^5.1.16",
 		"next": "^16.4.5",
