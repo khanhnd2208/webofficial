@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { cache } from 'react';
 
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
 import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import { RememberClassVisit } from '@/components/site/RecentClasses';
 import SiteHeader from '@/components/site/SiteHeader';
@@ -45,6 +46,8 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 
 	const board = await getBoard(slug);
 	if (!board) notFound();
+	const ended =
+		board.recallClosure?.closed && board.recallClosure.ended ? board.recallClosure : null;
 
 	let classId: string | null = null;
 
@@ -68,16 +71,23 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 							{ label: board.courseCode || board.title },
 						]}
 					/>
-					<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />
-					<main className="mx-auto w-[min(100%-2rem,74rem)] py-8 sm:w-[min(100%-3rem,74rem)] sm:py-10">
-						<StudentClassBoard
-							board={board}
-							groupBoardEnabled={groupBoardEnabled}
-							manageHref={classId ? routes.mySpaceTeachingClass(classId) : undefined}
-							initialTab={tab}
-							initialTutorialId={tutorial}
-						/>
-					</main>
+					{ended ? (
+						// The course has ended: only the goodbye and the lecturer's letters remain.
+						<RecallClosedPanel closure={ended} letters={board.letters} classSlug={slug} />
+					) : (
+						<>
+							<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />
+							<main className="mx-auto w-[min(100%-2rem,74rem)] py-8 sm:w-[min(100%-3rem,74rem)] sm:py-10">
+								<StudentClassBoard
+									board={board}
+									groupBoardEnabled={groupBoardEnabled}
+									manageHref={classId ? routes.mySpaceTeachingClass(classId) : undefined}
+									initialTab={tab}
+									initialTutorialId={tutorial}
+								/>
+							</main>
+						</>
+					)}
 				</PublicEditorialShell>
 			</SurfaceTheme>
 		</>

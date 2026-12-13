@@ -3,7 +3,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { prisma } from '@/lib/prisma';
 
-import { getAdminRecallClosure, getRecallClosureForClass, setRecallClosure } from './closure';
+import {
+	getAdminRecallClosure,
+	getRecallClosureForClass,
+	getRecallClosureForCourse,
+	getRecallClosureForDeck,
+	setRecallClosure,
+} from './closure';
 import { getCaseStudyIndexForClass, getCaseStudyIndexForCourse } from './caseStudy/service';
 import { listRecallLettersForClass, listRecallLettersForCourse } from './letters/service';
 import {
@@ -28,10 +34,14 @@ describe('Active Recall closing schedule with PostgreSQL', () => {
 		await prisma.teachingCourse.deleteMany({ where: { id: { in: courses.splice(0) } } });
 	});
 
-	async function fixture() {
+	async function fixture(codePrefix = 'closure') {
 		const key = randomUUID();
 		const course = await prisma.teachingCourse.create({
-			data: { courseCode: `closure-${key}`, courseName: 'Closure fixture', caseStudyEnabled: true },
+			data: {
+				courseCode: `${codePrefix}-${key}`,
+				courseName: 'Closure fixture',
+				caseStudyEnabled: true,
+			},
 		});
 		courses.push(course.id);
 		const teachingClass = await prisma.teachingClass.create({
@@ -125,5 +135,22 @@ describe('Active Recall closing schedule with PostgreSQL', () => {
 			closedUntil: new Date(Date.now() - hour).toISOString(),
 		});
 		expect(await visibility(fx)).toEqual(Array(13).fill(true));
+	});
+
+	it('says goodbye for an ended course but keeps its letters readable', async () => {
+		const fx = await fixture('61MGT2ITM');
+		const slug = fx.teachingClass.publicSlug!;
+		const goodbye = { closed: true, reopensAt: null, ended: true };
+		expect(await visibility(fx)).toEqual([...Array(11).fill(false), true, true]);
+		expect(await getRecallClosureForCourse(fx.course.id)).toEqual(goodbye);
+		expect(await getRecallClosureForClass(slug)).toEqual(goodbye);
+		expect(await getRecallClosureForDeck(fx.deck.slug)).toEqual(goodbye);
+
+		// A temporary closing on top does not hide the letters of an ended course.
+		await setRecallClosure(fx.course.id, {
+			closedFrom: null,
+			closedUntil: new Date(Date.now() + hour).toISOString(),
+		});
+		expect(await visibility(fx)).toEqual([...Array(11).fill(false), true, true]);
 	});
 });

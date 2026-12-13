@@ -1,7 +1,7 @@
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
-import { recallOpenCourseWhere } from '../closure';
+import { recallLettersCourseWhere } from '../closure';
 import { recallHasContent, sanitizeRecallHtml } from '../richText';
 import { youtubeVideoId } from './music';
 import { emptyRecallLetterOpenStats, getRecallLetterOpenStats } from './opens';
@@ -259,7 +259,7 @@ export async function listRecallLettersForCourse(courseId: string) {
 		where: {
 			courseId,
 			status: 'PUBLISHED',
-			course: { status: 'ACTIVE', ...recallOpenCourseWhere() },
+			course: { status: 'ACTIVE', ...recallLettersCourseWhere() },
 			classes: { none: {} },
 		},
 		orderBy: [...newestFirst],
@@ -274,7 +274,7 @@ export async function listRecallLettersForClass(courseId: string, classId: strin
 		where: {
 			courseId,
 			status: 'PUBLISHED',
-			course: recallOpenCourseWhere(),
+			course: recallLettersCourseWhere(),
 			OR: [{ classes: { none: {} } }, { classes: { some: { classId } } }],
 		},
 		orderBy: [...newestFirst],

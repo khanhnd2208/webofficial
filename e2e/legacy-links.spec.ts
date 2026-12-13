@@ -11,7 +11,10 @@ test.describe('Links shared with students keep working', () => {
 	test('both course spellings send a signed-out student to sign in and back to the same section', async ({
 		page,
 	}) => {
-		for (const path of ['/my-space/courses/itm?s=bai-1', '/khoa-hoc/hrm?s=bai-1']) {
+		for (const path of [
+			'/my-space/courses/quan-tri-hoc-can-ban?s=bai-1',
+			'/khoa-hoc/quan-tri-hoc-can-ban?s=bai-1',
+		]) {
 			await page.goto(path);
 			await expect(page).toHaveURL(/\/dang-nhap\?/);
 			expect(new URL(page.url()).searchParams.get('from')).toBe(path);
@@ -19,8 +22,20 @@ test.describe('Links shared with students keep working', () => {
 	});
 
 	test('a signed-out visitor can open a course home without signing in', async ({ page }) => {
-		await page.goto('/khoa-hoc/hrm');
-		await expect(page).toHaveURL(/\/khoa-hoc\/hrm$/);
+		await page.goto('/khoa-hoc/quan-tri-hoc-can-ban');
+		await expect(page).toHaveURL(/\/khoa-hoc\/quan-tri-hoc-can-ban$/);
+	});
+
+	test('links to an ended course only say goodbye, without asking to sign in', async ({ page }) => {
+		for (const path of [
+			'/my-space/courses/itm?s=bai-1',
+			'/khoa-hoc/hrm',
+			'/khoa-hoc/hrm?s=bai-1',
+		]) {
+			await page.goto(path);
+			await expect(page).toHaveURL(new RegExp(`${path.replace('?', '\\?')}$`));
+			await expect(page.getByRole('heading', { name: 'Tạm biệt và hẹn gặp lại' })).toBeVisible();
+		}
 	});
 
 	test('old board-game links go to fun.toiladuykhanh.com', async ({ request }) => {

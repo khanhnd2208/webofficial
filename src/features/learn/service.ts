@@ -1,6 +1,7 @@
 import { Prisma } from '@prisma/client';
 import { cache } from 'react';
 
+import { ENDED_LEARN_COURSE_SLUGS } from '@/config/endedCourses';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 import { slugify } from '@/utils/slugify';
@@ -170,7 +171,8 @@ const studioOutlineSelect = {
 
 export async function listLearnCourses(viewer: LearnViewer): Promise<LearnCourseListItem[]> {
 	const rows = await prisma.learnCourse.findMany({
-		where: { status: visibleStatus(viewer) },
+		// Ended courses leave the learner list; admins still reach them from the management list.
+		where: { status: visibleStatus(viewer), slug: { notIn: [...ENDED_LEARN_COURSE_SLUGS] } },
 		orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }],
 		select: {
 			...courseMetaSelect,

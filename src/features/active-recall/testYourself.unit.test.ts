@@ -40,7 +40,7 @@ describe('Test yourself loaders', () => {
 
 		expect(mocks.courseFindUnique).toHaveBeenCalledWith(
 			expect.objectContaining({
-				where: { id: 'course-1', status: 'ACTIVE', OR: expect.any(Array) },
+				where: { id: 'course-1', status: 'ACTIVE', AND: expect.any(Array) },
 			}),
 		);
 		expect(source?.title).toBe('HRM');
@@ -72,7 +72,7 @@ describe('Test yourself loaders', () => {
 					publicSlug: 'hrm-fall',
 					attendanceVisible: true,
 					status: 'ACTIVE',
-					course: { OR: expect.any(Array) },
+					course: { AND: expect.any(Array) },
 				},
 			}),
 		);
