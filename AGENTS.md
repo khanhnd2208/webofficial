@@ -37,8 +37,7 @@ The user directs agents in plain language and does not read diffs. A short reque
 
 - One task per branch and pull request. If a request mixes unrelated changes, say so and propose splitting them before you start.
 - Stay inside the task. Mention anything else you notice instead of fixing it.
-- When the work is done, stop before pushing and report: one line per commit, anything changed outside the requested task, the checks you ran or skipped, and a screenshot for any visible change.
-- Push, open the pull request, and merge only when the user asks for that step.
+- When the work is done, ship it (see Shipping), then report: one line per commit, anything changed outside the requested task, the checks you ran or skipped, the pull request and deploy result, and a screenshot for any visible change.
 
 ## Where code goes
 
