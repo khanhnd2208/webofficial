@@ -34,7 +34,7 @@ export default async function PublicCourseRecallPage({ params }: PageProps) {
 	]);
 	if (!course) {
 		const closure = await getRecallClosureForCourse(courseId);
-		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		if (closure.closed) return <RecallClosedPanel closure={closure} letters={letters} />;
 		notFound();
 	}
 

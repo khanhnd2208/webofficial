@@ -16,7 +16,11 @@ import LearnReaderFrame from '@/components/learn/LearnReaderFrame';
 import LearnReaderPrefs from '@/components/learn/LearnReaderPrefs';
 import LearnReadingToc from '@/components/learn/LearnReadingToc';
 import LearnStudyTracker from '@/components/learn/LearnStudyTracker';
+import FarewellPanel from '@/components/site/FarewellPanel';
+import PublicEditorialShell from '@/components/site/PublicEditorialShell';
+import SiteHeader from '@/components/site/SiteHeader';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
+import { ENDED_COURSE_TITLE, isEndedLearnCourse } from '@/config/endedCourses';
 import { routes } from '@/config/routes';
 import { formatMinutes } from '@/features/learn/content';
 import { buildLearnCourseMetadata } from '@/features/learn/courseMetadata';
@@ -43,6 +47,9 @@ type Props = {
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
 	const [{ slug }, query, session] = await Promise.all([params, searchParams, auth()]);
+	if (isEndedLearnCourse(slug)) {
+		return { title: ENDED_COURSE_TITLE, robots: { index: false, follow: false } };
+	}
 	const viewer = learnViewerFrom(session);
 	const course = await getLearnCourseOutline(slug, viewer);
 	const requested = typeof query.s === 'string' ? query.s : undefined;
@@ -51,6 +58,18 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
 export default async function LearnCoursePage({ params, searchParams }: Props) {
 	const [{ slug }, query, session] = await Promise.all([params, searchParams, auth()]);
+	// An ended course says goodbye on every link; the lecturer still edits it in Studio.
+	if (isEndedLearnCourse(slug)) {
+		return (
+			<>
+				<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
+				<PublicEditorialShell as="div" bareContent pageNumber="tr. 02" testId="course-ended-page">
+					<SiteHeader trail={[{ label: 'Học tập', href: routes.learnCourses }]} />
+					<FarewellPanel />
+				</PublicEditorialShell>
+			</>
+		);
+	}
 	const viewer = learnViewerFrom(session);
 	const signedIn = Boolean(session?.user);
 	const requested = typeof query.s === 'string' ? query.s : undefined;

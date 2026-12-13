@@ -1,6 +1,7 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
+import { ENDED_TEACHING_COURSE_CODES, isEndedTeachingCourse } from '@/config/endedCourses';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
@@ -10,6 +11,9 @@ import type { AdminRecallClosure, RecallClosure } from './closureTime';
  * Scheduled closing of a course's Active Recall (decks, Test yourself, Case Study, letters).
  * The course is closed while `from <= now < until`; a missing bound is open-ended, and with
  * both bounds empty the course is never closed. Only learner-facing reads honour this.
+ *
+ * A course listed in `@/config/endedCourses` is closed for good: learners get a goodbye, and
+ * only its letters stay readable.
  */
 export type RecallClosureWindow = {
 	recallClosedFrom: Date | null;
@@ -24,15 +28,18 @@ export function isRecallClosed(window: RecallClosureWindow, now = new Date()) {
 	return true;
 }
 
-export function recallClosure(window: RecallClosureWindow, now = new Date()): RecallClosure {
+export function recallClosure(
+	window: RecallClosureWindow & { courseCode?: string },
+	now = new Date(),
+): RecallClosure {
+	if (isEndedTeachingCourse(window.courseCode))
+		return { closed: true, reopensAt: null, ended: true };
 	if (!isRecallClosed(window, now)) return { closed: false };
 	return { closed: true, reopensAt: window.recallClosedUntil?.toISOString() ?? null };
 }
 
-/** Prisma filter for courses whose Active Recall is open at `now`. */
-export function recallOpenCourseWhere(now = new Date()): {
-	OR: Prisma.TeachingCourseWhereInput[];
-} {
+/** Prisma filter for courses whose closing window does not cover `now`. */
+function closureOpenWhere(now: Date): Prisma.TeachingCourseWhereInput {
 	return {
 		OR: [
 			{ recallClosedFrom: null, recallClosedUntil: null },
@@ -42,7 +49,34 @@ export function recallOpenCourseWhere(now = new Date()): {
 	};
 }
 
-const windowSelect = { recallClosedFrom: true, recallClosedUntil: true } as const;
+/** Prisma filter for the courses that have ended (see `@/config/endedCourses`). */
+export function endedCourseWhere(): Prisma.TeachingCourseWhereInput {
+	return {
+		OR: ENDED_TEACHING_COURSE_CODES.map((code) => ({
+			courseCode: { contains: code, mode: 'insensitive' as const },
+		})),
+	};
+}
+
+/** Prisma filter for courses whose Active Recall is open at `now`. */
+export function recallOpenCourseWhere(now = new Date()): {
+	AND: Prisma.TeachingCourseWhereInput[];
+} {
+	return { AND: [closureOpenWhere(now), { NOT: endedCourseWhere() }] };
+}
+
+/** Prisma filter for courses whose letters learners may read: open now, or ended. */
+export function recallLettersCourseWhere(now = new Date()): {
+	OR: Prisma.TeachingCourseWhereInput[];
+} {
+	return { OR: [closureOpenWhere(now), endedCourseWhere()] };
+}
+
+const windowSelect = {
+	courseCode: true,
+	recallClosedFrom: true,
+	recallClosedUntil: true,
+} as const;
 
 /** Closure state for a public course page; open when the course does not exist. */
 export async function getRecallClosureForCourse(courseId: string): Promise<RecallClosure> {
@@ -60,6 +94,15 @@ export async function getRecallClosureForClass(classSlug: string): Promise<Recal
 		select: { course: { select: windowSelect } },
 	});
 	return teachingClass ? recallClosure(teachingClass.course) : { closed: false };
+}
+
+/** Closure state for an old shared deck link (`/my-space/active-recall/[slug]`). */
+export async function getRecallClosureForDeck(deckSlug: string): Promise<RecallClosure> {
+	const deck = await prisma.activeRecallDeck.findFirst({
+		where: { slug: deckSlug, status: 'PUBLISHED', course: { status: 'ACTIVE' } },
+		select: { course: { select: windowSelect } },
+	});
+	return deck?.course ? recallClosure(deck.course) : { closed: false };
 }
 
 // ─── Admin ──────────────────────────────────────────────────────────────────

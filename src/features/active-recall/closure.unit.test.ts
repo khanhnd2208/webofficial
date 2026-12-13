@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { isRecallClosed, recallClosure, recallClosureScheduleSchema } from './closure';
+import {
+	endedCourseWhere,
+	isRecallClosed,
+	recallClosure,
+	recallClosureScheduleSchema,
+	recallLettersCourseWhere,
+	recallOpenCourseWhere,
+} from './closure';
 
 const now = new Date('2026-12-08T03:00:00.000Z');
 const at = (iso: string) => new Date(iso);
@@ -39,6 +46,25 @@ describe('recallClosure', () => {
 				now,
 			),
 		).toEqual({ closed: true, reopensAt: '2026-12-08T04:00:00.000Z' });
+	});
+
+	it('says goodbye for an ended course, with or without a schedule', () => {
+		const open = { recallClosedFrom: null, recallClosedUntil: null };
+		expect(recallClosure({ ...open, courseCode: '61MGT2ITM' }, now)).toEqual({
+			closed: true,
+			reopensAt: null,
+			ended: true,
+		});
+		expect(recallClosure({ ...open, courseCode: 'hrm101' }, now)).toMatchObject({ ended: true });
+		expect(recallClosure({ ...open, courseCode: '61MGT2MKT' }, now)).toEqual({ closed: false });
+	});
+});
+
+describe('course filters', () => {
+	it('keeps ended courses out of learner reads but lets their letters through', () => {
+		const ended = endedCourseWhere();
+		expect(recallOpenCourseWhere(now).AND).toContainEqual({ NOT: ended });
+		expect(recallLettersCourseWhere(now).OR).toContainEqual(ended);
 	});
 });
 

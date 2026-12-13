@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { routes } from '@/config/routes';
 import RecallTestYourself from '@/components/active-recall/test-yourself/RecallTestYourself';
 import ActiveRecallPlayer from '@/components/active-recall/ActiveRecallPlayer';
-import { getPublishedRecallDeck } from '@/features/active-recall';
+import RecallClosedPanel from '@/components/active-recall/RecallClosedPanel';
+import { getPublishedRecallDeck, getRecallClosureForDeck } from '@/features/active-recall';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,11 @@ export default async function ActiveRecallDeckPage({
 }) {
 	const { slug } = await params;
 	const deck = await getPublishedRecallDeck(slug);
-	if (!deck) notFound();
+	if (!deck) {
+		const closure = await getRecallClosureForDeck(slug);
+		if (closure.closed) return <RecallClosedPanel closure={closure} />;
+		notFound();
+	}
 	if ((await searchParams).mode === 'test') {
 		return (
 			<RecallTestYourself

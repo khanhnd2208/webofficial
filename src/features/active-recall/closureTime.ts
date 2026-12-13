@@ -2,7 +2,10 @@
  * Client-safe helpers for the Active Recall closing schedule. Times are entered and shown in
  * Vietnam time (UTC+7, no daylight saving) so server and browser render the same text.
  */
-export type RecallClosure = { closed: false } | { closed: true; reopensAt: string | null };
+/** `ended`: the course is over for good (see `@/config/endedCourses`); learners see a goodbye. */
+export type RecallClosure =
+	| { closed: false }
+	| { closed: true; reopensAt: string | null; ended?: boolean };
 
 export type AdminRecallClosure = {
 	closedFrom: string | null;

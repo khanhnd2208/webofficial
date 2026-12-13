@@ -1,9 +1,10 @@
+import { ENDED_LEARN_COURSE_SLUGS } from '@/config/endedCourses';
 import { prisma } from '@/lib/prisma';
 
 /** Public course metadata only. Lesson bodies and learner progress stay private. */
 export async function listPublishedCoursePreviews() {
 	const courses = await prisma.learnCourse.findMany({
-		where: { status: 'PUBLISHED' },
+		where: { status: 'PUBLISHED', slug: { notIn: [...ENDED_LEARN_COURSE_SLUGS] } },
 		orderBy: [{ position: 'asc' }, { updatedAt: 'desc' }],
 		select: {
 			slug: true,
