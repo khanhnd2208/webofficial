@@ -13,9 +13,9 @@ All API route handlers **must** use one of the three wrappers below. Raw `async 
 
 | Wrapper | Auth Required | Admin Required | Use When |
 |---------|:---:|:---:|---------|
-| `withErrorHandling` | ❌ | ❌ | Public read endpoints (posts, categories, search) |
-| `withAuth` | ✅ | ❌ | Any authenticated user (vocab, streak, profile, messages) |
-| `withAdmin` | ✅ | ✅ | Admin-only mutations (post CRUD, user roles, uploads) |
+| `withErrorHandling` | ❌ | ❌ | Public endpoints (class pages, contact form) |
+| `withAuth` | ✅ | ❌ | Any authenticated user (streak, profile, course progress) |
+| `withAdmin` | ✅ | ✅ | Admin-only mutations (classes, decks, user roles, uploads) |
 
 ### 1.2 Handler Signatures
 
@@ -87,13 +87,13 @@ return apiError('Forbidden', 403);       // 403 (wrappers handle 401/403 automat
 ### 2.3 Client-Side Consumption Pattern
 
 ```typescript
-const res = await fetch('/api/vocab-sets');
-const json = await res.json() as { ok: boolean; data?: VocabSetListItemDTO[]; error?: string };
+const res = await fetch('/api/streak');
+const json = await res.json() as { ok: boolean; data?: StreakDTO; error?: string };
 if (!json.ok) {
   setError(json.error ?? 'Unknown error');
   return;
 }
-const items = json.data;
+const streak = json.data;
 ```
 
 ### 2.4 HTTP Status Code Conventions
@@ -223,17 +223,17 @@ Services and repositories **must** return plain serializable DTO objects. No Mon
 
 ```typescript
 // ✅ Correct — service returns plain DTO
-function toDTO(doc: LeanDoc): VocabSetDTO {
+function toDTO(doc: LeanDoc): InquiryDTO {
   return {
     id: String(doc._id),          // ObjectId → string
-    title: doc.title,
+    name: doc.name,
     createdAt: new Date(doc.createdAt).toISOString(),  // Date → ISO string
     // ...
   };
 }
 
-export async function getVocabSetById(id: string): Promise<VocabSetDTO | null> {
-  const doc = await VocabSet.findById(id).lean() as LeanDoc | null;
+export async function getInquiry(id: string): Promise<InquiryDTO | null> {
+  const doc = await Inquiry.findById(id).lean() as LeanDoc | null;
   if (!doc) return null;
   return toDTO(doc);   // ← plain object, safe to serialize
 }
@@ -264,21 +264,10 @@ const body = (await request.json()) as Record<string, unknown>;
 
 **Never hardcode magic numbers in component or route files.**
 
-### 5.1 `src/config/constants.ts` — Numbers and Limits
+### 5.1 Numbers and limits
 
-```typescript
-import {
-  MAX_TERMS_PER_SET,         // 2000
-  MAX_COMMENT_LENGTH,        // 2000
-  MAX_FEEDBACK_REPLIES,      // 200
-  MAX_UPLOAD_SIZE_BYTES,     // 5 * 1024 * 1024 (5MB)
-  NOTIFICATION_POLL_INTERVAL_MS,  // 30_000
-  PUBLIC_CACHE_REVALIDATE_SECONDS, // 60
-  SESSION_MAX_AGE_SECONDS,   // 30 * 24 * 60 * 60
-  DEFAULT_PAGE_SIZE,         // 20
-  MAX_PAGE_SIZE,             // 50
-} from '@/config/constants';
-```
+Keep a limit next to the feature that owns it, exported with a name (for example
+`src/features/teaching/domain`). There is no global constants file.
 
 ### 5.2 `src/config/navigation.ts` — Site header and menus
 
@@ -287,13 +276,6 @@ import { CONTACT_CTA, USER_MENU_LINKS, getSiteTrail, isSiteHeaderPath } from '@/
 import { routes } from '@/config/routes';
 // The site header's trail, contact button and account menu, and which paths show the header.
 // Use `routes` for URLs instead of hardcoding paths in components.
-```
-
-### 5.3 `src/config/post.ts` — Post Categories (client-safe)
-
-```typescript
-import { POST_CATEGORIES, type PostCategory } from '@/config/post';
-// Safe to use in Client Components — no server-side deps
 ```
 
 ---
@@ -337,14 +319,14 @@ formatNumber(2_500_000) // "2.5M"
 |----------|-----------|---------|
 | Component files | PascalCase | `Navbar.tsx`, `BlogSearch.tsx` |
 | Utility files | camelCase | `formatDate.ts`, `slugify.ts` |
-| Service files | camelCase + `Service` suffix | `postService.ts` |
-| Type files | camelCase | `post.ts`, `vocabSet.ts` |
-| Model files | PascalCase | `Post.ts`, `VocabSet.ts` |
-| Config files | camelCase | `constants.ts`, `navigation.ts` |
-| Constants | `UPPER_SNAKE_CASE` | `MAX_TERMS_PER_SET`, `NOTIFICATION_POLL_INTERVAL_MS` |
-| Interfaces (Models) | `I` prefix | `IPost`, `IInquiry`, `IVocabSet` |
-| DTOs (Types) | `DTO` suffix | `PostDetailDTO`, `VocabSetDTO`, `UserDTO` |
-| Functions | camelCase, verb-first | `getPostBySlug()`, `createInquiry()`, `recordLogin()` |
+| Service files | camelCase + `Service` suffix | `inquiryService.ts` |
+| Type files | camelCase | `user.ts`, `mongoose.ts` |
+| Model files | PascalCase | `Inquiry.ts`, `User.ts` |
+| Config files | camelCase | `routes.ts`, `navigation.ts` |
+| Constants | `UPPER_SNAKE_CASE` | `OPERATING_MODULES`, `PRIMARY_NAV_LINKS` |
+| Interfaces (Models) | `I` prefix | `IInquiry`, `IUser` |
+| DTOs (Types) | `DTO` suffix | `InquiryDTO`, `UserDTO` |
+| Functions | camelCase, verb-first | `createInquiry()`, `recordLogin()` |
 | React components | PascalCase | `function Navbar()`, `function StreakFire()` |
 | API route exports | `const` + HTTP method | `export const GET = withAuth(...)` |
 
@@ -367,13 +349,13 @@ import { withAuth, apiSuccess, apiError } from '@/lib/apiUtils';
 import dbConnect from '@/lib/dbConnect';
 
 // 4. Internal — models
-import Post from '@/models/Post';
+import Inquiry from '@/models/Inquiry';
 
 // 5. Internal — services
-import { getPostBySlug } from '@/services/postService';
+import { getInquiry } from '@/services/inquiryService';
 
 // 6. Internal — types / config / utils
-import type { PostDetailDTO } from '@/types/post';
+import type { UserDTO } from '@/types/user';
 import { formatDateShort } from '@/utils/formatDate';
 ```
 
@@ -443,17 +425,17 @@ npm run check              # typecheck + lint + test:all + build
 |---|---|---|
 | A page or route handler | `src/app/<route>` | Keep it thin: parse input, call a service, render. |
 | Business logic for one product area | `src/features/<feature>/` (`services/`, `repositories/`, `domain/`, `schemas/`, `components/`) | Pick the area first; see `docs/areas.md`. |
-| UI used only by one area | `src/components/<area-folder>/` or the feature's `components/` | e.g. `components/myclass`. |
-| UI used by several areas | `src/components/ui` (primitives), `forms` (inputs and editors), `site` (chrome), `admin` (admin shell), `motion` | Must not import an area. |
+| UI used only by one area | `src/components/<area-folder>/` or the feature's `components/` | e.g. `components/teaching`. |
+| UI used by several areas | `src/components/ui` (primitives), `forms` (inputs and editors), `site` (chrome), `admin` (admin shell), `workspace` (icons and form controls), `motion` | Must not import an area. |
 | Helpers with no area knowledge | `src/lib` (server and infra), `src/utils` (pure formatting), `src/config` (constants, routes, navigation) | No `src/constants` or `src/shared` folders; they were folded into these. |
 | A Mongoose model | `src/models/` | Only for the MongoDB domains listed in `docs/02-ARCHITECTURE.md`. |
 | A relational model | `prisma/schema.prisma` plus a migration | **Default for new features.** |
 
-New persistent data goes to PostgreSQL with Prisma unless it extends an existing MongoDB domain (Auth.js users, posts, inquiries, messages). Do not add a third store.
+New persistent data goes to PostgreSQL with Prisma unless it extends an existing MongoDB domain (Auth.js users, profiles, inquiries, streaks). Do not add a third store.
 
 ### 11.2 Area boundaries
 
-The app has three areas (Classroom, Portfolio, Tools) plus shared code. `scripts/areas/areas.mjs` is the only list of which path belongs where. Board games live on fun.toiladuykhanh.com.
+The app has two areas (Classroom, Portfolio) plus shared code. `scripts/areas/areas.mjs` is the only list of which path belongs where. Board games live on fun.toiladuykhanh.com.
 
 - A new top-level folder under `src/features`, `src/components`, or `src/app` must be added to `areas.mjs`, then `npm run areas:sync`. CI fails with `areas:check` otherwise.
 - ESLint rejects imports from one area into another. If two areas need the same code, move that code into shared code rather than silencing the rule.

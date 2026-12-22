@@ -17,11 +17,16 @@
 | Website | Cover, Về tôi, policies, contact form and its inbox |
 | Accounts | Google sign-in, profile, the admin role |
 
-### Paused (Kho lưu trữ)
+### Archived (Kho lưu trữ)
 
-My Class, My Space tests, vocabulary, posts, private messages, Lucky Card, and the finished
-events UNRELEASED and FMT 2026. `src/config/moduleRegistry.ts` decides what is active or paused.
-On 2026-12-22 the owner confirmed that none of these are used any more.
+The finished events UNRELEASED and FMT 2026. `src/config/moduleRegistry.ts` decides what is
+active or archived.
+
+### Removed
+
+My Class, My Space tests, vocabulary, posts, private messages and Lucky Card. The owner confirmed
+on 2026-12-22 that they are no longer used. The code is gone from `main`; the data stays in the
+databases (`docs/archive/src-archived.md`).
 
 ## 2. People and access
 
@@ -82,17 +87,17 @@ Visitor submits the form on `/ve-toi`
   → API routes check it again with `withAuth` / `withAdmin`
 ```
 
-`src/proxy.ts` (Next 16's name for middleware) answers 404 for the public pages of paused
-modules and passes the requested path to the layouts. It does not check roles.
+`src/proxy.ts` (Next 16's name for middleware) passes the requested path to the layouts. It does
+not check roles.
 
 ## 4. Domain ownership
 
 | Domain | Storage | Active code |
 | --- | --- | --- |
-| Auth.js users, profiles, inquiries, streaks; paused posts and messages | MongoDB | `src/models`, `src/lib/dbConnect.ts`, `src/services` |
+| Auth.js users, profiles, inquiries, streaks | MongoDB | `src/models`, `src/lib/dbConnect.ts`, `src/services` |
 | Teaching and Active Recall | PostgreSQL | `src/features/teaching`, `src/features/active-recall` |
 | Self-paced courses, progress, study sessions | PostgreSQL | `src/features/learn` |
-| Paused My Class, tests, vocabulary | PostgreSQL | `src/features/my-class`, `src/features/myspace-tests`, `src/services/vocabSetService.ts` |
+| Data of the removed modules | PostgreSQL, MongoDB | None; the tables and collections are kept |
 | Public page copy | Source files | `src/content` |
 
 PostgreSQL `userId` fields are string references to MongoDB Auth.js user IDs;
@@ -101,5 +106,5 @@ the databases do not share foreign keys.
 ## 5. Sources of truth
 
 - URLs: `src/config/routes.ts`. Public navigation: `src/config/navigation.ts`.
-- Active or paused: `src/config/moduleRegistry.ts`.
+- Active or archived: `src/config/moduleRegistry.ts`.
 - `docs/archive` describes retired products; it is not guidance for new work.

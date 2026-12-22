@@ -59,23 +59,18 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 | `/dang-nhap` | Sign in (Google) |
 | `/tai-khoan` | Account |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), paused ones under `/admin/archive` |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events and unfinished screens under `/admin/archive` |
 | `/api/*` | Backend APIs |
 
 These pages do not render the public navigation or footer, and most are disallowed in
 `src/app/robots.ts`.
 
-## Paused modules
+## Removed modules
 
-Only an admin can still open these, from **Kho lưu trữ** (`/admin/archive`).
-
-| Module | Public pages | Public APIs |
-|--------|--------------|-------------|
-| My Class | `/my-space/my-class/*`: 404 from `src/proxy.ts` | `/api/my-class/*`: 404 |
-| My Space tests | `/my-space/tests/*`: 404 | `/api/myspace-tests/*`: 404 |
-| Vocabulary | `/vocabulary/*`: 404 | `/api/vocab-sets/*`: admin only |
-| Posts | `/ghi-chep/*`: 404 | `/api/posts/*`: admin only |
-| Messages | `/messages/*` redirects to `/admin/tools/messages`; `/m/[slug]` links already sent still open | `/api/m/*` serves those links |
+My Class (`/my-space/my-class`), My Space tests (`/my-space/tests`), vocabulary (`/vocabulary`),
+posts (`/ghi-chep`), messages (`/messages`, `/m/[slug]`) and Lucky Card were removed on
+2026-12-22. Their pages, admin screens and APIs answer 404; their data is still in the databases.
+See `docs/archive/src-archived.md`.
 
 `/progress` redirects to `/khoa-hoc`.
 

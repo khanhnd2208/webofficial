@@ -8,8 +8,9 @@
 The active application has moved beyond several early ADRs. The current source
 of truth is `docs/02-ARCHITECTURE.md`: it uses MongoDB/Mongoose for auth and
 content domains, Prisma/PostgreSQL for teaching, Active Recall and courses,
-and protects admin pages in `src/app/admin/layout.tsx`. `src/proxy.ts` closes the
-public pages of paused modules. ADRs below are retained as historical decisions; when an
+and protects admin pages in `src/app/admin/layout.tsx`. My Class, My Space
+tests, vocabulary, posts and messages were removed on 2026-12-22, so ADR-013 to ADR-017 and the
+`constants.ts` of ADR-006 describe code that is no longer here. ADRs below are retained as historical decisions; when an
 ADR conflicts with active code, current code and the architecture document win.
 
 ---
@@ -505,6 +506,14 @@ npm run test:coverage # with coverage report
 - Studio bank is `/admin/my-class/bank`; `/admin/my-class/questions` redirects there.
 
 ---
+
+## Changelog — Tái cấu trúc, đợt 2: gỡ phần đã ngưng (2026-12-22)
+
+- Gỡ code của My Class, bài kiểm tra My Space, từ vựng, bài viết, lời nhắn và Lucky Card. Trang và API của chúng trả 404. Dữ liệu và bảng database giữ nguyên, không có migration.
+- Phần giao diện dùng chung (icon, nút, ô nhập) chuyển từ My Class sang `src/components/workspace`.
+- Bỏ hai cờ `PUBLIC_TESTS_ENABLED`, `PUBLIC_KNOWLEDGE_ENABLED` và `EXPECT_PUBLIC_LEARNING_LOCKS`; `src/proxy.ts` chỉ còn chuyển đường dẫn cho layout.
+- Script deploy kiểm tra các trang đã gỡ trả 404. Phần kiểm tra chạy trên cả bản cũ chỉ gồm những đường dẫn hai bản trả lời giống nhau, để rollback tự động vẫn hoạt động.
+- Cách lấy lại code: `docs/archive/src-archived.md`.
 
 ## Changelog — Tái cấu trúc, đợt 1: dọn nhanh (2026-12-22)
 

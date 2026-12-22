@@ -26,12 +26,14 @@ What a person can read on the site today, and where the words live.
 
 ## Kept in the archive
 
-Posts, vocabulary sets, My Class lessons, My Space tests, private messages, and the results of
-UNRELEASED and FMT 2026. Only an admin can open them. Code that was already removed is listed in
+The results of UNRELEASED and FMT 2026; only an admin can open them.
+
+Posts, vocabulary sets, My Class lessons, My Space tests and private messages are still in the
+databases, but the site has no screen that shows them since 2026-12-22. Removed code is listed in
 `docs/archive/src-archived.md`.
 
-These source files only serve paused or unused components: `src/content/journal.ts`,
-`src/content/notes.ts`, `src/content/treasure.ts` and `src/content/publicProof.ts`.
+These source files only serve unused components: `src/content/treasure.ts` and
+`src/content/publicProof.ts`.
 
 ## Waiting on the owner
 

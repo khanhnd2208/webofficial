@@ -1,6 +1,6 @@
 # Bản đồ khu vực
 
-Web vẫn là **một app Next.js, một repo, một lần deploy**. Ba khu vực dưới đây là ranh giới để bảo trì và để CI chọn end-to-end test. Chúng không đổi URL, database, hay đăng nhập. Trò chơi đã chuyển sang fun.toiladuykhanh.com.
+Web vẫn là **một app Next.js, một repo, một lần deploy**. Hai khu vực dưới đây là ranh giới để bảo trì và để CI chọn end-to-end test. Chúng không đổi URL, database, hay đăng nhập. Trò chơi đã chuyển sang fun.toiladuykhanh.com.
 
 ## Nguồn sự thật duy nhất
 
@@ -27,46 +27,35 @@ Khi thêm thư mục hoặc route mới:
 
 ## Quản lý lớp
 
-Lớp dạy, My Class, Active Recall, bài test trong My Space, và kho từ vựng.
+Lớp dạy, Active Recall, và trang lớp của sinh viên.
 
-- `src/features/teaching`, `my-class`, `active-recall`, `myspace-tests`
-- `src/components/teaching`, `myclass`, `active-recall`, `knowledge`, `vocab`, `myspace/quiz`, `myspace/tests`
-- `src/app/my-space/teaching`, `my-class`, `active-recall`, `tests`, và `src/app/lop`, `progress`, `vocabulary`
-- API và admin tương ứng, gồm `vocab-sets`, `admin/tools/active-recall`, `admin/tools/vocabulary`
+- `src/features/teaching`, `active-recall`
+- `src/components/teaching`, `active-recall`
+- `src/app/my-space/teaching`, `my-space/active-recall`, và `src/app/lop`, `active-recall`, `progress`
+- API và admin tương ứng, gồm `admin/tools/active-recall`
 - `content/active-recall`
 
-Vocabulary thuộc khu này vì bài từ vựng trong My Class dùng lại trang của `src/app/vocabulary` và `src/components/vocab`. `src/components/knowledge` là giao diện bài học của My Class. Tiến độ trong lớp nằm ở `src/features/my-class`.
+My Class, bài test My Space, kho từ vựng, bài viết, lời nhắn và Lucky Card đã gỡ ngày 2026-12-22; xem `docs/archive/src-archived.md`.
 
 ## Giới thiệu và khóa học (portfolio)
 
-Trang công khai, bài viết, dịch vụ, và khóa học tự học.
+Trang công khai, liên hệ, khóa học tự học, và các sự kiện đã xong.
 
-- `src/app/page.tsx`, `ghi-chep`, `ve-toi`, `chinh-sach`, `khoa-hoc`
+- `src/app/page.tsx`, `ve-toi`, `chinh-sach`, `khoa-hoc`
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
-- `src/features/posts`, `learn`, `inquiries`
+- `src/features/learn`, `inquiries`, `fmt2026`, `unreleased-quiz`, `unreleased-gift`
 - `src/components/learn`, `marketing`, `contact`
 - `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `src/app/personal-book.css`
 - API và admin tương ứng
 
 Tiến độ học của khóa học tự học nằm trong `src/features/learn` (bảng `LearnSectionProgress`). Hệ khóa học "Chương–Bài" cũ (`/hoc/khoa-hoc`, `/tai-khoan/hoc`) đã gỡ; các đường dẫn cũ chuyển 301 về `/khoa-hoc`.
 
-## Công cụ riêng (tools)
-
-Các công cụ độc lập đã chuyển sang trạng thái lưu trữ trong `src/config/moduleRegistry.ts`: Lời nhắn (`/messages`, `/m/[slug]`) và Lucky Card.
-
-- `src/components/messages`
-- `src/app/messages`, `src/app/m`, `src/app/api/messages`, `src/app/api/m`
-- `src/app/admin/tools/messages`, `src/app/admin/tools/lucky-card`
-- `public/music`
-
-Khu này chưa có spec end-to-end riêng, nên sửa ở đây chỉ chạy smoke.
-
 ## Dùng chung
 
 Mọi khu được import những chỗ này. Danh sách đầy đủ nằm trong `SHARED` của `areas.mjs`.
 
 - `src/lib`, `config`, `models`, `services`, `types`, `utils`, `test`, `assets`
-- `src/components/ui`, `site`, `motion`, `admin`, `forms`
+- `src/components/ui`, `site`, `motion`, `admin`, `forms`, `workspace` (icon, nút và ô nhập của Teaching và Admin)
 - shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, settings, media, website, archive)
 - API nền tảng: `auth`, `health`, `profile`, `streak`, `uploads`, `admin/users`
 - `src/proxy.ts` (Next 16 đổi tên từ `middleware.ts`), `prisma/`, `scripts/`, file cấu hình ở thư mục gốc
@@ -79,15 +68,11 @@ Code dùng chung đúng ra không nên phụ thuộc vào một khu cụ thể. 
 
 | File dùng chung                                                                   | Đang import                                  |
 | ---------------------------------------------------------------------------------- | -------------------------------------------- |
-| `src/config/moduleRegistry.ts`, `adminNavigation.ts`, `components/admin/AdminLocalNav.tsx`, các trang shell admin | `components/myclass/ui/McIcon` |
-| `src/components/forms/TiptapEditor.tsx`                                            | `features/my-class/client/adminDraft`        |
-| `src/services/vocabSetService.ts`                                                  | `features/my-class/domain/listQuery`         |
-| `src/lib/auth/sideEffects.ts`                                                      | `features/my-class/services/cohortService`   |
 | `src/lib/apiUtils.ts`                                                              | `features/teaching/groupBoardAvailability`   |
 | `src/lib/inquiryEmail.ts`, `models/Inquiry.ts`, `services/inquiryService.ts`       | `features/inquiries`                         |
 | `src/components/site/PublicMinimalChrome.tsx`                                      | `components/contact/QuickContactPanel`       |
 
-Hướng sửa thường gặp: chuyển phần được dùng chung (ví dụ `McIcon`, `listQuery`) xuống `src/components/ui` hoặc `src/lib`.
+Hướng sửa thường gặp: chuyển phần được dùng chung xuống `src/components/ui` hoặc `src/lib`.
 
 ## Luật import
 
@@ -100,11 +85,10 @@ ESLint (`no-restricted-imports`) cấm file của một khu import module của 
 | Khu vừa sửa                                   | Spec chạy thêm                                                                        |
 | --------------------------------------------- | ------------------------------------------------------------------------------------- |
 | Giới thiệu và khóa học                        | `editorial-premium`, `personal-book` |
-| Quản lý lớp                                   | `active-recall*`, `recall-letters`, `teaching-*`, `admin-workspace`, `my-class`, `myspace-tests`, và `teaching-groups` (bật cờ nhóm) |
-| Công cụ riêng                                 | không có (chỉ smoke)                                                                  |
+| Quản lý lớp                                   | `active-recall*`, `recall-letters`, `teaching-*`, `admin-workspace`, và `teaching-groups` (bật cờ nhóm) |
 | Phần dùng chung, hoặc file chưa thuộc khu nào | toàn bộ spec ở trên                                                                   |
 
-Danh sách spec được chạy nằm trong `.github/workflows/ci.yml` (bước "Release-critical end-to-end tests"). Danh sách `e2e` trong `areas.mjs` chỉ quyết định việc sửa một spec sẽ kéo theo khu nào. `operating-focus` và `my-class.admin` chưa chạy trong CI vì mỗi file còn một test hỏng sẵn trên `main`; ghi chú nằm ngay trong `ci.yml`.
+Danh sách spec được chạy nằm trong `.github/workflows/ci.yml` (bước "Release-critical end-to-end tests"). Danh sách `e2e` trong `areas.mjs` chỉ quyết định việc sửa một spec sẽ kéo theo khu nào.
 
 Sửa `docs/` hoặc file Markdown không kéo theo spec của khu nào. Smoke vẫn chạy.
 

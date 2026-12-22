@@ -32,10 +32,9 @@ address that redirects. Full list: [01-ROUTE_MAP.md](./01-ROUTE_MAP.md).
 
 - Links already given to students (`/lop`, `/active-recall`, `/khoa-hoc` and
   `/my-space/courses`) never break.
-- Admin, messages, learner data and paused modules stay out of the public navigation, the
+- Admin, contact messages and learner data stay out of the public navigation, the
   sitemap and the footer.
-- A paused module is closed on both sides: its public pages and its APIs. Only an admin can
-  still open it, from **Kho lưu trữ**.
+- A module nobody uses is removed from the code; its data stays until the owner decides otherwise.
 - Retired code lives in git history (`docs/archive/src-archived.md`).
 
 ## Principles
