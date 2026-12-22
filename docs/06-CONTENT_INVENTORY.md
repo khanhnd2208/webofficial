@@ -8,7 +8,7 @@ What a person can read on the site today, and where the words live.
 
 | Surface | Content now | Source |
 | --- | --- | --- |
-| Cover `/` | Title, orientation line, two doors | `src/content/publicMarketing.ts` (`introPage`) |
+| Cover `/` | Title, dictionary example, handwritten note, two doors with a hint each | `src/content/publicMarketing.ts` (`introPage`) |
 | Về tôi `/ve-toi` | Introduction, three kinds of collaboration, contact channels, message form | `src/content/about.ts`, `src/content/publicMarketing.ts` |
 | Khóa học `/khoa-hoc` | Published courses that have not ended. ITM and HRM ended in 2026-12, so the page says no course is open | PostgreSQL (`LearnCourse`), `src/config/endedCourses.ts` |
 | Lớp học `/lop` | Classes opened on this device | The visitor's browser |

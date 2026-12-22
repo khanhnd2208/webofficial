@@ -8,7 +8,6 @@ import { prisma } from '@/lib/prisma';
 import type { LearningExperienceChoiceInput, LearningExperienceLoginInput } from '../schemas';
 import type { LearningExperienceAccessMode, LearningExperienceSession } from '../types';
 import { accessModeFromDateOfBirth, passwordFromDateOfBirth } from '../domain/studentIdentity';
-import { isHrmCourseKey } from '../domain/courseIdentity';
 
 const COOKIE_PREFIX = 'teaching-learning-experience-';
 const COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
@@ -97,14 +96,11 @@ function safeEqual(left: string, right: string) {
 	return crypto.timingSafeEqual(Buffer.from(left), Buffer.from(right));
 }
 
-const LEARNING_EXPERIENCE_CHANGE_LIMIT = 1;
-
 function sessionSelect() {
 	return {
 		id: true,
 		learningExperience: true,
 		learningExperienceSelectedAt: true,
-		learningExperienceChangeCount: true,
 		student: {
 			select: { studentCode: true, familyName: true, givenName: true, dateOfBirth: true },
 		},
@@ -115,19 +111,13 @@ function toSession(enrollment: {
 	id: string;
 	learningExperience: 'CHALLENGE' | 'SUPPORT' | null;
 	learningExperienceSelectedAt: Date | null;
-	learningExperienceChangeCount: number;
 	student: {
 		studentCode: string;
 		familyName: string;
 		givenName: string;
 		dateOfBirth: Date | null;
 	};
-	reselectionLocked?: boolean;
 }): LearningExperienceSession {
-	const locked =
-		enrollment.reselectionLocked === true
-			? enrollment.learningExperience !== null
-			: enrollment.learningExperienceChangeCount >= LEARNING_EXPERIENCE_CHANGE_LIMIT;
 	return {
 		authenticated: true,
 		accessMode: accessModeFromDate(enrollment.student.dateOfBirth),
@@ -138,21 +128,17 @@ function toSession(enrollment: {
 		},
 		choice: enrollment.learningExperience,
 		selectedAt: enrollment.learningExperienceSelectedAt?.toISOString() ?? null,
-		changesRemaining: locked ? 0 : 1,
-		locked,
+		locked: enrollment.learningExperience !== null,
 	};
 }
 
 async function publicClass(slug: string) {
 	const teachingClass = await prisma.teachingClass.findFirst({
 		where: { publicSlug: slug, attendanceVisible: true, status: 'ACTIVE' },
-		select: { id: true, courseCode: true },
+		select: { id: true },
 	});
 	if (!teachingClass) throw new AppError('Không tìm thấy lớp.', 404, 'NOT_FOUND');
-	return {
-		...teachingClass,
-		reselectionLocked: isHrmCourseKey(teachingClass.courseCode ?? ''),
-	};
+	return teachingClass;
 }
 
 async function setViewerCookie(
@@ -193,7 +179,7 @@ async function viewerEnrollment(slug: string) {
 	const accessMode = accessModeFromDate(enrollment.student.dateOfBirth);
 	if (token.accessMode && token.accessMode !== accessMode) return null;
 	if (!token.accessMode && accessMode !== 'DOB_PASSWORD') return null;
-	return { ...enrollment, reselectionLocked: teachingClass.reselectionLocked };
+	return enrollment;
 }
 
 function identityRequired(): AppError {
@@ -261,12 +247,10 @@ export async function loginToLearningExperience(
 		);
 	}
 	await setViewerCookie(slug, teachingClass.id, enrollment.id, accessMode);
-	return toSession({
-		...enrollment,
-		reselectionLocked: teachingClass.reselectionLocked,
-	});
+	return toSession(enrollment);
 }
 
+/** A student chooses once. Changing it afterwards is the lecturer's call (updateEnrollment). */
 export async function saveLearningExperienceChoice(
 	slug: string,
 	input: LearningExperienceChoiceInput,
@@ -276,31 +260,22 @@ export async function saveLearningExperienceChoice(
 	if (enrollment.learningExperience === input.choice) {
 		return toSession(enrollment);
 	}
-	if (
-		(enrollment.reselectionLocked && enrollment.learningExperience !== null) ||
-		enrollment.learningExperienceChangeCount >= LEARNING_EXPERIENCE_CHANGE_LIMIT
-	) {
+	if (enrollment.learningExperience !== null) {
 		throw new AppError(
-			'Bạn đã dùng hết lượt đổi. Nhắn giảng viên nếu cần hỗ trợ.',
+			'Lựa chọn đã chốt. Chỉ giảng viên đổi được.',
 			409,
 			'LEARNING_EXPERIENCE_LOCKED',
 		);
 	}
 
-	const nextCount =
-		enrollment.learningExperience == null
-			? enrollment.learningExperienceChangeCount
-			: enrollment.learningExperienceChangeCount + 1;
 	const updatedCount = await prisma.teachingEnrollment.updateMany({
 		where: {
 			id: enrollment.id,
-			learningExperienceChangeCount: enrollment.learningExperienceChangeCount,
-			learningExperience: enrollment.learningExperience,
+			learningExperience: null,
 		},
 		data: {
 			learningExperience: input.choice,
 			learningExperienceSelectedAt: new Date(),
-			learningExperienceChangeCount: nextCount,
 		},
 	});
 	if (updatedCount.count === 0) {
@@ -316,10 +291,7 @@ export async function saveLearningExperienceChoice(
 		select: sessionSelect(),
 	});
 	if (!updated) throw identityRequired();
-	return toSession({
-		...updated,
-		reselectionLocked: enrollment.reselectionLocked,
-	});
+	return toSession(updated);
 }
 
 export async function logoutFromLearningExperience(slug: string) {

@@ -9,7 +9,7 @@ const RADIUS = 26;
 const LENGTH = 2 * Math.PI * RADIUS;
 
 /**
- * Thinking time for a Challenging student. It only shows the time: when it
+ * Thinking time for a Teach you a lesson student. It only shows the time: when it
  * runs out the lecturer still decides the grade. Mounting it starts the
  * clock, so key it by the question to restart on a new card.
  */

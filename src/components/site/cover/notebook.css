@@ -1,0 +1,719 @@
+/* The cover at `/`: an open notebook on a desk.
+ *
+ * Everything is laid out in --u, one pixel of the rendered scene, so type, drawing and paper scale
+ * as one object. The scene images come from scripts/brand/notebook_cover.py; the page size, spine
+ * and margins below must match that script. Three layouts share the markup:
+ *   spread (over 1000px)  both pages, title on the left, drawing on the right
+ *   page (640 to 1000px)  the right page only, centred, the rest of the book running off-screen
+ *   phone (under 640px)   the right page only, filling the screen
+ * Light follows html[data-cover-atmosphere], which the pre-paint script sets. */
+
+html:has([data-testid='intro-home']),
+html:has([data-testid='intro-home']) body {
+	background: #24130a;
+}
+
+.notebook {
+	--rust: #8a3f1c;
+	--pen: #24355f;
+	--pen-wet: #0b1430;
+	--print: #26231f;
+	--print-soft: #574f43;
+	--leader: #8d8372;
+	/* A filament warms up: most of the light at once, the rest more and more slowly. */
+	--lamp-ease: linear(0, 0.33 10%, 0.55 20%, 0.8 40%, 0.91 60%, 0.97 80%, 1);
+	--serif: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+
+	/* Scene size, spine and page box, in --u. */
+	--scene-w: 3000;
+	--scene-h: 1820;
+	--spine: 1500;
+	--page-top: 300;
+	--page-h: 1220;
+	--u: max(0.45px, min(calc(100vw / 2210), calc((100svh - 84px) / 1296)));
+
+	position: relative;
+	min-height: max(100svh, calc(84px + 1296 * var(--u)));
+	overflow: clip;
+	background: #24130a;
+	color: var(--print);
+	font-family: var(--serif);
+}
+
+html[data-cover-atmosphere='night'] .notebook {
+	--rust: #5e230a;
+	--pen: #14203f;
+	--pen-wet: #060b1c;
+	--print: #15120d;
+	--print-soft: #211c15;
+	--leader: #5d4a33;
+}
+
+.notebook :is(a, button):focus-visible {
+	outline: 2px solid var(--rust);
+	outline-offset: 4px;
+	border-radius: 3px;
+}
+
+/* ── Scene and paper ─────────────────────────────────────────────────── */
+.notebook-scene {
+	position: absolute;
+	left: calc(50% - var(--spine) * var(--u));
+	top: calc(50% + 28px - 910 * var(--u));
+	width: calc(var(--scene-w) * var(--u));
+	height: calc(var(--scene-h) * var(--u));
+	perspective: calc(9500 * var(--u));
+	perspective-origin: 50% 45%;
+}
+
+/* Paper colour under the photograph, so the words stay readable before it arrives. */
+.notebook-scene::before {
+	content: '';
+	position: absolute;
+	left: calc((var(--spine) - 1040) * var(--u));
+	top: calc(var(--page-top) * var(--u));
+	width: calc(2080 * var(--u));
+	height: calc(var(--page-h) * var(--u));
+	background: #e6dcc3;
+}
+
+.notebook-desk {
+	position: absolute;
+	inset: 0;
+	background-size: 100% 100%;
+}
+
+.notebook-paper-day {
+	background-image: url('/brand/notebook/spread-day.webp');
+}
+
+.notebook-paper-night {
+	opacity: 0;
+	transition: opacity 900ms var(--lamp-ease);
+}
+
+/* The other light loads once the page is interactive, unless it is already night. */
+html[data-cover-atmosphere='night'] .notebook-paper-night,
+.notebook[data-atmosphere-ready] .notebook-paper-night {
+	background-image: url('/brand/notebook/spread-night.webp');
+}
+
+html[data-cover-atmosphere='night'] .notebook-paper-night {
+	opacity: 1;
+}
+
+/* Melts the photograph's edge into the page on very wide screens. */
+.notebook-scene::after {
+	content: '';
+	position: absolute;
+	inset: -1px;
+	pointer-events: none;
+	box-shadow: inset 0 0 calc(220 * var(--u)) calc(60 * var(--u)) #24130a;
+}
+
+.notebook-page {
+	position: absolute;
+	top: calc(var(--page-top) * var(--u));
+	width: calc(1040 * var(--u));
+	height: calc(var(--page-h) * var(--u));
+	padding: calc(92 * var(--u)) calc(120 * var(--u)) 0;
+	mix-blend-mode: multiply;
+}
+
+.notebook-page-left {
+	left: calc((var(--spine) - 1040) * var(--u));
+}
+
+.notebook-page-right {
+	left: calc(var(--spine) * var(--u));
+	padding-inline: calc(130 * var(--u)) calc(110 * var(--u));
+}
+
+/* ── Printed words ───────────────────────────────────────────────────── */
+.notebook-byline {
+	font-size: calc(27 * var(--u));
+	line-height: 1.5;
+	color: var(--print-soft);
+}
+
+.notebook-title {
+	margin: calc(44 * var(--u)) 0 0 calc(-8 * var(--u));
+	font-family: var(--serif);
+	font-size: calc(186 * var(--u));
+	font-weight: 600;
+	line-height: 1.12;
+	letter-spacing: -0.035em;
+	white-space: nowrap;
+	color: var(--print);
+}
+
+.notebook-title em {
+	font-weight: 400;
+	color: var(--rust);
+}
+
+.notebook-pos {
+	margin-top: calc(8 * var(--u));
+	font-size: calc(34 * var(--u));
+	font-style: italic;
+	line-height: 1.4;
+	color: var(--rust);
+}
+
+.notebook-example {
+	margin-top: calc(30 * var(--u));
+	font-size: calc(38 * var(--u));
+	line-height: 1.48;
+	text-wrap: balance;
+}
+
+.notebook-marked {
+	position: relative;
+	white-space: nowrap;
+}
+
+.notebook-body {
+	margin-top: calc(14 * var(--u));
+	font-size: calc(33 * var(--u));
+	line-height: 1.6;
+}
+
+.notebook-body + .notebook-body {
+	margin-top: calc(26 * var(--u));
+}
+
+/* ── Handwriting: drawn strokes used as a mask, so the pen colour follows the light ── */
+.notebook-ink,
+.notebook-marked::after {
+	display: block;
+	background: var(--pen);
+	mask: var(--strokes) 0 0 / 100% 100% no-repeat;
+	/* The pen travels, then the wet line dries lighter as it sinks into the paper. */
+	animation:
+		notebook-write var(--write) var(--pace, linear) var(--at) both,
+		notebook-dry 2600ms ease-out calc(var(--at) + var(--write)) backwards;
+}
+
+.notebook-ink {
+	height: 1.54em;
+}
+
+.notebook-ink-unfinished {
+	--strokes: url('/brand/notebook/ink-chua-xong.svg');
+	width: 4.835em;
+	--write: 750ms;
+	--at: 550ms;
+	--pace: linear(0, 0.476 44.4%, 0.552 56.2%, 1);
+}
+
+.notebook-ink-perhaps {
+	--strokes: url('/brand/notebook/ink-va-co-le.svg');
+	width: 11.523em;
+	/* The pen lifts between words, and rests at the comma. */
+	--write: 1900ms;
+	--at: 1450ms;
+	--pace: linear(
+		0,
+		0.095 8.2%,
+		0.125 11%,
+		0.188 16.8%,
+		0.222 19.6%,
+		0.299 26.8%,
+		0.328 38%,
+		0.406 45.2%,
+		0.439 48%,
+		0.564 59.6%,
+		0.593 62.4%,
+		0.647 67.4%,
+		0.678 70.2%,
+		0.823 83.7%,
+		0.855 86.5%,
+		1
+	);
+}
+
+.notebook-ink-here {
+	--strokes: url('/brand/notebook/ink-toi-day.svg');
+	width: 3.111em;
+	--write: 520ms;
+	--at: 3550ms;
+	--pace: linear(0, 0.398 39.2%, 0.515 49.3%, 1);
+}
+
+.notebook-ink-arrow {
+	--strokes: url('/brand/notebook/ink-arrow.svg');
+	position: absolute;
+	left: calc(368 * var(--u));
+	top: calc(118 * var(--u));
+	width: calc(98 * var(--u));
+	height: calc(65 * var(--u));
+	--write: 300ms;
+	--at: 4200ms;
+	animation-name: notebook-write-back, notebook-dry;
+}
+
+.notebook-marked::after {
+	--strokes: url('/brand/notebook/ink-underline.svg');
+	content: '';
+	position: absolute;
+	left: -1%;
+	bottom: -0.16em;
+	width: 102%;
+	height: 0.3em;
+	--write: 320ms;
+	--at: 250ms;
+}
+
+.notebook-note {
+	margin-top: calc(36 * var(--u));
+	font-size: calc(61 * var(--u));
+	line-height: 1;
+	transform: rotate(-1.6deg);
+	transform-origin: 0 50%;
+}
+
+.notebook-here {
+	position: absolute;
+	left: calc(462 * var(--u));
+	top: calc(50 * var(--u));
+	font-size: calc(60 * var(--u));
+	line-height: 1;
+	transform: rotate(-5deg);
+}
+
+@keyframes notebook-write {
+	from {
+		clip-path: inset(-10% 100% -10% -2%);
+	}
+	to {
+		clip-path: inset(-10% -2% -10% -2%);
+	}
+}
+
+@keyframes notebook-dry {
+	from {
+		background-color: var(--pen-wet);
+	}
+}
+
+@keyframes notebook-write-back {
+	from {
+		clip-path: inset(-10% -2% -10% 100%);
+	}
+	to {
+		clip-path: inset(-10% -2% -10% -2%);
+	}
+}
+
+/* ── The two doors, set as a table of contents ───────────────────────── */
+.notebook-contents {
+	position: absolute;
+	inset-inline: calc(120 * var(--u));
+	bottom: calc(76 * var(--u));
+}
+
+.notebook-door {
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	column-gap: calc(14 * var(--u));
+	align-items: baseline;
+	min-height: 44px;
+	padding-block: calc(12 * var(--u));
+}
+
+.notebook-door-label,
+.notebook-door-number {
+	font-size: calc(46 * var(--u));
+	line-height: 1.35;
+	transition: color var(--ui-duration-hover) var(--ui-ease);
+}
+
+.notebook-door-label {
+	font-weight: 600;
+}
+
+.notebook-door-leader {
+	border-bottom: calc(3.4 * var(--u)) dotted var(--leader);
+	transform: translateY(calc(-6 * var(--u)));
+}
+
+.notebook-door-hint {
+	grid-column: 1 / -1;
+	font-size: calc(27 * var(--u));
+	line-height: 1.4;
+	color: var(--print-soft);
+}
+
+.notebook-door:hover :is(.notebook-door-label, .notebook-door-number) {
+	color: var(--rust);
+}
+
+/* ── Drawing ─────────────────────────────────────────────────────────── */
+.notebook-drawing {
+	position: absolute;
+	left: calc(72 * var(--u));
+	top: calc(46 * var(--u));
+	width: calc(890 * var(--u));
+	max-width: none;
+	height: auto;
+}
+
+/* The drawn sun is a second way to change the light. */
+.notebook-sun {
+	position: absolute;
+	left: calc(640 * var(--u));
+	top: calc(300 * var(--u));
+	width: calc(172 * var(--u));
+	height: calc(172 * var(--u));
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+.notebook-toggle {
+	position: absolute;
+	left: calc(72 * var(--u));
+	bottom: calc(66 * var(--u));
+	min-height: 44px;
+	font-size: calc(27 * var(--u));
+	color: var(--print-soft);
+	text-decoration: underline;
+	text-decoration-color: var(--leader);
+	text-underline-offset: 0.3em;
+	cursor: pointer;
+	transition: color var(--ui-duration-hover) var(--ui-ease);
+}
+
+.notebook-toggle:hover {
+	color: var(--rust);
+}
+
+.notebook-pencil {
+	position: absolute;
+	left: calc(1960 * var(--u));
+	top: calc(1290 * var(--u));
+	width: calc(900 * var(--u));
+	height: calc(270 * var(--u));
+	pointer-events: none;
+	background: url('/brand/notebook/pencil-day.webp') 0 0 / 100% 100%;
+}
+
+html[data-cover-atmosphere='night'] .notebook-pencil {
+	background-image: url('/brand/notebook/pencil-night.webp');
+}
+
+/* ── Window light ────────────────────────────────────────────────────────
+ * One layer of shade with two causes. The bars are fixed; the leaves swing with the wind
+ * (windowWeather.ts) and are masked by the bars, because what a bar already keeps in shadow a leaf
+ * cannot darken again. */
+.notebook-light {
+	position: absolute;
+	inset: -6%;
+	pointer-events: none;
+	mix-blend-mode: multiply;
+	opacity: 0.27;
+	transition: opacity 900ms var(--lamp-ease);
+}
+
+.notebook-beam,
+.notebook-bars,
+.notebook-leaves,
+.notebook-panes {
+	position: absolute;
+	inset: 0;
+}
+
+.notebook-bars,
+.notebook-leaves {
+	background: url('/brand/notebook/light-window.webp') var(--pane-x, 0) 0 /
+		var(--pane-size, 100% 100%) no-repeat;
+}
+
+.notebook-panes {
+	overflow: hidden;
+	mask:
+		linear-gradient(#000 0 0) exclude,
+		url('/brand/notebook/light-window.webp') var(--pane-x, 0) 0 / var(--pane-size, 100% 100%)
+			no-repeat;
+}
+
+.notebook-leaves {
+	background-image: url('/brand/notebook/light-leaves.webp');
+	transform-origin: 88% 0;
+}
+
+html[data-cover-atmosphere='night'] .notebook-light {
+	opacity: 0;
+}
+
+/* A cloud over the sun: the shadows lose their edge and the whole desk falls a little. */
+.notebook-cloud {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: rgba(38, 36, 48, 0.13);
+	opacity: 0;
+}
+
+html[data-cover-atmosphere='night'] .notebook-cloud {
+	display: none;
+}
+
+/* ── Turning the page (drawn by pageTurn.ts) ─────────────────────────── */
+.notebook-chapter > * {
+	visibility: hidden;
+}
+
+.notebook-scene[data-turning='spread'] > .notebook-spread > .notebook-page-right,
+.notebook-scene[data-turning='single'] > .notebook-spread > .notebook-page {
+	visibility: hidden;
+}
+
+.notebook-scene[data-turning='spread'] .notebook-chapter > .notebook-chapter-right,
+.notebook-scene[data-turning='single'] .notebook-chapter > .notebook-chapter-left {
+	visibility: visible;
+}
+
+/* The lifting page tips the pencil off. It rolls square to its own length, gaining speed the whole
+ * way down the slope, and yaws a little because the page rises at its tip first. Once off the desk
+ * it stays off, even if the page falls back. */
+.notebook-scene[data-pencil='rolled'] .notebook-pencil {
+	animation: notebook-pencil-roll 520ms cubic-bezier(0.42, 0, 1, 0.72) forwards;
+}
+
+@keyframes notebook-pencil-roll {
+	to {
+		transform: translate3d(calc(64 * var(--u)), calc(440 * var(--u)), 0) rotate(5deg);
+	}
+}
+
+.notebook-chapter-title {
+	margin: calc(40 * var(--u)) 0 calc(24 * var(--u));
+	font-size: calc(150 * var(--u));
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+}
+
+.notebook-entry {
+	margin-top: calc(44 * var(--u));
+}
+
+.notebook-entry-title {
+	font-size: calc(42 * var(--u));
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.notebook-leaf {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* The outer edge of the page, where a hand would take it. An extra for the mouse: the two doors
+ * do the same for everyone. */
+.notebook-grip {
+	position: absolute;
+	inset: 0 0 0 auto;
+	width: calc(96 * var(--u));
+	cursor: grab;
+	touch-action: auto;
+}
+
+.notebook-scene[data-held],
+.notebook-scene[data-held] .notebook-grip {
+	cursor: grabbing;
+}
+
+.notebook-scene[data-turning] .notebook-grip {
+	visibility: visible;
+}
+
+@media (hover: none), (max-width: 1000px) {
+	.notebook-grip {
+		display: none;
+	}
+}
+
+.notebook-leaf > canvas {
+	position: absolute;
+}
+
+/* ── Smaller type steps up before the spread gives way to one page ───── */
+@media (min-width: 1001px) and (max-width: 1200px) {
+	.notebook-byline,
+	.notebook-door-hint,
+	.notebook-toggle {
+		font-size: calc(31 * var(--u));
+	}
+	.notebook-body {
+		font-size: calc(36 * var(--u));
+	}
+	.notebook-example {
+		font-size: calc(41 * var(--u));
+	}
+}
+
+/* ── One page ────────────────────────────────────────────────────────── */
+@media (max-width: 1000px) {
+	.notebook {
+		--scene-h: 2540;
+		--spine: 1250;
+		--page-top: 180;
+		--page-h: 2260;
+		--u: 0.547px;
+		min-height: max(100svh, calc(var(--scene-h) * var(--u)));
+	}
+
+	.notebook-scene {
+		left: calc(50% - 1770 * var(--u));
+		top: 0;
+		perspective: calc(5200 * var(--u));
+		perspective-origin: 59% 30%;
+	}
+
+	.notebook-paper-day {
+		background-image: url('/brand/notebook/page-day.webp');
+	}
+
+	html[data-cover-atmosphere='night'] .notebook-paper-night,
+	.notebook[data-atmosphere-ready] .notebook-paper-night {
+		background-image: url('/brand/notebook/page-night.webp');
+	}
+
+	.notebook-page-left,
+	.notebook-page-right {
+		left: calc(var(--spine) * var(--u));
+		padding: calc(84 * var(--u)) calc(88 * var(--u)) 0 calc(116 * var(--u));
+	}
+
+	/* The drawing's page lies over the words' page: only its buttons take the pointer. */
+	.notebook-page-right {
+		pointer-events: none;
+	}
+
+	.notebook-page-right > button {
+		pointer-events: auto;
+	}
+
+	.notebook-byline {
+		font-size: calc(39 * var(--u));
+	}
+
+	.notebook-title {
+		margin-top: calc(18 * var(--u));
+		font-size: calc(178 * var(--u));
+	}
+
+	.notebook-pos {
+		margin-top: 0;
+		font-size: calc(44 * var(--u));
+	}
+
+	.notebook-example {
+		margin-top: calc(16 * var(--u));
+		font-size: calc(47 * var(--u));
+		line-height: 1.4;
+	}
+
+	.notebook-body {
+		font-size: calc(46 * var(--u));
+		line-height: 1.5;
+	}
+
+	.notebook-note {
+		margin-top: calc(22 * var(--u));
+		font-size: calc(71 * var(--u));
+	}
+
+	.notebook-contents {
+		position: static;
+		margin-top: calc(22 * var(--u));
+	}
+
+	.notebook-door-label,
+	.notebook-door-number {
+		font-size: calc(58 * var(--u));
+	}
+
+	.notebook-door-hint {
+		font-size: calc(39 * var(--u));
+	}
+
+	.notebook-drawing {
+		left: calc(150 * var(--u));
+		top: calc(1210 * var(--u));
+		width: calc(740 * var(--u));
+	}
+
+	.notebook-here {
+		left: calc(475 * var(--u));
+		top: calc(1200 * var(--u));
+		font-size: calc(66 * var(--u));
+	}
+
+	.notebook-ink-arrow {
+		left: calc(393 * var(--u));
+		top: calc(1274 * var(--u));
+		width: calc(88 * var(--u));
+		height: calc(59 * var(--u));
+	}
+
+	.notebook-sun {
+		left: calc(620 * var(--u));
+		top: calc(1415 * var(--u));
+		width: calc(160 * var(--u));
+		height: calc(160 * var(--u));
+	}
+
+	.notebook-toggle {
+		left: calc(116 * var(--u));
+		bottom: calc(24 * var(--u));
+		font-size: calc(39 * var(--u));
+	}
+
+	.notebook-pencil {
+		display: none;
+	}
+}
+
+@media (max-width: 639px) {
+	.notebook {
+		--scene-w: 1080;
+		--spine: -16;
+		--u: calc(100vw / 1080);
+	}
+
+	.notebook-scene {
+		left: 0;
+		perspective-origin: 50% 30%;
+	}
+
+	.notebook-scene::after {
+		content: none;
+	}
+
+	.notebook-paper-day {
+		background-image: url('/brand/notebook/page-phone-day.webp');
+	}
+
+	html[data-cover-atmosphere='night'] .notebook-paper-night,
+	.notebook[data-atmosphere-ready] .notebook-paper-night {
+		background-image: url('/brand/notebook/page-phone-night.webp');
+	}
+
+	.notebook-light {
+		--pane-x: 62%;
+		--pane-size: auto 100%;
+		opacity: 0.22;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.notebook *,
+	.notebook *::before,
+	.notebook *::after {
+		animation: none !important;
+		transition: none !important;
+	}
+}

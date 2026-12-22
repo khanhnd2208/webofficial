@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { McIcon } from '@/components/workspace/ui';
+import { LEARNING_EXPERIENCE_SHORT_NAME } from '@/features/teaching/domain/learningExperience';
 import type {
 	RecallArenaData,
 	RecallArenaPlayer,
@@ -23,7 +24,7 @@ import { useArenaDialogFocus } from './useArenaDialogFocus';
 
 export type ArenaSetupStep = 'classes' | 'players' | 'rules' | 'lessons' | 'cast';
 
-const RULE_SUMMARY = { ALL: 'Cả lớp', CHALLENGE: 'Challenging', SUPPORT: 'Supporting' } as const;
+const RULE_SUMMARY = { ALL: 'Cả lớp', ...LEARNING_EXPERIENCE_SHORT_NAME } as const;
 
 const STEPS: Array<{ id: ArenaSetupStep; label: string }> = [
 	{ id: 'classes', label: 'Lớp học' },

@@ -114,6 +114,7 @@ describe('LearningExperienceWorkspace', () => {
 		fireEvent.click(screen.getByRole('button', { name: /vào trải nghiệm/i }));
 
 		fireEvent.click(await screen.findByRole('button', { name: /chọn thử thách/i }));
+		fireEvent.click(await screen.findByRole('button', { name: 'Chốt lựa chọn' }));
 		await waitFor(() => expect(onChoiceSaved).toHaveBeenCalledWith('CHALLENGE', 'enrollment-1'));
 	});
 
@@ -149,9 +150,13 @@ describe('LearningExperienceWorkspace', () => {
 		);
 
 		fireEvent.click(await screen.findByRole('button', { name: /chọn hỗ trợ/i }));
+		// The choice is final, so nothing is saved before the student confirms it.
+		expect(apiMock).toHaveBeenCalledTimes(1);
+		fireEvent.click(await screen.findByRole('button', { name: 'Chốt lựa chọn' }));
 
 		await waitFor(() => expect(screen.getByText('Lựa chọn của bạn')).toBeInTheDocument());
 		expect(screen.getByText(/Prince \/ Princess treatment — lựa chọn/i)).toBeInTheDocument();
+		expect(screen.getByRole('button', { name: /đã khóa/i })).toBeDisabled();
 		expect(apiMock).toHaveBeenLastCalledWith('/api/teaching/classes/hrm-01/learning-experience', {
 			method: 'PUT',
 			body: JSON.stringify({ choice: 'SUPPORT' }),

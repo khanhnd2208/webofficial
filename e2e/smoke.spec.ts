@@ -17,7 +17,7 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
 		await expect(page.getByTestId('site-header-contact')).toBeVisible();
-		await expect(page.getByTestId('cover-orientation')).toBeVisible();
+		await expect(page.getByText('Khóa học tự học và trang lớp học').first()).toBeVisible();
 		await expect(page.getByText('Giảng viên Quản trị').locator('visible=true')).toBeVisible();
 		await expect(page.getByTestId('gate-home')).toHaveCount(0);
 		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);

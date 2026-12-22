@@ -284,7 +284,6 @@ export interface TeachingRosterStudent {
 	email: string | null;
 	note: string;
 	learningExperience?: LearningExperienceChoice | null;
-	learningExperienceChangeCount?: number;
 	learningExperienceSelectedAt?: string | null;
 }
 
@@ -357,7 +356,7 @@ export interface LearningExperienceSession {
 	};
 	choice?: LearningExperienceChoice | null;
 	selectedAt?: string | null;
-	changesRemaining?: number;
+	/** A saved choice is final for the student; only the lecturer can change it. */
 	locked?: boolean;
 }
 

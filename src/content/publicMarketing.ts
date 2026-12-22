@@ -62,17 +62,19 @@ export const introPage = {
 	headline: 'Trở thành',
 	partOfSpeech: '[động từ]',
 	lines: ['Chưa xong.', 'Và có lẽ, đó mới là điều hay.'] as const,
-	/** One plain-language line so a first-time visitor knows what this site holds within 5 seconds. */
-	orientation:
-		'Trang lớp học và tài liệu ôn tập cho sinh viên, khóa học tự học khi có khóa đang mở, và vài dòng về công việc giảng dạy của tôi.',
-	desktopImage: {
-		src: '/brand/learning-as-becoming-desktop.jpg',
-		alt: 'Minh họa người đứng trên vách đá nhìn ra hành trình phía trước',
+	/** The dictionary example under the headline; `marked` is the part underlined by hand. */
+	example: {
+		before: 'Tôi ',
+		marked: 'vẫn đang học',
+		after: ' cách trở thành một người thầy tốt hơn.',
 	},
-	desktopNightImage: {
-		src: '/brand/learning-as-becoming-desktop-night.webp',
-		alt: 'Minh họa người đứng trên vách đá dưới trời đêm sao nhìn về phía trăng vàng',
+	/** One plain line under each door, so a first-time visitor knows what is behind it. */
+	doorHints: {
+		about: 'Công việc giảng dạy và cách nhắn cho tôi',
+		learning: 'Khóa học tự học và trang lớp học',
 	},
+	hereNote: 'tôi đây',
+	drawingAlt: 'Hình vẽ Khánh đeo ba lô đứng trên vách đá, nhìn về phía mặt trời',
 	mobileImage: {
 		src: '/brand/learning-as-becoming-mobile-ochre.webp',
 		alt: 'Chân dung minh họa Nguyễn Duy Khánh trên hành trình',
@@ -81,10 +83,4 @@ export const introPage = {
 		src: '/brand/learning-as-becoming-mobile-night.webp',
 		alt: 'Chân dung minh họa Nguyễn Duy Khánh dưới bầu trời đêm sao',
 	},
-	/** The cover's one quiet aside, unfolded from "[động từ]". */
-	whispers: [
-		corePositioning.manifesto,
-		corePositioning.thesis,
-		corePositioning.promise,
-	] as const,
 } as const;

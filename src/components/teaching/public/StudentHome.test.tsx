@@ -288,9 +288,10 @@ describe('StudentHome', () => {
 
 		expect(screen.queryByRole('button', { name: /Chọn phong cách học/ })).not.toBeInTheDocument();
 		expect(screen.getByRole('region', { name: 'Học tập' })).toHaveTextContent(
-			'Phong cách họcTeach me a lesson',
+			'Phong cách họcTeach you a lesson',
 		);
-		expect(screen.getByRole('button', { name: 'Đổi' })).toBeInTheDocument();
+		// Only the lecturer can change a saved choice.
+		expect(screen.queryByRole('button', { name: 'Đổi' })).not.toBeInTheDocument();
 		expect(screen.getByText('Có nguy cơ')).toBeInTheDocument();
 	});
 });
