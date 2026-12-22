@@ -29,7 +29,6 @@
 		"test:db:setup": "bash scripts/setup-test-db.sh",
 		"check": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run format:check && npm run areas:check && npm run test:all && npm audit --omit=dev --audit-level=moderate && npm run build",
 		"prepare": "node .husky/install.mjs",
-		"db:seed": "npx tsx prisma/seed.ts",
 		"db:sync:active-recall": "npx tsx scripts/replace-active-recall-revisions.ts",
 		"db:seed:teaching": "npx tsx scripts/seed-teaching.ts",
 		"db:seed:teaching:excel": "npx tsx scripts/seed-teaching-from-excel.ts",
@@ -41,9 +40,6 @@
 		"deploy:vps": "bash scripts/deploy-vps.sh",
 		"test:lint-tooling": "node --test scripts/vendor/next-eslint-glob/*.test.mjs scripts/design-lint.test.mjs scripts/docs/check.test.mjs",
 		"test:deploy-tooling": "node --test scripts/deploy-prune-releases.test.mjs"
-	},
-	"prisma": {
-		"seed": "npx tsx prisma/seed.ts"
 	},
 	"dependencies": {
 		"@auth/mongodb-adapter": "^3.11.3",
