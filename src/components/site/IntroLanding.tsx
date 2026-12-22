@@ -17,9 +17,11 @@ import { routes } from '@/config/routes';
 import { SITE_NAME } from '@/config/site';
 import { introPage } from '@/content/publicMarketing';
 import type { InquiryType } from '@/features/inquiries/constants';
+import type { LearnerShelf } from '@/types/learnerShelf';
 
 import AboutSpread from './cover/AboutSpread';
 import LearningSpread, { type OpenCourse } from './cover/LearningSpread';
+import { useLearnerShelf } from './cover/learnerShelf';
 import {
 	CHAPTERS,
 	chapterAt,
@@ -46,9 +48,16 @@ const TITLES: Record<Chapter, string> = {
  *   links to the others load them. In the browser the paper turns to them instead (`useNotebook`).
  * - It has one light, morning sun through a window; the Dawn/Night choice of the other pages does
  *   not reach it.
- * - Signed in, Học tập is the learner's own page, so the book ends at Về tôi and links lead there.
+ * - Signed in, the Học tập spread is the learner's own: their courses with progress.
  */
-export default function IntroLanding({ courses = [] }: { courses?: readonly OpenCourse[] }) {
+export default function IntroLanding({
+	courses = [],
+	shelf: shelfOnPage = null,
+}: {
+	courses?: readonly OpenCourse[];
+	/** The learner's courses, when the server already knows who is reading. */
+	shelf?: LearnerShelf | null;
+}) {
 	const { reduced, allowsAmbient } = useMotionTier();
 	const address = chapterAt(usePathname() ?? '/');
 	const sceneRef = useRef<HTMLElement>(null);
@@ -57,7 +66,10 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 	const [message, setMessage] = useState<{ open: boolean; context?: ContactContextInput }>({
 		open: false,
 	});
-	const learner = useSession().status === 'authenticated';
+	const session = useSession().status;
+	// The session is only confirmed in the browser; until then the server's word stands.
+	const signedIn = session === 'authenticated' || (session === 'loading' && shelfOnPage !== null);
+	const shelf = useLearnerShelf(signedIn, shelfOnPage);
 	const { place, read, turnLeaf, onGrab } = useNotebook(sceneRef, address, ready && !reduced);
 	useWindowWeather(lightRef, allowsAmbient);
 
@@ -96,7 +108,6 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 	});
 	const inBook = (id: Chapter) => ready || id === chapter;
 	const position = CHAPTERS.indexOf(chapter);
-	const lastPosition = learner ? CHAPTERS.indexOf('about') : CHAPTERS.length - 1;
 
 	return (
 		<>
@@ -104,7 +115,6 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 				className="notebook"
 				data-testid="intro-home"
 				data-ready={ready ? 'true' : undefined}
-				data-learner={learner ? 'true' : undefined}
 				data-chapter={chapter}
 			>
 				<main ref={sceneRef} className="notebook-scene">
@@ -182,7 +192,12 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 						<AboutSpread state={spread('about')} turnLeaf={turnLeaf} onMessage={writeMessage} />
 					) : null}
 					{inBook('learning') ? (
-						<LearningSpread state={spread('learning')} turnLeaf={turnLeaf} courses={courses} />
+						<LearningSpread
+							state={spread('learning')}
+							turnLeaf={turnLeaf}
+							courses={courses}
+							shelf={shelf}
+						/>
 					) : null}
 					{!reduced && position > 0 ? (
 						<div
@@ -192,7 +207,7 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 							data-testid="cover-page-edge-left"
 						/>
 					) : null}
-					{!reduced && position < lastPosition ? (
+					{!reduced && position < CHAPTERS.length - 1 ? (
 						<div
 							className="notebook-grip notebook-grip-right"
 							onPointerDown={(event) => void onGrab(event, 1)}

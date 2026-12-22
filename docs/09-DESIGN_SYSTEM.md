@@ -43,8 +43,8 @@ document first.
 | Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
 
 The public map is one notebook with three spreads: the cover (`/`), **Về tôi** (`/ve-toi`) and
-**Học tập** (`/khoa-hoc`). Signed in, Học tập is a page with the tabs Khóa học (`/khoa-hoc`) and
-Lớp học (`/lop`). The sticky `SiteHeader`
+**Học tập** (`/khoa-hoc`). Signed in, the Học tập spread shows the learner's own courses; the full
+lists behind it are Khóa học (`/khoa-hoc?xem=tat-ca`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
 account menu) is the only other public navigation; admin workspaces are linked from the account menu.
 The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. Over the notebook the
@@ -58,8 +58,8 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc` signed out, `/dang-nhap` | [The notebook](#the-notebook) |
-| **Editorial** | `/khoa-hoc` and `/lop` signed in, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
+| **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc`, `/dang-nhap` | [The notebook](#the-notebook) |
+| **Editorial** | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
@@ -103,13 +103,13 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 - Night atmosphere (`data-cover-atmosphere="night"`), only when the reader picks it on `PublicEditorialShell`; the choice is kept in `localStorage` and never follows the clock: midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
 - Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
 - Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
-- Sections as full-width hairline bands; cards rare — `/khoa-hoc` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
+- Sections as full-width hairline bands; cards rare — `/khoa-hoc?xem=tat-ca` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
 - In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`.
 - For signed-in visitors, `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
 
 ### The notebook
 
-`/`, `/ve-toi` and `/khoa-hoc` (signed out) are three spreads of one open notebook: moss-green
+`/`, `/ve-toi` and `/khoa-hoc` are three spreads of one open notebook: moss-green
 cloth boards, sewn leaves and a red ribbon, on a light oak desk
 (`src/components/site/IntroLanding.tsx`, `src/components/site/cover/`). On the cover, Khánh's own
 drawing is on the right page; the title, the handwritten note and the two doors are on the left.
@@ -130,8 +130,12 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
 - **What can be pressed answers in ink and paper.** Under the pointer a door or a leader row is
   underlined by the pen, its arrow moves on, and the outer corner of the page that would turn lifts.
   The drawn figure (_tôi đây_) also leads to Về tôi. On touch the links look the same at rest.
-- **It ends where the reader's book ends.** Signed in, Học tập is the learner's own page, so the
-  paper turns only as far as Về tôi and links to Học tập load that page.
+- **The paper turns by hand.** Clicking the outer edge of a page turns it; dragging it lets the
+  visitor lead the sheet, and letting go near where it started lays it back.
+- **Signed in, Học tập is the learner's own spread.** It greets them by name and lists where they
+  left off and their courses with progress (`LearnerShelf`, sent by `/khoa-hoc` or fetched from
+  `/api/learn/shelf` when the book was opened elsewhere). It lists four courses at most; the rest
+  are one row away.
 
 - **It behaves like the real object.** The only light is low morning sun through a window at the
   upper left; there is no night version. Every shadow follows that light, and a shadow softens as its object lifts away.

@@ -29,13 +29,15 @@ export const routes = {
 	activeRecallDeckTest: (slug: string) =>
 		`/my-space/active-recall/${encodeURIComponent(slug)}?mode=test` as const,
 	/**
-	 * Self-paced courses. `/khoa-hoc` is the one course address: the catalog for guests and, signed
-	 * in, the same page with progress. `/khoa-hoc/*` readers are served by the `/my-space/courses/*`
+	 * Self-paced courses. `/khoa-hoc` is the one course address: the Học tập spread of the notebook,
+	 * with the learner's progress when signed in. `/khoa-hoc/*` readers are served by the `/my-space/courses/*`
 	 * pages (see LEARN_COURSE_ALIASES), so shared links keep working.
 	 */
 	learnCourses: '/khoa-hoc',
-	/** The signed-in course list; the same page as learnCourses. */
+	/** A learner's own courses: the same spread as learnCourses, with progress. */
 	myCourses: '/khoa-hoc',
+	/** Signed in: every course with covers, search and filters, for more than the spread can list. */
+	allCourses: '/khoa-hoc?xem=tat-ca',
 	/** Học tập, tab Lớp học: class pages opened on this device (and, for admins, active classes). */
 	classes: '/lop',
 	learnCourse: (slug: string, sectionId?: string | null) =>

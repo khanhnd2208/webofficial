@@ -4,8 +4,8 @@ import { addAdminSession, addStudentSession } from './helpers/adminSession';
 import { cleanupTeachingClass } from './helpers/teachingCleanup';
 
 /**
- * Học tập at /khoa-hoc: a spread of the notebook for guests; for signed-in people two tabs,
- * Khóa học (/khoa-hoc) and Lớp học (/lop), under the same site header.
+ * Học tập at /khoa-hoc: a spread of the notebook, with a learner's own courses when signed in.
+ * The full lists behind it are Khóa học (/khoa-hoc?xem=tat-ca) and Lớp học (/lop).
  */
 test.describe('Học tập', () => {
 	test('a guest reaches Học tập and Về tôi without leaving the notebook', async ({ page }) => {
@@ -30,6 +30,22 @@ test.describe('Học tập', () => {
 		expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
 	});
 
+	for (const role of ['guest', 'learner']) {
+		test(`a click on the page edge turns Về tôi to Học tập for a ${role}`, async ({
+			page,
+			context,
+		}) => {
+			if (role === 'learner') await addStudentSession(context);
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto('/ve-toi');
+			const book = page.getByTestId('intro-home');
+			await expect(book).toHaveAttribute('data-ready', 'true');
+			await page.getByTestId('cover-page-edge').click();
+			await expect(book).toHaveAttribute('data-chapter', 'learning');
+			await expect(page).toHaveURL(/\/khoa-hoc$/);
+		});
+	}
+
 	test('a guest on /lop lands on the Học tập spread', async ({ page }) => {
 		await page.goto('/lop');
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
@@ -45,8 +61,9 @@ test.describe('Học tập', () => {
 		await addStudentSession(context);
 		await page.goto('/khoa-hoc');
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
-		await expect(page.getByTestId('learning-hub-header').filter({ visible: true })).toBeVisible();
-		await expect(page.getByRole('link', { name: 'Quản lý' })).toHaveCount(0);
+		await expect(page.getByTestId('intro-home')).toHaveAttribute('data-chapter', 'learning');
+		await expect(page.getByRole('heading', { name: /Khóa học của bạn/ })).toBeVisible();
+		await expect(page.getByRole('link', { name: /Quản lý khóa học/ })).toHaveCount(0);
 		await page.goto('/my-space/courses');
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
@@ -62,7 +79,7 @@ test.describe('Học tập', () => {
 		await expect(page.getByRole('heading', { level: 1, name: 'Khóa học tự học' })).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Tạo khóa học' })).toBeVisible();
 		await page.goto('/khoa-hoc');
-		await page.getByRole('link', { name: 'Quản lý khóa học' }).click();
+		await page.getByRole('link', { name: /Quản lý khóa học/ }).click();
 		await expect(page).toHaveURL(/\/admin\/learn-courses$/);
 	});
 
@@ -128,7 +145,7 @@ test.describe('Học tập', () => {
 	test('both tabs fit a 360px phone', async ({ page, context }) => {
 		await addStudentSession(context);
 		await page.setViewportSize({ width: 360, height: 780 });
-		for (const path of ['/khoa-hoc', '/lop']) {
+		for (const path of ['/khoa-hoc?xem=tat-ca', '/lop']) {
 			await page.goto(path);
 			await expect(page.getByTestId('learning-hub-header').filter({ visible: true })).toBeVisible();
 			expect(

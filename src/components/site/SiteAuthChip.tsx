@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { followInNotebook } from '@/components/site/cover/notebookAddress';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { ADMIN_MENU_LINKS, USER_MENU_LINKS, afterSignOutPath } from '@/config/navigation';
 import { routes } from '@/config/routes';
@@ -168,6 +169,11 @@ export default function SiteAuthChip({
 			<li key={item.href}>
 				<Link
 					href={item.href}
+					onClick={(event) => {
+						followInNotebook(event);
+						// Already at that spread, the address does not change and nothing else closes the menu.
+						setOpen(false);
+					}}
 					aria-current={active ? 'page' : undefined}
 					className={`flex min-h-11 items-center gap-2.5 px-3.5 text-sm transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper focus-visible:bg-paper focus-visible:outline-none ${
 						active ? 'bg-paper/70 font-semibold text-ink' : 'text-ink'

@@ -47,6 +47,18 @@ export const learningPage = {
 		after: ' giữa các ý tưởng, rồi thử dùng chúng trong tình huống của chính bạn.',
 	},
 	closingNote: 'Chưa xong. Và vẫn đang tiếp tục.',
+	/** The same spread for someone who is signed in. */
+	learner: {
+		lead: 'hôm nay bạn học gì? Tiến độ và ghi chú được lưu theo tài khoản, nên bạn có thể dừng ở đây và học tiếp trên một thiết bị khác.',
+		teaching: 'Tất cả lớp đang dạy',
+		courses: {
+			title: 'Khóa học của bạn',
+			lead: 'Mỗi khóa ghi lại phần bạn đã học xong.',
+			resume: 'Học tiếp',
+			all: 'Xem tất cả khóa học',
+			manage: 'Quản lý khóa học',
+		},
+	},
 } as const;
 
 /** The login page, set as a spread of the same book. */
