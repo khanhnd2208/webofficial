@@ -23,8 +23,8 @@ export type OperatingModule = {
 	adminPrefixes: readonly string[];
 	/** Sidebar group for active modules; modules without one stay out of the main menu. */
 	navGroup?: AdminNavGroupName;
-	/** Sidebar entry when it differs from the module label or admin URL. */
-	nav?: { label?: string; href?: string; leavesAdmin?: boolean };
+	/** Sidebar label when it differs from the module's, and whether the entry leaves the Admin shell. */
+	nav?: { label?: string; leavesAdmin?: boolean };
 };
 
 /** Main sidebar groups, in display order. */
@@ -61,11 +61,12 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		description: 'Lớp học, điểm danh và Active Recall theo môn',
 		icon: 'event_available',
 		archiveGroup: 'Teaching',
-		adminHref: routes.admin.teaching,
-		adminPrefixes: [routes.admin.teaching, routes.admin.activeRecall],
+		adminHref: routes.mySpaceTeaching,
+		// next.config sends /admin/teaching/* to the workspace; old deck links still resolve here.
+		adminPrefixes: [routes.admin.activeRecall],
 		navGroup: 'Giảng dạy',
 		// Teaching keeps its own workspace; the menu leads there and says so.
-		nav: { label: 'Lớp & môn học', href: routes.mySpaceTeaching, leavesAdmin: true },
+		nav: { label: 'Lớp & môn học', leavesAdmin: true },
 	},
 	{
 		id: 'learn-courses',
@@ -74,11 +75,9 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		description: 'Soạn, xuất bản và sắp xếp khóa học tự học',
 		icon: 'library_books',
 		archiveGroup: 'My Space',
-		adminHref: routes.myCoursesManage,
-		adminPrefixes: [],
+		adminHref: routes.admin.learnCourses,
+		adminPrefixes: [routes.admin.learnCourses],
 		navGroup: 'Giảng dạy',
-		// Courses are managed in their own workspace; the menu leads there and says so.
-		nav: { leavesAdmin: true },
 	},
 	{
 		id: 'fmt2026',
@@ -134,26 +133,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.recallAnalytics,
 		adminPrefixes: [routes.admin.recallAnalytics],
 		navGroup: 'Giảng dạy',
-	},
-	{
-		id: 'media',
-		status: 'archived',
-		label: 'Tệp media',
-		description: 'Tệp tải lên',
-		icon: 'upload',
-		archiveGroup: 'Media',
-		adminHref: routes.admin.media,
-		adminPrefixes: [routes.admin.media],
-	},
-	{
-		id: 'settings',
-		status: 'archived',
-		label: 'Cài đặt',
-		description: 'Cấu hình hệ thống',
-		icon: 'settings',
-		archiveGroup: 'Settings',
-		adminHref: routes.admin.settings,
-		adminPrefixes: [routes.admin.settings],
 	},
 ] as const;
 
@@ -225,7 +204,7 @@ export function getActiveAdminNavGroups(): Array<{
 		items: active
 			.filter((area) => area.navGroup === group)
 			.map((area) => ({
-				href: area.nav?.href ?? area.adminHref,
+				href: area.adminHref,
 				label: area.nav?.label ?? area.label,
 				icon: area.icon,
 				...(area.nav?.leavesAdmin ? { leavesAdmin: true } : {}),

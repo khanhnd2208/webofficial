@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
+import { AdminButton } from '@/components/admin/AdminPrimitives';
+import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
 import type { LearnCourseMeta } from '@/features/learn/types';
 import { adminFetch } from '@/lib/admin/client';
@@ -33,9 +35,9 @@ export default function NewCourseButton() {
 
 	if (!open) {
 		return (
-			<button type="button" className="ln-btn ln-btn--primary" onClick={() => setOpen(true)}>
+			<AdminButton type="button" icon="plus" size="sm" onClick={() => setOpen(true)}>
 				Tạo khóa học
-			</button>
+			</AdminButton>
 		);
 	}
 
@@ -52,18 +54,28 @@ export default function NewCourseButton() {
 					onChange={(event) => setTitle(event.target.value)}
 					onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
 					placeholder="Tên khóa học"
-					className="ln-input min-w-0 flex-1"
+					className={`${styles.control} min-w-0 flex-1 sm:min-w-64`}
 					maxLength={200}
 					disabled={busy}
 				/>
-				<button type="submit" className="ln-btn ln-btn--primary" disabled={busy || !title.trim()}>
+				<AdminButton type="submit" size="sm" pending={busy} disabled={!title.trim()}>
 					{busy ? 'Đang tạo…' : 'Tạo'}
-				</button>
-				<button type="button" className="ln-btn" disabled={busy} onClick={() => setOpen(false)}>
+				</AdminButton>
+				<AdminButton
+					type="button"
+					tone="quiet"
+					size="sm"
+					disabled={busy}
+					onClick={() => setOpen(false)}
+				>
 					Hủy
-				</button>
+				</AdminButton>
 			</div>
-			{error ? <p className="text-sm text-error">{error}</p> : null}
+			{error ? (
+				<p role="alert" className="text-xs text-error">
+					{error}
+				</p>
+			) : null}
 		</form>
 	);
 }

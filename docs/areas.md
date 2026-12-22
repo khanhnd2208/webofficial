@@ -56,7 +56,7 @@ Mọi khu được import những chỗ này. Danh sách đầy đủ nằm tron
 
 - `src/lib`, `config`, `models`, `services`, `types`, `utils`, `test`, `assets`
 - `src/components/ui`, `site`, `motion`, `admin`, `forms`, `workspace` (icon, nút và ô nhập của Teaching và Admin)
-- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, settings, media, website, archive)
+- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, archive)
 - API nền tảng: `auth`, `health`, `profile`, `streak`, `uploads`, `admin/users`
 - `src/proxy.ts` (Next 16 đổi tên từ `middleware.ts`), `prisma/`, `scripts/`, file cấu hình ở thư mục gốc
 

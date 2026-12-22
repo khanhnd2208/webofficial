@@ -36,8 +36,7 @@ const ADMIN_NAV_ICONS: Record<string, AdminIconName> = {
 	[routes.admin.recallAnalytics]: 'recallAnalytics',
 	[routes.admin.users]: 'users',
 	[routes.mySpaceTeaching]: 'teaching',
-	[routes.myCoursesManage]: 'courses',
-	[routes.mySpaceTeachingRecallAnalytics]: 'recallAnalytics',
+	[routes.admin.learnCourses]: 'courses',
 };
 
 type TooltipState = { label: string; top: number } | null;
