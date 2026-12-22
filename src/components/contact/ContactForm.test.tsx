@@ -2,7 +2,8 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import ContactForm, { ContactFormFromUrl } from './ContactForm';
+import { contactContextFromSearchParams } from './ContactContext';
+import ContactForm from './ContactForm';
 
 const session = vi.hoisted(() => ({
 	data: null as null | {
@@ -10,15 +11,9 @@ const session = vi.hoisted(() => ({
 	},
 	status: 'unauthenticated' as 'loading' | 'authenticated' | 'unauthenticated',
 }));
-const navigation = vi.hoisted(() => ({
-	searchParams: new URLSearchParams(),
-}));
 
 vi.mock('next-auth/react', () => ({
 	useSession: () => session,
-}));
-vi.mock('next/navigation', () => ({
-	useSearchParams: () => navigation.searchParams,
 }));
 
 describe('ContactForm', () => {
@@ -26,11 +21,10 @@ describe('ContactForm', () => {
 		vi.unstubAllGlobals();
 		session.data = null;
 		session.status = 'unauthenticated';
-		navigation.searchParams = new URLSearchParams();
 	});
 
 	it('renders the concise Vietnamese fields for a guest', () => {
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		const name = screen.getByLabelText('Tên');
 		const email = screen.getByLabelText('Email');
@@ -39,7 +33,7 @@ describe('ContactForm', () => {
 		expect(email).toBeRequired();
 		expect(email).toHaveValue('');
 		expect(email).not.toHaveAttribute('readonly');
-		expect(screen.getByLabelText('Chủ đề')).toHaveValue('training');
+		expect(screen.getByLabelText('Chủ đề')).toHaveValue('other');
 		expect(screen.getByLabelText('Lời nhắn')).toBeInTheDocument();
 		expect(screen.queryByLabelText(/Kết quả bạn mong muốn/)).not.toBeInTheDocument();
 		expect(screen.queryByLabelText(/Thời gian dự kiến/)).not.toBeInTheDocument();
@@ -52,7 +46,7 @@ describe('ContactForm', () => {
 	it('keeps guest name and email empty when the app has no session data', () => {
 		session.data = null;
 		session.status = 'unauthenticated';
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		expect(screen.getByLabelText('Tên')).toHaveValue('');
 		expect(screen.getByLabelText('Email')).toHaveValue('');
@@ -62,10 +56,10 @@ describe('ContactForm', () => {
 	});
 
 	it('reuses the same form with context from the direct contact URL', () => {
-		navigation.searchParams = new URLSearchParams(
+		const address = new URLSearchParams(
 			'type=learning-design&sourcePage=%2Fhoc&course=facilitation&utm_source=newsletter',
 		);
-		render(<ContactFormFromUrl formEnabled />);
+		render(<ContactForm contactContext={contactContextFromSearchParams(address)} />);
 
 		expect(screen.getByLabelText('Chủ đề')).toHaveValue('learning-design');
 		expect(screen.getByLabelText('Lời nhắn')).toBeInTheDocument();
@@ -73,14 +67,12 @@ describe('ContactForm', () => {
 
 	it('updates the selected topic without clearing typed fields when contactContext changes', async () => {
 		const user = userEvent.setup();
-		const { rerender } = render(
-			<ContactForm formEnabled contactContext={{ inquiryType: 'training' }} />,
-		);
+		const { rerender } = render(<ContactForm contactContext={{ inquiryType: 'training' }} />);
 
 		await user.type(screen.getByLabelText('Tên'), 'Minh Anh');
 		await user.type(screen.getByLabelText('Lời nhắn'), 'Mình muốn hỏi về workshop AI.');
 
-		rerender(<ContactForm formEnabled contactContext={{ inquiryType: 'ai' }} />);
+		rerender(<ContactForm contactContext={{ inquiryType: 'ai' }} />);
 
 		expect(screen.getByLabelText('Chủ đề')).toHaveValue('ai');
 		expect(screen.getByLabelText('Tên')).toHaveValue('Minh Anh');
@@ -96,7 +88,6 @@ describe('ContactForm', () => {
 		const user = userEvent.setup();
 		render(
 			<ContactForm
-				formEnabled
 				contactContext={{
 					inquiryType: 'training',
 					sourcePage: '/gioi-thieu',
@@ -138,7 +129,7 @@ describe('ContactForm', () => {
 		});
 		vi.stubGlobal('fetch', fetchMock);
 		const user = userEvent.setup();
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		const name = await screen.findByLabelText('Tên');
 		const email = screen.getByLabelText('Email');
@@ -161,7 +152,7 @@ describe('ContactForm', () => {
 
 	it('does not allow submission while the session is loading', () => {
 		session.status = 'loading';
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		expect(screen.getByRole('button', { name: 'Gửi lời nhắn' })).toBeDisabled();
 		expect(screen.queryByText(/Đang kiểm tra thông tin tài khoản/i)).not.toBeInTheDocument();
@@ -171,7 +162,7 @@ describe('ContactForm', () => {
 		const fetchMock = vi.fn();
 		vi.stubGlobal('fetch', fetchMock);
 		const user = userEvent.setup();
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		await user.type(screen.getByLabelText('Tên'), 'Nguyễn An');
 		await user.type(screen.getByLabelText('Email'), 'email-sai');
@@ -196,7 +187,7 @@ describe('ContactForm', () => {
 			}),
 		);
 		const user = userEvent.setup();
-		render(<ContactForm formEnabled />);
+		render(<ContactForm />);
 
 		await user.type(screen.getByLabelText('Tên'), 'Nguyễn An');
 		await user.type(screen.getByLabelText('Email'), 'an@example.com');

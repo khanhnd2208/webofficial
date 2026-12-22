@@ -34,6 +34,16 @@ describe('PaperSheet', () => {
 		expect(landed).toBeLessThan(1.4);
 	});
 
+	it('turns back from the left the same way', () => {
+		const sheet = new PaperSheet(-1);
+		expect(sheet.side).toBeCloseTo(-1, 3);
+		settle(sheet, (time) => {
+			const at = handAt(time, sheet.width);
+			return at && { x: -at.x, z: at.z };
+		});
+		expect(sheet.side).toBeCloseTo(1, 2);
+	});
+
 	it('bends without stretching', () => {
 		const sheet = new PaperSheet();
 		let worst = 0;
@@ -62,7 +72,7 @@ describe('PaperSheet', () => {
 		{ along: -0.45, side: -1 },
 	])('falls to the side it was let go on ($along)', ({ along, side }) => {
 		const sheet = new PaperSheet();
-		const pointer = new PointerHand(sheet.width);
+		const pointer = new PointerHand(sheet.width, 1);
 		pointer.target = along;
 		settle(sheet, (time) => (time < 0.7 ? pointer.at(time) : null));
 		expect(sheet.side).toBeCloseTo(side, 1);

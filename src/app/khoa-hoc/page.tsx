@@ -3,15 +3,14 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
 import CourseResume, { pickResumeCourse } from '@/components/learn/CourseResume';
-import DiscoverCourseList from '@/components/learn/DiscoverCourseList';
 import LearnCatalogBrowser from '@/components/learn/LearnCatalogBrowser';
+import NotebookPage from '@/components/marketing/NotebookPage';
 import LearningHubHeader from '@/components/site/LearningHubHeader';
 import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import SpotIllustration from '@/components/site/SpotIllustration';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { absoluteUrl } from '@/config/site';
-import { listPublishedCoursePreviews } from '@/features/learn/publicCatalog';
 import { listLearnCourses } from '@/features/learn/service';
 import { auth } from '@/lib/auth';
 
@@ -22,7 +21,7 @@ import '../learn.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-	title: 'Khóa học',
+	title: 'Học tập',
 	description:
 		'Xem trước các khóa học của Duy Khánh, nội dung và hành trình học trước khi bắt đầu.',
 	alternates: { canonical: absoluteUrl(routes.learnCourses) },
@@ -49,8 +48,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Học tập, tab Khóa học: the one course address. Guests browse previews; a signed-in learner sees
- * the same page with progress. Admins manage courses in /admin/learn-courses.
+ * The one course address. A guest finds the notebook open at Học tập; a signed-in learner sees
+ * their courses with progress. Admins manage courses in /admin/learn-courses.
  */
 export default async function CoursesPage({
 	searchParams,
@@ -59,23 +58,7 @@ export default async function CoursesPage({
 }) {
 	const [session, query] = await Promise.all([auth(), searchParams]);
 
-	if (!session?.user) {
-		const previews = await listPublishedCoursePreviews();
-		return (
-			<Shell>
-				<LearningHubHeader
-					active="courses"
-					title={previews.length ? 'Một điều mới bắt đầu từ đây.' : 'Khóa học tự học'}
-					lead={
-						previews.length
-							? 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.'
-							: undefined
-					}
-				/>
-				<DiscoverCourseList courses={previews} />
-			</Shell>
-		);
-	}
+	if (!session?.user) return <NotebookPage />;
 
 	const viewer = learnViewerFrom(session);
 	// The admin's management list moved into /admin; the old address still leads there.

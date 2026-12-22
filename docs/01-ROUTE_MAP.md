@@ -8,10 +8,10 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 
 | Path | Purpose |
 |------|---------|
-| `/` | Cover and main entry, with the two doors **Về tôi** and **Học tập** |
-| `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
+| `/` | Main entry: the notebook, open at its cover, with the two doors **Về tôi** and **Học tập** |
+| `/ve-toi` | The notebook open at **Về tôi**: about and contact. `?type=<topic>` and `#contact-form` open the message sheet. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
-| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. With no open course it says so and leads to `/lop` and the message form. |
+| `/khoa-hoc` | Signed out: the notebook open at **Học tập** (classes opened on this device, open courses, how to study). Signed in: the learner's courses with progress |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
 | `/fmt2026`, `/unreleased`, `/unreleasedgift` | Finished events: a closing note, and their public APIs answer 410 |
@@ -24,7 +24,7 @@ Students open a class link from the lecturer. No sign-in is needed.
 
 | Path | Purpose |
 |------|---------|
-| `/lop` | Class pages opened on this device (admins also see active classes) |
+| `/lop` | Signed in: class pages opened on this device (admins also see active classes). Signed out it redirects to `/khoa-hoc`, which lists the same classes |
 | `/lop/[slug]` | Class page: Active Recall decks, with the Case Study entry under the last lesson and the lecturer's letters behind the envelope |
 | `/lop/[slug]/active-recall/[deckSlug]` | Study one deck |
 | `/lop/[slug]/test-yourself` | Tự kiểm tra (boss game) over the class decks |

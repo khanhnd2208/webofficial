@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import LearningHubHeader from '@/components/site/LearningHubHeader';
 import PublicEditorialShell from '@/components/site/PublicEditorialShell';
@@ -95,10 +96,12 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 	);
 }
 
-/** Học tập, tab Lớp học. Class pages stay unlisted; this only shows the ones opened here. */
+/** Học tập, tab Lớp học, for people who are signed in. Class pages stay unlisted; this only shows the ones opened here. */
 export default async function ClassesPage() {
 	const session = await auth();
-	const isAdmin = session?.user?.role === 'admin';
+	// A guest's classes are on the Học tập page of the notebook.
+	if (!session?.user) redirect(routes.learnCourses);
+	const isAdmin = session.user.role === 'admin';
 	const teaching = isAdmin ? await listActiveClasses(20) : null;
 
 	return (

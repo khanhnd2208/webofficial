@@ -32,6 +32,17 @@ export function RememberClassVisit({ slug, title, code }: Omit<RecentClass, 'vis
 	return null;
 }
 
+/** Class pages opened before on this device; null until the browser has been checked. */
+export function useRecentClasses(): RecentClass[] | null {
+	const [classes, setClasses] = useState<RecentClass[] | null>(null);
+	useEffect(() => {
+		// Storage only exists in the browser, so the list appears after hydration.
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		setClasses(load());
+	}, []);
+	return classes;
+}
+
 /**
  * "Lớp bạn đã mở": class pages opened before on this device, as a list. Shows `empty` once the
  * browser has been checked and there are none.
@@ -43,12 +54,7 @@ export default function RecentClasses({
 	className?: string;
 	empty?: ReactNode;
 }) {
-	const [classes, setClasses] = useState<RecentClass[] | null>(null);
-	useEffect(() => {
-		// Storage only exists in the browser, so the list appears after hydration.
-		// eslint-disable-next-line react-hooks/set-state-in-effect
-		setClasses(load());
-	}, []);
+	const classes = useRecentClasses();
 	if (classes === null) return null;
 	if (!classes.length) return <>{empty}</>;
 	return (

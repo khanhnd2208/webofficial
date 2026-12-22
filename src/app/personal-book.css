@@ -1411,7 +1411,7 @@ html.cover-blooming::view-transition-new(root) {
 		);
 }
 
-html:has([data-testid='about-page'], [data-editorial-surface='true']) body {
+html:has([data-editorial-surface='true']) body {
 	background-color: #f8f4ea;
 }
 
@@ -1419,17 +1419,12 @@ html[data-cover-atmosphere='night'] {
 	background-color: #0e1925;
 }
 
-html[data-cover-atmosphere='night']:has([data-testid='about-page'], [data-editorial-surface='true'])
-	body {
+html[data-cover-atmosphere='night']:has([data-editorial-surface='true']) body {
 	background-color: #0e1925;
 	color: #f4e8cd;
 }
 
-html[data-cover-atmosphere='night']:has(
-		[data-testid='gate-home'],
-		[data-testid='about-page'],
-		[data-editorial-surface='true']
-	)
+html[data-cover-atmosphere='night']:has([data-editorial-surface='true'])
 	header[data-testid='site-header'] {
 	--canvas: #0e1925;
 	--paper: #101d2b;
@@ -1447,8 +1442,17 @@ html[data-cover-atmosphere='night']:has(
 	color: #f4e8cd;
 }
 
-/* On the cover the header lies on the walnut desk, day and night. */
+/* Over the notebook the header lies on the walnut desk, day and night, and takes no room. */
+html:has([data-testid='intro-home']) [data-site-header-sentinel] {
+	position: absolute;
+	inset: 0 0 auto;
+	pointer-events: none;
+}
+
 html:has([data-testid='intro-home']) header[data-testid='site-header'] {
+	position: fixed;
+	inset: 0 0 auto;
+	margin-top: 0;
 	--canvas: #2a180d;
 	--paper: #38220f;
 	--surface: #321d10;
@@ -1465,17 +1469,12 @@ html:has([data-testid='intro-home']) header[data-testid='site-header'] {
 	color: #f6ead2;
 }
 
-html[data-cover-atmosphere='night']:has([data-testid='about-page'], [data-editorial-surface='true'])
+html[data-cover-atmosphere='night']:has([data-editorial-surface='true'])
 	header[data-testid='site-header'][data-scrolled='true'] {
 	background-color: rgba(14, 25, 37, 0.84);
 }
 
-html[data-cover-atmosphere='night']:has(
-		[data-testid='intro-home'],
-		[data-testid='gate-home'],
-		[data-testid='about-page'],
-		[data-editorial-surface='true']
-	)
+html[data-cover-atmosphere='night']:has([data-testid='intro-home'], [data-editorial-surface='true'])
 	dialog:not([data-surface='teaching']) {
 	--canvas: #0e1925;
 	--background: #0e1925;
@@ -1507,8 +1506,35 @@ html[data-cover-atmosphere='night']:has(
 	--error: #f2947e;
 	--error-subtle: rgba(242, 148, 126, 0.15);
 	color-scheme: dark;
-	background-color: #142334;
 	color: #f4e8cd;
+}
+
+/* A sheet's dialog covers the whole window and stays clear, so the page shows around the panel. */
+html[data-cover-atmosphere='night']:has([data-testid='intro-home'], [data-editorial-surface='true'])
+	dialog:not([data-surface='teaching'], .bg-transparent) {
+	background-color: #142334;
+}
+
+/* Over the notebook at night a sheet is lit by the desk lamp, like the header. */
+html[data-cover-atmosphere='night']:has([data-testid='intro-home'])
+	dialog:not([data-surface='teaching']) {
+	--canvas: #22130a;
+	--background: #22130a;
+	--background-secondary: #2a180d;
+	--paper: #2a180d;
+	--surface: #2e1b0f;
+	--surface-secondary: #2a180d;
+	--surface-elevated: #3b2415;
+	--surface-hover: #472d1b;
+	--surface-active: #523622;
+	--ink: #f6ead2;
+	--ink-secondary: #dcc9a8;
+	--foreground: #f6ead2;
+	--foreground-secondary: #e8d9bd;
+	--muted: #dcc9a8;
+	--muted-foreground: #c6b08c;
+	--accent-foreground: #22130a;
+	color: #f6ead2;
 }
 
 /* ── Shared Public Editorial Shell (Học tập: /khoa-hoc, /khoa-hoc/[slug], /lop, /lop/[slug]) ── */

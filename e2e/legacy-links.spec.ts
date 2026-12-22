@@ -166,7 +166,7 @@ test.describe('Links shared with students keep working', () => {
 			// An old Mục lục bookmark lands on the cover. The class shortcut lives on Admin.
 			await page.goto('/muc-luc#my-space');
 			await expect(page.getByTestId('cover-door-learning')).toBeVisible();
-			await expect(page.getByTestId('recent-classes')).toHaveCount(0);
+			await expect(page.getByTestId('recent-classes')).toBeHidden();
 			await addAdminSession(context);
 			await page.goto('/admin');
 			const classes = page.getByRole('region', { name: 'Lớp đang dạy' });

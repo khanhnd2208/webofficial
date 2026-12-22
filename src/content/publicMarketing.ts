@@ -9,22 +9,47 @@ export const corePositioning = {
 	overlay: 'Hà Nội · Lớp học · Những thử nghiệm',
 } as const;
 
-/** /ve-toi is the "Về tôi" page: introduction, channels, collaboration, message form. */
+/** The Về tôi spread of the notebook (`/ve-toi`). */
 export const contactPage = {
 	intro: [
 		'Tôi dạy quản trị, thiết kế trải nghiệm học tập và khám phá cách AI có thể giúp con người học và làm việc tốt hơn.',
 		'Với tôi, một lớp học tốt cần kiến thức chính xác, cơ hội thực hành và sự chăm chút trong cách dẫn dắt. Tôi muốn người học hiểu được mối liên hệ giữa các ý tưởng và biết vận dụng vào tình huống của mình.',
 	],
+	messageLabel: 'Gửi lời nhắn',
+	/** In Khánh's hand beside the message line. */
+	messageNote: 'vài dòng là đủ',
 	channelsTitle: 'Liên hệ trực tiếp',
-	channelsLead:
-		'Chọn kênh tiện nhất với bạn — email cho công việc và lớp học, LinkedIn cho kết nối nghề nghiệp, hoặc Instagram để nhắn nhanh.',
 	collaborationTitle: 'Có thể làm cùng nhau',
-	collaborationLead: 'Bắt đầu từ người học, vấn đề thực tế và điều họ cần làm được.',
-	formTitle: 'Gửi lời nhắn',
-	formLead: 'Vài dòng là đủ. Tôi sẽ đọc và phản hồi bằng một câu hỏi hoặc bước tiếp theo.',
 } as const;
 
-/** Direct channels on /ve-toi. */
+/** The Học tập spread of the notebook (`/khoa-hoc` for guests). */
+export const learningPage = {
+	/** The first letter is set as a drop cap. */
+	lead: 'Học quản trị ở đây là cùng phân tích những vấn đề thực tế để tổ chức công việc, cân nhắc lựa chọn và ra quyết định.',
+	classes: {
+		title: 'Lớp học của bạn',
+		lead: 'Điểm danh, điểm chuyên cần và tài liệu ôn tập của lớp bạn đang học.',
+		empty: 'Trang lớp mở bằng link thầy gửi trong nhóm lớp.',
+		/** In Khánh's hand, while no class has been opened on this device. */
+		note: ['mở một lần,', 'lần sau lớp sẽ hiện ở đây'],
+	},
+	courses: {
+		title: 'Khóa học tự học',
+		lead: 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.',
+		empty: 'Hiện chưa có khóa học nào đang mở. Khi có khóa mới, chương trình sẽ hiện ở đây.',
+		resume: 'Học tiếp khóa của bạn',
+		more: 'Xem tất cả khóa học',
+	},
+	method: {
+		title: 'Cách học',
+		before: 'Kiến thức cần chính xác, và cần được thực hành. Đừng chỉ nhớ từng ý: hãy tìm ',
+		marked: 'mối liên hệ',
+		after: ' giữa các ý tưởng, rồi vận dụng vào tình huống của chính mình.',
+	},
+	closingNote: 'Chưa xong. Và vẫn đang tiếp tục.',
+} as const;
+
+/** Direct channels on the Về tôi spread. */
 export const contactChannels = [
 	{
 		id: 'email',
@@ -75,12 +100,4 @@ export const introPage = {
 	},
 	hereNote: 'tôi đây',
 	drawingAlt: 'Hình vẽ Khánh đeo ba lô đứng trên vách đá, nhìn về phía mặt trời',
-	mobileImage: {
-		src: '/brand/learning-as-becoming-mobile-ochre.webp',
-		alt: 'Chân dung minh họa Nguyễn Duy Khánh trên hành trình',
-	},
-	mobileNightImage: {
-		src: '/brand/learning-as-becoming-mobile-night.webp',
-		alt: 'Chân dung minh họa Nguyễn Duy Khánh dưới bầu trời đêm sao',
-	},
 } as const;

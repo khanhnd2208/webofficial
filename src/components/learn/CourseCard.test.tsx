@@ -1,7 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import DiscoverCourseList, { type DiscoverCoursePreview } from './DiscoverCourseList';
+import CourseCard from './CourseCard';
+import { courseBlurb, courseFacts } from './courseFacts';
 
 vi.mock('@/components/site/SharedArtwork', () => ({
 	default: ({ children, className }: { children: React.ReactNode; className?: string }) => (
@@ -33,22 +34,33 @@ vi.mock('next/image', () => ({
 	),
 }));
 
-const course: DiscoverCoursePreview = {
+const course = {
 	slug: 'quan-tri-nhan-su-va-to-chuc-hoc-hien-dai',
 	title: 'Quản trị nhân sự và tổ chức học hiện đại cho người mới bắt đầu từ những tình huống thật',
 	subtitle: 'Một câu dẫn ngắn cho người mới.',
 	description: 'Mô tả dài không được hiện khi đã có câu dẫn.',
 	category: 'Quản trị',
-	level: 'BASIC',
-	thumbnailUrl: '/uploads/cover.webp',
+	level: 'BASIC' as const,
+	thumbnailUrl: '/uploads/cover.webp' as string | null,
 	lessonCount: 8,
 	totalMinutes: 90,
 	lessonTitles: ['Bài mở đầu', 'Bài hai'],
 };
 
-describe('DiscoverCourseList', () => {
+const card = (preview: typeof course) => (
+	<CourseCard
+		slug={preview.slug}
+		title={preview.title}
+		blurb={courseBlurb(preview)}
+		facts={courseFacts(preview)}
+		thumbnailUrl={preview.thumbnailUrl}
+		lessonTitles={preview.lessonTitles}
+	/>
+);
+
+describe('CourseCard', () => {
 	it('makes the course overview one keyboard link and keeps the syllabus separate', () => {
-		render(<DiscoverCourseList courses={[course]} />);
+		render(card(course));
 
 		const link = screen.getByRole('link', { name: /Vào khóa học/ });
 		expect(link).toHaveAttribute('href', '/khoa-hoc/quan-tri-nhan-su-va-to-chuc-hoc-hien-dai');
@@ -73,18 +85,14 @@ describe('DiscoverCourseList', () => {
 
 	it('uses the description when the subtitle is missing and artwork when the image fails', () => {
 		const { rerender } = render(
-			<DiscoverCourseList
-				courses={[
-					{
-						...course,
-						subtitle: '  ',
-						description: 'Chỉ còn phần mô tả.',
-						thumbnailUrl: null,
-						totalMinutes: 0,
-						lessonTitles: [],
-					},
-				]}
-			/>,
+			card({
+				...course,
+				subtitle: '  ',
+				description: 'Chỉ còn phần mô tả.',
+				thumbnailUrl: null,
+				totalMinutes: 0,
+				lessonTitles: [],
+			}),
 		);
 
 		const link = screen.getByRole('link', { name: /Vào khóa học/ });
@@ -95,11 +103,7 @@ describe('DiscoverCourseList', () => {
 		expect(link.querySelector('img')?.getAttribute('src') ?? '').not.toContain('/uploads/');
 
 		rerender(
-			<DiscoverCourseList
-				courses={[
-					{ ...course, subtitle: '', description: '', thumbnailUrl: '/uploads/broken.webp' },
-				]}
-			/>,
+			card({ ...course, subtitle: '', description: '', thumbnailUrl: '/uploads/broken.webp' }),
 		);
 		const broken = screen.getByRole('link', { name: /Vào khóa học/ }).querySelector('img');
 		expect(broken).not.toBeNull();
@@ -111,62 +115,12 @@ describe('DiscoverCourseList', () => {
 				?.getAttribute('src') ?? '',
 		).not.toContain('broken.webp');
 
-		rerender(
-			<DiscoverCourseList courses={[{ ...course, thumbnailUrl: '/uploads/recovered.webp' }]} />,
-		);
+		rerender(card({ ...course, thumbnailUrl: '/uploads/recovered.webp' }));
 		expect(
 			screen
 				.getByRole('link', { name: /Vào khóa học/ })
 				.querySelector('img')
 				?.getAttribute('src'),
 		).toContain('/uploads/recovered.webp');
-	});
-
-	it('eagerly loads above-the-fold course thumbnails and lazily loads later ones', () => {
-		const four = [0, 1, 2, 3].map((index) => ({
-			...course,
-			slug: `course-${index}`,
-			title: `Khóa học ${index + 1}`,
-		}));
-		const { container } = render(<DiscoverCourseList courses={four} />);
-		const imgs = Array.from(container.querySelectorAll('img'));
-		expect(imgs).toHaveLength(4);
-		expect(imgs[0]).toHaveAttribute('loading', 'eager');
-		expect(imgs[0]).toHaveAttribute('data-fetch-priority', 'high');
-		expect(imgs[1]).toHaveAttribute('loading', 'eager');
-		expect(imgs[2]).toHaveAttribute('loading', 'eager');
-		expect(imgs[3]).toHaveAttribute('loading', 'lazy');
-	});
-
-	it('switches between single-course feature spread and multi-course editorial grid', () => {
-		const { rerender } = render(<DiscoverCourseList courses={[course]} />);
-		const single = screen.getByTestId('course-card');
-		expect(single).toHaveAttribute('data-layout', 'feature');
-		expect(single).toHaveTextContent('01');
-
-		rerender(
-			<DiscoverCourseList
-				courses={[course, { ...course, slug: 'second-course', title: 'Khóa học thứ hai' }]}
-			/>,
-		);
-		const cards = screen.getAllByTestId('course-card');
-		expect(cards).toHaveLength(2);
-		expect(cards[0]).toHaveAttribute('data-layout', 'grid');
-		expect(cards[0]).toHaveTextContent('01');
-		expect(cards[1]).toHaveAttribute('data-layout', 'grid');
-		expect(cards[1]).toHaveTextContent('02');
-	});
-
-	it('shows the empty catalog without a course link', () => {
-		render(<DiscoverCourseList courses={[]} />);
-		expect(
-			screen.getByRole('heading', { name: 'Hiện chưa có khóa học nào đang mở' }),
-		).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: /Vào Lớp học/ })).toHaveAttribute('href', '/lop');
-		expect(screen.getByRole('link', { name: /Gửi lời nhắn/ })).toHaveAttribute(
-			'href',
-			'/ve-toi#contact-form',
-		);
-		expect(screen.queryByRole('link', { name: /Vào khóa học/ })).not.toBeInTheDocument();
 	});
 });

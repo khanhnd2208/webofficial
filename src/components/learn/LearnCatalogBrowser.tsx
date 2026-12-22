@@ -12,7 +12,7 @@ import {
 } from '@/features/learn/types';
 
 import CourseCard from './CourseCard';
-import { courseBlurb, courseFacts } from './DiscoverCourseList';
+import { courseBlurb, courseFacts } from './courseFacts';
 import { LearnIcon } from './LearnIcon';
 
 type Tab = 'all' | LearnCourseStatus;
