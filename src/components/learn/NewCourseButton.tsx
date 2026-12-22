@@ -54,7 +54,7 @@ export default function NewCourseButton() {
 					onChange={(event) => setTitle(event.target.value)}
 					onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
 					placeholder="Tên khóa học"
-					className={`${styles.control} min-w-0 flex-1`}
+					className={`${styles.control} min-w-0 flex-1 sm:min-w-64`}
 					maxLength={200}
 					disabled={busy}
 				/>
