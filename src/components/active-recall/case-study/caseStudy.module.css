@@ -1,17 +1,13 @@
 .page {
 	--cs-surface: var(--surface-elevated);
-	--cs-radius: 16px;
-	--cs-shadow: 0 1px 2px rgb(23 23 23 / 0.03), 0 12px 28px -20px rgb(23 23 23 / 0.14);
-	min-height: 100svh;
-	background: var(--canvas);
-	color: var(--ink);
+	--cs-radius: 3px;
+	--cs-shadow: 0 1px 2px rgb(38 20 6 / 0.12);
 }
 
 .inner {
 	width: 100%;
 	max-width: 46rem;
 	margin-inline: auto;
-	padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom));
 }
 
 .crumbs {
@@ -38,10 +34,8 @@
 }
 
 .kicker {
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	color: var(--bronze, var(--accent));
 }
 
@@ -111,10 +105,10 @@
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
-	border: 1px solid var(--ink);
-	border-radius: 12px;
-	background: var(--ink);
-	color: var(--paper);
+	border: 0;
+	border-radius: 3px;
+	background: var(--cloth);
+	color: var(--on-cloth);
 	font-weight: 650;
 	cursor: pointer;
 	touch-action: manipulation;
@@ -156,7 +150,7 @@
 	gap: 1.25rem;
 	padding: 2rem 1.25rem 1.75rem;
 	border: 1px solid var(--hairline);
-	border-radius: 20px;
+	border-radius: 3px;
 	background: var(--cs-surface);
 	box-shadow: var(--cs-shadow);
 	text-align: center;
@@ -183,10 +177,8 @@
 }
 
 .stageNum {
-	font-size: 0.8125rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	color: var(--bronze, var(--accent));
 }
 
@@ -222,7 +214,7 @@
 	gap: 0.75rem;
 	padding: 2.5rem 1.5rem 2rem;
 	border: 1px solid var(--hairline);
-	border-radius: 20px;
+	border-radius: 3px;
 	background: var(--cs-surface);
 	box-shadow: var(--cs-shadow);
 	text-align: center;
@@ -318,10 +310,8 @@
 
 .blockTitle {
 	margin-bottom: 0.625rem;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	color: var(--ink-secondary);
 }
 
@@ -381,7 +371,7 @@
 	min-height: 5rem;
 	padding: 1rem;
 	border: 1px solid var(--hairline);
-	border-radius: 14px;
+	border-radius: 3px;
 	background: var(--cs-surface);
 	color: var(--ink);
 	font: inherit;
@@ -447,7 +437,7 @@
 	height: 100%;
 	padding: 0.5rem 0.75rem;
 	border: 1px solid var(--hairline);
-	border-radius: 10px;
+	border-radius: 3px;
 	background: var(--paper);
 	font-size: 0.875rem;
 	line-height: 1.4;
@@ -521,7 +511,7 @@
 .model,
 .mistake {
 	padding: 1rem 1rem 1.125rem;
-	border-radius: 12px;
+	border-radius: 3px;
 }
 
 .model {
@@ -539,10 +529,8 @@
 	align-items: center;
 	gap: 0.35rem;
 	margin-bottom: 0.5rem;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	color: var(--ink-secondary);
 }
 

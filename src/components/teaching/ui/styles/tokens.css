@@ -82,35 +82,46 @@
 	background-color: var(--canvas);
 }
 /* Student pages (/lop/[slug]) keep the Teaching components but wear the site's
-   editorial warm paper, forest-charcoal ink and bronze (plus Night atmosphere),
-   so a class reads as part of Học tập. Attendance and grade status colours stay
+   notebook paper, ink and leather brown (plus Night atmosphere; book-sheet.css has
+   the same palette), so a class reads as part of Học tập. Attendance and grade status colours stay
    legible; the teacher's grading area keeps academic teal. */
 [data-surface='teaching'][data-audience='student'] {
-	--teaching-canvas: #f8f4ea;
-	--teaching-paper: #fffcf7;
-	--teaching-accent: #8a5634;
-	--teaching-accent-hover: #6e4226;
-	--teaching-selected: #f5ebdc;
-	--teaching-ink: #24362e;
-	--teaching-secondary: #595650;
-	--ink-tertiary: #4f4a43;
-	--accent-muted: #ecdcc5;
-	--accent-foreground: #fffcf7;
-	--hairline: #dfd6c6;
-	--background-secondary: #efe8da;
-	--surface-sunken: #f2ece0;
-	--surface-hover: #eae2d3;
-	--surface-container-low: #f2ece0;
-	--surface-container: #efe8da;
-	--surface-container-high: #eae2d3;
-	--surface-container-highest: #e2d9c8;
-	--inverse-surface: #24362e;
-	--border-hover: #c9bea9;
-	--border-strong: #9f927e;
-	--mc-rule-strong: #9f927e;
-	--mc-shadow-1: 0 1px 2px rgb(36 54 46 / 0.04);
-	--mc-shadow-2: 0 4px 16px -6px rgb(36 54 46 / 0.1);
-	--mc-shadow-3: 0 16px 40px -16px rgb(36 54 46 / 0.18);
+	--teaching-canvas: #f1e4c9;
+	--teaching-paper: #f7efdd;
+	--teaching-accent: #8a3f1c;
+	--teaching-accent-hover: #6a2e12;
+	--teaching-selected: #ecdab8;
+	--teaching-ink: #26231f;
+	--teaching-secondary: #574f43;
+	--ink-tertiary: #574f43;
+	--accent-muted: #dcc49b;
+	--accent-foreground: #fbf4e3;
+	--hairline: #cfc09d;
+	--background-secondary: #eadcbd;
+	--surface-sunken: #eadcbd;
+	--surface-hover: #e6d7b5;
+	--surface-container-low: #eadcbd;
+	--surface-container: #e6d7b5;
+	--surface-container-high: #dfcea8;
+	--surface-container-highest: #d6c396;
+	--inverse-surface: #1f3b2d;
+	--border-hover: #ab9a76;
+	--border-strong: #8d8372;
+	--mc-rule-strong: #8d8372;
+	--mc-shadow-1: 0 1px 2px rgb(38 20 6 / 0.04);
+	--mc-shadow-2: 0 4px 16px -6px rgb(38 20 6 / 0.1);
+	--mc-shadow-3: 0 16px 40px -16px rgb(38 20 6 / 0.18);
+	--success: #38603f;
+	--success-subtle: #e0dfbd;
+	--warning: #7a5510;
+	--warning-subtle: #efdcae;
+	--error: #98301b;
+	--error-subtle: #f0d5bb;
+	--mc-r-xs: 2px;
+	--mc-r-sm: 3px;
+	--mc-r-md: 3px;
+	--mc-r-lg: 3px;
+	font-family: var(--book-serif);
 }
 html[data-cover-atmosphere='night'] [data-surface='teaching'][data-audience='student'] {
 	--teaching-canvas: #0e1925;

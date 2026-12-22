@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 
 import { auth } from '@/lib/auth';
 import { getMyProfile } from '@/services/userProfileService';
+import BookSheet from '@/components/site/BookSheet';
 import { routes } from '@/config/routes';
 
 import ProfileForm from './ProfileForm';
@@ -27,49 +28,27 @@ export default async function ProfilePage() {
 	});
 
 	return (
-		<main className="min-h-screen pb-16">
-			<section className="border-b border-hairline">
-				<div className="shell max-w-3xl py-10 sm:py-12">
-					<p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent">
-						Tài khoản
-					</p>
-					<h1 className="mt-2.5 font-display type-page-title font-medium text-ink">
-						Hồ sơ học viên
-					</h1>
-					<p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-secondary">
-						Thông tin Google được đồng bộ tự động. Bạn có thể bổ sung ngày sinh, trường, chuyên
-						ngành và bio.
-					</p>
+		<BookSheet testId="account-page">
+			<div className="flex items-start justify-between gap-6">
+				<div className="min-w-0">
+					<p className="book-kicker">Tài khoản</p>
+					<h1 className="book-title">Hồ sơ học viên</h1>
 				</div>
-			</section>
-
-			<section className="shell max-w-3xl pt-8 sm:pt-10">
-				{/* Identity strip — no parallax */}
-				<div className="mb-8 flex items-center gap-4 rounded-lg border border-hairline bg-paper p-5">
-					{session.user.image ? (
-						<img
-							src={session.user.image}
-							alt=""
-							width={56}
-							height={56}
-							className="h-14 w-14 rounded-full object-cover"
-							referrerPolicy="no-referrer"
-						/>
-					) : (
-						<div className="flex h-14 w-14 items-center justify-center rounded-full bg-ink font-display text-xl text-paper">
-							{(session.user.name ?? 'U')[0].toUpperCase()}
-						</div>
-					)}
-					<div className="min-w-0">
-						<p className="truncate font-display text-xl font-medium text-ink">
-							{session.user.name}
-						</p>
-						<p className="truncate text-sm text-ink-secondary">{session.user.email}</p>
-					</div>
-				</div>
-
-				<ProfileForm initialProfile={profile} />
-			</section>
-		</main>
+				{session.user.image ? (
+					<img
+						src={session.user.image}
+						alt=""
+						width={72}
+						height={72}
+						className="book-photo"
+						referrerPolicy="no-referrer"
+					/>
+				) : null}
+			</div>
+			<p className="book-lead">
+				Tên và email lấy từ tài khoản Google. Bạn có thể viết thêm vài dòng về mình.
+			</p>
+			<ProfileForm initialProfile={profile} />
+		</BookSheet>
 	);
 }

@@ -51,7 +51,8 @@ The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. O
 header lies on the oak desk in dark brown ink.
 
 Every public page opens in light, at any hour. The editorial pages keep a toggle to the night
-atmosphere, remembered on the device; the notebook has one light and no toggle.
+atmosphere, remembered on the device; the notebook, account,
+policies and Active Recall have one light and no toggle.
 On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
 does not glare against the indigo page. The atmosphere toggle's visible label is the plain mode it
 switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live in its tooltip.
@@ -59,9 +60,9 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 | Surface | Routes | Grammar |
 | --- | --- | --- |
 | **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc`, `/dang-nhap` | [The notebook](#the-notebook) |
-| **Editorial** | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
-| **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
-| **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
+| **Sheet** (editorial) | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account, errors and 404 | [A sheet of the book](#a-sheet-of-the-book) |
+| **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`; the notebook's look in `learn-book.css`) | The overview is a sheet. The reader is one long page of the same paper under a wooden bar, with the learner's choice of Sáng, Ngà or Tối |
+| **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"` on a wide sheet: the book's paper, ink, leather brown and serif, 3px corners |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
 | **Course studio** | `/khoa-hoc/<slug>/studio` | The studio's own blue editor palette |
 | **Admin Studio** | `/admin/**` shell and active admin pages, including the course list (`/admin/learn-courses`) | Light blue-gray canvas, white panels, Inter, task-focused data controls |
@@ -86,8 +87,8 @@ Teaching owns its light palette through `data-surface="teaching"`; do not set th
 - Mobile class headers stay compact, tabs scroll, and management opens a bottom sheet. Full metadata remains available in the eyebrow title and accessible text.
 - Teaching styles live in `src/components/teaching/ui/styles/`; experience access and choice styles are separate CSS Modules. Shared studio primitives still provide controls and typography.
 - Paper rulings are reserved for empty states. Tables and form surfaces remain flat; shared hover/control transitions use 150/250ms and respect reduced motion.
-- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks, cases or letters. The deck player and **Test yourself** (class or public) use the site’s editorial tokens and follow the `.dark` theme. The projected classroom Arena keeps its dedicated dark boss room.
-- Lecturer letters sit behind an envelope pill (`RecallLetters`): beside the kicker on `/active-recall/[courseId]`, above the list in a class's **Ôn tập** tab. The pill stays neutral; unread letters add a static notification-red dot (`--letter-alert`, the one place a bright red is allowed) on the envelope and the label `n thư mới`, never a pulse. The letter opens as a modal with a sticky bar (who it is for, date, close, a 2px bronze reading-progress line), a serif title with a short bronze rule, a serif body at reading size held to about 36rem, and an italic serif signature that may span lines, then an optional small italic tái bút. A letter can carry a song: a YouTube link plays in the privacy-enhanced embed (visible at the end of the letter, the only third-party frame the CSP allows) from the moment the letter opens, a speaker button in the sticky bar pauses it, and closing the letter stops it. On phones it is a sheet from the bottom. It follows the `.dark` theme. Which letters were opened is kept in localStorage; the first open of each is also reported (once per browser, keyed by the anonymous `recall_visitor` cookie, lecturers not counted), and letters read before counting began are reported on the next visit. Studio's Thư list shows the count under each letter as one quiet tertiary line: `Đã mở: n máy`, how many were read before counting, then the split by class page. When a course has ended (`src/config/endedCourses.ts`), its learner pages become `FarewellPanel`: the centred "Tạm biệt và hẹn gặp lại" title in the 404 panel's type, the envelope pill below it when there are letters, and a quiet link home.
+- Students see Active Recall decks as **Ôn tập**. The tab is hidden when a class has no decks, cases or letters. The deck player and **Test yourself** (class or public) are sheets of the book, one window tall: the card lies on the page, and the boss fight happens on it. The projected classroom Arena keeps its dedicated dark boss room.
+- Lecturer letters sit behind an envelope button (`RecallLetters`): beside the kicker on `/active-recall/[courseId]`, above the list in a class's **Ôn tập** tab. The button stays neutral; unread letters add a static notification-red dot (`--letter-alert`, the one place a bright red is allowed) on the envelope and the label `n thư mới`, never a pulse. The letter opens as a modal of the book's paper with a sticky bar (who it is for, date, close, a 2px bronze reading-progress line), a serif title with a short bronze rule, a serif body at reading size held to about 36rem, and an italic serif signature that may span lines, then an optional small italic tái bút. A letter can carry a song: a YouTube link plays in the privacy-enhanced embed (visible at the end of the letter, the only third-party frame the CSP allows) from the moment the letter opens, a speaker button in the sticky bar pauses it, and closing the letter stops it. On phones it is a sheet from the bottom. It follows the `.dark` theme. Which letters were opened is kept in localStorage; the first open of each is also reported (once per browser, keyed by the anonymous `recall_visitor` cookie, lecturers not counted), and letters read before counting began are reported on the next visit. Studio's Thư list shows the count under each letter as one quiet tertiary line: `Đã mở: n máy`, how many were read before counting, then the split by class page. When a course has ended (`src/config/endedCourses.ts`), its learner pages become `FarewellPanel`: the "Tạm biệt và hẹn gặp lại" title on a sheet, the envelope below it when there are letters, and a quiet link home.
 
 See [Teaching implementation and verification](./teaching-ui-standardization.md) for the route checklist and acceptance checks.
 
@@ -97,15 +98,33 @@ See [Teaching implementation and verification](./teaching-ui-standardization.md)
 
 Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 `src/app/globals.css` (`.editorial-*`, `.premium-*`), and
-`src/app/personal-book.css` (`.editorial-surface`, `.editorial-colophon`).
+`src/app/book-sheet.css` (`.book-*`) and `src/app/personal-book.css` (Night, colophon).
 
-- Unified Dawn palette across every public/student page (`/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
+- One Dawn palette on every public and student page, set on `.book-desk` in `book-sheet.css` (the class page repeats it in `tokens.css`): paper `#F1E4C9` (`--canvas`), shade `#EADCBD` (`--paper`), loose paper `#F7EFDD` (`--surface-elevated`), ink `#26231F`, secondary `#574F43`, leather brown `#8A3F1C` (`--bronze` / `--accent`), rule `#CFC09D`, cover cloth `#1F3B2D` (`--cloth`). `globals.css` keeps the older `#F8F4EA` set as the default under them.
 - Night atmosphere (`data-cover-atmosphere="night"`), only when the reader picks it on `PublicEditorialShell`; the choice is kept in `localStorage` and never follows the clock: midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
-- Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
-- Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
+- Source Serif 4 for everything printed on paper (`--book-serif`); Inter only in the site header and the teacher's and admin's tools. Labels stay ≥ 13px, in sentence case, without letter-spacing.
+- Three public action tiers: a label of the cover's cloth (`.book-button`, `.ln-btn--primary`; one per view), a link underlined in ink (`.book-link`, `.editorial-text-link`, `min-h-11`), and a plain ruled button (`.book-button--plain`, `.ln-btn`). Corners are 3px; no pills.
 - Sections as full-width hairline bands; cards rare — `/khoa-hoc?xem=tat-ca` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
 - In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`.
 - For signed-in visitors, `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
+
+### A sheet of the book
+
+Every public page outside the notebook is a sheet of the same paper on the same cloth board and oak
+desk, and grows with its text (`src/app/book-sheet.css`). `PublicEditorialShell` draws it with the
+page foot and the Dawn/Night toggle; `BookSheet` is the plain day-only version.
+
+- **Set it like the notebook**: `.book-kicker`, `.book-title`, `.book-lead`, `.book-heading`, rows with
+  dotted leaders (`.book-row`), hairlines. Text sits on the paper; do not put it in white cards.
+- **A loose card means a real one**: a flashcard, a case, the question in a boss fight. It is
+  `--surface-elevated` with a short shadow.
+- **What sticks while the page scrolls wears `.book-leaf`**, the same paper with its grain; a flat
+  colour shows as a lighter strip.
+- **Fields are ruled lines** (`.book-field`), with the hint and error under them.
+- **Dialogs on these pages are paper too**; the colours reach them through `html:has(.book-desk)`.
+- The wood, board and grain (`desk.webp`, `board.webp`, `paper-grain.webp`) are drawn by
+  `draw_sheet` in `scripts/brand/notebook_cover.py`. The board is a nine-slice `border-image`.
+- On a phone the page fills the screen and only the right edge of the book shows.
 
 ### The notebook
 
@@ -123,7 +142,8 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
   A page has a fixed height, so text that no longer fits is cut or moved, not shrunk or scrolled.
 - **Khánh's hand is the only ornament.** At most two short ink notes and one underline a page, in
   `--pen`. A new line of handwriting is a new drawing: add it to `scripts/brand/notebook_cover.py`.
-- **Messages are written on a sheet** (`QuickContactPanel`) laid over the book.
+- **Messages are written on a loose sheet** (`QuickContactPanel`, `Sheet side="letter"`) laid over
+  the book or any sheet, on ruled lines.
 - **The login page is a spread too** (`NotebookStill`): the same paper and light, with no page to
   turn. Google's button keeps its own colours. An error or browser notice is a ruled box
   (`.notebook-notice`) on the page, not a card.

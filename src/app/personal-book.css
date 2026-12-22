@@ -1411,10 +1411,6 @@ html.cover-blooming::view-transition-new(root) {
 		);
 }
 
-html:has([data-editorial-surface='true']) body {
-	background-color: #f8f4ea;
-}
-
 html[data-cover-atmosphere='night'] {
 	background-color: #0e1925;
 }
@@ -1453,20 +1449,6 @@ html:has(.notebook) header[data-testid='site-header'] {
 	position: fixed;
 	inset: 0 0 auto;
 	margin-top: 0;
-	--canvas: #c0905f;
-	--paper: #cfa273;
-	--surface: #d8b083;
-	--surface-elevated: #e3c096;
-	--surface-hover: #cfa273;
-	--ink: #1f1208;
-	--ink-secondary: #2f1d0e;
-	--foreground: #1f1208;
-	--muted: #2f1d0e;
-	--hairline: rgba(47, 29, 14, 0.28);
-	--border: rgba(47, 29, 14, 0.28);
-	--bronze: #5e230a;
-	--accent: #5e230a;
-	color: #1f1208;
 }
 
 html[data-cover-atmosphere='night']:has([data-editorial-surface='true'])
@@ -1515,23 +1497,9 @@ html[data-cover-atmosphere='night']:has([data-editorial-surface='true'])
 	background-color: #142334;
 }
 
-/* ── Shared Public Editorial Shell (Học tập: /khoa-hoc, /khoa-hoc/[slug], /lop, /lop/[slug]) ── */
+/* ── Night on the shared shell (PublicEditorialShell; day and the sheet itself: book-sheet.css) ── */
 .editorial-surface {
-	position: relative;
-	isolation: isolate;
-	min-height: calc(100svh - var(--site-header-height, 52px));
-	display: flex;
-	flex-direction: column;
-	background-color: var(--canvas);
-	color: var(--ink);
-	overflow-x: clip;
-	transition:
-		background-color 620ms cubic-bezier(0.32, 0.72, 0, 1),
-		color 520ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.editorial-surface--full {
-	min-height: 100svh;
+	transition: color 520ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .editorial-surface[data-atmosphere='night'],
@@ -1573,7 +1541,6 @@ html[data-cover-atmosphere='night'] .editorial-surface:not([data-atmosphere-read
 	--ln-on-primary: #0e1925;
 	--ln-shadow-color: 0 0 0;
 	color-scheme: dark;
-	background-color: #0e1925;
 	color: #f4e8cd;
 }
 
@@ -1584,42 +1551,6 @@ html[data-cover-atmosphere='night']
 	.course-card-media
 	> * {
 	filter: brightness(0.72) saturate(0.85);
-}
-
-.editorial-surface__wash {
-	position: absolute;
-	inset-inline: 0;
-	top: 0;
-	height: clamp(360px, 60svh, 580px);
-	z-index: 0;
-	pointer-events: none;
-	background:
-		radial-gradient(ellipse 46% 44% at 14% 10%, rgba(255, 236, 186, 0.32), transparent 72%),
-		radial-gradient(ellipse 38% 36% at 86% 20%, rgba(246, 222, 168, 0.18), transparent 70%);
-}
-
-.editorial-surface[data-atmosphere='night'] .editorial-surface__wash,
-html[data-cover-atmosphere='night']
-	.editorial-surface:not([data-atmosphere-ready='true'])
-	.editorial-surface__wash {
-	background:
-		radial-gradient(ellipse 56% 48% at 50% 8%, rgba(235, 190, 118, 0.1), transparent 74%),
-		radial-gradient(ellipse 38% 36% at 82% 32%, rgba(235, 194, 120, 0.07), transparent 70%);
-}
-
-.editorial-surface__body {
-	position: relative;
-	z-index: 1;
-	flex: 1;
-}
-
-.editorial-surface__container {
-	position: relative;
-	z-index: 1;
-	flex: 1;
-	width: min(100%, 1080px);
-	margin-inline: auto;
-	padding: clamp(2.25rem, 4.5vw, 3.5rem) 40px 4.5rem;
 }
 
 .editorial-colophon {
@@ -1739,9 +1670,6 @@ html[data-cover-atmosphere='night']
 }
 
 @media (max-width: 639px) {
-	.editorial-surface__container {
-		padding: 1.75rem 20px 3.5rem;
-	}
 	.editorial-colophon__inner {
 		padding-inline: 20px;
 	}

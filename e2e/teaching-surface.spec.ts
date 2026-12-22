@@ -128,12 +128,11 @@ test('Teaching surfaces keep their theme, overlays and responsive navigation', a
 							width < 768 ? '40px' : '48px',
 						);
 					}
-					// Student pages wear the unified editorial paper (Dawn or Night); teacher tools stay light.
+					// The student page is a sheet on the oak desk, which shows through its wrapper; the
+					// teacher's tools keep their plain ground.
 					if (name !== 'player') {
 						const expectedBg = ['public', 'learning'].includes(name)
-							? (await page.locator('html').getAttribute('data-cover-atmosphere')) === 'night'
-								? 'rgb(14, 25, 37)'
-								: 'rgb(248, 244, 234)'
+							? 'rgba(0, 0, 0, 0)'
 							: 'rgb(247, 248, 244)';
 						await expect(page.locator('[data-surface="teaching"]').first()).toHaveCSS(
 							'background-color',

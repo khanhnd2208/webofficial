@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect } from 'react';
 
+import BookSheet from '@/components/site/BookSheet';
 import { routes } from '@/config/routes';
 
 export default function MySpaceError({
@@ -17,29 +18,20 @@ export default function MySpaceError({
 	}, [error]);
 
 	return (
-		<main className="flex min-h-svh flex-col items-center justify-center bg-canvas px-6 text-center">
-			<p className="eyebrow">Không gian của tôi</p>
-			<h1 className="mt-4 font-display text-2xl font-medium tracking-tight text-ink">
-				Có lỗi xảy ra
-			</h1>
-			<p className="mt-3 max-w-sm font-sans text-base text-ink-secondary">
-				Không tải được nội dung. Thử lại, hoặc quay về trang chủ.
-			</p>
-			<div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-				<button
-					type="button"
-					onClick={reset}
-					className="inline-flex min-h-11 items-center rounded-[var(--radius-sm)] border border-ink bg-ink px-5 font-sans text-sm font-semibold text-canvas transition-colors hover:bg-transparent hover:text-ink"
-				>
-					Thử lại
-				</button>
-				<Link
-					href={routes.home}
-					className="font-sans text-sm text-ink-secondary transition-colors hover:text-ink"
-				>
-					← Trang chủ
-				</Link>
+		<BookSheet>
+			<div className="book-short">
+				<p className="book-kicker">Học tập</p>
+				<h1 className="book-title">Không tải được nội dung</h1>
+				<p className="book-lead">Thử lại, hoặc quay về trang chủ.</p>
+				<div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<button type="button" onClick={reset} className="book-button">
+						Thử lại
+					</button>
+					<Link href={routes.home} className="book-link book-link--quiet">
+						Về trang chủ
+					</Link>
+				</div>
 			</div>
-		</main>
+		</BookSheet>
 	);
 }

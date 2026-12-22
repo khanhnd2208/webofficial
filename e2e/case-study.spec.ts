@@ -121,6 +121,9 @@ test.describe('Case Study', () => {
 			await shot(page, 'course-index');
 			await entry.click();
 			await expect(page.getByRole('heading', { name: 'Solve a case' })).toBeVisible();
+			// The playful question on the first visit covers the page until it is answered.
+			await page.getByRole('button', { name: 'Tuyệt vời', exact: true }).click();
+			await expect(page.getByRole('dialog')).toHaveCount(0);
 			await shot(page, 'case-picker');
 
 			// The picker never says how many cases exist.
@@ -176,7 +179,9 @@ test.describe('Case Study', () => {
 
 			// Nothing about finished cases is kept in the browser.
 			const stored = await page.evaluate(() =>
-				Object.keys(window.localStorage).filter((key) => key.startsWith('case-study')),
+				Object.keys(window.localStorage).filter(
+					(key) => key.startsWith('case-study') && !key.startsWith('case-study-creator-survey'),
+				),
 			);
 			expect(stored).toEqual([]);
 		} finally {

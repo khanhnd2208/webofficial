@@ -249,9 +249,69 @@ def draw_notebook():
         W=3000, H=2540, cx=1250, top=180, bot=2440, pw=1040, tl=26, tr=44, fl=16, fr=26, sq=22
     )
     save_webp(spread, 'spread.webp', quality=78)
+    draw_sheet(spread)
     save_webp(page, 'page.webp', quality=74)
     save_webp(page[:, 1266:2346], 'page-phone.webp', quality=74)
     save_webp(pencil_layer(held, spread, mask, (1960, 1290, 2860, 1560)), 'pencil.webp', quality=86)
+
+
+# ── Desk and board for the pages outside the book ───────────────────────
+def looped(pixels, axis, over):
+    """Fade the end of the picture into what comes before its start, so copies of it join."""
+    a = np.moveaxis(pixels.astype('f4'), axis, 0)
+    keep = a[over:].copy()
+    t = np.linspace(0, 1, over, dtype='f4').reshape((over,) + (1,) * (a.ndim - 1))
+    t = t * t * (3 - 2 * t)
+    keep[-over:] = keep[-over:] * (1 - t) + a[:over] * t
+    return np.moveaxis(keep, 0, axis)
+
+
+def draw_sheet(spread):
+    """A page that grows with its text (site/book-sheet.css): the same desk, cloth and leaves.
+
+    `board.webp` is a nine-slice frame cut from the open book, with nothing where the paper is;
+    the desk and the paper repeat.
+    """
+    # Far enough from the book that only the oak is in the picture.
+    desk, _ = render_scene(W=2560, H=1560, cx=-9000, top=300, bot=1520, pw=1040, tl=26, tr=58, fl=20, fr=38, sq=30)
+    desk = desk.astype('f4')
+    # The room's light falls off across the picture; a repeating one has to be even.
+    even = G(desk.mean(-1), 260)
+    desk *= (even.mean() / even)[..., None]
+    desk = looped(looped(desk, 1, 400), 0, 220)
+    save_webp(desk.clip(0, 255).astype('u1'), 'desk.webp', quality=62)
+
+    grain = spread[620:1200, 1880:2460].astype('f4')
+    grain -= np.dstack([G(grain[..., i], 60) for i in range(3)])
+    grain = looped(looped(grain, 1, 68), 0, 68)
+    # Near white, so the page multiplies it into whatever colour its paper has.
+    g = np.repeat(grain.mean(-1, keepdims=True), 3, -1)
+    save_webp((247 + g).clip(0, 255).astype('u1'), 'paper-grain.webp', quality=82)
+
+    x0, x1, y0, y1 = 410, 2608, 270, 1558          # the boards, edge to edge
+    side = 420                                     # the middle is left out: it only repeats
+    frame = spread[y0:y1, x0:x1].astype('f4')
+    for axis in (0, 1):
+        a = np.moveaxis(frame, axis, 0)
+        t = ss(side - 180, side + 180, np.arange(2 * side, dtype='f4'))[:, None, None]
+        frame = np.moveaxis(a[: 2 * side] * (1 - t) + a[-2 * side :] * t, 0, axis)
+    # The sides repeat too, so the light may not change along them.
+    for axis, bands in ((1, (slice(0, 60), slice(-70, None))), (0, (slice(0, 80), slice(-100, None)))):
+        a = np.moveaxis(frame, axis, 1)
+        for band in bands:
+            strip = a[band]
+            lum = nd.gaussian_filter1d(nd.gaussian_filter1d(strip[:, 110:-130].mean(-1), 34, axis=1, mode='nearest'), 2, axis=0)
+            gain = np.pad(lum.mean(1, keepdims=True) / np.maximum(lum, 1), ((0, 0), (110, 130)), mode='edge')
+            a[band] = strip * gain.clip(0.4, 2.5)[..., None]
+        frame = np.moveaxis(a, 1, axis)
+    h, w = frame.shape[:2]
+    y, x = np.mgrid[0:h, 0:w].astype('f4')
+    corner = np.hypot(np.maximum(np.maximum(13 - x, x - (w - 14)), 0), np.maximum(np.maximum(13 - y, y - (h - 14)), 0))
+    board = np.clip(13.5 - corner, 0, 1)
+    rough = noise((h, 1), (1, 16), 11) * 0.5
+    inside = np.minimum(np.minimum(x - 50 - rough, (w - 68) - x + rough), np.minimum(y - 30, (h - 38) - y))
+    alpha = board * (1 - ss(-0.8, 0.8, inside))
+    save_webp(np.dstack([frame, alpha * 255]).clip(0, 255).astype('u1'), 'board.webp', quality=80)
 
 
 # ── Khánh's drawing, inked on the paper ─────────────────────────────────

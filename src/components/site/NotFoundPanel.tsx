@@ -2,6 +2,7 @@ import Link from 'next/link';
 
 import { routes } from '@/config/routes';
 
+import BookSheet from './BookSheet';
 import HistoryBackButton from './HistoryBackButton';
 
 /**
@@ -21,35 +22,26 @@ export default function NotFoundPanel({
 	primary?: { href: string; label: string };
 }) {
 	return (
-		<main className="flex min-h-[70vh] flex-col items-center justify-center px-6 py-16">
-			<div className="mx-auto max-w-md text-center">
-				<p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent">
-					{eyebrow}
-				</p>
-				<h1 className="mt-2.5 font-display type-page-title font-medium text-ink">{title}</h1>
-				<div className="mt-3 text-sm leading-relaxed text-foreground-secondary">{children}</div>
-				<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+		<BookSheet>
+			<div className="book-short">
+				<p className="book-kicker">{eyebrow}</p>
+				<h1 className="book-title">{title}</h1>
+				<div className="book-lead">{children}</div>
+				<div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
 					{primary ? (
-						<Link
-							href={primary.href}
-							className="inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:bg-foreground-secondary"
-						>
+						<Link href={primary.href} className="book-button">
 							{primary.label}
 						</Link>
 					) : null}
 					<Link
 						href={routes.home}
-						className={
-							primary
-								? 'inline-flex min-h-11 items-center justify-center rounded-full border border-border-strong px-5 text-sm font-semibold text-foreground transition-colors hover:bg-surface-hover'
-								: 'inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-5 text-sm font-semibold text-background transition-colors hover:bg-foreground-secondary'
-						}
+						className={primary ? 'book-button book-button--plain' : 'book-button'}
 					>
 						Về trang chủ
 					</Link>
+					<HistoryBackButton className="book-link book-link--quiet" />
 				</div>
-				<HistoryBackButton className="mt-5 text-sm font-semibold text-foreground-secondary hover:text-foreground" />
 			</div>
-		</main>
+		</BookSheet>
 	);
 }

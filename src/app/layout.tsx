@@ -16,6 +16,7 @@ import { SITE_CREATOR, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN, absoluteUrl } f
 import { getInquiryAvailability } from '@/lib/inquiryAvailability';
 import './globals.css';
 import './personal-book.css';
+import './book-sheet.css';
 
 const inter = Inter({
 	variable: '--font-inter',

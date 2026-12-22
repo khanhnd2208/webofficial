@@ -45,7 +45,7 @@ Trang công khai, liên hệ, khóa học tự học, và các sự kiện đã 
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
 - `src/features/learn`, `inquiries`, `fmt2026`, `unreleased-quiz`, `unreleased-gift`
 - `src/components/learn`, `marketing`, `contact`
-- `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `src/app/personal-book.css`
+- `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `learn-book.css`, `personal-book.css`, `book-sheet.css`
 - API và admin tương ứng
 
 Tiến độ học của khóa học tự học nằm trong `src/features/learn` (bảng `LearnSectionProgress`). Hệ khóa học "Chương–Bài" cũ (`/hoc/khoa-hoc`, `/tai-khoan/hoc`) đã gỡ; các đường dẫn cũ chuyển 301 về `/khoa-hoc`.

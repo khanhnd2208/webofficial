@@ -39,8 +39,8 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 			data-testid="teaching-classes"
 		>
 			<div className="flex flex-wrap items-baseline justify-between gap-3">
-				<h2 id="teaching-classes-title" className="editorial-label">
-					Lớp đang dạy · {total}
+				<h2 id="teaching-classes-title" className="book-heading">
+					Lớp đang dạy ({total})
 				</h2>
 				<Link href={routes.mySpaceTeaching} className="editorial-text-link">
 					<span>Mở không gian giảng dạy</span>

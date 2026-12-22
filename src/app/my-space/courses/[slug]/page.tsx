@@ -63,8 +63,12 @@ export default async function LearnCoursePage({ params, searchParams }: Props) {
 		return (
 			<>
 				<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
-				<PublicEditorialShell as="div" bareContent pageNumber="tr. 02" testId="course-ended-page">
-					<SiteHeader trail={[{ label: 'Học tập', href: routes.learnCourses }]} />
+				<PublicEditorialShell
+					as="div"
+					pageNumber="tr. 02"
+					testId="course-ended-page"
+					header={<SiteHeader trail={[{ label: 'Học tập', href: routes.learnCourses }]} />}
+				>
 					<FarewellPanel />
 				</PublicEditorialShell>
 			</>

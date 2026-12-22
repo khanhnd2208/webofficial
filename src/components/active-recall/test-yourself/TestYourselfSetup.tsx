@@ -73,7 +73,10 @@ export default function TestYourselfSetup({
 	);
 
 	const startRow = (
-		<div className={styles.startRow} data-linked={linked ? true : undefined}>
+		<div
+			className={`${linked ? '' : 'book-leaf'} ${styles.startRow}`}
+			data-linked={linked ? true : undefined}
+		>
 			{linked ? (
 				<p className={styles.selectedDecks}>
 					<span className={styles.kicker}>
@@ -84,12 +87,7 @@ export default function TestYourselfSetup({
 					</span>
 				</p>
 			) : null}
-			<button
-				type="button"
-				className={styles.startButton}
-				disabled={cardCount === 0}
-				onClick={onStart}
-			>
+			<button type="button" className="book-button" disabled={cardCount === 0} onClick={onStart}>
 				{startLabel}
 			</button>
 		</div>
@@ -136,9 +134,9 @@ export default function TestYourselfSetup({
 				<span>{backLabel}</span>
 			</Link>
 			<header className={styles.setupHead}>
-				<p className={styles.kicker}>{title}</p>
-				<h1 className={styles.setupTitle}>Test yourself</h1>
-				<p className={styles.setupLead}>
+				<p className="book-kicker">{title}</p>
+				<h1 className="book-title">Test yourself</h1>
+				<p className="book-lead">
 					Tự trả lời rồi mở đáp án để đối chiếu. Chọn <strong>Nhớ được</strong> để hạ máu boss hoặc{' '}
 					<strong>Cần ôn lại</strong> để gặp lại câu đó trong lượt này.
 				</p>

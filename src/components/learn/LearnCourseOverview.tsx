@@ -51,20 +51,28 @@ export default function LearnCourseOverview({
 	const discussions = summary.sections.filter((section) => section.type === 'DISCUSSION');
 	const readingMinutes = readings.reduce((total, section) => total + section.minutes, 0);
 	// Lesson titles are the closest thing to outcomes the course stores; drop their "Bài N —".
-	const outcomes = summary.lessons.map((lesson) =>
-		titleHasLessonNumber(lesson.title)
-			? lesson.title.replace(/^bài\s*\d+\s*[—–:.-]?\s*/i, '')
-			: lesson.title,
-	);
+	const outcomes = summary.lessons
+		.map((lesson) =>
+			titleHasLessonNumber(lesson.title)
+				? lesson.title.replace(/^bài\s*\d+\s*[—–:.-]?\s*/i, '')
+				: lesson.title,
+		)
+		.filter((outcome) => outcome.trim());
 	const notes = summary.sections.filter((section) => section.note.trim());
 	const eyebrow = [course.category, LEARN_LEVEL_LABELS[course.level]].filter(Boolean).join(' · ');
 	const aboutLong = course.description.length > ABOUT_FOLD;
 
 	return (
-		<PublicEditorialShell as="div" bareContent pageNumber="tr. 02" testId="course-overview-page">
-			<SiteHeader
-				trail={[{ label: 'Học tập', href: routes.learnCourses }, { label: course.title }]}
-			/>
+		<PublicEditorialShell
+			as="div"
+			pageNumber="tr. 02"
+			testId="course-overview-page"
+			header={
+				<SiteHeader
+					trail={[{ label: 'Học tập', href: routes.learnCourses }, { label: course.title }]}
+				/>
+			}
+		>
 			<main className="ln-page">
 				<div className="ln-overview">
 					<header className="ln-overview__header">

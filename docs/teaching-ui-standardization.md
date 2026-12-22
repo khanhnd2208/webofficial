@@ -11,6 +11,7 @@ Teaching is the first destination with an explicit surface identity. Shared acce
 - `styles/components.css` owns destination components and responsive refinements. The extracted workspace rules keep their original order in `grid-shell.css`, `grid-cells.css`, `workspace-chrome.css` and `workspace-actions.css`; `groups.css` owns group views. All selectors are scoped.
 - `TeachingMark` is the shared destination mark for the contents page and My Space. `TeachingIcon` supplies typed 24px round-stroke task icons. SVGs are code assets, with no icon dependency; meaningful controls require accessible names.
 - `TeachingSectionHeading`, `TeachingEmpty`, `TeachingStatus` and `TeachingToolbar` establish reusable hierarchy, state presentation and action grouping.
+- The student view (`data-audience="student"` in `tokens.css`) wears the notebook's palette, serif and 3px corners, on a wide sheet of the book ([09](./09-DESIGN_SYSTEM.md#a-sheet-of-the-book)). The section tabs and the roster head stay in place on scroll and wear the page's own paper (`.book-leaf`).
 - The student Learning Experience styles are split between access/layout and choices modules. Photographs remain content; decorative gradients and image backdrops were removed.
 - `ActiveRecallPlayer` accepts an optional Teaching surface only on the class route. Independent Active Recall keeps its existing presentation.
 

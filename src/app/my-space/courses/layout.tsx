@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import '../../learn.css';
+import '../../learn-book.css';
 
 /**
  * Course homes are public, like a course page on Coursera: a guest can see what a course holds

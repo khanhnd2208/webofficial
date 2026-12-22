@@ -1,3 +1,4 @@
+import BookSheet from '@/components/site/BookSheet';
 import FarewellPanel from '@/components/site/FarewellPanel';
 import NotFoundPanel from '@/components/site/NotFoundPanel';
 import type { RecallClosure } from '@/features/active-recall/closureTime';
@@ -15,18 +16,22 @@ export default function RecallClosedPanel({
 	back,
 	letters = [],
 	classSlug,
+	onSheet = false,
 }: {
 	closure: Extract<RecallClosure, { closed: true }>;
 	back?: { href: string; label: string };
 	letters?: PublicRecallLetter[];
 	classSlug?: string;
+	/** The page around it is already a sheet of the book (the class page). */
+	onSheet?: boolean;
 }) {
 	if (closure.ended) {
-		return (
+		const goodbye = (
 			<FarewellPanel>
 				{letters.length ? <RecallLetters letters={letters} classSlug={classSlug} /> : null}
 			</FarewellPanel>
 		);
+		return onSheet ? goodbye : <BookSheet as="div">{goodbye}</BookSheet>;
 	}
 	return (
 		<NotFoundPanel eyebrow="Ôn tập" title="Ôn tập đang tạm đóng" primary={back}>

@@ -160,7 +160,8 @@ type SheetProps = {
 	onClose: () => void;
 	title: string;
 	children: ReactNode;
-	side?: 'bottom' | 'right' | 'full';
+	/** 'letter' lays a loose sheet of the notebook's paper over the page (`book-sheet.css`). */
+	side?: 'bottom' | 'right' | 'full' | 'letter';
 };
 
 /** Mobile sheet using native dialog + bottom/right/full panel presentation. */
@@ -188,8 +189,9 @@ export function Sheet({ open, onClose, title, children, side = 'bottom' }: Sheet
 			: side === 'full'
 				? 'm-0 h-full max-h-none w-full rounded-none border-0 sheet-panel-full'
 				: 'ml-auto mr-0 h-full max-h-none w-[min(100%,28rem)] rounded-none border-l sheet-panel-right';
+	const letter = side === 'letter';
 	const dialogAlign =
-		side === 'bottom' ? 'open:justify-end' : 'open:justify-start open:items-stretch';
+		letter || side === 'bottom' ? 'open:justify-end' : 'open:justify-start open:items-stretch';
 
 	return (
 		<dialog
@@ -208,24 +210,42 @@ export function Sheet({ open, onClose, title, children, side = 'bottom' }: Sheet
 		>
 			{open ? (
 				<div
-					className={`flex max-h-full flex-col overflow-hidden border border-border-strong bg-surface text-foreground shadow-lg ${panel}`}
+					className={
+						letter
+							? 'book-letter'
+							: `flex max-h-full flex-col overflow-hidden border border-border-strong bg-surface text-foreground shadow-lg ${panel}`
+					}
 					style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
 				>
-					<div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-						<h2 id={titleId} className="text-base font-semibold">
+					<div
+						className={
+							letter
+								? 'book-letter-head'
+								: 'flex items-center justify-between gap-3 border-b border-border px-4 py-3'
+						}
+					>
+						<h2 id={titleId} className={letter ? 'book-title' : 'text-base font-semibold'}>
 							{title}
 						</h2>
 						<button
 							type="button"
 							onClick={onClose}
-							className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover"
+							className={
+								letter
+									? 'book-letter-close'
+									: 'inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-surface-hover'
+							}
 							aria-label="Đóng"
 						>
 							×
 						</button>
 					</div>
 					<div
-						className={`overflow-y-auto px-4 py-4 ${side === 'full' ? 'mx-auto w-full max-w-3xl' : ''}`}
+						className={
+							letter
+								? 'book-letter-body'
+								: `overflow-y-auto px-4 py-4 ${side === 'full' ? 'mx-auto w-full max-w-3xl' : ''}`
+						}
 					>
 						{children}
 					</div>

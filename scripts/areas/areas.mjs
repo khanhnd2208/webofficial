@@ -88,6 +88,8 @@ export const AREAS = {
 			'src/app/admin/learn-courses',
 			'src/content',
 			'src/app/learn.css',
+			'src/app/learn-book.css',
+			'src/app/book-sheet.css',
 			'src/app/personal-book.css',
 			'content/learn',
 			'content/unreleased-gift',

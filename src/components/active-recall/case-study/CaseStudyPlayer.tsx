@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 
+import BookSheet from '@/components/site/BookSheet';
 import { Icon } from '@/components/ui/Icon';
 import type { PublicCaseStudy } from '@/features/active-recall/caseStudy/types';
 
@@ -199,7 +200,7 @@ export function CaseStudyPlayer({
 	}
 
 	return (
-		<main className={styles.page}>
+		<BookSheet className={styles.page}>
 			<div className={styles.inner}>
 				<nav className={styles.crumbs} aria-label="Navigation">
 					<Link href={nextHref} className={styles.back}>
@@ -242,7 +243,7 @@ export function CaseStudyPlayer({
 				) : (
 					<div className={styles.caseFace}>
 						<header className={styles.head}>
-							<h1 ref={caseHeadingRef} tabIndex={-1} className={styles.title}>
+							<h1 ref={caseHeadingRef} tabIndex={-1} className="book-title">
 								{caseStudy.title}
 							</h1>
 							{caseStudy.intro ? (
@@ -342,6 +343,6 @@ export function CaseStudyPlayer({
 					</div>
 				)}
 			</div>
-		</main>
+		</BookSheet>
 	);
 }
