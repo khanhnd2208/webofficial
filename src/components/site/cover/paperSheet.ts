@@ -58,16 +58,20 @@ export class PaperSheet {
 	/** Seconds simulated so far. */
 	time = 0;
 
-	constructor(readonly width = PAGE_WIDTH_M) {
+	/** Starts flat on the right-hand page (1) or the left-hand one (-1). */
+	constructor(
+		side: 1 | -1 = 1,
+		readonly width = PAGE_WIDTH_M,
+	) {
 		this.step = width / SEGMENTS;
-		this.head = this.flat();
-		this.foot = this.flat();
+		this.head = this.flat(side);
+		this.foot = this.flat(side);
 	}
 
-	private flat(): Chain {
+	private flat(side: 1 | -1): Chain {
 		const n = SEGMENTS + 1;
 		return {
-			x: Float64Array.from({ length: n }, (_, i) => i * this.step),
+			x: Float64Array.from({ length: n }, (_, i) => i * this.step * side),
 			z: new Float64Array(n),
 			vx: new Float64Array(n),
 			vz: new Float64Array(n),

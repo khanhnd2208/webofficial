@@ -4,12 +4,15 @@ import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 
 import RouteEntrance from '@/components/motion/RouteEntrance';
-import JourneyTransition from './JourneyTransition';
 import { isInternalChromePath } from '@/config/navigation';
 
+import { chapterAt } from './cover/notebookAddress';
+import JourneyTransition from './JourneyTransition';
+
 /**
- * Light entrance on public routes. The cover plays the journey transition;
- * workspaces with their own chrome get no entrance.
+ * Light entrance on public routes. The notebook plays the journey transition, and keeps one key
+ * for all its addresses: turning a page changes the address and must not mount a new notebook.
+ * Workspaces with their own chrome get no entrance.
  */
 export default function MainContent({ children }: { children: ReactNode }) {
 	const pathname = usePathname();
@@ -20,8 +23,8 @@ export default function MainContent({ children }: { children: ReactNode }) {
 
 	return (
 		<div id="main-content">
-			{pathname === '/' ? (
-				<JourneyTransition page={pathname}>{children}</JourneyTransition>
+			{chapterAt(pathname) ? (
+				<JourneyTransition page="notebook">{children}</JourneyTransition>
 			) : (
 				<RouteEntrance key={pathname}>{children}</RouteEntrance>
 			)}

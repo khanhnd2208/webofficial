@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
@@ -9,7 +8,6 @@ import { routes } from '@/config/routes';
 import { PUBLIC_INQUIRY_TYPE_OPTIONS, type InquiryType } from '@/features/inquiries/constants';
 import { trackEvent } from '@/lib/analytics';
 import {
-	contactContextFromSearchParams,
 	mergeContactContext,
 	normalizeInquiryType,
 	type ContactContext,
@@ -26,7 +24,7 @@ type FormState = {
 };
 
 const DEFAULT_CONTACT_CONTEXT: ContactContext = {
-	inquiryType: 'training',
+	inquiryType: 'other',
 	sourcePage: routes.contact,
 };
 
@@ -45,31 +43,17 @@ function isValidEmail(value: string): boolean {
 	return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-type ContactFormProps = {
-	formEnabled: boolean;
-	disabledReason?: string;
-	contactContext?: ContactContextInput;
-	resetKey?: number;
-	onDirtyChange?: (dirty: boolean) => void;
-	onSuccess?: () => void;
-	showHomeLink?: boolean;
-};
-
-export default function ContactForm({
-	formEnabled,
-	disabledReason,
-	contactContext,
-	resetKey = 0,
-	onDirtyChange,
-	onSuccess,
-	showHomeLink = true,
-}: ContactFormProps) {
+export default function ContactForm({ contactContext }: { contactContext?: ContactContextInput }) {
 	const { data: session, status: sessionStatus } = useSession();
 	const resolvedContext = useMemo(
 		() => mergeContactContext(DEFAULT_CONTACT_CONTEXT, contactContext),
 		[contactContext],
 	);
-	const initialType = normalizeInquiryType(resolvedContext.inquiryType);
+	const askedType = normalizeInquiryType(resolvedContext.inquiryType);
+	// Older links may name a topic the form no longer offers.
+	const initialType = PUBLIC_INQUIRY_TYPE_OPTIONS.some(({ value }) => value === askedType)
+		? askedType
+		: 'other';
 	const idPrefix = useId();
 	const ids = {
 		name: `${idPrefix}-name`,
@@ -86,7 +70,6 @@ export default function ContactForm({
 	const [errorSummary, setErrorSummary] = useState<string | null>(null);
 	const [success, setSuccess] = useState(false);
 	const [pending, setPending] = useState(false);
-	const previousResetKey = useRef(resetKey);
 	const previousAccountEmail = useRef('');
 	const startedRef = useRef(false);
 	const formRef = useRef<HTMLFormElement>(null);
@@ -94,18 +77,6 @@ export default function ContactForm({
 	const isAccount = sessionStatus === 'authenticated';
 	const accountEmail = session?.user?.email?.trim() || '';
 	const accountName = session?.user?.name?.trim() || '';
-
-	useEffect(() => {
-		if (previousResetKey.current === resetKey) return;
-		previousResetKey.current = resetKey;
-		setForm(emptyForm(initialType));
-		setFieldErrors({});
-		setErrorSummary(null);
-		setSuccess(false);
-		setPending(false);
-		startedRef.current = false;
-		onDirtyChange?.(false);
-	}, [resetKey, initialType, onDirtyChange]);
 
 	useEffect(() => {
 		setForm((current) =>
@@ -132,7 +103,7 @@ export default function ContactForm({
 				email: current.email === staleEmail ? '' : current.email,
 			}));
 		}
-	}, [accountEmail, accountName, isAccount, resetKey, sessionStatus]);
+	}, [accountEmail, accountName, isAccount, sessionStatus]);
 
 	function update<K extends keyof FormState>(key: K, value: FormState[K]) {
 		setForm((current) => ({ ...current, [key]: value }));
@@ -143,7 +114,6 @@ export default function ContactForm({
 			return next;
 		});
 		setErrorSummary(null);
-		onDirtyChange?.(true);
 	}
 
 	function validate(): Record<string, string> {
@@ -169,7 +139,7 @@ export default function ContactForm({
 
 	async function onSubmit(event: React.FormEvent) {
 		event.preventDefault();
-		if (!formEnabled || pending || sessionStatus === 'loading') return;
+		if (pending || sessionStatus === 'loading') return;
 
 		setFieldErrors({});
 		setErrorSummary(null);
@@ -230,7 +200,6 @@ export default function ContactForm({
 				type: form.inquiryType,
 				sourcePage: resolvedContext.sourcePage,
 			});
-			onSuccess?.();
 		} catch {
 			setErrorSummary('Lời nhắn chưa được gửi. Vui lòng thử lại hoặc liên hệ trực tiếp qua email.');
 		} finally {
@@ -240,31 +209,12 @@ export default function ContactForm({
 
 	if (success) {
 		return (
-			<div className="border border-success/35 bg-success-subtle p-6 sm:p-8" role="status">
+			<div className="border border-success/35 bg-success-subtle p-6" role="status">
 				<p className="editorial-label !text-success">Lời nhắn đã được gửi</p>
 				<p className="type-h3 mt-4">Cảm ơn bạn đã chia sẻ.</p>
 				<p className="mt-3 text-base leading-relaxed text-ink-secondary">
 					Tôi sẽ đọc bối cảnh, xem mình có phù hợp để hỗ trợ hay không và phản hồi bằng một câu hỏi
 					hoặc bước tiếp theo.
-				</p>
-				{showHomeLink ? (
-					<Link
-						href={routes.home}
-						className="mt-6 inline-flex text-base font-medium text-accent hover:underline"
-					>
-						← Về trang chủ
-					</Link>
-				) : null}
-			</div>
-		);
-	}
-
-	if (!formEnabled) {
-		return (
-			<div className="border-t border-hairline py-8">
-				<p className="font-display text-xl font-medium text-ink">Kênh nhắn tin đang tạm đóng</p>
-				<p className="mt-3 text-base text-ink-secondary">
-					{disabledReason || 'Khánh sẽ mở lại kênh liên hệ sau khi hoàn tất cấu hình.'}
 				</p>
 			</div>
 		);
@@ -278,7 +228,7 @@ export default function ContactForm({
 		<form
 			ref={formRef}
 			onSubmit={onSubmit}
-			className="space-y-8"
+			className="space-y-6"
 			noValidate
 			aria-busy={pending}
 			aria-describedby={errorSummary ? ids.errorSummary : undefined}
@@ -313,7 +263,7 @@ export default function ContactForm({
 				</label>
 			</div>
 
-			<div className="grid gap-6 sm:grid-cols-2 sm:gap-7">
+			<div className="grid gap-6">
 				<div>
 					<label htmlFor={ids.name} className={labelClass}>
 						Tên
@@ -434,7 +384,7 @@ export default function ContactForm({
 			<button
 				type="submit"
 				disabled={pending || sessionStatus === 'loading'}
-				className="group inline-flex min-h-13 w-full items-center justify-center rounded-lg border border-ink bg-ink px-7 text-sm font-semibold tracking-[0.01em] text-paper transition-colors duration-(--dur-1) ease-(--ease-out) hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+				className="group inline-flex min-h-13 w-full items-center justify-center rounded-lg border border-ink bg-ink px-7 text-sm font-semibold tracking-[0.01em] text-paper transition-colors duration-(--dur-1) ease-(--ease-out) hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
 			>
 				{pending ? 'Đang gửi…' : 'Gửi lời nhắn'}
 				{!pending && sessionStatus !== 'loading' ? (
@@ -448,14 +398,4 @@ export default function ContactForm({
 			</button>
 		</form>
 	);
-}
-
-export function ContactFormFromUrl(props: Omit<ContactFormProps, 'contactContext'>) {
-	const searchParams = useSearchParams();
-	const contactContext = useMemo(
-		() => contactContextFromSearchParams(searchParams, routes.contact),
-		[searchParams],
-	);
-
-	return <ContactForm {...props} contactContext={contactContext} />;
 }

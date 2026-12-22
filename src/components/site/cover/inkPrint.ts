@@ -151,7 +151,10 @@ export async function printInk(pages: HTMLElement[], width: number, height: numb
 	for (const page of pages) {
 		const origin = page.getBoundingClientRect();
 		const strokes: Promise<() => void>[] = [];
+		// A spread nobody has opened yet has no handwriting on it.
+		const unwritten = page.closest('[data-ink="blank"]') !== null;
 		const stroke = (url: string, colour: string, at: Placed) =>
+			!unwritten &&
 			strokes.push(
 				loadImage(url).then((image) => () => drawStrokes(ctx, image, colour, at, scale)),
 			);

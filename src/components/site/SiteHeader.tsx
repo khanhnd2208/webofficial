@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import QuickContactPanel from '@/components/contact/QuickContactPanel';
+import { followInNotebook } from '@/components/site/cover/notebookAddress';
 import SiteAuthChip from '@/components/site/SiteAuthChip';
 import { Icon } from '@/components/ui/Icon';
 import {
@@ -44,7 +45,7 @@ function Crumb({ crumb, current }: { crumb: SiteCrumb; current: boolean }) {
 /**
  * One sticky bar for public pages: wordmark, trail, one contact action, account.
  * Transparent at the top of the page; glass once the sentinel has scrolled away.
- * On the cover it floats over the artwork.
+ * Over the notebook it floats (`personal-book.css`), and its links turn the pages.
  *
  * The root layout renders it wherever isSiteHeaderPath allows. A page whose header depends on
  * more than the path (a course overview, but not its reader) renders its own with `trail`.
@@ -74,7 +75,6 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 
 	const trail = pageTrail ?? getSiteTrail(pathname);
 	const onHome = pathname === routes.home;
-	const floats = onHome;
 	const showContact = pathname !== routes.contact;
 	const activePrimary = getActivePrimaryNav(pathname);
 	const hasDetailTrail = Boolean(pageTrail && pageTrail.length > 0);
@@ -82,19 +82,11 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 
 	return (
 		<>
-			<div
-				data-site-header-sentinel=""
-				aria-hidden="true"
-				className={
-					pathname === routes.home
-						? 'pointer-events-none absolute inset-x-0 top-0 h-2'
-						: 'h-2 w-full'
-				}
-			/>
+			<div data-site-header-sentinel="" aria-hidden="true" className="h-2 w-full" />
 			<header
 				data-testid="site-header"
 				data-scrolled={scrolled ? 'true' : 'false'}
-				className={`${floats ? 'fixed inset-x-0 top-0' : 'sticky top-0 -mt-2'} z-50 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-(--dur-2) ease-(--ease-out) motion-reduce:transition-none ${
+				className={`sticky top-0 -mt-2 z-50 border-b pt-[env(safe-area-inset-top)] transition-[background-color,border-color,backdrop-filter] duration-(--dur-2) ease-(--ease-out) motion-reduce:transition-none ${
 					scrolled
 						? 'border-hairline bg-canvas/72 backdrop-blur-xl backdrop-saturate-150'
 						: 'border-transparent bg-transparent'
@@ -104,6 +96,7 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 					<div className="flex min-w-0 items-center gap-1.5 sm:gap-4">
 						<Link
 							href={routes.home}
+							onClick={followInNotebook}
 							data-testid="site-header-home"
 							aria-current={onHome ? 'page' : undefined}
 							className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap font-serif text-subhead leading-tight tracking-[-0.015em] text-ink transition-opacity duration-(--dur-1) ease-(--ease-out) hover:opacity-80 min-[360px]:text-body min-[420px]:text-title-3"
@@ -121,6 +114,7 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 									<Link
 										key={item.id}
 										href={item.href}
+										onClick={followInNotebook}
 										data-testid={`site-header-nav-${item.id}`}
 										aria-current={isCurrent ? 'page' : undefined}
 										className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-lg px-1.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) min-[380px]:px-2 sm:px-2.5 sm:text-subhead ${
@@ -187,7 +181,7 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 				<QuickContactPanel
 					open={panelOpen}
 					onClose={() => setPanelOpen(false)}
-					sourcePage={pathname}
+					contactContext={{ sourcePage: pathname }}
 				/>
 			) : null}
 		</>

@@ -444,6 +444,11 @@ def write_ink():
         ('ink-chua-xong', 'Chưa xong.'),
         ('ink-va-co-le', 'Và có lẽ, đó mới là điều hay.'),
         ('ink-toi-day', 'tôi đây'),
+        # New lines go last: every letter's wobble follows from the ones written before it.
+        ('ink-vai-dong', 'vài dòng là đủ'),
+        ('ink-mo-mot-lan', 'mở một lần,'),
+        ('ink-lan-sau', 'lần sau lớp sẽ hiện ở đây'),
+        ('ink-tiep-tuc', 'Chưa xong. Và vẫn đang tiếp tục.'),
     ):
         width, body = written(text)
         save_svg(f'{name}.svg', width, asc + desc, f'<g stroke="#000" stroke-linejoin="round">{body}</g>')
