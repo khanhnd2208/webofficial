@@ -1,16 +1,14 @@
 /* Editorial study surface shared by setup, battle, and summary. */
 .root {
 	--ty-surface: var(--surface-elevated);
-	--ty-radius: 16px;
-	--ty-known: color-mix(in srgb, #15803d 82%, var(--ink));
-	--ty-again: color-mix(in srgb, #b45309 85%, var(--ink));
+	--ty-radius: 3px;
+	--ty-known: var(--success);
+	--ty-again: var(--warning);
 	--recall-question-size: clamp(1.1875rem, 1.05rem + 1.1vw, 1.55rem);
 	--recall-answer-size: clamp(1.03125rem, 0.96rem + 0.3vw, 1.15625rem);
 	min-height: 100svh;
 	overflow-x: clip;
 	color: var(--ink);
-	background: var(--canvas);
-	font-family: var(--font-inter), Arial, Helvetica, sans-serif;
 }
 
 /* Keep the bronze controls legible on the dark canvas. */
@@ -28,10 +26,8 @@
 .answerLabel,
 .exampleLabel {
 	color: var(--ink-secondary);
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 }
 
 .kicker {
@@ -58,7 +54,7 @@
 	margin-bottom: 0.35rem;
 	margin-left: -0.5rem;
 	padding: 0 0.65rem;
-	border-radius: 999px;
+	border-radius: 3px;
 	color: var(--ink-secondary);
 	text-decoration: none;
 	transition:
@@ -79,7 +75,7 @@
 	justify-content: center;
 	gap: 0.45rem;
 	border: 1px solid var(--hairline);
-	border-radius: 999px;
+	border-radius: 3px;
 	padding: 0.55rem 1.15rem;
 	color: var(--ink);
 	background: var(--ty-surface);
@@ -98,9 +94,9 @@
 .startButton,
 .knownButton {
 	min-height: 3.15rem;
-	border-color: var(--ink);
-	color: var(--ty-surface);
-	background: var(--ink);
+	border-color: var(--cloth);
+	color: var(--on-cloth);
+	background: var(--cloth);
 	font-size: 0.9375rem;
 }
 
@@ -135,7 +131,7 @@
 }
 
 .knownButton svg {
-	color: var(--ty-surface);
+	color: inherit;
 }
 
 .againButton svg {
@@ -167,8 +163,8 @@
 
 	.startButton:hover:enabled,
 	.knownButton:hover {
-		border-color: color-mix(in srgb, var(--ink) 86%, var(--bronze));
-		background: color-mix(in srgb, var(--ink) 86%, var(--bronze));
+		border-color: var(--cloth-hover);
+		background: var(--cloth-hover);
 	}
 
 	.ghostButton:hover:enabled,
@@ -189,57 +185,21 @@
 	}
 
 	.deckOption:hover {
-		background: color-mix(in srgb, var(--ink) 3%, var(--ty-surface));
+		background: var(--surface-hover);
 	}
 }
 
 /* Setup */
 .setup {
 	width: 100%;
-	max-width: 46rem;
-	margin: 0 auto;
-	padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(3rem, env(safe-area-inset-bottom));
+	max-width: 48rem;
 }
 
-.setupHead {
-	border-top: 1px solid var(--hairline);
-	padding-top: 1.125rem;
-}
-
-.setupHead .kicker {
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--bronze);
-}
-
-.setupTitle,
 .bossName,
 .summaryTitle,
 .hardest h3 {
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
 	font-weight: 500;
-}
-
-.setupTitle {
-	margin: 0.35rem 0 0;
-	font-size: clamp(2rem, 1.45rem + 2.8vw, 3.125rem);
-	letter-spacing: -0.025em;
-	line-height: 1.1;
-}
-
-.setupLead {
-	max-width: 44rem;
-	margin: 0.75rem 0 0;
-	font-size: 0.9375rem;
-	color: var(--ink-secondary);
-	line-height: 1.65;
-}
-
-.setupLead strong {
-	color: var(--ink);
-	font-weight: 650;
 }
 
 .deckPicker {
@@ -272,15 +232,9 @@
 
 .deckList {
 	margin: 0;
-	overflow: hidden;
-	border: 1px solid var(--hairline);
-	border-radius: var(--ty-radius);
+	border-block: 1px solid var(--hairline);
 	padding: 0;
-	background: var(--ty-surface);
 	list-style: none;
-	box-shadow:
-		0 1px 2px rgb(23 23 23 / 0.03),
-		0 10px 24px -18px rgb(23 23 23 / 0.12);
 }
 
 .deckList > li + li {
@@ -292,20 +246,16 @@
 	min-height: 3.65rem;
 	align-items: center;
 	gap: 0.875rem;
-	padding: 0.85rem 1.125rem;
+	padding: 0.7rem 0.25rem;
 	cursor: pointer;
 	transition: background-color var(--ui-duration-hover) var(--ui-ease);
-}
-
-.deckOption[data-checked] {
-	background: color-mix(in srgb, var(--bronze) 6%, var(--ty-surface));
 }
 
 .deckOption input {
 	width: 1.15rem;
 	height: 1.15rem;
 	flex: none;
-	accent-color: var(--ink);
+	accent-color: var(--cloth);
 }
 
 .deckText {
@@ -341,7 +291,7 @@
 	justify-content: center;
 	margin-top: 1.75rem;
 	padding: 1rem 0 calc(0.5rem + env(safe-area-inset-bottom));
-	background: linear-gradient(transparent, var(--canvas) 35%);
+	border-top: 1px solid var(--hairline);
 }
 
 /* Linked deck hero card: deck summary on the left, rounded pill CTA on the right. */
@@ -422,10 +372,6 @@
 }
 
 @media (min-width: 640px) {
-	.setup {
-		padding-inline: 1.5rem;
-		padding-top: 2rem;
-	}
 	.startRow[data-linked] {
 		flex-direction: row;
 		align-items: center;
@@ -445,12 +391,8 @@
 .battle {
 	display: flex;
 	width: 100%;
-	max-width: 52rem;
-	min-height: 100svh;
 	flex-direction: column;
 	align-items: center;
-	margin: 0 auto;
-	padding: max(0.75rem, env(safe-area-inset-top)) 1rem 0;
 }
 
 .topBar {
@@ -602,7 +544,7 @@
 	gap: 0.2rem;
 	padding: 0.2rem 0.65rem;
 	border: 1px solid color-mix(in srgb, var(--hairline) 85%, transparent);
-	border-radius: 999px;
+	border-radius: 3px;
 	background: var(--ty-surface);
 	color: var(--ink-secondary);
 	font-size: 0.75rem;
@@ -647,7 +589,7 @@
 }
 
 .again {
-	border-radius: 999px;
+	border-radius: 3px;
 	padding: 0.15rem 0.6rem;
 	color: var(--error);
 	background: var(--error-subtle);
@@ -656,6 +598,7 @@
 }
 
 .recallText {
+	font-family: var(--book-serif);
 	max-width: none;
 	color: var(--ink);
 }
@@ -711,8 +654,8 @@
 	margin: auto -1rem 0;
 	border-top: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
 	padding: 0.75rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
-	background: color-mix(in srgb, var(--canvas) 94%, transparent);
-	backdrop-filter: blur(10px);
+	background: var(--book-paper) var(--book-grain) 0 0 / 320px;
+	background-blend-mode: multiply;
 }
 
 .gradeRow {
@@ -760,7 +703,7 @@
 	display: inline-flex;
 	padding: 0.18rem;
 	border: 1px solid color-mix(in srgb, var(--hairline) 80%, transparent);
-	border-radius: 999px;
+	border-radius: 3px;
 	background: var(--paper);
 }
 
@@ -768,7 +711,7 @@
 	min-width: 2.65rem;
 	min-height: 2.2rem;
 	border: 1px solid transparent;
-	border-radius: 999px;
+	border-radius: 3px;
 	padding: 0 0.7rem;
 	color: var(--ink-secondary);
 	background: transparent;
@@ -817,7 +760,7 @@
 	z-index: 1;
 	margin: 0;
 	border: 1px solid var(--success);
-	border-radius: 999px;
+	border-radius: 3px;
 	padding: 0.3rem 0.85rem;
 	color: var(--success);
 	background: var(--success-subtle);
@@ -893,13 +836,16 @@
 }
 
 @media (min-width: 720px) {
-	.battle {
+	/* `.root` as well, so these win over the sheet's own size whatever order the files load in. */
+	.root .battle {
 		display: grid;
-		max-width: 68rem;
+		flex: none;
+		width: min(100% - 48px, 76rem);
 		grid-template-columns: minmax(14.5rem, 1fr) minmax(0, 2.05fr);
 		/* One screen tall: the question box takes what it needs, up to the room
 		   left, and scrolls inside so the grading buttons never fall below the fold. */
-		height: 100svh;
+		height: calc(100svh - 32px);
+		margin: 16px auto;
 		grid-template-areas:
 			'tools tools'
 			'boss question'
@@ -910,7 +856,8 @@
 		align-content: start;
 		align-items: start;
 		column-gap: clamp(1.5rem, 3.8vw, 2.75rem);
-		padding: 1.5rem;
+		padding: calc(var(--rim-top) + 1.25rem) calc(var(--rim-right) + 2rem)
+			calc(var(--rim-bottom) + 1rem) calc(var(--rim-left) + 2.25rem);
 	}
 	.topBar {
 		grid-area: tools;
@@ -947,8 +894,7 @@
 		margin: 1rem 0 0;
 		border-top: 0;
 		padding: 0;
-		background: transparent;
-		backdrop-filter: none;
+		background: none;
 	}
 
 	.actions > :not(.laterButton),
@@ -977,9 +923,9 @@
 
 /* Very short windows: let the page scroll instead of squeezing the question. */
 @media (min-width: 720px) and (max-height: 560px) {
-	.battle {
+	.root .battle {
 		height: auto;
-		min-height: 100svh;
+		min-height: calc(100svh - 32px);
 	}
 	.bubbleWrap,
 	.bubble {
@@ -996,7 +942,6 @@
 	flex-direction: column;
 	align-items: center;
 	margin: 0 auto;
-	padding: 2.5rem 1rem 3.5rem;
 	text-align: center;
 }
 

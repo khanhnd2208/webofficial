@@ -18,6 +18,7 @@ import { auth } from '@/lib/auth';
 import { learnViewerFrom } from '../my-space/courses/viewer';
 
 import '../learn.css';
+import '../learn-book.css';
 
 export const dynamic = 'force-dynamic';
 

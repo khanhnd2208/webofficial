@@ -467,7 +467,7 @@ export default function ActiveRecallPlayer({
 		<main
 			ref={rootRef}
 			data-surface={surface}
-			className={`recall-player text-ink ${presentation ? 'recall-player-presentation' : ''}`}
+			className={`recall-player text-ink ${surface ? '' : 'book-desk'} ${presentation ? 'recall-player-presentation' : ''}`}
 			data-reading-size={readingSize}
 			data-mode={presentation ? 'presentation' : 'study'}
 			data-lang={language}
@@ -475,7 +475,7 @@ export default function ActiveRecallPlayer({
 			aria-label={fallbackPresentation ? 'Chế độ trình chiếu Active Recall' : undefined}
 			aria-modal={fallbackPresentation ? true : undefined}
 		>
-			<div className="recall-player-inner">
+			<div className={`recall-player-inner ${surface ? '' : 'book-sheet'}`}>
 				<header className="recall-bar recall-player-chrome">
 					{backHref && backLabel ? (
 						<Link href={backHref} className="recall-back" aria-label={`Quay lại: ${backLabel}`}>

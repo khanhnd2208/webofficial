@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { recallHasContent, recallToStoredHtml } from '@/features/active-recall/richText';
 import type { RecallTestDeck } from '@/features/active-recall/testYourself';
 
+import BookSheet from '@/components/site/BookSheet';
 import { Icon } from '@/components/ui/Icon';
 import { ArenaMonster, type MonsterMood } from '@/components/teaching/arena/ArenaFigures';
 import type { ArenaBoss } from '@/components/teaching/arena/arenaBosses';
@@ -291,7 +292,7 @@ export default function RecallTestYourself({
 
 	if (phase === 'setup' || !session) {
 		return (
-			<main className={styles.root}>
+			<BookSheet className={styles.root}>
 				<TestYourselfSetup
 					title={title}
 					decks={decks}
@@ -305,13 +306,13 @@ export default function RecallTestYourself({
 					backHref={backHref}
 					backLabel={backLabel}
 				/>
-			</main>
+			</BookSheet>
 		);
 	}
 
 	if (phase === 'summary' || phase === 'paused') {
 		return (
-			<main className={styles.root}>
+			<BookSheet className={styles.root}>
 				<TestYourselfSummary
 					boss={boss}
 					session={session}
@@ -324,7 +325,7 @@ export default function RecallTestYourself({
 					onPractice={(ids) => start(boss.id, ids)}
 					onChooseDecks={() => setPhase('setup')}
 				/>
-			</main>
+			</BookSheet>
 		);
 	}
 
@@ -340,8 +341,8 @@ export default function RecallTestYourself({
 	const enraged = session.total >= 2 && hp > 0 && hp <= session.total / 2;
 
 	return (
-		<main className={styles.root} data-phase="battle">
-			<div className={styles.battle} data-revealed={revealed || undefined}>
+		<main className={`book-desk ${styles.root}`} data-phase="battle">
+			<div className={`book-sheet ${styles.battle}`} data-revealed={revealed || undefined}>
 				<div className={styles.topBar}>
 					<button
 						type="button"

@@ -12,7 +12,7 @@
 	justify-items: center;
 	gap: 0.35rem;
 	border: 1px solid var(--hairline);
-	border-radius: 14px;
+	border-radius: 3px;
 	padding: 0.55rem 0.45rem 0.65rem;
 	color: var(--ink-secondary);
 	background: var(--surface-elevated);
@@ -154,10 +154,8 @@
 }
 
 .sectionTitle {
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 0.9375rem;
+	font-weight: 600;
 	color: var(--ink-secondary);
 }
 
@@ -179,7 +177,7 @@
 	justify-content: center;
 	gap: 0.45rem;
 	border: 1px solid var(--hairline);
-	border-radius: 999px;
+	border-radius: 3px;
 	padding: 0.5rem 1rem;
 	color: var(--ink);
 	background: var(--surface-elevated);
@@ -201,9 +199,9 @@
 }
 
 .confirmButton {
-	border-color: var(--ink);
-	color: var(--surface-elevated);
-	background: var(--ink);
+	border-color: var(--cloth);
+	color: var(--on-cloth);
+	background: var(--cloth);
 }
 
 .closeButton {
@@ -237,7 +235,7 @@
 	max-height: min(44rem, calc(100svh - 2rem));
 	margin: auto;
 	border: 1px solid var(--hairline);
-	border-radius: 18px;
+	border-radius: 3px;
 	padding: 0;
 	color: var(--ink);
 	background: var(--canvas);
@@ -313,7 +311,7 @@
 		max-height: 88svh;
 		margin: auto 0 0;
 		border-width: 1px 0 0;
-		border-radius: 18px 18px 0 0;
+		border-radius: 3px 18px 0 0;
 	}
 
 	.dialogFoot {

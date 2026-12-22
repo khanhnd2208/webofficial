@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
+import BookSheet from '@/components/site/BookSheet';
 import { Icon } from '@/components/ui/Icon';
 import type { PublicCaseStudyListItem } from '@/features/active-recall/caseStudy/types';
 
@@ -77,7 +78,7 @@ export function CaseStudyIndex({
 	}
 
 	return (
-		<main className={styles.page}>
+		<BookSheet className={styles.page}>
 			<div className={styles.inner}>
 				<nav className={styles.crumbs} aria-label="Navigation">
 					<Link href={backHref} className={styles.back}>
@@ -86,9 +87,9 @@ export function CaseStudyIndex({
 					</Link>
 				</nav>
 				<header className={styles.head}>
-					<p className={styles.kicker}>Case Study · {title}</p>
-					<h1 className={styles.title}>Solve a case</h1>
-					<p className={styles.lead}>
+					<p className="book-kicker">Case Study · {title}</p>
+					<h1 className="book-title">Solve a case</h1>
+					<p className="book-lead">
 						You get a random case. Read the intro, open the card to see the full case and its
 						questions, answer on your own, then check with the hints or the model answers.
 					</p>
@@ -128,6 +129,6 @@ export function CaseStudyIndex({
 				</section>
 			</div>
 			<CreatorSurvey scope={basePath} />
-		</main>
+		</BookSheet>
 	);
 }
