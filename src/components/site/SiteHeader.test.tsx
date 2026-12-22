@@ -82,11 +82,9 @@ describe('SiteHeader', () => {
 		expect(screen.getByText('ITM')).toHaveAttribute('aria-current', 'page');
 	});
 
-	it('floats over the cover and marks the wordmark as the current page there', () => {
+	it('marks the wordmark as the current page on the cover', () => {
 		pathname.current = '/';
 		render(<SiteHeader />);
-		const header = screen.getByTestId('site-header');
-		expect(header.className).toContain('fixed');
 		expect(screen.getByTestId('site-header-home')).toHaveAttribute('href', '/');
 		expect(screen.getByTestId('site-header-home')).toHaveAttribute('aria-current', 'page');
 		expect(screen.getByTestId('site-header-contact')).toBeInTheDocument();

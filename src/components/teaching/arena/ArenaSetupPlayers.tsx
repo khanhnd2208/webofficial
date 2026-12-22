@@ -3,6 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 
 import { arenaCpSession, presentAt, type ArenaGroup } from '@/features/teaching/domain/recallArena';
+import { LEARNING_EXPERIENCE_SHORT_NAME } from '@/features/teaching/domain/learningExperience';
 import type {
 	RecallArenaData,
 	RecallArenaPlayer,
@@ -20,7 +21,7 @@ import {
 import styles from './arena.module.css';
 import setup from './arenaSetup.module.css';
 
-const GROUP_TAG = { CHALLENGE: 'Challenging', SUPPORT: 'Supporting' } as const;
+const GROUP_TAG = LEARNING_EXPERIENCE_SHORT_NAME;
 const SEARCH_LIMIT = 8;
 
 /**
@@ -49,11 +50,11 @@ export function ArenaSetupPlayers({
 }) {
 	const [query, setQuery] = useState('');
 	const [bulkNames, setBulkNames] = useState('');
-	const [bulkGroup, setBulkGroup] = useState<ArenaGroup>('SUPPORT');
+	const [bulkGroup, setBulkGroup] = useState<ArenaGroup>('CHALLENGE');
 	const [bulkStatus, setBulkStatus] = useState('');
 	const [bulkOpen, setBulkOpen] = useState(false);
 	const [manualName, setManualName] = useState('');
-	const [manualGroup, setManualGroup] = useState<ArenaGroup>('SUPPORT');
+	const [manualGroup, setManualGroup] = useState<ArenaGroup>('CHALLENGE');
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const classCode = useMemo(
 		() => new Map(data.classes.map((item) => [item.id, item.classCode])),
@@ -123,7 +124,7 @@ export function ArenaSetupPlayers({
 			: [...config.manualPlayers, newManualPlayer(name, manualGroup)];
 		onChange({ ...config, manualPlayers });
 		setManualName('');
-		setManualGroup('SUPPORT');
+		setManualGroup('CHALLENGE');
 		setEditingId(null);
 	}
 
@@ -234,8 +235,8 @@ export function ArenaSetupPlayers({
 						value={manualGroup}
 						onChange={(event) => setManualGroup(event.target.value as ArenaGroup)}
 					>
-						<option value="SUPPORT">Supporting</option>
-						<option value="CHALLENGE">Challenging</option>
+						<option value="CHALLENGE">{GROUP_TAG.CHALLENGE}</option>
+						<option value="SUPPORT">{GROUP_TAG.SUPPORT}</option>
 					</select>
 					<button type="submit" className={styles.smallButton} disabled={!manualName.trim()}>
 						{editingId ? 'Lưu sửa' : 'Thêm vào trận'}
@@ -247,7 +248,7 @@ export function ArenaSetupPlayers({
 							onClick={() => {
 								setEditingId(null);
 								setManualName('');
-								setManualGroup('SUPPORT');
+								setManualGroup('CHALLENGE');
 							}}
 						>
 							Hủy
@@ -292,8 +293,8 @@ export function ArenaSetupPlayers({
 								value={bulkGroup}
 								onChange={(event) => setBulkGroup(event.target.value as ArenaGroup)}
 							>
-								<option value="SUPPORT">Supporting</option>
-								<option value="CHALLENGE">Challenging</option>
+								<option value="CHALLENGE">{GROUP_TAG.CHALLENGE}</option>
+								<option value="SUPPORT">{GROUP_TAG.SUPPORT}</option>
 							</select>
 						</label>
 						<button type="submit" className={styles.smallButton} disabled={!bulkNames.trim()}>
@@ -340,7 +341,7 @@ export function ArenaSetupPlayers({
 											if (editingId === player.id) {
 												setEditingId(null);
 												setManualName('');
-												setManualGroup('SUPPORT');
+												setManualGroup('CHALLENGE');
 											}
 										}}
 									>

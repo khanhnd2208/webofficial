@@ -10,9 +10,13 @@ import { StudioButton } from '@/components/workspace/controls';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { formatDob } from '@/components/teaching/admin/attendanceLabels';
 import { StudentIntakeWorkspace } from '@/components/teaching/admin/StudentIntakeWorkspace';
-import { LearningExperienceMark } from '@/components/teaching/public/LearningExperienceMark';
 import { Sheet } from '@/components/ui/Dialog';
-import type { TeachingRosterStudent, TeachingTutorialRecord } from '@/features/teaching/types';
+import { LEARNING_EXPERIENCE_SHORT_NAME } from '@/features/teaching/domain/learningExperience';
+import type {
+	LearningExperienceChoice,
+	TeachingRosterStudent,
+	TeachingTutorialRecord,
+} from '@/features/teaching/types';
 
 type StudentEditDraft = {
 	enrollmentId: string;
@@ -104,64 +108,38 @@ export function RosterWorkspace({
 
 	async function updateLearningExperience(
 		enrollmentId: string,
-		learningExperienceAction: 'unlock' | 'clear',
+		learningExperience: LearningExperienceChoice | null,
 	) {
 		setError(null);
 		try {
 			await teachingApi(`/api/admin/teaching/enrollments/${enrollmentId}`, {
 				method: 'PATCH',
-				body: JSON.stringify({ learningExperienceAction }),
+				body: JSON.stringify({ learningExperience }),
 			});
 			router.refresh();
 		} catch (err) {
-			setError(err instanceof Error ? err.message : 'Không thể cập nhật Learning Experience');
+			setError(err instanceof Error ? err.message : 'Không thể đổi phong cách học');
 		}
 	}
 
-	function learningActions(student: TeachingRosterStudent) {
-		if (!student.learningExperience) {
-			return <span className="whitespace-nowrap text-xs text-ink-tertiary">Chưa chọn</span>;
-		}
-		const usedChange = (student.learningExperienceChangeCount ?? 0) >= 1;
+	/** Students choose once; the lecturer can change it, or clear it so they choose again. */
+	function learningSelect(student: TeachingRosterStudent) {
 		return (
-			<div className="flex flex-wrap items-center gap-1.5">
-				<span
-					className="inline-flex items-center gap-1"
-					title={usedChange ? 'Đã đổi 1/1 lần' : 'Còn 1 lần đổi'}
-				>
-					<LearningExperienceMark
-						choice={student.learningExperience}
-						size="sm"
-						index={student.orderNo}
-					/>
-					<span className="text-xs text-ink-secondary tabular-nums">
-						{usedChange ? '1/1' : '0/1'}
-					</span>
-				</span>
-				{usedChange ? (
-					<button
-						type="button"
-						className="mc-button mc-button-ghost min-h-7 px-2 text-xs"
-						onClick={() => void updateLearningExperience(student.enrollmentId, 'unlock')}
-					>
-						Mở khóa
-					</button>
-				) : null}
-				<button
-					type="button"
-					className="mc-button mc-button-ghost min-h-7 px-2 text-xs text-ink-secondary hover:text-error"
-					onClick={async () => {
-						const ok = await confirm({
-							title: 'Xóa lựa chọn',
-							description: `Xóa lựa chọn Learning Experience của ${student.studentCode}?`,
-							confirmLabel: 'Xóa',
-						});
-						if (ok) void updateLearningExperience(student.enrollmentId, 'clear');
-					}}
-				>
-					Xóa
-				</button>
-			</div>
+			<select
+				aria-label={`Phong cách học của ${student.studentCode}`}
+				className="mc-input min-h-8 text-xs"
+				value={student.learningExperience ?? ''}
+				onChange={(event) =>
+					void updateLearningExperience(
+						student.enrollmentId,
+						(event.target.value || null) as LearningExperienceChoice | null,
+					)
+				}
+			>
+				<option value="">Chưa chọn</option>
+				<option value="CHALLENGE">{LEARNING_EXPERIENCE_SHORT_NAME.CHALLENGE}</option>
+				<option value="SUPPORT">{LEARNING_EXPERIENCE_SHORT_NAME.SUPPORT}</option>
+			</select>
 		);
 	}
 
@@ -333,7 +311,7 @@ export function RosterWorkspace({
 								<th className="whitespace-nowrap">Ngày sinh</th>
 								<th className="whitespace-nowrap">Từ tuần</th>
 								<th className="whitespace-nowrap">Tutorial</th>
-								<th className="whitespace-nowrap">Learning</th>
+								<th className="whitespace-nowrap">Phong cách học</th>
 								<th className="w-1 whitespace-nowrap text-right">Thao tác</th>
 							</tr>
 						</thead>
@@ -385,7 +363,7 @@ export function RosterWorkspace({
 											className="mc-num whitespace-nowrap text-xs text-ink-secondary"
 											title={
 												student.dateOfBirth
-													? 'Mật khẩu Learning Experience: ddmmyyyy'
+													? 'Mật khẩu chọn phong cách học: ddmmyyyy'
 													: 'Chưa có ngày sinh — sinh viên vào LE trực tiếp'
 											}
 										>
@@ -438,7 +416,7 @@ export function RosterWorkspace({
 												))}
 											</select>
 										</td>
-										<td className="whitespace-nowrap">{learningActions(student)}</td>
+										<td className="whitespace-nowrap">{learningSelect(student)}</td>
 										<td className="whitespace-nowrap text-right">
 											{student.status === 'ACTIVE' ? (
 												<div className="inline-flex items-center justify-end gap-1.5">
@@ -501,7 +479,7 @@ export function RosterWorkspace({
 									Học từ tuần <strong className="block text-ink">{student.enrolledFromWeek}</strong>
 								</span>
 							</div>
-							<div className="mt-3">{learningActions(student)}</div>
+							<div className="mt-3">{learningSelect(student)}</div>
 							<div className="mt-3 flex justify-end gap-2">
 								{student.status === 'ACTIVE' ? (
 									<>

@@ -16,6 +16,7 @@ import { McIcon, type McIconName } from '@/components/workspace/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { useTeachingDismissible } from '@/components/teaching/TeachingPopover';
 import { Dialog } from '@/components/ui/Dialog';
+import { LEARNING_EXPERIENCE_NAME } from '@/features/teaching/domain/learningExperience';
 import type {
 	LearningExperienceChoice,
 	LearningExperienceSession,
@@ -43,7 +44,7 @@ const experiences: Array<{
 	{
 		choice: 'CHALLENGE',
 		mode: 'Chế độ thử thách',
-		title: 'Teach me a lesson',
+		title: LEARNING_EXPERIENCE_NAME.CHALLENGE,
 		subtitle: 'Học qua tiêu chuẩn cao, kỷ luật và những thử thách đủ khó để bạn bứt phá.',
 		action: 'Chọn thử thách',
 		features: [
@@ -56,7 +57,7 @@ const experiences: Array<{
 	{
 		choice: 'SUPPORT',
 		mode: 'Chế độ hỗ trợ',
-		title: 'Prince / Princess treatment',
+		title: LEARNING_EXPERIENCE_NAME.SUPPORT,
 		subtitle: 'Học trong môi trường hỗ trợ, tôn trọng và truyền cảm hứng để bạn tiến bộ bền vững.',
 		action: 'Chọn hỗ trợ',
 		features: [
@@ -240,9 +241,7 @@ export function LearningExperienceWorkspace({
 			});
 			setSession(next);
 			setNotice(
-				choice === 'CHALLENGE'
-					? 'Đã chọn Teach me a lesson — lựa chọn của bạn đã được ghi nhận.'
-					: 'Đã chọn Prince / Princess treatment — lựa chọn của bạn đã được ghi nhận.',
+				`Đã chọn ${LEARNING_EXPERIENCE_NAME[choice]} — lựa chọn của bạn đã được ghi nhận.`,
 			);
 			onChoiceSaved?.(choice, next.student?.enrollmentId ?? selectedEnrollmentId ?? undefined);
 		} catch (reason) {
@@ -253,12 +252,8 @@ export function LearningExperienceWorkspace({
 	}
 
 	function requestChoice(choice: LearningExperienceChoice) {
-		if (session?.locked && session.choice && session.choice !== choice) return;
-		if (!session?.choice || session.choice === choice) {
-			void choose(choice);
-			return;
-		}
-		setPendingChoice(choice);
+		// Final for the student, so ask once more before saving.
+		if (!session?.choice) setPendingChoice(choice);
 	}
 
 	async function logout() {
@@ -545,17 +540,14 @@ export function LearningExperienceWorkspace({
 				{experiences.map((item, index) => {
 					const selected = session.choice === item.choice;
 					const dimmed = Boolean(session.choice) && !selected;
-					const locked = Boolean(session.locked);
 					const buttonLabel =
 						savingChoice === item.choice
 							? 'Đang lưu…'
 							: selected
 								? 'Đã chọn'
-								: locked
+								: dimmed
 									? 'Đã khóa'
-									: session.choice
-										? 'Đổi sang lựa chọn này'
-										: item.action;
+									: item.action;
 					return (
 						<article
 							key={item.choice}
@@ -602,12 +594,12 @@ export function LearningExperienceWorkspace({
 								<button
 									type="button"
 									className={styles.choiceButton}
-									disabled={savingChoice !== null || selected || (dimmed && locked)}
+									disabled={savingChoice !== null || selected || dimmed}
 									onClick={() => requestChoice(item.choice)}
 								>
 									{buttonLabel}
 									<McIcon
-										name={selected ? 'check_circle' : locked ? 'lock' : 'arrow_forward'}
+										name={selected ? 'check_circle' : dimmed ? 'lock' : 'arrow_forward'}
 										size={18}
 									/>
 								</button>
@@ -620,32 +612,29 @@ export function LearningExperienceWorkspace({
 			<div className={styles.statusBar} aria-live="polite" data-error={Boolean(error)}>
 				<McIcon
 					name={
-						error ? 'error' : session.locked ? 'lock' : session.choice ? 'auto_awesome' : 'explore'
+						error ? 'error' : session.choice ? 'lock' : 'explore'
 					}
 					size={18}
 				/>
 				<p>
 					{error ||
 						notice ||
-						(session.locked
-							? 'Lựa chọn đã khóa. Không thể chọn lại. Nếu cần hỗ trợ, hãy nhắn giảng viên.'
-							: session.choice
-								? 'Lựa chọn đã được ghi nhận.'
-								: 'Chọn một con đường để bắt đầu hành trình.')}
+						(session.choice
+							? 'Lựa chọn đã chốt. Muốn đổi, hãy nhắn giảng viên.'
+							: 'Bạn chỉ chọn một lần. Sau đó chỉ giảng viên đổi được.')}
 				</p>
 			</div>
 
 			<Dialog
 				open={pendingChoice !== null}
 				onClose={() => setPendingChoice(null)}
-				title="Đổi lựa chọn lần cuối?"
-				description="Đây là lần đổi cuối cùng của bạn. Sau khi xác nhận, lựa chọn sẽ bị khóa."
+				title="Chốt lựa chọn này?"
+				description="Bạn chỉ chọn một lần. Sau khi chốt, chỉ giảng viên đổi được."
 			>
 				<div className="space-y-4">
 					<p className="text-sm text-ink-secondary">
-						{pendingChoice === 'CHALLENGE'
-							? 'Bạn sẽ chuyển sang Teach me a lesson.'
-							: 'Bạn sẽ chuyển sang Prince / Princess treatment.'}
+						Bạn đang chọn{' '}
+						<strong>{pendingChoice ? LEARNING_EXPERIENCE_NAME[pendingChoice] : null}</strong>.
 					</p>
 					<div className="flex justify-end gap-2">
 						<button
@@ -661,7 +650,7 @@ export function LearningExperienceWorkspace({
 							disabled={savingChoice !== null}
 							onClick={() => pendingChoice && void choose(pendingChoice)}
 						>
-							Xác nhận đổi
+							Chốt lựa chọn
 						</button>
 					</div>
 				</div>

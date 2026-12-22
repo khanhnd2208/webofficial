@@ -261,9 +261,10 @@ test.describe('Teaching class dashboard (/lop/[slug])', () => {
 
 			await expect(page.getByRole('heading', { name: 'Chọn phong cách học' })).toBeVisible();
 			await page.getByRole('button', { name: 'Chọn thử thách' }).click();
-			await expect(page.getByText(/Đã lưu phong cách học: Teach me a lesson/)).toBeVisible();
+			await page.getByRole('button', { name: 'Chốt lựa chọn' }).click();
+			await expect(page.getByText(/Đã lưu phong cách học: Teach you a lesson/)).toBeVisible();
 			await expect(page.getByRole('region', { name: 'Học tập', exact: true })).toContainText(
-				'Teach me a lesson',
+				'Teach you a lesson',
 			);
 
 			await context.clearCookies();

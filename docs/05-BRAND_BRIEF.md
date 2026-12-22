@@ -34,8 +34,8 @@ product-style heroes.
 | Route | What a visitor does there |
 | --- | --- |
 | `/` | Meets the open notebook and picks one of its two doors, **Về tôi** or **Học tập** |
-| `/ve-toi` | Reads who Khánh is and sends a message |
-| `/khoa-hoc`, `/lop` | **Học tập**: self-paced courses and class pages |
+| `/ve-toi` | Chapter 1 of the same notebook: reads who Khánh is and sends a message |
+| `/khoa-hoc` | Chapter 2, **Học tập**: opens a class page or a self-paced course. Signed in, a course list instead |
 
 Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`;
 the former contents page `/muc-luc` redirects to `/` ([01-ROUTE_MAP.md](./01-ROUTE_MAP.md)).

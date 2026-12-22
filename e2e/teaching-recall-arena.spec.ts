@@ -442,7 +442,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await setup.getByRole('button', { name: 'Tiếp' }).click();
 
 			// The call rule: everyone, and each student answers once.
-			await expect(setup.getByRole('radio', { name: /Cả lớp/ })).toBeChecked();
+			await expect(setup.getByRole('radio', { name: /^Teach you a lesson/ })).toBeChecked();
 			await setup.getByRole('button', { name: 'Tiếp' }).click();
 
 			await setup.getByRole('button', { name: 'Chọn tất cả' }).click();

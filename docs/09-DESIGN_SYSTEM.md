@@ -21,7 +21,7 @@ These hold everywhere, whatever the palette. A surface section below may be stri
 4. **No decorative effects.** No hue-to-hue gradients on surfaces, gradient text, glows,
    coloured shadows, emoji used as icons, or looping animation on things that are not live.
    Skeletons may pulse while content loads. The one exception is the light on the cover
-   ([The cover](#the-cover)).
+   ([The notebook](#the-notebook)).
 5. **Motion names its properties.** Transition `color`, `background-color`, `border-color`,
    `opacity` or `transform`; never `transition: all` and never width, height, top or left.
    Every animation has a `prefers-reduced-motion` fallback.
@@ -42,11 +42,12 @@ document first.
 | --- | --- | --- |
 | Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
 
-The public map is the cover (`/`) with two doors: **Về tôi** (`/ve-toi`) and
-**Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
+The public map is one notebook with three spreads: the cover (`/`), **Về tôi** (`/ve-toi`) and
+**Học tập** (`/khoa-hoc`). Signed in, Học tập is a page with the tabs Khóa học (`/khoa-hoc`) and
+Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
 account menu) is the only other public navigation; admin workspaces are linked from the account menu.
-The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. On the cover the
+The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. Over the notebook the
 header lies on the walnut desk, in warm brown and cream, day and night.
 
 On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
@@ -55,12 +56,13 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Editorial** | `/`, `/ve-toi`, `/khoa-hoc`, `/lop`, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
+| **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc` signed out | [The notebook](#the-notebook) |
+| **Editorial** | `/khoa-hoc` and `/lop` signed in, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
 | **Course studio** | `/khoa-hoc/<slug>/studio` | The studio's own blue editor palette |
-| **Admin Studio** | `/admin/**` shell and active admin pages | Light blue-gray canvas, white panels, Inter, task-focused data controls |
+| **Admin Studio** | `/admin/**` shell and active admin pages, including the course list (`/admin/learn-courses`) | Light blue-gray canvas, white panels, Inter, task-focused data controls |
 
 Do not force the teacher's tools to look like the editorial pages. Do not soft-card
 the public site to look like a product UI.
@@ -101,23 +103,34 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 - Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
 - Sections as full-width hairline bands; cards rare — `/khoa-hoc` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
 - In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`.
-- `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
+- For signed-in visitors, `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
 
-### The cover
+### The notebook
 
-`/` is an open notebook on a walnut desk (`src/components/site/IntroLanding.tsx`,
-`src/components/site/cover/`). Khánh's own drawing is on the right page; the title, the
-handwritten note and the two doors are on the left. Below 1001px the pages stack into one sheet.
+`/`, `/ve-toi` and `/khoa-hoc` (signed out) are three spreads of one open notebook on a walnut desk
+(`src/components/site/IntroLanding.tsx`, `src/components/site/cover/`). On the cover, Khánh's own
+drawing is on the right page; the title, the handwritten note and the two doors are on the left.
+Up to 1000px wide the cover stacks into one sheet and a chapter shows one page at a time.
+
+- **Moving between spreads never leaves the book.** The address changes with `history.pushState`
+  (`followInNotebook`) and `useNotebook` turns the paper to it, Back and Forward included.
+  Everything a chapter needs is on its pages: no cards, buttons with a fill, or scrolling panels.
+- **A chapter is set like a printed book.** One serif face; chapter number and title, drop cap,
+  numbered headings, first-line indents, lists as dotted leader rows, page numbers in the foot.
+  A page has a fixed height, so text that no longer fits is cut or moved, not shrunk or scrolled.
+- **Khánh's hand is the only ornament.** At most two short ink notes and one underline a page, in
+  `--pen`. A new line of handwriting is a new drawing: add it to `scripts/brand/notebook_cover.py`.
+- **Messages are written on a sheet** (`QuickContactPanel`) laid over the book.
 
 - **It behaves like the real object.** Day is low sun through a window at the upper left; night is
   one desk lamp. Every shadow follows that light, and a shadow softens as its object lifts away.
   `notebookLight.ts` and `scripts/brand/notebook_cover.py` hold the same angles; change both.
 - **The words are real text.** Handwriting is drawn ink over `sr-only` text. Artwork holds no
   copy, so it never needs redrawing for a wording change.
-- **Opening a door turns the page.** `paperSheet.ts` simulates the sheet in SI units,
+- **A link turns the page.** `paperSheet.ts` simulates the sheet in SI units,
   `paperRenderer.ts` draws it with WebGL2, and `pageTurn.ts` puts it over the page. With a mouse,
-  the page's right edge can also be pulled by hand. Reduced motion, no JavaScript and no graphics
-  card all open the door at once: the turn is never the only way in.
+  the outer edges can also be pulled by hand. With reduced motion or no graphics card the spread
+  changes at once; without JavaScript every link loads its spread.
 - **Ambient light, by day only.** A gust moves the leaf shadows every 8 to 17 seconds and a cloud
   passes every 34 to 60 seconds; between them nothing animates. Reduced motion stops both.
 - The physical numbers (paper weight, stiffness, air) are real-world values. Tune the hand in

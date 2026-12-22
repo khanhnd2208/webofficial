@@ -8,10 +8,10 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 
 | Path | Purpose |
 |------|---------|
-| `/` | Cover and main entry, with the two doors **Về tôi** and **Học tập** |
-| `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
+| `/` | Main entry: the notebook, open at its cover, with the two doors **Về tôi** and **Học tập** |
+| `/ve-toi` | The notebook open at **Về tôi**: about and contact. `?type=<topic>` and `#contact-form` open the message sheet. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
-| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. With no open course it says so and leads to `/lop` and the message form. `?xem=quan-ly` is the admin's course management view |
+| `/khoa-hoc` | Signed out: the notebook open at **Học tập** (classes opened on this device, open courses, how to study). Signed in: the learner's courses with progress |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
 | `/fmt2026`, `/unreleased`, `/unreleasedgift` | Finished events: a closing note, and their public APIs answer 410 |
@@ -24,7 +24,7 @@ Students open a class link from the lecturer. No sign-in is needed.
 
 | Path | Purpose |
 |------|---------|
-| `/lop` | Class pages opened on this device (admins also see active classes) |
+| `/lop` | Signed in: class pages opened on this device (admins also see active classes). Signed out it redirects to `/khoa-hoc`, which lists the same classes |
 | `/lop/[slug]` | Class page: Active Recall decks, with the Case Study entry under the last lesson and the lecturer's letters behind the envelope |
 | `/lop/[slug]/active-recall/[deckSlug]` | Study one deck |
 | `/lop/[slug]/test-yourself` | Tự kiểm tra (boss game) over the class decks |
@@ -46,7 +46,7 @@ group **Giảng dạy**). The pages keep the `/my-space/teaching` prefix.
 | `/my-space/teaching/courses/[courseId]/recall/new`, `…/recall/[deckId]` | Create or edit a deck |
 | `/my-space/teaching/courses/[courseId]/case-study` | Case Study: on/off switch, import, show/hide cases. See `docs/deployment/CASE-STUDY.md` |
 | `/my-space/teaching/courses/[courseId]/letters` | Thư: write letters to the whole course or chosen classes; learners open them from the envelope on Active Recall. Each letter shows how many browsers opened it, split by class page. API: `/api/admin/teaching/courses/[courseId]/letters`; learners' browsers report first opens to `/api/active-recall/letters/opened` |
-| `/my-space/teaching/courses/[courseId]/arena`, `/my-space/teaching/[classId]/arena` | Kiểm tra bài cũ |
+| `/my-space/teaching/courses/[courseId]/arena`, `/my-space/teaching/[classId]/arena` | Kiểm tra bài cũ. By default it calls Teach you a lesson (TYAL) students and those who have not chosen; Prince / Princess treatment students are called only when the lecturer changes the rule, which resets the next day. A student picks a style once on the class page; the lecturer changes it in the class's **Sinh viên** tab |
 | `/my-space/teaching/recall-analytics` | Active Recall statistics. See `docs/deployment/ACTIVE-RECALL-ANALYTICS.md` |
 
 Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect into
@@ -58,8 +58,9 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 |------|---------|
 | `/dang-nhap` | Sign in (Google) |
 | `/tai-khoan` | Account |
+| `/admin/learn-courses` | Every self-paced course: create one, open Studio, see its status. The old `/khoa-hoc?xem=quan-ly` leads an admin here |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events and unfinished screens under `/admin/archive` |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events under `/admin/archive` |
 | `/api/*` | Backend APIs |
 
 These pages do not render the public navigation or footer, and most are disallowed in

@@ -192,23 +192,21 @@ export async function updateEnrollment(enrollmentId: string, input: UpdateEnroll
 			email: input.email === undefined ? existing.student.email : input.email,
 		});
 	}
-	const learningExperienceReset =
-		input.learningExperienceAction === 'clear'
-			? {
-					learningExperience: null,
-					learningExperienceSelectedAt: null,
-					learningExperienceChangeCount: 0,
-				}
-			: input.learningExperienceAction === 'unlock'
-				? { learningExperienceChangeCount: 0 }
-				: {};
+	const learningExperienceChange =
+		input.learningExperience === undefined ||
+		input.learningExperience === existing.learningExperience
+			? {}
+			: {
+					learningExperience: input.learningExperience,
+					learningExperienceSelectedAt: input.learningExperience ? new Date() : null,
+				};
 	const updated = await repo.updateEnrollment(enrollmentId, {
 		orderNo: input.orderNo,
 		tutorialClassId: input.tutorialClassId === undefined ? undefined : input.tutorialClassId,
 		enrolledFromWeek: input.enrolledFromWeek,
 		status: input.status,
 		note: input.note,
-		...learningExperienceReset,
+		...learningExperienceChange,
 	});
 	return mapRosterStudent(updated);
 }

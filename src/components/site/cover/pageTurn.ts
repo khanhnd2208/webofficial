@@ -1,4 +1,5 @@
 /** Turns one sheet of the cover notebook over the spine. Pure DOM and WebGL: React never sees it. */
+import { CHAPTERS, type Chapter } from './notebookAddress';
 import { cssUrl, loadBitmap, printInk } from './inkPrint';
 import { DAY_LIGHT, NIGHT_LIGHT } from './notebookLight';
 import { PaperRenderer, type Box, type Stage, type Weather } from './paperRenderer';
@@ -14,6 +15,41 @@ const LANDED_M = 0.0012;
 const LONGEST_S = 2.4;
 
 const isSinglePage = () => window.matchMedia(SINGLE_PAGE_QUERY).matches;
+
+/** Where the notebook lies open. `leaf` matters only while a single page shows. */
+export interface Place {
+	chapter: Chapter;
+	leaf: 0 | 1;
+}
+
+/** The piece of paper that has to turn, and what it uncovers. */
+export interface Sheet {
+	/** Lies on the right before a turn forwards (1), on the left before one back (-1). */
+	from: 1 | -1;
+	/** Printed on the side that faces up on the right, and on its reverse if that can be seen. */
+	front: HTMLElement[];
+	back: HTMLElement[] | null;
+	under: HTMLElement[];
+}
+
+/** Null when both places are on the same open spread, or a page is not there yet. */
+export function sheetBetween(scene: HTMLElement, at: Place, to: Place): Sheet | null {
+	const single = isSinglePage();
+	const order = ({ chapter, leaf }: Place) => CHAPTERS.indexOf(chapter) * 2 + (single ? leaf : 0);
+	const from = order(to) > order(at) ? 1 : -1;
+	if (order(to) === order(at)) return null;
+	const [upper, lower] = from === 1 ? [at, to] : [to, at];
+	const pages = ({ chapter }: Place) => [
+		...scene.querySelectorAll<HTMLElement>(`[data-spread='${chapter}'] > .notebook-page`),
+	];
+	const [above, below] = [pages(upper), pages(lower)];
+	if (above.length !== 2 || below.length !== 2) return null;
+	if (!single) return { from, front: [above[1]], back: [below[0]], under: [above[0], below[1]] };
+	// On one page the cover's words and drawing share the sheet; a chapter's two pages do not.
+	const shown = (place: Place, both: HTMLElement[]) =>
+		place.chapter === 'cover' ? both : [both[place.leaf]];
+	return { from, front: shown(upper, above), back: null, under: shown(lower, below) };
+}
 
 const boxWithin = (el: Element, scene: DOMRect): Box => {
 	const { left, top, width, height } = el.getBoundingClientRect();
@@ -81,23 +117,17 @@ function pictureUrls(scene: HTMLElement) {
 	return paper && bars && leaves ? { paper, bars, leaves } : null;
 }
 
-async function readStage(
-	scene: HTMLElement,
-	chapter: HTMLElement,
-	press: Press,
-): Promise<Stage | null> {
-	const [copy, art] = scene.querySelectorAll<HTMLElement>('.notebook-spread > .notebook-page');
-	const opening = chapter.querySelector<HTMLElement>('.notebook-chapter-left');
+async function readStage(scene: HTMLElement, sheet: Sheet, press: Press): Promise<Stage | null> {
 	const pane = scene.querySelector<HTMLElement>('.notebook-light');
 	const desk = [...scene.querySelectorAll('.notebook-desk')].reverse().find(shows);
 	const bars = pane?.querySelector('.notebook-bars');
 	const urls = pictureUrls(scene);
-	if (!copy || !art || !opening || !pane || !desk || !bars || !urls) return null;
+	const right = scene.querySelector('.notebook-page-right');
+	if (!right || !pane || !desk || !bars || !urls) return null;
 
-	const single = isSinglePage();
 	const night = document.documentElement.dataset.coverAtmosphere === 'night';
 	const at = scene.getBoundingClientRect();
-	const page = boxWithin(art, at);
+	const page = boxWithin(right, at);
 	const frame = boxWithin(scene.parentElement ?? scene, at);
 	const eye = getComputedStyle(scene);
 	const [eyeX, eyeY] = eye.perspectiveOrigin.split(' ').map(parseFloat);
@@ -111,8 +141,8 @@ async function readStage(
 		press.picture(urls.paper),
 		press.picture(urls.bars),
 		press.picture(urls.leaves),
-		printInk(single ? [copy, art] : [art], page.width, page.height, scale),
-		single ? null : printInk([opening], page.width, page.height, scale),
+		printInk(sheet.front, page.width, page.height, scale),
+		sheet.back && printInk(sheet.back, page.width, page.height, scale),
 	]);
 	return {
 		page,
@@ -153,35 +183,32 @@ function readWeather(pane: HTMLElement, box: Box): Weather {
 	return { sway, shade };
 }
 
-export type Side = 'left' | 'right';
-
-/** The right-hand page, lifted off the notebook and ready to move. */
+/** One page, lifted off the notebook and ready to move. */
 export class LiftedPage {
-	private readonly sheet = new PaperSheet();
+	private readonly sheet: PaperSheet;
 	private frame = 0;
 	private last: number | undefined;
 	private hand: (time: number) => Point | null = () => null;
 	private pointer: PointerHand | null = null;
 	private grip = 1;
 	private started = 0;
-	private settle: ((side: Side) => void) | null = null;
+	private settle: ((over: boolean) => void) | null = null;
 
 	private constructor(
 		private readonly scene: HTMLElement,
 		private readonly stage: Stage,
 		private readonly renderer: PaperRenderer,
 		private readonly pane: HTMLElement,
-	) {}
+		private readonly from: Sheet['from'],
+	) {
+		this.sheet = new PaperSheet(from);
+	}
 
 	/** Null when a picture is missing: just move on then. */
-	static async from(
-		scene: HTMLElement,
-		chapter: HTMLElement,
-		press: Press,
-	): Promise<LiftedPage | null> {
+	static async from(scene: HTMLElement, sheet: Sheet, press: Press): Promise<LiftedPage | null> {
 		const leaf = scene.querySelector<HTMLElement>('.notebook-leaf');
 		const pane = scene.querySelector<HTMLElement>('.notebook-light');
-		const stage = await readStage(scene, chapter, press).catch(() => null);
+		const stage = await readStage(scene, sheet, press).catch(() => null);
 		if (!leaf || !pane || !stage) return null;
 		const { renderer } = press;
 		const { canvas } = renderer;
@@ -194,12 +221,13 @@ export class LiftedPage {
 		canvas.width = Math.round(view.width * density);
 		canvas.height = Math.round(view.height * density);
 		canvas.style.cssText = `left:${view.left}px;top:${view.top}px;width:${view.width}px;height:${view.height}px`;
-		const page = new LiftedPage(scene, stage, renderer, pane);
+		const page = new LiftedPage(scene, stage, renderer, pane, sheet.from);
 		renderer.load(stage);
 		page.draw();
 		renderer.finish();
 		leaf.replaceChildren(canvas);
-		scene.dataset.turning = isSinglePage() ? 'single' : 'spread';
+		for (const el of scene.querySelectorAll<HTMLElement>('.notebook-page'))
+			el.dataset.still = sheet.under.includes(el) ? 'shown' : 'hidden';
 		scene.dataset.pencil = 'rolled';
 		return page;
 	}
@@ -208,8 +236,8 @@ export class LiftedPage {
 		this.renderer.draw(this.sheet, readWeather(this.pane, this.stage.pane.box));
 	}
 
-	/** Resolves with the side the page came to rest on. */
-	private run(): Promise<Side> {
+	/** Resolves once the page lies still: true when it went over, false when it fell back. */
+	private run(): Promise<boolean> {
 		return new Promise((resolve) => {
 			this.settle = resolve;
 			this.started = this.sheet.time;
@@ -226,14 +254,17 @@ export class LiftedPage {
 		this.draw();
 		const free = this.hand(sheet.time) === null;
 		const late = !this.pointer && sheet.time - this.started > LONGEST_S;
-		if ((free && sheet.lift < LANDED_M) || late) this.settle?.(sheet.side < 0 ? 'left' : 'right');
+		if ((free && sheet.lift < LANDED_M) || late) this.settle?.(sheet.side * this.from < 0);
 		else this.frame = requestAnimationFrame(this.step);
 	};
 
 	/** The notebook turns its own page. */
 	turn() {
-		const from = this.sheet.time;
-		this.hand = (time) => handAt(time - from, this.sheet.width);
+		const start = this.sheet.time;
+		this.hand = (time) => {
+			const at = handAt(time - start, this.sheet.width);
+			return at && { x: at.x * this.from, z: at.z };
+		};
 		return this.run();
 	}
 
@@ -242,7 +273,7 @@ export class LiftedPage {
 		const box = this.scene.getBoundingClientRect();
 		const { page } = this.stage;
 		this.grip = Math.min(1, Math.max(0, (clientY - box.top - page.top) / page.height));
-		const pointer = new PointerHand(this.sheet.width);
+		const pointer = new PointerHand(this.sheet.width, this.from);
 		this.pointer = pointer;
 		this.hand = (time) => pointer.at(time);
 		return this.run();
@@ -266,6 +297,7 @@ export class LiftedPage {
 	remove() {
 		cancelAnimationFrame(this.frame);
 		this.renderer.canvas.remove();
-		delete this.scene.dataset.turning;
+		for (const el of this.scene.querySelectorAll<HTMLElement>('.notebook-page'))
+			delete el.dataset.still;
 	}
 }

@@ -1,19 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import CourseResume, { pickResumeCourse } from '@/components/learn/CourseResume';
-import DiscoverCourseList from '@/components/learn/DiscoverCourseList';
 import LearnCatalogBrowser from '@/components/learn/LearnCatalogBrowser';
-import LearnCourseAdminList from '@/components/learn/LearnCourseAdminList';
-import NewCourseButton from '@/components/learn/NewCourseButton';
+import NotebookPage from '@/components/marketing/NotebookPage';
 import LearningHubHeader from '@/components/site/LearningHubHeader';
 import PublicEditorialShell from '@/components/site/PublicEditorialShell';
 import SpotIllustration from '@/components/site/SpotIllustration';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { absoluteUrl } from '@/config/site';
-import { listLearnCoursesForAdmin } from '@/features/learn/adminCatalog';
-import { listPublishedCoursePreviews } from '@/features/learn/publicCatalog';
 import { listLearnCourses } from '@/features/learn/service';
 import { auth } from '@/lib/auth';
 
@@ -24,7 +21,7 @@ import '../learn.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-	title: 'Khóa học',
+	title: 'Học tập',
 	description:
 		'Xem trước các khóa học của Duy Khánh, nội dung và hành trình học trước khi bắt đầu.',
 	alternates: { canonical: absoluteUrl(routes.learnCourses) },
@@ -51,8 +48,8 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * Học tập, tab Khóa học: the one course address. Guests browse previews; a signed-in learner sees
- * the same page with progress; an admin can switch to the management list.
+ * The one course address. A guest finds the notebook open at Học tập; a signed-in learner sees
+ * their courses with progress. Admins manage courses in /admin/learn-courses.
  */
 export default async function CoursesPage({
 	searchParams,
@@ -61,64 +58,13 @@ export default async function CoursesPage({
 }) {
 	const [session, query] = await Promise.all([auth(), searchParams]);
 
-	if (!session?.user) {
-		const previews = await listPublishedCoursePreviews();
-		return (
-			<Shell>
-				<LearningHubHeader
-					active="courses"
-					title={previews.length ? 'Một điều mới bắt đầu từ đây.' : 'Khóa học tự học'}
-					lead={
-						previews.length
-							? 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.'
-							: undefined
-					}
-				/>
-				<DiscoverCourseList courses={previews} />
-			</Shell>
-		);
-	}
+	if (!session?.user) return <NotebookPage />;
 
 	const viewer = learnViewerFrom(session);
-	const managing = viewer.isAdmin && query.xem === 'quan-ly';
-	const firstName = session.user.name?.trim().split(/\s+/).at(-1);
-	const modeLink = (current: boolean) =>
-		`inline-flex min-h-11 items-center rounded-md px-3.5 text-footnote font-medium transition-colors duration-(--dur-1) ease-(--ease-out) sm:min-h-9 ${
-			current ? 'bg-surface-elevated text-ink shadow-sm' : 'text-ink-secondary hover:text-ink'
-		}`;
-	const adminActions = viewer.isAdmin ? (
-		<div className="ln-kit flex flex-wrap items-center gap-2">
-			<nav aria-label="Chế độ" className="flex rounded-lg border border-hairline bg-paper p-0.5">
-				<Link
-					href={routes.learnCourses}
-					aria-current={managing ? undefined : 'page'}
-					className={modeLink(!managing)}
-				>
-					Học
-				</Link>
-				<Link
-					href={routes.myCoursesManage}
-					aria-current={managing ? 'page' : undefined}
-					className={modeLink(managing)}
-				>
-					Quản lý
-				</Link>
-			</nav>
-			<NewCourseButton />
-		</div>
-	) : null;
+	// The admin's management list moved into /admin; the old address still leads there.
+	if (viewer.isAdmin && query.xem === 'quan-ly') redirect(routes.admin.learnCourses);
 
-	if (managing) {
-		const adminCourses = await listLearnCoursesForAdmin();
-		return (
-			<Shell>
-				<LearningHubHeader active="courses" title="Quản lý khóa học" actions={adminActions} />
-				<div className="ln-kit mt-6">
-					<LearnCourseAdminList courses={adminCourses} />
-				</div>
-			</Shell>
-		);
-	}
+	const firstName = session.user.name?.trim().split(/\s+/).at(-1);
 
 	const courses = await listLearnCourses(viewer);
 	const resume = pickResumeCourse(courses);
@@ -128,7 +74,15 @@ export default async function CoursesPage({
 				active="courses"
 				title={firstName ? `Chào ${firstName}, hôm nay học gì?` : 'Khóa học của bạn'}
 				lead="Tiến độ được lưu theo tài khoản của bạn."
-				actions={adminActions}
+				actions={
+					viewer.isAdmin ? (
+						<div className="ln-kit">
+							<Link href={routes.admin.learnCourses} className="ln-btn">
+								Quản lý khóa học
+							</Link>
+						</div>
+					) : null
+				}
 			/>
 			{resume ? <CourseResume course={resume} /> : null}
 			{courses.length ? (
@@ -141,7 +95,7 @@ export default async function CoursesPage({
 					<p className="mt-6 font-medium">Chưa có khóa học nào</p>
 					<p className="mt-2 text-sm text-ink-secondary">
 						{viewer.isAdmin
-							? 'Tạo khóa học đầu tiên để bắt đầu soạn.'
+							? 'Mở Quản lý khóa học để soạn và xuất bản khóa đầu tiên.'
 							: 'Khi có khóa học được mở, chúng sẽ xuất hiện ở đây.'}
 					</p>
 				</div>

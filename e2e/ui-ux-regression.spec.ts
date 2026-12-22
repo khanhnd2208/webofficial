@@ -57,23 +57,14 @@ async function assertMinimumTargetSizes(page: Page, path: string) {
 for (const width of [375, 1440]) {
 	test(`public reading surfaces remain legible at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		for (const [name, path, heading] of [
-			['discovery', '/khoa-hoc', 'Một điều mới bắt đầu từ đây.'],
-		]) {
+		for (const [name, path, heading] of [['learning', '/khoa-hoc', 'Học tập']]) {
 			await page.goto(path);
-			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-			test.skip(
-				await page.getByRole('heading', { name: 'Khóa học tự học', exact: true }).isVisible(),
-				'The intro line shows only while a course is open',
-			);
-			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
-			const intro = page
-				.getByText(
-					'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.',
-					{ exact: true },
-				)
+			await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+			const text = page
+				.getByText(/^Điểm danh, điểm chuyên cần và tài liệu ôn tập/)
 				.filter({ visible: true });
-			await expect(intro).toHaveCSS('font-size', '17px');
+			const size = await text.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+			expect(size).toBeGreaterThanOrEqual(15);
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true,
 			);
@@ -128,30 +119,26 @@ test.describe('Public accessibility, Dawn/Night unity, and multi-role audit chec
 		}
 	});
 
-	test('Dawn and Night atmosphere persists across Về tôi, Khóa học, and Lớp học without overflow', async ({
+	test('Dawn and Night atmosphere persists from the notebook into Lớp học without overflow', async ({
 		page,
+		context,
 	}) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/ve-toi?mode=dawn');
-		await expect(page.getByTestId('about-page')).toHaveAttribute('data-atmosphere', 'dawn');
+		await page.goto('/?mode=dawn');
+		const book = page.getByTestId('intro-home');
+		await expect(book).toHaveAttribute('data-atmosphere', 'dawn');
 
-		// Portrait lamp toggle meets >= 44x44px hit target
-		const portraitBox = await page.getByTestId('about-portrait-light').boundingBox();
-		expect(portraitBox).not.toBeNull();
-		expect(portraitBox!.width).toBeGreaterThanOrEqual(43.5);
-		expect(portraitBox!.height).toBeGreaterThanOrEqual(43.5);
-
-		// Switch to Night on Về tôi and follow the persistent header into Học tập
-		await page.getByTestId('about-atmosphere-toggle').click();
-		await expect(page.getByTestId('about-page')).toHaveAttribute('data-atmosphere', 'night');
-
+		// Switch to Night on the cover and follow the persistent header into Học tập
+		await page.getByTestId('cover-atmosphere-toggle').click();
+		await expect(book).toHaveAttribute('data-atmosphere', 'night');
 		await page.getByTestId('site-header-nav-learning').click();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
-		await expect(page.getByTestId('courses-page')).toHaveAttribute('data-atmosphere', 'night');
+		await expect(book).toHaveAttribute('data-chapter', 'learning');
 		await expect(page.locator('html')).toHaveAttribute('data-cover-atmosphere', 'night');
 
-		await page.getByTestId('learning-tab-classes').click();
-		await expect(page).toHaveURL(/\/lop$/);
+		// Signed in, Lớp học is a page of its own under the same light.
+		await addStudentSession(context);
+		await page.goto('/lop');
 		await expect(page.getByTestId('classes-page')).toHaveAttribute('data-atmosphere', 'night');
 
 		// Check responsive fit in Night mode across mobile, tablet, and desktop

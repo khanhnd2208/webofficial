@@ -56,7 +56,7 @@ Mọi khu được import những chỗ này. Danh sách đầy đủ nằm tron
 
 - `src/lib`, `config`, `models`, `services`, `types`, `utils`, `test`, `assets`
 - `src/components/ui`, `site`, `motion`, `admin`, `forms`, `workspace` (icon, nút và ô nhập của Teaching và Admin)
-- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, settings, media, website, archive)
+- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, archive)
 - API nền tảng: `auth`, `health`, `profile`, `streak`, `uploads`, `admin/users`
 - `src/proxy.ts` (Next 16 đổi tên từ `middleware.ts`), `prisma/`, `scripts/`, file cấu hình ở thư mục gốc
 
@@ -70,7 +70,7 @@ Code dùng chung đúng ra không nên phụ thuộc vào một khu cụ thể. 
 | ---------------------------------------------------------------------------------- | -------------------------------------------- |
 | `src/lib/apiUtils.ts`                                                              | `features/teaching/groupBoardAvailability`   |
 | `src/lib/inquiryEmail.ts`, `models/Inquiry.ts`, `services/inquiryService.ts`       | `features/inquiries`                         |
-| `src/components/site/PublicMinimalChrome.tsx`                                      | `components/contact/QuickContactPanel`       |
+| `src/components/site/SiteHeader.tsx`, `IntroLanding.tsx`                           | `components/contact/QuickContactPanel`       |
 
 Hướng sửa thường gặp: chuyển phần được dùng chung xuống `src/components/ui` hoặc `src/lib`.
 

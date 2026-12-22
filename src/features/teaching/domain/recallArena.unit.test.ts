@@ -9,6 +9,7 @@ import {
 	drawFromBag,
 	isInRoom,
 	keepHigherCp,
+	DEFAULT_ARENA_GROUP_FILTER,
 	matchesGroupFilter,
 	pickDefaultArenaSession,
 	returnToBag,
@@ -39,6 +40,11 @@ describe('matchesGroupFilter', () => {
 	it('takes everyone for ALL, including students without a group', () => {
 		expect(matchesGroupFilter(null, 'ALL')).toBe(true);
 		expect(matchesGroupFilter('SUPPORT', 'ALL')).toBe(true);
+	});
+
+	it('calls students who have not chosen like Teach you a lesson, never Prince/Princess', () => {
+		expect(DEFAULT_ARENA_GROUP_FILTER).toBe('CHALLENGE');
+		expect(matchesGroupFilter(null, 'CHALLENGE')).toBe(true);
 	});
 
 	it('takes only the chosen group otherwise', () => {
@@ -98,7 +104,7 @@ describe('drawFromBag', () => {
 
 describe('admitToBag', () => {
 	it('mixes newly eligible students in instead of leaving them for last', () => {
-		// Two Challenging students are still waiting when the rule widens to the whole class.
+		// Two Teach you a lesson students are still waiting when the rule widens to the whole class.
 		const eligible = ['c2', 'c3', 's1', 's2', 's3', 's4'];
 		expect(admitToBag(['c2', 'c3'], eligible, zero)).toEqual(['s4', 's3', 's2', 's1', 'c2', 'c3']);
 		const firsts = new Set<string>();

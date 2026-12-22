@@ -7,20 +7,7 @@ const pages = import.meta.glob<string>('./**/page.tsx', {
 });
 
 /** Load nothing; they only forward an old address. */
-const REDIRECT_PAGES = [
-	'./teaching/page.tsx',
-	'./teaching/import/page.tsx',
-	'./teaching/new/page.tsx',
-	'./teaching/[classId]/page.tsx',
-	'./teaching/[classId]/attendance-board/page.tsx',
-	'./teaching/[classId]/gradebook/page.tsx',
-	'./teaching/[classId]/public/page.tsx',
-	'./teaching/[classId]/roster/page.tsx',
-	'./teaching/[classId]/sessions/page.tsx',
-	'./teaching/[classId]/settings/page.tsx',
-	'./tools/active-recall/page.tsx',
-	'./tools/active-recall/new/page.tsx',
-];
+const REDIRECT_PAGES = ['./tools/active-recall/page.tsx', './tools/active-recall/new/page.tsx'];
 
 const GUARD_FIRST =
 	/export default async function \w+\([\s\S]*?\) \{\n\tconst denied = await requireAdmin\(\);\n\tif \(denied\) return denied;\n/;

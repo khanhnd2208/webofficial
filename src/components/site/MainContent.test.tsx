@@ -64,6 +64,19 @@ describe('persistent internal layouts', () => {
 			expect(screen.queryByTestId('public-transition')).toBeNull();
 		}
 	});
+	it('keeps one mounted notebook while the address moves between its spreads', () => {
+		route.pathname = '/';
+		const { rerender } = render(<MainContent>Notebook</MainContent>);
+		const book = screen.getByTestId('public-transition');
+		for (const pathname of ['/ve-toi', '/khoa-hoc']) {
+			route.pathname = pathname;
+			rerender(<MainContent>Notebook</MainContent>);
+			expect(screen.getByTestId('public-transition')).toBe(book);
+		}
+		route.pathname = '/dang-nhap';
+		rerender(<MainContent>Login</MainContent>);
+		expect(screen.queryByTestId('public-transition')).toBeNull();
+	});
 	it('keeps the transition boundary on public pages', () => {
 		route.pathname = '/';
 		render(<MainContent>Public content</MainContent>);

@@ -9,7 +9,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
 		for (const path of pages) {
 			await page.goto(path, { waitUntil: 'domcontentloaded' });
-			await expect(page.locator('main h1')).toBeVisible();
+			await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 			await expect
 				.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 				.toBe(true);
@@ -23,8 +23,14 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 				}
 			}
 			if (path === '/ve-toi') {
+				await expect(page.getByTestId('about-message')).toBeInViewport({ ratio: 1 });
+				// The chapter's second page faces the first, or follows it where only one fits.
+				await expect(page.getByTestId('intro-home')).toHaveAttribute(
+					'data-atmosphere-ready',
+					'true',
+				);
+				if (width <= 1000) await page.getByRole('button', { name: /Trang sau/ }).click();
 				await expect(page.getByTestId('contact-linkedin')).toBeVisible();
-				await expect(page.locator('#contact-form form')).toBeVisible();
 			}
 			if (width === 390 || width === 1440) {
 				await page.evaluate(async () => {
@@ -54,7 +60,7 @@ test('public reading and native links survive without JavaScript', async ({ brow
 	const page = await context.newPage();
 	for (const path of pages) {
 		await page.goto(path);
-		await expect(page.locator('main h1')).toBeVisible();
+		await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 		const hidden = await page.locator('main').evaluate((el) =>
 			Array.from(el.querySelectorAll('h1,h2,h3,p,a'))
 				.filter((e) => {
@@ -83,8 +89,8 @@ test('Về tôi opens from the cover with the keyboard and reduced motion', asyn
 	await page.getByTestId('cover-door-about').focus();
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/ve-toi$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
-	for (const band of ['Liên hệ trực tiếp', 'Có thể làm cùng nhau', 'Gửi lời nhắn']) {
+	await expect(page.getByRole('heading', { level: 1, name: 'Về tôi' })).toBeFocused();
+	for (const band of ['Liên hệ trực tiếp', 'Có thể làm cùng nhau']) {
 		await expect(page.getByRole('heading', { level: 2, name: band })).toBeVisible();
 	}
 	await page.getByTestId('contact-email').focus();
@@ -125,7 +131,7 @@ test('short desktop and 200-percent-equivalent reflow keep content reachable', a
 		await page.setViewportSize(viewport);
 		for (const path of pages) {
 			await page.goto(path, { waitUntil: 'domcontentloaded' });
-			await expect(page.locator('main h1')).toBeVisible();
+			await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true,
 			);

@@ -25,12 +25,6 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 		description: 'Dữ liệu quiz, phản hồi và quầy quà của các sự kiện đã kết thúc.',
 		moduleIds: ['fmt2026', 'unreleased-quiz', 'unreleased-gift'],
 	},
-	{
-		id: 'tools-system',
-		title: 'Hệ thống',
-		description: 'Thư viện tệp và cài đặt.',
-		moduleIds: ['media', 'settings'],
-	},
 ];
 
 export default async function AdminArchivePage() {

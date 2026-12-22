@@ -23,11 +23,18 @@ export function handAt(time: number, width: number): Point | null {
  * -1 on the left. The fingers follow the arc the paper allows, and lag a moment behind the pointer.
  */
 export class PointerHand {
-	private along = 1;
+	private along: number;
 	private last = 0;
-	target = 1;
+	target: number;
 
-	constructor(private readonly width: number) {}
+	/** `from` is the side the page lies on when the hand takes it. */
+	constructor(
+		private readonly width: number,
+		from: 1 | -1,
+	) {
+		this.along = from;
+		this.target = from;
+	}
 
 	at(time: number): Point {
 		const passed = time - this.last;

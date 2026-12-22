@@ -498,7 +498,7 @@ export function StudentIntakeWorkspace({
 									<th>Mã SV</th>
 									<th>Họ tên</th>
 									<th>Trạng thái</th>
-									<th>Learning Experience</th>
+									<th>Phong cách học</th>
 									<th>Chi tiết</th>
 								</tr>
 							</thead>
