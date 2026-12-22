@@ -134,7 +134,6 @@ export function mapRosterStudent(
 		email: enrollment.student.email,
 		note: enrollment.note,
 		learningExperience: enrollment.learningExperience,
-		learningExperienceChangeCount: enrollment.learningExperienceChangeCount,
 		learningExperienceSelectedAt: toIso(enrollment.learningExperienceSelectedAt),
 	};
 }

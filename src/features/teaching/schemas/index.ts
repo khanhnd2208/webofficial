@@ -192,7 +192,8 @@ export const updateEnrollmentSchema = z.object({
 		.optional(),
 	email: z.string().trim().email().max(200).nullable().optional(),
 	note: trimmed(240).optional(),
-	learningExperienceAction: z.enum(['unlock', 'clear']).optional(),
+	/** Lecturer only. Null clears the choice, so the student can choose again. */
+	learningExperience: z.enum(['CHALLENGE', 'SUPPORT']).nullable().optional(),
 });
 
 export const updateSessionSchema = z

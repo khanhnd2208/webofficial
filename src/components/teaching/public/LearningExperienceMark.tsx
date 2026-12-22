@@ -1,3 +1,7 @@
+import {
+	LEARNING_EXPERIENCE_NAME,
+	LEARNING_EXPERIENCE_SHORT_NAME,
+} from '@/features/teaching/domain/learningExperience';
 import type { LearningExperienceChoice } from '@/features/teaching/types';
 import type { CSSProperties } from 'react';
 
@@ -17,13 +21,7 @@ export function LearningExperienceMark({
 	if (!choice) return null;
 	const tone = choice === 'CHALLENGE' ? 'challenge' : 'support';
 	const quiet = appearance === 'quiet';
-	const title = quiet
-		? choice === 'CHALLENGE'
-			? 'Quyết tâm'
-			: 'Tự giác và enjoy'
-		: choice === 'CHALLENGE'
-			? 'Challenge mode'
-			: 'Royal support mode';
+	const title = LEARNING_EXPERIENCE_NAME[choice];
 	return (
 		<span
 			className="lx-mark"
@@ -56,7 +54,7 @@ export function LearningExperienceMark({
 						size={15}
 						className="lx-mark-icon"
 					/>
-					<span className="lx-mark-label">{choice === 'CHALLENGE' ? 'Challenge' : 'Royal'}</span>
+					<span className="lx-mark-label">{LEARNING_EXPERIENCE_SHORT_NAME[choice]}</span>
 				</>
 			)}
 		</span>

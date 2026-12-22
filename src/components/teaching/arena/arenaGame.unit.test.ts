@@ -233,7 +233,7 @@ describe('course arena setup', () => {
 		expect(initialConfig(data, null, null)).toEqual({
 			classIds: ['a'],
 			sessionByClass: { a: 's-a' },
-			filter: 'ALL',
+			filter: 'CHALLENGE',
 			deckIds: ['d2'],
 			guestIds: [],
 			manualPlayers: [],
@@ -257,7 +257,7 @@ describe('course arena setup', () => {
 		expect(initialConfig(data, 'unknown', null).classIds).toEqual(['a']);
 	});
 
-	it('keeps saved lessons and filter, but saved players only on the same day', () => {
+	it('keeps saved lessons, but the call rule and saved players only on the same day', () => {
 		const stored = {
 			deckIds: ['d3', 'gone'],
 			filter: 'SUPPORT' as const,
@@ -276,6 +276,7 @@ describe('course arena setup', () => {
 		const lastWeek = initialConfig(data, null, { ...stored, savedOn: '2026-11-04' });
 		expect(lastWeek).toMatchObject({
 			deckIds: ['d3'],
+			filter: 'CHALLENGE',
 			guestIds: [],
 			manualPlayers: [],
 			excludedIds: [],

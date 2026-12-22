@@ -1,5 +1,9 @@
 'use client';
 
+import {
+	LEARNING_EXPERIENCE_NAME,
+	LEARNING_EXPERIENCE_SHORT_NAME,
+} from '@/features/teaching/domain/learningExperience';
 import type { ArenaGroupFilter } from '@/features/teaching/domain/recallArena';
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
@@ -8,9 +12,17 @@ import styles from './arena.module.css';
 import setup from './arenaSetup.module.css';
 
 const RULES: Array<{ id: ArenaGroupFilter; label: string; hint: string }> = [
-	{ id: 'ALL', label: 'Cả lớp', hint: 'Gọi mọi bạn trong trận.' },
-	{ id: 'CHALLENGE', label: 'Chỉ Challenging', hint: 'Chỉ gọi các bạn nhóm Challenging.' },
-	{ id: 'SUPPORT', label: 'Chỉ Supporting', hint: 'Chỉ gọi các bạn nhóm Supporting.' },
+	{
+		id: 'CHALLENGE',
+		label: LEARNING_EXPERIENCE_NAME.CHALLENGE,
+		hint: 'Mặc định. Gọi cả các bạn chưa chọn phong cách học; Prince/Princess không bị gọi.',
+	},
+	{ id: 'ALL', label: 'Cả lớp', hint: 'Gọi mọi bạn trong trận, kể cả Prince/Princess.' },
+	{
+		id: 'SUPPORT',
+		label: `Chỉ ${LEARNING_EXPERIENCE_SHORT_NAME.SUPPORT}`,
+		hint: 'Chỉ gọi các bạn Prince/Princess.',
+	},
 ];
 
 /**
@@ -63,9 +75,9 @@ export function ArenaSetupRules({
 					);
 				})}
 			</fieldset>
-			{noGroup > 0 && config.filter !== 'ALL' ? (
+			{noGroup > 0 ? (
 				<p className={styles.setupHint}>
-					{noGroup} bạn chưa chọn nhóm chỉ được gọi khi chọn “Cả lớp”.
+					{noGroup} bạn chưa chọn phong cách học được tính như {LEARNING_EXPERIENCE_NAME.CHALLENGE}.
 				</p>
 			) : null}
 			<ul className={setup.ruleNotes}>
@@ -78,7 +90,11 @@ export function ArenaSetupRules({
 					Khi một bạn chưa đạt, bạn khác (kể cả bạn đã trả lời) có thể giơ tay trả lời thay để được
 					thưởng CP; Gift của bạn chưa đạt vẫn giữ nguyên. Trả lời thay không tính là đã bị gọi.
 				</li>
-				<li>Bạn nhóm Challenging có 30 giây suy nghĩ; hết giờ giảng viên vẫn là người chấm.</li>
+				<li>
+					Bạn {LEARNING_EXPERIENCE_NAME.CHALLENGE} có 30 giây suy nghĩ; hết giờ giảng viên vẫn là
+					người chấm.
+				</li>
+				<li>Luật gọi trở về mặc định vào ngày hôm sau.</li>
 				<li>Trên sàn vẫn hiện cả lớp, kể cả khi chỉ gọi một nhóm.</li>
 				<li>Nhân vật được chia ngẫu nhiên và đều cho mọi bạn.</li>
 			</ul>

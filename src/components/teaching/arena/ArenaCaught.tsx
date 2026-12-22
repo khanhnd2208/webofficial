@@ -23,7 +23,7 @@ import type { ArenaCharacter as Character } from './arenaCharacters';
 import { fullName, isManualPlayer, matchesPlayerSearch, type ArenaCardFate } from './arenaGame';
 import styles from './arenaCaught.module.css';
 
-/** Seconds a Challenging student gets to think before answering. */
+/** Seconds a Teach you a lesson student gets to think before answering. */
 const CHALLENGE_THINK_SECONDS = 30;
 
 function RichText({ html }: { html: string }) {

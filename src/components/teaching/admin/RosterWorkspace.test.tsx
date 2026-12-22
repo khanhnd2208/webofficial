@@ -42,7 +42,6 @@ const student: TeachingRosterStudent = {
 	email: null,
 	note: '',
 	learningExperience: null,
-	learningExperienceChangeCount: 0,
 };
 
 describe('RosterWorkspace', () => {
@@ -57,6 +56,31 @@ describe('RosterWorkspace', () => {
 
 		expect(screen.getByRole('dialog', { name: 'Sửa thông tin · 2406090045' })).toBeInTheDocument();
 		expect(screen.queryByLabelText('Họ lót 2406090045')).not.toBeInTheDocument();
+	});
+
+	it.each([
+		['SUPPORT', 'SUPPORT'],
+		['', null],
+	])('lets the lecturer change a saved learning style to %s', async (value, sent) => {
+		vi.mocked(teachingApi).mockResolvedValueOnce({});
+		render(
+			<RosterWorkspace
+				classId="c1"
+				tutorials={tutorials}
+				students={[{ ...student, learningExperience: 'CHALLENGE' }]}
+			/>,
+		);
+
+		fireEvent.change(screen.getAllByLabelText('Phong cách học của 2406090045')[0]!, {
+			target: { value },
+		});
+
+		await waitFor(() =>
+			expect(teachingApi).toHaveBeenCalledWith('/api/admin/teaching/enrollments/e1', {
+				method: 'PATCH',
+				body: JSON.stringify({ learningExperience: sent }),
+			}),
+		);
 	});
 
 	it('requires confirmation before withdrawing a student from class', async () => {
