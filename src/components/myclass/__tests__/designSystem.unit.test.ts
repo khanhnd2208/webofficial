@@ -10,9 +10,9 @@ const ROOTS = [
 
 const ALLOWED_ROUNDED_FULL_FILES = new Set([
 	// Progress ring strokeLinecap and circular track are intentional.
-	'src/components/myclass/ui/McProgressRing.tsx',
-	'src/components/myclass/ui/McMeter.tsx',
-	'src/components/myclass/ui/McCourseCard.tsx',
+	'src/components/workspace/ui/McProgressRing.tsx',
+	'src/components/workspace/ui/McMeter.tsx',
+	'src/components/workspace/ui/McCourseCard.tsx',
 	'src/components/myclass/workspace/CourseTopBar.tsx',
 ]);
 
@@ -119,7 +119,7 @@ describe('My Class design system guard', () => {
 		const offenders: string[] = [];
 		for (const file of files) {
 			const rel = relative(process.cwd(), file);
-			if (rel.endsWith('my-class-theme.css')) continue;
+			if (rel.endsWith('workspace-theme.css')) continue;
 			const text = readFileSync(file, 'utf8');
 			if (/#[0-9a-fA-F]{3,8}\b/.test(text)) offenders.push(rel);
 		}

@@ -6,7 +6,7 @@ import {
 } from '@/features/my-class';
 import { routes } from '@/config/routes';
 import PublishCourseButton from '@/components/myclass/admin/PublishCourseButton';
-import { StudioStatus } from '@/components/myclass/admin/studio';
+import { StudioStatus } from '@/components/workspace/controls';
 
 export const dynamic = 'force-dynamic';
 

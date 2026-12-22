@@ -22,11 +22,11 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import type { TeachingClassNoteRecord } from '@/features/teaching/types';
 import { teachingApi } from './api';
 import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
-import { uploadMyClassImage } from '@/components/myclass/admin/uploadImage';
+import { uploadMyClassImage } from '@/lib/admin/uploadImage';
 
 const TiptapEditor = dynamic(() => import('@/components/forms/TiptapEditor'), { ssr: false });
 

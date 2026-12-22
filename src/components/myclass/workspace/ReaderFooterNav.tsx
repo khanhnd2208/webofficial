@@ -1,6 +1,6 @@
 'use client';
 
-import { McButton, McIcon } from '@/components/myclass/ui';
+import { McButton, McIcon } from '@/components/workspace/ui';
 
 export default function ReaderFooterNav({
 	done,

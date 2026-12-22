@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
-import { studioTableHref, type SortDir } from '@/features/my-class/domain/listQuery';
+import { studioTableHref, type SortDir } from '@/lib/listQuery';
 
 import { StudioDataTable, type StudioDataTableProps } from './StudioDataTable';
 

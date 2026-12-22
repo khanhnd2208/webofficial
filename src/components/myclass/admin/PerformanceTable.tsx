@@ -3,8 +3,12 @@
 import { useMemo } from 'react';
 
 import { comparePerformanceRows } from '@/features/my-class/analytics/sort';
-import type { SortDir } from '@/features/my-class/domain/listQuery';
-import { StudioAdminTable, StudioDataTable, type StudioColumn } from './studio';
+import type { SortDir } from '@/lib/listQuery';
+import {
+	StudioAdminTable,
+	StudioDataTable,
+	type StudioColumn,
+} from '@/components/workspace/controls';
 
 export type PerformanceRow = {
 	id?: string;

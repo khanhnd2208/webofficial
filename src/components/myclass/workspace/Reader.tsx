@@ -9,7 +9,7 @@ import {
 import type { ReaderHeading } from '@/features/my-class/domain/readerHtml';
 import type { MyClassOutlineItem } from '@/features/my-class/domain/learnerState';
 import { formatDuration } from '@/features/my-class/domain/estimateReading';
-import { McButton, McSegmented, McSkeleton } from '@/components/myclass/ui';
+import { McButton, McSegmented, McSkeleton } from '@/components/workspace/ui';
 import ReaderFooterNav from './ReaderFooterNav';
 
 export type ReaderLevelBlock = {

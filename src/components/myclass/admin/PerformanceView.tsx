@@ -6,9 +6,9 @@ import {
 	listAdminCourses,
 	studentPerformance,
 } from '@/features/my-class';
-import { currentTableParams, parseOptionalSortDir } from '@/features/my-class/domain/listQuery';
+import { currentTableParams, parseOptionalSortDir } from '@/lib/listQuery';
 import { performanceHref } from '@/features/my-class/domain/adminNavigation';
-import { StudioFilterBar, StudioPageHeader } from './studio';
+import { StudioFilterBar, StudioPageHeader } from '@/components/workspace/controls';
 import CoursesTable from './tables/CoursesTable';
 import PerformanceTable from './PerformanceTable';
 

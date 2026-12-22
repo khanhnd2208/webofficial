@@ -4,13 +4,13 @@ globs:
   - src/components/myclass/**
   - src/app/my-space/my-class/**
   - src/app/admin/my-class/**
-  - src/app/my-class-theme.css
+  - src/app/workspace-theme.css
 # Claude Code reads `paths` (via .claude/rules/ symlink); Cursor reads `globs`. Keep both lists equal.
 paths:
   - src/components/myclass/**
   - src/app/my-space/my-class/**
   - src/app/admin/my-class/**
-  - src/app/my-class-theme.css
+  - src/app/workspace-theme.css
 alwaysApply: false
 ---
 
@@ -35,7 +35,7 @@ marketing language.
 - Lesson jump always opens the first unit
 - Right rail = time + section tests only (no in-content heading list)
 - Edit outline: 360px sidebar, status dots instead of full badges, dnd-kit reorder
-- Admin: use `src/components/myclass/admin/studio/*` primitives; wrap under `.mc`
+- Admin: use `src/components/workspace/controls/*` primitives; wrap under `.mc`
 
 ## Do not
 
@@ -43,7 +43,7 @@ marketing language.
 - Decorative pastel washes; semantic success/error/warning feedback is allowed
 - Card-in-card nesting; 3-column multi-level reader
 - Gradients / tinted thumbnail placeholders
-- Hardcoded hex outside `my-class-theme.css`
+- Hardcoded hex outside `workspace-theme.css`
 - Serif or bronze editorial tokens inside `.mc`
 
 Preserve test contracts: `data-testid` values and Vietnamese labels

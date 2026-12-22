@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { BLOOM_LABELS } from '@/features/my-class/domain/bloom';
-import { ensureListPage } from '@/features/my-class/domain/listQuery';
+import { ensureListPage } from '@/lib/listQuery';
 import type { AdminQuestionTablePage, AdminQuestionTableRow } from '@/features/my-class';
 import { routes } from '@/config/routes';
 import { myClassApi } from './api';
@@ -15,7 +15,7 @@ import {
 	StudioInspector,
 	StudioStatus,
 	type StudioColumn,
-} from './studio';
+} from '@/components/workspace/controls';
 
 const TYPE_LABEL: Record<string, string> = {
 	MCQ_SINGLE: 'MCQ 1 đáp án',

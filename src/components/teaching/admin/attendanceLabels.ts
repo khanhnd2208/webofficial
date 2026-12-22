@@ -1,4 +1,4 @@
-import type { McIconName } from '@/components/myclass/ui';
+import type { McIconName } from '@/components/workspace/ui';
 import type { AttendanceStatus } from '@/features/teaching/domain/cp';
 import type { TeachingSessionRecord } from '@/features/teaching/types';
 

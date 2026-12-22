@@ -184,7 +184,7 @@ Icons: Material Symbols Outlined via `McIcon`. Do not add inline SVG icons.
 
 ## Tokens (`.mc` scope)
 
-Defined in `src/app/my-class-theme.css`, registered for Tailwind in
+Defined in `src/app/workspace-theme.css`, registered for Tailwind in
 `src/app/globals.css` `@theme inline`.
 
 | Token                                                                        | Role                                     |
@@ -219,7 +219,7 @@ label-sm 12/16/600.
 
 ## Component catalog
 
-### Learner (`src/components/myclass/ui/`)
+### Learner (`src/components/workspace/ui/`)
 
 | Primitive          | Use                                                        |
 | ------------------ | ---------------------------------------------------------- |
@@ -235,7 +235,7 @@ label-sm 12/16/600.
 
 `McCard` is a deprecated alias of `McPanel`. Prefer `McRows` for lists.
 
-### Admin studio (`src/components/myclass/admin/studio/`)
+### Admin studio (`src/components/workspace/controls/`)
 
 | Primitive                                                           | Use                                       |
 | ------------------------------------------------------------------- | ----------------------------------------- |
@@ -251,7 +251,7 @@ Admin My Class routes wrap in `.mc.mc-studio` via
 
 ## Motion tokens
 
-Defined on `.mc` in `src/app/my-class-theme.css`. Prefer these over ad-hoc durations.
+Defined on `.mc` in `src/app/workspace-theme.css`. Prefer these over ad-hoc durations.
 
 | Token                  | Use                          |
 | ---------------------- | ---------------------------- |

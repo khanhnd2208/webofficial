@@ -4,7 +4,6 @@ import {
 	clearWorkspaceDraft,
 	dismissWorkspaceDraft,
 	isWorkspaceDraftDismissed,
-	normalizeDraftHtml,
 	readWorkspaceDraft,
 	workspaceDraftDiffers,
 	workspaceDraftKey,
@@ -72,8 +71,6 @@ describe('admin workspace drafts', () => {
 	});
 
 	it('treats empty Tiptap paragraphs as unchanged content', () => {
-		expect(normalizeDraftHtml('<p></p>')).toBe('');
-		expect(normalizeDraftHtml('<p><br></p>')).toBe('');
 		expect(
 			workspaceDraftDiffers(
 				{

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { MyClassTestForPlay, MyClassTestListItem } from '@/features/my-class/types';
-import { McBadge, McButton, McEmpty, McSheet, McSkeleton } from '@/components/myclass/ui';
+import { McBadge, McButton, McEmpty, McSheet, McSkeleton } from '@/components/workspace/ui';
 import TestRunner from '@/components/myclass/TestRunner';
 
 export default function TestSheet({

@@ -8,7 +8,13 @@ import TestRunner from '@/components/myclass/TestRunner';
 import TestCsvImport from '@/components/myclass/workspace/edit/TestCsvImport';
 import { myClassApi } from './api';
 import type { MyClassTestForPlay, MyClassTestRevealPolicy } from '@/features/my-class';
-import { StudioButton, StudioField, StudioInput, StudioSelect, StudioTextarea } from './studio';
+import {
+	StudioButton,
+	StudioField,
+	StudioInput,
+	StudioSelect,
+	StudioTextarea,
+} from '@/components/workspace/controls';
 
 type QuestionSummary = {
 	id: string;

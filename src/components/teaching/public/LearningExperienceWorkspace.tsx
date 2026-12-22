@@ -12,7 +12,7 @@ import {
 	type PointerEvent,
 } from 'react';
 
-import { McIcon, type McIconName } from '@/components/myclass/ui';
+import { McIcon, type McIconName } from '@/components/workspace/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { useTeachingDismissible } from '@/components/teaching/TeachingPopover';
 import { Dialog } from '@/components/ui/Dialog';

@@ -10,7 +10,7 @@ import type {
 import type { MyClassOutlineItem } from '@/features/my-class/domain/learnerState';
 import { toOutlineItemLink } from '@/features/my-class/domain/learnerState';
 import { isLearnerVisibleTest, outlineTestKey } from '@/features/my-class/domain/outlineTests';
-import { McDialog } from '@/components/myclass/ui';
+import { McDialog } from '@/components/workspace/ui';
 
 type JumpItem = {
 	id: string;

@@ -1,6 +1,6 @@
 'use client';
 
-import { McIcon, type McIconName } from '@/components/myclass/ui';
+import { McIcon, type McIconName } from '@/components/workspace/ui';
 import { ARENA_AWARD_LEVELS, type ArenaAwardLevel } from '@/features/teaching/domain/recallArena';
 
 import type { ArenaCardFate } from './arenaGame';

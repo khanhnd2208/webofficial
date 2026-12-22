@@ -8,7 +8,7 @@ import {
 	parseOptionalSortDir,
 	parsePublishStatus,
 	toListPage,
-} from '../domain/listQuery';
+} from '@/lib/listQuery';
 import { activeCourseUserKey, normalizeEmail } from '../domain/normalize';
 import { withUniqueConflict } from '../domain/prismaErrors';
 import * as repo from '../repositories/cohortRepository';

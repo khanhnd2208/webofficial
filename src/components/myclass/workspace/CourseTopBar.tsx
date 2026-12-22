@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { type ReactNode } from 'react';
 import { routes } from '@/config/routes';
-import { McIcon, McMeter } from '@/components/myclass/ui';
+import { McIcon, McMeter } from '@/components/workspace/ui';
 
 export default function CourseTopBar({
 	courseSlug,

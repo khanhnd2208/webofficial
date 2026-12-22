@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { routes } from '@/config/routes';
 import type { MyClassCourseCard, MyClassProgressCourseSummary } from '@/features/my-class/types';
-import { McCourseRow } from '@/components/myclass/ui';
+import { McCourseRow } from '@/components/myclass/McCourseCard';
 
 export default function MyClassHomeCards({ courses }: { courses: MyClassCourseCard[] }) {
 	const [rows, setRows] = useState<MyClassProgressCourseSummary[] | null>(null);

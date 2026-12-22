@@ -7,13 +7,13 @@ import {
 	testTableQueryFromSearch,
 	unwrapItems,
 } from '@/features/my-class';
-import { currentTableParams } from '@/features/my-class/domain/listQuery';
+import { currentTableParams } from '@/lib/listQuery';
 import { routes } from '@/config/routes';
 import {
 	StudioFilterBar,
 	StudioFilterSelect,
 	StudioPageHeader,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import TestsTable from '@/components/myclass/admin/tables/TestsTable';
 
 export const dynamic = 'force-dynamic';

@@ -16,7 +16,7 @@ import {
 	StudioSelect,
 	StudioStatus,
 	StudioTextarea,
-} from './studio';
+} from '@/components/workspace/controls';
 
 type CourseSettings = {
 	id: string;

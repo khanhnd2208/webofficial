@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useMemo, useTransition } from 'react';
 
-import { studioTableHref } from '@/features/my-class/domain/listQuery';
+import { studioTableHref } from '@/lib/listQuery';
 
 export function useStudioTableQuery() {
 	const router = useRouter();

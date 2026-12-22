@@ -16,7 +16,7 @@ import {
 	parseOptionalSortDir,
 	parsePublishStatus,
 	toListPage,
-} from '../domain/listQuery';
+} from '@/lib/listQuery';
 import { gradeResponse, scalePoints } from '../domain/grading';
 import { formatEvidenceSummary } from '../domain/format';
 import { normalizeSlug } from '../domain/normalize';

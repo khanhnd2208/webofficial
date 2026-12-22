@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { myClassApi } from '@/components/myclass/admin/api';
-import { McButton, McEmpty, McSheet } from '@/components/myclass/ui';
+import { McButton, McEmpty, McSheet } from '@/components/workspace/ui';
 import { TEST_QUESTION_CSV_COLUMNS } from '@/features/my-class/imports/testQuestionCsvTemplate';
 import type { TestQuestionCsvPreview } from '@/features/my-class';
 

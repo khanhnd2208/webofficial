@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { myClassApi, myClassList } from '@/components/myclass/admin/api';
-import { McSheet } from '@/components/myclass/ui';
+import { McSheet } from '@/components/workspace/ui';
 import { routes } from '@/config/routes';
 import {
 	attachTargetLabel,

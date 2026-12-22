@@ -3,7 +3,7 @@
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { Toast } from '@/components/ui/Dialog';
 import type { GroupNumbersByTutorial, TeachingGradebook } from '@/features/teaching/types';
 import type { SessionLifecycleAction } from '@/features/teaching/schemas';

@@ -22,7 +22,7 @@ import {
 	McPanel,
 	McProgressRing,
 	McRows,
-} from '@/components/myclass/ui';
+} from '@/components/workspace/ui';
 
 type DraftValue = string | string[] | Record<string, string>;
 type DraftMap = Record<string, DraftValue>;

@@ -49,8 +49,8 @@ export {
 	toListPage,
 	unwrapItems,
 	ensureListPage,
-} from './domain/listQuery';
-export type { ListPage, ListQuery, SearchLike, SortDir } from './domain/listQuery';
+} from '@/lib/listQuery';
+export type { ListPage, ListQuery, SearchLike, SortDir } from '@/lib/listQuery';
 export {
 	validateCoursePublish,
 	validateKnowledgeUnitPublish,

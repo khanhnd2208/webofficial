@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 
 import { TeachingMark } from '@/components/site/TeachingMark';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 
 export function TeachingAppHeader({
 	backHref,

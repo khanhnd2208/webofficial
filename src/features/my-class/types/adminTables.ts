@@ -1,4 +1,4 @@
-import type { ListPage } from '../domain/listQuery';
+import type { ListPage } from '@/lib/listQuery';
 import type {
 	MyClassCourseLevel,
 	MyClassPublishStatus,

@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import './my-class-theme.css';
+@import './workspace-theme.css';
 @import '../components/teaching/ui/styles/index.css';
 @plugin "@tailwindcss/typography";
 @custom-variant dark (&:where(.dark, .dark *));

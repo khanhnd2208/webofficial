@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { myClassApi } from '@/components/myclass/admin/api';
-import { McButton } from '@/components/myclass/ui';
+import { McButton } from '@/components/workspace/ui';
 import { Dialog } from '@/components/ui/Dialog';
 import {
 	buildVocabCsvFixPrompt,

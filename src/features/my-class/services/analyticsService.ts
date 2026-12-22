@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 
 import { comparePerformanceRows } from '../analytics/sort';
 import { formatEvidenceSummary } from '../domain/format';
-import { listSkip, parseListQuery, toListPage, type ListPage } from '../domain/listQuery';
+import { listSkip, parseListQuery, toListPage, type ListPage } from '@/lib/listQuery';
 import { weightedAccuracy } from '../domain/scoring';
 import * as cohortRepo from '../repositories/cohortRepository';
 import { COHORT_TABLE_SORTS } from '../repositories/cohortRepository';

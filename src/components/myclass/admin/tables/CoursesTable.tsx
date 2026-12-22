@@ -1,13 +1,9 @@
 'use client';
 
 import CourseListActions from '@/components/myclass/admin/CourseListActions';
-import {
-	StudioAdminTable,
-	StudioStatus,
-	type StudioColumn,
-} from '@/components/myclass/admin/studio';
+import { StudioAdminTable, StudioStatus, type StudioColumn } from '@/components/workspace/controls';
 import { routes } from '@/config/routes';
-import { ensureListPage } from '@/features/my-class/domain/listQuery';
+import { ensureListPage } from '@/lib/listQuery';
 import type { AdminCourseTablePage, AdminCourseTableRow } from '@/features/my-class';
 import { formatDate } from '@/utils/formatDate';
 

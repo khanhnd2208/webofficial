@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { myClassApi } from '@/components/myclass/admin/api';
 import { QUESTION_CSV_TEMPLATE } from '@/features/my-class/imports/questionCsvTemplate';
 import type { CurriculumImportPreview, QuestionCsvPreviewRow } from '@/features/my-class';
-import { StudioPageHeader } from '@/components/myclass/admin/studio';
+import { StudioPageHeader } from '@/components/workspace/controls';
 
 const SAMPLE = `{
   "course": { "title": "HRM Import Demo", "slug": "hrm-import-demo", "summary": "Curriculum mẫu" },

@@ -2,7 +2,7 @@
 
 import CourseLanding from '@/components/myclass/CourseLanding';
 import CourseVocabHub from '@/components/myclass/vocab/CourseVocabHub';
-import { McAppHeader, McButton, McIcon, McSheet, McToast } from '@/components/myclass/ui';
+import { McAppHeader, McButton, McIcon, McSheet, McToast } from '@/components/workspace/ui';
 import CommandJump from '@/components/myclass/workspace/CommandJump';
 import CourseOutline, {
 	useCourseOutlineExpand,

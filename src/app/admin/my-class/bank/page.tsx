@@ -5,13 +5,13 @@ import {
 	listAdminSubjects,
 	listAdminTopics,
 } from '@/features/my-class';
-import { currentTableParams, parseQuestionStatus } from '@/features/my-class/domain/listQuery';
+import { currentTableParams, parseQuestionStatus } from '@/lib/listQuery';
 import { routes } from '@/config/routes';
 import {
 	StudioFilterBar,
 	StudioFilterSelect,
 	StudioPageHeader,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import BankWorkspace from '@/components/myclass/admin/BankWorkspace';
 
 export const dynamic = 'force-dynamic';

@@ -135,13 +135,14 @@ shared:
   - src/proxy.ts
   - src/proxy.unit.test.ts
   - src/components/ui/**
+  - src/components/workspace/**
   - src/components/site/**
   - src/components/motion/**
   - src/components/admin/**
   - src/components/forms/**
   - src/app/layout.tsx
   - src/app/globals.css
-  - src/app/my-class-theme.css
+  - src/app/workspace-theme.css
   - src/app/error.tsx
   - src/app/global-error.tsx
   - src/app/not-found.tsx

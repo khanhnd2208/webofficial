@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { McIcon } from '@/components/myclass/ui';
-import { StudioButton, StudioField, StudioTextarea } from '@/components/myclass/admin/studio';
+import { McIcon } from '@/components/workspace/ui';
+import { StudioButton, StudioField, StudioTextarea } from '@/components/workspace/controls';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingQuickMenu } from '@/components/teaching/admin/TeachingQuickMenu';

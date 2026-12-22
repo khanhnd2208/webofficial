@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { createPortal } from 'react-dom';
 import { GridWeekActions } from './GridWeekActions';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { LearningExperienceMark } from '@/components/teaching/public/LearningExperienceMark';
 import {
 	ATTENDANCE_MAX_POINTS,

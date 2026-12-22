@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { routes } from '@/config/routes';
 import { myClassApi } from '@/components/myclass/admin/api';
-import { StudioButton, StudioField, StudioInput } from '@/components/myclass/admin/studio';
+import { StudioButton, StudioField, StudioInput } from '@/components/workspace/controls';
 
 export default function NewTestForm() {
 	const router = useRouter();

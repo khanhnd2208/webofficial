@@ -3,7 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
-import { StudioButton, StudioField, StudioInput } from '@/components/myclass/admin/studio';
+import { StudioButton, StudioField, StudioInput } from '@/components/workspace/controls';
 import { AdminApiError, teachingApi } from '@/components/teaching/admin/api';
 import type { AdminRecallClosure } from '@/features/active-recall/closureTime';
 import { formatVnTime, isoToVnInput, vnInputToIso } from '@/features/active-recall/closureTime';

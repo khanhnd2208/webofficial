@@ -18,7 +18,7 @@ import {
 	parsePublishStatus,
 	toListPage,
 	unwrapItems,
-} from '../domain/listQuery';
+} from '@/lib/listQuery';
 import { COURSE_TABLE_SORTS } from '../repositories/courseRepository';
 import type {
 	AdminCourseOption,

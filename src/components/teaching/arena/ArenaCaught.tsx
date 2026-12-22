@@ -3,7 +3,7 @@
 import { m } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { recallHasContent, recallToStoredHtml } from '@/features/active-recall/richText';
 import { ARENA_AWARD_LEVELS, type ArenaAwardLevel } from '@/features/teaching/domain/recallArena';
 import type {

@@ -7,7 +7,7 @@ import {
 	StudioField,
 	StudioInput,
 	StudioSelect,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import {
 	ROSTER_PROFILE_FIELDS,

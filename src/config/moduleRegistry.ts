@@ -6,7 +6,7 @@
  * not a source move.
  */
 
-import type { McIconName } from '@/components/myclass/ui/McIcon';
+import type { McIconName } from '@/components/workspace/ui/McIcon';
 
 import { routes } from './routes';
 

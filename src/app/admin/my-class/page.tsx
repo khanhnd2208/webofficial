@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getAdminOverview } from '@/features/my-class';
 import { routes } from '@/config/routes';
-import { StudioPageHeader } from '@/components/myclass/admin/studio';
+import { StudioPageHeader } from '@/components/workspace/controls';
 
 export const dynamic = 'force-dynamic';
 

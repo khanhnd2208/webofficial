@@ -1,12 +1,12 @@
 import { getAdminCourse, listAdminCohortTable } from '@/features/my-class';
-import { currentTableParams, parsePublishStatus } from '@/features/my-class/domain/listQuery';
+import { currentTableParams, parsePublishStatus } from '@/lib/listQuery';
 import Link from 'next/link';
 import { routes } from '@/config/routes';
 import {
 	StudioFilterBar,
 	StudioFilterSelect,
 	StudioPageHeader,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import CohortsTable from '@/components/myclass/admin/tables/CohortsTable';
 
 export const dynamic = 'force-dynamic';

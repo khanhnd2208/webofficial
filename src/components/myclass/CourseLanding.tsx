@@ -8,7 +8,8 @@ import type {
 	MyClassOutlineItem,
 } from '@/features/my-class/domain/learnerState';
 import { toOutlineItemLink } from '@/features/my-class/domain/learnerState';
-import { McBadge, McCourseCover, McIcon, McMeter } from '@/components/myclass/ui';
+import { McCourseCover } from '@/components/myclass/McCourseCard';
+import { McBadge, McIcon, McMeter } from '@/components/workspace/ui';
 import MyClassStudioLink from '@/components/myclass/MyClassStudioLink';
 
 const LEVEL_LABEL: Record<string, string> = {

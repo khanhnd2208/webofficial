@@ -16,4 +16,3 @@ export { McSheet, McDialog, McToast, McLiveRegion } from './McSheet';
 export { McAppHeader, McPageHeader } from './McAppHeader';
 export { McAuthCorner } from './McAuthCorner';
 export type { McAuthUser } from './McAuthCorner';
-export { McCourseCard, McCourseCover, McCourseRow } from './McCourseCard';

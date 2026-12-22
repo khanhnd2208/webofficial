@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 
 type StudioLinkVariant = 'solid' | 'outline' | 'quiet' | 'inverse';
 

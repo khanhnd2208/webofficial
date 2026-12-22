@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { McIcon, type McIconName } from '@/components/myclass/ui';
+import { McIcon, type McIconName } from '@/components/workspace/ui';
 import { TeachingPopover } from '@/components/teaching/TeachingPopover';
 import { Sheet } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';

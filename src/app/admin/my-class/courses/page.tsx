@@ -1,16 +1,12 @@
 import Link from 'next/link';
 import { listAdminCourses } from '@/features/my-class';
-import {
-	currentTableParams,
-	parseCourseLevel,
-	parsePublishStatus,
-} from '@/features/my-class/domain/listQuery';
+import { currentTableParams, parseCourseLevel, parsePublishStatus } from '@/lib/listQuery';
 import { routes } from '@/config/routes';
 import {
 	StudioFilterBar,
 	StudioFilterSelect,
 	StudioPageHeader,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import CoursesTable from '@/components/myclass/admin/tables/CoursesTable';
 
 export const dynamic = 'force-dynamic';

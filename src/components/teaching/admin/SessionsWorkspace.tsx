@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-import { StudioButton, StudioField, StudioInput } from '@/components/myclass/admin/studio';
+import { StudioButton, StudioField, StudioInput } from '@/components/workspace/controls';
 import { teachingApi } from '@/components/teaching/admin/api';
 import type { TeachingTutorialRecord } from '@/features/teaching/types';
 

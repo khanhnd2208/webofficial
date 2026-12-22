@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 
 import { TeachingSectionHeading } from '../ui/TeachingElements';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { routes } from '@/config/routes';
 import { compareTeachingClasses } from '@/features/teaching/domain/displayOrder';
 import type { TeachingClassListItem, TeachingCourseListItem } from '@/features/teaching/types';

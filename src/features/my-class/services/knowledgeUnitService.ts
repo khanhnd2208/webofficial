@@ -9,7 +9,7 @@ import {
 	parseOptionalSortDir,
 	parsePublishStatus,
 	toListPage,
-} from '../domain/listQuery';
+} from '@/lib/listQuery';
 import { validateKnowledgeUnitPublish } from '../domain/publishValidation';
 import { withUniqueConflict } from '../domain/prismaErrors';
 import { sanitizeMyClassHtml } from '../domain/sanitize';

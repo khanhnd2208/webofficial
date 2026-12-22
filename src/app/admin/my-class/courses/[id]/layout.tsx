@@ -3,7 +3,7 @@ import { getAdminCourse } from '@/features/my-class';
 import { routes } from '@/config/routes';
 import type { ReactNode } from 'react';
 import AdminCourseTabs from '@/components/myclass/admin/AdminCourseTabs';
-import { StudioStatus } from '@/components/myclass/admin/studio';
+import { StudioStatus } from '@/components/workspace/controls';
 import { rethrowUnlessNotFound } from '@/lib/pageErrors';
 
 export const dynamic = 'force-dynamic';

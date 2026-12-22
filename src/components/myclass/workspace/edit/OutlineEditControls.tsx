@@ -12,7 +12,7 @@ import {
 import { createPortal } from 'react-dom';
 import type { DraggableAttributes, DraggableSyntheticListeners } from '@dnd-kit/core';
 import Link from 'next/link';
-import { McButton, McIcon } from '@/components/myclass/ui';
+import { McButton, McIcon } from '@/components/workspace/ui';
 import { Dialog } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
 import StatusChip from './StatusChip';

@@ -460,7 +460,7 @@ npm run test:coverage # with coverage report
 **Date:** 2026-08-15
 **Status:** Active
 
-**Decision:** Give My Class (learner + admin studio) its own Study Tool grammar — hairline structure, near-square radii (2/4/6/10), typographic emphasis, color reserved for state — instead of matching the public Editorial soft-card/pastel language. Tokens live under `.mc` in `src/app/my-class-theme.css`; rules live in `docs/09-DESIGN_SYSTEM.md` and `.cursor/rules/my-class-ui.mdc`.
+**Decision:** Give My Class (learner + admin studio) its own Study Tool grammar — hairline structure, near-square radii (2/4/6/10), typographic emphasis, color reserved for state — instead of matching the public Editorial soft-card/pastel language. Tokens live under `.mc` in `src/app/workspace-theme.css`; rules live in `docs/09-DESIGN_SYSTEM.md` and `.cursor/rules/my-class-ui.mdc`.
 
 **Context:** Soft cards and pastel washes applied uniformly made hierarchy impossible to scan. Editorial marketing pages succeed via rules and type, but forcing that full grammar onto a dense learning product would hurt information density.
 

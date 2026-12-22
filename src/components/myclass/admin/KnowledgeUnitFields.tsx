@@ -1,9 +1,9 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { McSegmented } from '@/components/myclass/ui';
+import { McSegmented } from '@/components/workspace/ui';
 import { READING_LEVEL_HINT, READING_LEVEL_LABEL } from '@/features/my-class/domain/readingLevel';
-import { uploadMyClassImage } from './uploadImage';
+import { uploadMyClassImage } from '@/lib/admin/uploadImage';
 
 const TiptapEditor = dynamic(() => import('@/components/forms/TiptapEditor'), { ssr: false });
 

@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { routes } from '@/config/routes';
 import { setStorageScope } from '@/features/my-class/client/progressStore';
-import { McBadge, McIcon } from '@/components/myclass/ui';
+import { McBadge, McIcon } from '@/components/workspace/ui';
 
 const MODES = [
 	{ suffix: '', label: 'Danh sách từ' },

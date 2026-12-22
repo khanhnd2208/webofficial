@@ -5,7 +5,7 @@ import KnowledgeUnitFields, {
 	type KnowledgeUnitLevelTab,
 } from '@/components/myclass/admin/KnowledgeUnitFields';
 import { myClassApi } from '@/components/myclass/admin/api';
-import { McButton } from '@/components/myclass/ui';
+import { McButton } from '@/components/workspace/ui';
 import {
 	clearWorkspaceDraft,
 	dismissWorkspaceDraft,

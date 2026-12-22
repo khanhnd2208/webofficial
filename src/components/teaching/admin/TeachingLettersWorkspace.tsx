@@ -5,13 +5,13 @@ import { useId, useMemo, useState } from 'react';
 
 import RecallRichTextEditor from '@/components/active-recall/RecallRichTextEditor';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import {
 	StudioButton,
 	StudioField,
 	StudioInput,
 	StudioTextarea,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingQuickMenu } from '@/components/teaching/admin/TeachingQuickMenu';

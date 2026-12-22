@@ -30,7 +30,7 @@ import {
 } from '@/features/my-class/domain/outlineTests';
 import { moveOrderedIds } from '@/features/my-class/domain/reorderCourseTree';
 import TestEntryCard from '@/components/myclass/TestEntryCard';
-import { McButton, McIcon } from '@/components/myclass/ui';
+import { McButton, McIcon } from '@/components/workspace/ui';
 import {
 	OutlineCourseMenu,
 	OutlineDragHandle,

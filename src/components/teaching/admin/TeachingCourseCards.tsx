@@ -6,7 +6,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 
 import { TeachingSectionHeading, TeachingEmpty } from '../ui/TeachingElements';
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { StudioButton, StudioField, StudioInput } from '@/components/myclass/admin/studio';
+import { StudioButton, StudioField, StudioInput } from '@/components/workspace/controls';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingArenaLauncher } from '@/components/teaching/admin/TeachingArenaLauncher';
 import { TeachingQuickMenu } from '@/components/teaching/admin/TeachingQuickMenu';

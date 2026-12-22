@@ -6,7 +6,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { StudioButton } from '@/components/myclass/admin/studio';
+import { StudioButton } from '@/components/workspace/controls';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { formatDob } from '@/components/teaching/admin/attendanceLabels';
 import { StudentIntakeWorkspace } from '@/components/teaching/admin/StudentIntakeWorkspace';

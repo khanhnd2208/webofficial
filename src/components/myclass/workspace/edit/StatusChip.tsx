@@ -1,4 +1,4 @@
-import { McBadge } from '@/components/myclass/ui';
+import { McBadge } from '@/components/workspace/ui';
 
 const LABEL: Record<string, string> = {
 	DRAFT: 'Nháp',

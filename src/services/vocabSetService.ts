@@ -9,7 +9,7 @@
    • Users always read Words directly from the admin's source VocabSet
    ════════════════════════════════════════════════════════════════════════ */
 import { prisma } from '@/lib/prisma';
-import { listSkip, parseListQuery, toListPage } from '@/features/my-class/domain/listQuery';
+import { listSkip, parseListQuery, toListPage } from '@/lib/listQuery';
 import type {
 	VocabSetDTO,
 	VocabSetListItemDTO,

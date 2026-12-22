@@ -2,7 +2,7 @@
 
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { GridPopover } from './GridPopover';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { sessionDateLabel } from './attendanceLabels';
 import type { GradebookSaveState } from './useGradebookMutations';
 

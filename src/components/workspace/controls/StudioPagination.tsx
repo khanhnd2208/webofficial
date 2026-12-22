@@ -1,5 +1,5 @@
-import { McIcon } from '@/components/myclass/ui/McIcon';
-import { ADMIN_TABLE_PAGE_SIZES } from '@/features/my-class/domain/listQuery';
+import { McIcon } from '@/components/workspace/ui/McIcon';
+import { ADMIN_TABLE_PAGE_SIZES } from '@/lib/listQuery';
 
 export function StudioPagination({
 	page,

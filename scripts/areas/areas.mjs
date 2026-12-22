@@ -164,6 +164,8 @@ export const SHARED = [
 	'src/proxy.ts',
 	'src/proxy.unit.test.ts',
 	'src/components/ui',
+	// Buttons, panels and tables of the Teaching and Admin workspaces
+	'src/components/workspace',
 	'src/components/site',
 	'src/components/motion',
 	'src/components/admin',
@@ -172,7 +174,7 @@ export const SHARED = [
 	'src/app/layout.tsx',
 	'src/app/globals.css',
 	// Imported by globals.css: the product UI theme for /admin, /lop, /my-space, and /vocabulary.
-	'src/app/my-class-theme.css',
+	'src/app/workspace-theme.css',
 	'src/app/error.tsx',
 	'src/app/global-error.tsx',
 	'src/app/not-found.tsx',

@@ -12,7 +12,7 @@ import {
 	StudioPageHeader,
 	StudioSelect,
 	StudioTextarea,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 
 export default function NewMyClassCoursePage() {
 	const router = useRouter();

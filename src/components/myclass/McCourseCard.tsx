@@ -2,9 +2,9 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatDuration } from '@/features/my-class/domain/estimateReading';
 import type { MyClassCourseCard } from '@/features/my-class/types';
-import { McBadge } from './McBadge';
-import { McIcon } from './McIcon';
-import { McMeter } from './McMeter';
+import { McBadge } from '@/components/workspace/ui/McBadge';
+import { McIcon } from '@/components/workspace/ui/McIcon';
+import { McMeter } from '@/components/workspace/ui/McMeter';
 
 const LEVEL_LABEL: Record<string, string> = {
 	BEGINNER: 'Cơ bản',

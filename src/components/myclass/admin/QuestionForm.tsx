@@ -14,7 +14,13 @@ import type {
 import { extractBlankIds, insertBlankToken, nextBlankId } from '@/features/my-class/domain/blanks';
 import { BLOOM_LABELS } from '@/features/my-class/domain/bloom';
 import { myClassApi } from './api';
-import { StudioButton, StudioField, StudioInput, StudioSelect, StudioTextarea } from './studio';
+import {
+	StudioButton,
+	StudioField,
+	StudioInput,
+	StudioSelect,
+	StudioTextarea,
+} from '@/components/workspace/controls';
 
 const KEYS: QuestionOptionKey[] = ['A', 'B', 'C', 'D', 'E', 'F'];
 

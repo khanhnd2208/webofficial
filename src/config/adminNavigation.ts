@@ -1,4 +1,4 @@
-import type { McIconName } from '@/components/myclass/ui/McIcon';
+import type { McIconName } from '@/components/workspace/ui/McIcon';
 
 import {
 	getActiveAdminNavGroups,

@@ -1,7 +1,7 @@
 import type { LearningExperienceChoice } from '@/features/teaching/types';
 import type { CSSProperties } from 'react';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 
 export function LearningExperienceMark({
 	choice,

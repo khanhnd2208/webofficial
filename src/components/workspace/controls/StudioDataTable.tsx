@@ -11,8 +11,8 @@ import {
 import Link from 'next/link';
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
 
-import { McIcon } from '@/components/myclass/ui/McIcon';
-import type { SortDir } from '@/features/my-class/domain/listQuery';
+import { McIcon } from '@/components/workspace/ui/McIcon';
+import type { SortDir } from '@/lib/listQuery';
 
 import { StudioButton } from './StudioButton';
 import { StudioPagination } from './StudioPagination';

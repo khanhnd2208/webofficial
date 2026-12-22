@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { routes } from '@/config/routes';
 import type { MyClassTestListItem } from '@/features/my-class';
 import type { StoredTestScore } from '@/features/my-class/client/testScoreStore';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import StatusChip from '@/components/myclass/workspace/edit/StatusChip';
 
 export default function TestEntryCard({
