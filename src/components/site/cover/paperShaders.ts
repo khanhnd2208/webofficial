@@ -215,6 +215,6 @@ void main() {
 	float least = min(left.r, min(left.g, left.b));
 	if (least > 0.997) discard;
 	bool page = all(greaterThan(vAt, uBook.xy)) && all(lessThan(vAt, uBook.xy + uBook.zw));
-	vec3 ground = page ? vec3(0.72, 0.68, 0.6) : vec3(0.2, 0.12, 0.07);
+	vec3 ground = page ? vec3(0.72, 0.68, 0.6) : vec3(0.42, 0.29, 0.18);
 	colour = vec4((left - least) * ground, 1.0 - least);
 }`;

@@ -3,6 +3,8 @@
     curl -sLo Mynerve.ttf https://github.com/google/fonts/raw/main/ofl/mynerve/Mynerve-Regular.ttf
     python3 scripts/brand/notebook_cover.py Mynerve.ttf
 
+Without the font it draws everything but the handwriting.
+
 Needs numpy, scipy, Pillow and fontTools; it is not part of the build. The page size, spine and
 margins below are the same units `src/components/site/cover/notebook.css` lays the text out in,
 so change both together. Mynerve (SIL Open Font License) is the stand-in for Khánh's own hand.
@@ -29,217 +31,196 @@ G = nd.gaussian_filter
 def noise(sh, s, seed):
     r = np.random.default_rng(seed)
     sx, sy = s if isinstance(s, tuple) else (s, s)
-    # smooth noise by filtering at reduced res when large
-    f = max(1, int(min(sx, sy) // 3))
-    h = sh[0] // f + 2
-    w = sh[1] // f + 2
-    n = G(r.standard_normal((h, w)).astype('f4'), (sy / f, sx / f), mode='wrap')
-    n = nd.zoom(n, (sh[0] / h, sh[1] / w), order=1)[: sh[0], : sh[1]] if f > 1 else n[: sh[0], : sh[1]]
-    n = n[: sh[0], : sh[1]]
-    n = np.pad(n, ((0, sh[0] - n.shape[0]), (0, sh[1] - n.shape[1])), mode='edge')
+    fx, fy = max(1, int(sx // 3)), max(1, int(sy // 3))
+    h, w = sh[0] // fy + 3, sh[1] // fx + 3
+    n = G(r.standard_normal((h, w)).astype('f4'), (sy / fy, sx / fx), mode='wrap')
+    if fx > 1 or fy > 1:
+        yy = np.linspace(0, h - 2, sh[0], dtype='f4'); xx = np.linspace(0, w - 2, sh[1], dtype='f4')
+        y0, x0 = yy.astype(int), xx.astype(int); ty, tx = (yy - y0)[:, None], (xx - x0)[None]
+        a = n[y0][:, x0] * (1 - tx) + n[y0][:, x0 + 1] * tx
+        b = n[y0 + 1][:, x0] * (1 - tx) + n[y0 + 1][:, x0 + 1] * tx
+        n = a * (1 - ty) + b * ty
+    n = n[:sh[0], :sh[1]]
     return (n - n.mean()) / (n.std() + 1e-9)
-
 
 def ss(a, b, x):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
 
+def mix(a, b, t):
+    return a * (1 - t[..., None]) + b * t[..., None]
 
-def render_scene(W, H, cx, top, bot, pw, tl, tr, lamp_at, lamp_reach, pencil=None):
-    """Light an open notebook as a height field. Returns {'day','night'} images and the pencil mask."""
-    out_images = {}
-    y, x = np.mgrid[0:H, 0:W].astype('f4')
-    sh = (H, W)
-    # ---- desk: walnut, grain running left-right
-    warp = noise(sh, (420, 60), 1) * 16 + noise(sh, (160, 26), 2) * 5
-    yy = y + warp
+# Light oak under a book bound in moss-green cloth, with a red ribbon.
+OAK = np.array([0.640, 0.470, 0.310], 'f4')
+CLOTH = np.array([0.120, 0.225, 0.172], 'f4')
+PAPER = np.array([0.945, 0.915, 0.845], 'f4')
+RIBBON = np.array([0.520, 0.130, 0.090], 'f4')
+SILK = np.array([[0.86, 0.78, 0.60], [0.50, 0.13, 0.09]], 'f4')
+
+
+def render_scene(W, H, cx, top, bot, pw, tl, tr, fl, fr, sq, pencil=None):
+    """Light an open book as a height field. Returns the picture and the pencil's mask.
+
+    tl, tr: how thick the leaves lie on each side; fl, fr: how much of their fore-edge shows;
+    sq: how far the boards stand out past the paper.
+    """
+    y, x = np.mgrid[0:H, 0:W].astype('f4'); sh = (H, W)
+    gx = x - cx; side = np.where(gx < 0, -1, 1); u = np.clip(np.abs(gx) / pw, 0, 1)
+    # ── desk
+    yy = y + noise(sh, (420, 60), 1) * 16 + noise(sh, (160, 26), 2) * 5
     rings = 0.5 + 0.5 * np.sin(yy / 23 + noise(sh, (700, 90), 3) * 2.4)
     fib = noise(sh, (70, 0.9), 4)
-    fib2 = noise(sh, (24, 0.7), 5)
     pore = ss(1.5, 2.6, noise(sh, (16, 0.8), 6))
-    desk = np.stack([np.full(sh, c, 'f4') for c in (0.300, 0.178, 0.108)], -1)
-    v = (1 + 0.20 * (rings - 0.5) + 0.085 * fib + 0.05 * fib2 + 0.09 * noise(sh, (500, 120), 8)) * (
-        1 - 0.38 * pore
-    )
-    desk *= v[..., None]
+    v = (1 + 0.07 * (rings - 0.5) + 0.045 * fib + 0.05 * noise(sh, (24, 0.7), 5) + 0.09 * noise(sh, (500, 120), 8)) * (1 - 0.20 * pore)
+    alb = OAK * v[..., None]
     hgt = (fib * 0.10 - pore * 0.5).astype('f4')
+    gloss = np.full(sh, 0.03, 'f4')
 
-    # ---- cover boards (deep green cloth)
     def rrect(x0, x1, y0, y1, r):
-        dx = np.maximum(np.maximum(x0 + r - x, x - (x1 - r)), 0)
-        dy = np.maximum(np.maximum(y0 + r - y, y - (y1 - r)), 0)
+        dx = np.maximum(np.maximum(x0 + r - x, x - (x1 - r)), 0); dy = np.maximum(np.maximum(y0 + r - y, y - (y1 - r)), 0)
         ins = np.minimum(np.minimum(x - x0, x1 - x), np.minimum(y - y0, y1 - y))
-        d = np.sqrt(dx * dx + dy * dy) - r
-        return np.where((dx > 0) & (dy > 0), -d, ins)
+        return np.where((dx > 0) & (dy > 0), r - np.sqrt(dx * dx + dy * dy), ins)
 
-    cov = rrect(cx - pw - 24, cx + pw + 24, top - 16, bot + 16, 9)
+    # ── boards: wider than the paper all round, with a groove either side of the spine
+    cov = rrect(cx - pw - fl - sq, cx + pw + fr + sq, top - sq, bot + sq + 8, 13)
     cm = ss(-0.8, 0.8, cov)
-    weave = np.sin(x * 1.75) * 0.5 + np.sin(y * 1.75) * 0.5
-    hgt = np.where(cov > 0, 13 * np.sqrt(np.clip(cov / 5, 0, 1)) + weave * 0.32, hgt)
-    alb = (
-        desk * (1 - cm[..., None])
-        + cm[..., None]
-        * np.array([0.085, 0.150, 0.118], 'f4')
-        * (1 + 0.10 * weave + 0.06 * noise(sh, 3, 9))[..., None]
-    )
-    # ---- paper block
-    wob = noise((H, 1), 14, 11) * 0.55 + noise((H, 1), 2.2, 12) * 0.22
-    edge = np.where(x < cx, cx - pw, cx + pw)
-    s = np.where(x < cx, -1, 1)
-    pr = (
-        np.where(x < cx, rrect(cx - pw, cx + pw + 99, top, bot, 9), rrect(cx - pw - 99, cx + pw, top, bot, 9))
-        + wob * 0.7
-    )
-    u = np.clip(np.abs(x - cx) / pw, 0, 1)
-    T = np.where(x < cx, tl, tr).astype('f4')
-    prof = (
-        15
-        + (1 - np.exp(-u * 17)) * (T - 4)
-        + 24 * (u / 0.13) * np.exp(1 - u / 0.13) * (1 - 0.25 * u)
-        + 5 * np.sin(np.pi * u)
-        - 5 * np.exp(-u * 90)
-    )
-    prof = prof + noise(sh, (260, 340), 13) * 1.1 + noise(sh, 90, 14) * 0.16  # lazy sheet
-    # fanned stack: visible strip of page edges
-    fan = np.where(x < cx, 9 + tl * 0.10, 9 + tr * 0.16)
-    out = np.where(s * (x - edge) > 0, s * (x - edge), 0)
-    strip = (s * (x - edge) > -3) & (out < fan) & (y > top + 2 + out * 0.25) & (y < bot - 2 - out * 0.25)
-    sheet = np.sin(out * 2.5 + noise(sh, (3, 60), 15) * 0.8)
-    hs = 13 + T * (1 - out / fan)
-    hgt = np.where(strip, hs + sheet * 0.7, hgt)
-    pap = np.array([0.935, 0.912, 0.858], 'f4')
-    alb = np.where(strip[..., None], pap * (0.80 + 0.13 * sheet)[..., None], alb)
-    bstrip = (y > bot) & (y < bot + 6) & (np.abs(x - cx) < pw - 4)
-    hgt = np.where(bstrip, 13 + prof * 0.4 * (1 - (y - bot) / 6), hgt)
-    alb = np.where(bstrip[..., None], pap * (0.74 + 0.12 * np.sin(y * 2.6))[..., None], alb)
-    pm = ss(-0.6, 0.6, pr) * (np.abs(x - cx) <= pw + 1)
-    fibre = noise(sh, 1.1, 16) * 0.55 + noise(sh, (5, 1.3), 17) * 0.35 + noise(sh, (1.3, 5), 18) * 0.35
+    warp = np.sin(x * 1.05 + noise(sh, 60, 42) * 0.6)
+    weft = np.sin(y * 1.05 + noise(sh, 60, 43) * 0.6)
+    # threads vary in thickness
+    weave = warp * weft * 0.55 + 0.32 * (noise(sh, (1.1, 26), 40) + noise(sh, (26, 1.1), 41))
+    cloth = 1 + 0.15 * weave + 0.05 * noise(sh, 90, 9)
+    # handled for years: the rim and corners are rubbed lighter
+    rim = np.exp(-np.clip(cov, 0, None) / 4.5) * np.clip(0.55 + 0.45 * noise(sh, 22, 48), 0, 1.4)
+    corner = np.exp(-np.hypot(np.minimum(np.abs(x - (cx - pw - fl - sq)), np.abs(x - (cx + pw + fr + sq))), np.minimum(np.abs(y - top + sq), np.abs(y - bot - sq - 8))) / 26)
+    worn = np.clip(rim * 0.34 + corner * 0.5 * (0.6 + 0.4 * noise(sh, 9, 49)), 0, 0.75)
+    calb = mix(np.broadcast_to(CLOTH, sh + (3,)), CLOTH * 1.35 + 0.10, worn) * cloth[..., None]
+    joint = np.exp(-((np.abs(gx) - 40) / 9) ** 2)
+    hgt = np.where(cov > 0, 16 * np.sqrt(np.clip(cov / 7, 0, 1)) + weave * 0.42 - 7 * joint, hgt)
+    alb = mix(alb, calb, cm); gloss = np.where(cov > 0, 0.02, gloss)
+
+    # ── the block of leaves: every sheet ends a hair further in or out than its neighbour
+    # Near the fold the paper stands up, so its head and foot swell a little past the page box.
+    swell = 9 * (u / 0.10) * np.exp(1 - u / 0.10) * np.exp(-u * 1.5)
+    T = np.where(gx < 0, tl, tr).astype('f4')
+    pt, pb = top - swell, bot + swell * 0.9
+    edge = np.where(gx < 0, cx - pw, cx + pw)
+    out = side * (x - edge)                       # past the top sheet's fore-edge
+    fan = np.where(gx < 0, fl, fr).astype('f4')
+    foot = 13.0                                    # leaves seen at the foot
+    n1 = nd.gaussian_filter1d(np.random.default_rng(15).standard_normal((H, 1)), 40, axis=0).astype('f4'); n1 = n1 / n1.std()
+    def leaves(q, along, seed, period):
+        """Thin sheets seen edge on: bright lips, dark gaps, never quite regular."""
+        k = q / period + 0.22 * noise(sh, along, seed) + 0.35 * np.interp(q, np.arange(0, 60), np.random.default_rng(seed).uniform(-0.5, 0.5, 60)).astype('f4')
+        t = k - np.floor(k); idx = np.floor(k).astype(int) % 64
+        tone = np.random.default_rng(seed + 1).uniform(0.86, 1.03, 64).astype('f4')[idx]
+        return ss(0.0, 0.22, t) * (1 - ss(0.70, 1.0, t) * 0.85), tone
+    lip, tone = leaves(np.clip(out, 0, 59), (2.2, 70), 15, 3.9)
+    strip = (out > -3) & (out < fan + n1 * 0.7) & (y > pt + 1.5 + np.clip(out, 0, None) * 0.20) & (y < pb + foot * np.clip(out / fan, 0, 1) - 1)
+    hs = 14 + T * np.clip(1 - out / fan, 0, 1) ** 0.8
+    hgt = np.where(strip, hs + lip * 1.1, hgt)
+    alb = np.where(strip[..., None], PAPER * np.array([0.98, 0.95, 0.89], 'f4') * (tone * (0.60 + 0.38 * lip))[..., None], alb)
+    down = y - pb
+    lip2, tone2 = leaves(np.clip(down, 0, 59), (70, 2.2), 23, 3.4)
+    fs = (down > -3) & (down < foot) & (np.abs(gx) < pw + fan * np.clip(down / foot, 0, 1)) & (np.abs(gx) > -1)
+    hgt = np.where(fs & ~(strip & (out > 1)), 14 + T * np.clip(1 - down / foot, 0, 1) * 0.7 + lip2 * 1.0, hgt)
+    alb = np.where((fs & ~(strip & (out > 1)))[..., None], PAPER * np.array([0.97, 0.93, 0.86], 'f4') * (tone2 * (0.56 + 0.36 * lip2))[..., None], alb)
+
+    # ── the open sheet
+    wob = (noise((H, 1), (1, 16), 11) * 0.6 + noise((H, 1), (1, 2.4), 12) * 0.3)
+    r = 11
+    dy = np.minimum(y - pt, pb - y); dxx = -out + wob * 0.6
+    cornered = (dxx < r) & (dy < r)
+    pr = np.where(cornered, r - np.hypot(r - dxx, r - dy), np.minimum(dxx, dy))
+    prof = 15 + (1 - np.exp(-u * 11)) * (T - 2) + 20 * (u / 0.15) * np.exp(1 - u / 0.15) * (1 - 0.25 * u) + 5 * np.sin(np.pi * u)
+    prof = prof + noise(sh, (260, 340), 13) * 1.3 + noise(sh, (420, 60), 27) * 0.5 + noise(sh, 90, 14) * 0.18
+    # a sheet never lies quite down at its outer corners
+    prof += 9 * np.exp(-(np.hypot(pw - np.abs(gx), (bot - y) * 1.0) / 120) ** 1.6)
+    fibre = noise(sh, 1.1, 16) * 0.55 + noise(sh, (5, 1.3), 17) * 0.4 + noise(sh, (1.3, 5), 18) * 0.4
+    felt = noise(sh, 3.4, 28)
     mott = noise(sh, 46, 19) * 0.5 + noise(sh, 15, 20) * 0.35
-    speck = ss(3.2, 3.9, noise(sh, 1.0, 21))
-    age = np.exp(-np.clip(pr, 0, None) / 70)
-    P = pap * (1 + 0.013 * fibre + 0.010 * mott)[..., None] * (1 - 0.10 * speck)[..., None]
-    P *= 1 - age[..., None] * np.array([0.035, 0.065, 0.13], 'f4')
-    # sewing thread in the fold
-    gx = x - cx
-    alb = alb * (1 - pm[..., None]) + P * pm[..., None]
-    hgt = np.where(pr > 0, prof + fibre * 0.036, hgt)
+    speck = ss(3.1, 3.8, noise(sh, 1.1, 21))
+    hair = np.zeros(sh, 'f4'); q = np.random.default_rng(29)      # loose fibres in the pulp
+    for _ in range(int(W * H / 5200)):
+        a0, px, py, L = q.uniform(0, 6.28), q.uniform(0, W), q.uniform(0, H), int(q.uniform(8, 26)); bend = q.normal(0, 0.05)
+        t = np.arange(L * 2) / 2; ang = a0 + bend * t
+        ix = np.clip((px + np.cumsum(np.cos(ang)) / 2).astype(int), 0, W - 1); iy = np.clip((py + np.cumsum(np.sin(ang)) / 2).astype(int), 0, H - 1)
+        hair[iy, ix] = q.choice([-1, 1], p=[0.65, 0.35])
+    hair = G(hair, 0.6)
+    age = np.exp(-np.clip(np.minimum(dy, dxx), 0, None) / 62) * (0.8 + 0.35 * noise(sh, 70, 30))
+    P = PAPER * (1 + 0.017 * fibre + 0.011 * felt + 0.010 * mott + 0.050 * hair)[..., None] * (1 - 0.13 * speck)[..., None]
+    P = P * (1 - np.clip(age, 0, 1.4)[..., None] * np.array([0.030, 0.062, 0.130], 'f4'))
+    pm = ss(-0.6, 0.6, pr) * (out < 3)
+    alb = mix(alb, P, pm); hgt = np.where(pr > 0, prof + fibre * 0.050 + felt * 0.05 + hair * 0.10, hgt); gloss = np.where(pr > 0, 0, gloss)
+    # sewing in the fold
     for k in range(5):
-        c = top + (bot - top) * (0.12 + 0.19 * k)
-        L = (bot - top) * 0.045
-        t = (np.abs(y - c) < L) & (np.abs(gx + 0.6 * np.sin(y * 0.2)) < 2)
-        hgt = np.where(t, hgt + 3 + np.sin(y * 0.9 + gx * 0.7) * 0.8, hgt)
-        alb = np.where(t[..., None], np.array([0.80, 0.74, 0.62], 'f4'), alb)
-    # ---- pencil (hexagonal)
+        cy = top + (bot - top) * (0.12 + 0.19 * k); L = (bot - top) * 0.040
+        t = (np.abs(y - cy) < L) & (np.abs(gx + 0.5 * np.sin(y * 0.2)) < 1.8)
+        hgt = np.where(t, hgt + 3 + np.sin(y * 0.9 + gx * 0.7) * 0.8, hgt); alb = np.where(t[..., None], np.array([0.86, 0.80, 0.68], 'f4'), alb)
+    block = (strip | fs) & (pr < 0)
+    # ── woven bands at head and tail of the spine
+    for y0, s in ((top + 1, -1), (bot + foot - 3, 1)):
+        q_ = (y - y0) * s; inb = (q_ > 0) & (q_ < 9.5) & (np.abs(gx) < 34) & (pr < 0)
+        stripe = (np.floor((gx + q_ * 0.5) / 5.5) % 2)[..., None]
+        col = SILK[0] * stripe + SILK[1] * (1 - stripe)
+        alb = np.where(inb[..., None], col, alb); hgt = np.where(inb, 17 + 8 * np.sqrt(np.clip(1 - ((q_ - 4.7) / 4.8) ** 2, 0, 1)) + 0.6 * np.sin(gx * 2.28), hgt)
+    # ── ribbon: out from under the leaves, over the board and on to the desk
+    rx = cx + 74 + 15 * np.sin((y - bot) / 74) + 0.0007 * np.clip(y - bot, 0, None) ** 2; hw = 13.5
+    end = bot + 236 - (hw - np.abs(x - rx)) * 1.0                 # a swallow-tail cut
+    rib = (np.abs(x - rx) < hw) & (y > pb + foot - 2) & (y < end)
+    satin = np.sin((x - rx) * 2.1) * 0.5 + 0.25 * noise(sh, (0.8, 14), 33)
+    fall = np.interp(y - (bot + sq + 8), [-40, -4, 30, 120, 236], [19, 19, 6, 3, 2]).astype('f4') + 2.2 * np.sin((y - bot) / 33) ** 2
+    hgt = np.where(rib, fall + 1.0 + satin * 0.12 - 0.02 * (x - rx) ** 2 * 0.15, hgt)
+    alb = np.where(rib[..., None], RIBBON * (1 + 0.10 * satin)[..., None], alb); gloss = np.where(rib, 0.16, gloss)
+    # ── pencil
+    inside = np.zeros(sh, bool)
     if pencil:
-        ax, ay, bx, by, r = pencil
-        L = np.hypot(bx - ax, by - ay)
-        dx, dy = (bx - ax) / L, (by - ay) / L
-        t = (x - ax) * dx + (y - ay) * dy
-        n = -(x - ax) * dy + (y - ay) * dx  # t:0 tip -> L end
-        cone = np.clip(t / (r * 5.6), 0, 1)
-        rr = r * np.maximum(cone, 0.05)
-        rr = np.where(t > L - 1.2 * r, r * 0.93, rr)
-        inside = (t > 0) & (t < L) & (np.abs(n) < rr)
-        an = np.abs(n) / np.maximum(rr, 0.01)
-        hexp = np.where(an < 0.5, 0.87, 0.87 * (1 - (an - 0.5) / 0.5))
-        rnd = np.sqrt(np.clip(1 - an**2, 0, 1))
-        bod = ss(0.98, 1.0, cone)
+        ax, ay, bx, by, pr_ = pencil; r = pr_
+        L = np.hypot(bx - ax, by - ay); dx, dyy = (bx - ax) / L, (by - ay) / L
+        t = (x - ax) * dx + (y - ay) * dyy; n = -(x - ax) * dyy + (y - ay) * dx
+        cone = np.clip(t / (r * 5.6), 0, 1); rr = r * np.maximum(cone, 0.05); rr = np.where(t > L - 1.2 * r, r * 0.93, rr)
+        inside = (t > 0) & (t < L) & (np.abs(n) < rr); an = np.abs(n) / np.maximum(rr, 0.01)
+        hexp = np.where(an < 0.5, 0.87, 0.87 * (1 - (an - 0.5) / 0.5)); rnd = np.sqrt(np.clip(1 - an ** 2, 0, 1)); bod = ss(0.98, 1.0, cone)
         z = (hexp * 0.8 + rnd * 0.2) * bod + rnd * (1 - bod)
-        base = np.interp(np.clip(t, 0, L), [0, L], [13 + tr + 18, 13 + tr + 8])
-        hgt = np.where(inside, base + r * 0.9 + rr * z, hgt)
+        hgt = np.where(inside, np.interp(np.clip(t, 0, L), [0, L], [13 + tr + 18, 13 + tr + 8]) + r * 0.9 + rr * z, hgt)
         scal = r * 5.6 - 5 * np.abs(np.sin(np.clip(n / r, -1, 1) * np.pi * 1.5))
-        wood = np.array([0.78, 0.58, 0.37], 'f4') * (1 + 0.07 * noise(sh, (9, 2), 30))[..., None]
-        col = np.where((t < r * 1.35)[..., None], np.array([0.10, 0.10, 0.11], 'f4'), wood)
-        paint = np.array([0.70, 0.42, 0.10], 'f4') * (1 + 0.03 * noise(sh, 3, 31))[..., None]
-        col = np.where((t > scal)[..., None], paint, col)
-        fer = (t > L - 5.2 * r) & (t <= L - 1.9 * r)
-        col = np.where(
-            fer[..., None],
-            (np.array([0.56, 0.52, 0.42], 'f4') * (1 + 0.25 * np.sin(t * 1.1))[..., None]),
-            col,
-        )
-        col = np.where((t > L - 1.9 * r)[..., None], np.array([0.62, 0.30, 0.25], 'f4'), col)
-        alb = np.where(inside[..., None], col, alb)
-    else:
-        inside = np.zeros(sh, bool)
-    hgt = hgt.astype('f4')
-    # ---- lighting
-    hs_ = G(hgt, 0.8)
-    gy, gx_ = np.gradient(hs_)
-    k = 1 / np.sqrt(1 + gx_**2 + gy**2)
-    h2 = hgt[::2, ::2]
-
-    def shadow(az, el, spread, n):
-        acc = np.zeros(h2.shape, 'f4')
-        for i in range(n):
-            a = np.radians(az + spread * ((i + 0.5) / n - 0.5) * 2)
-            e = np.radians(el + spread * 0.5 * ((((i * 7) % n) + 0.5) / n - 0.5) * 2)
-            ux, uy = np.cos(a), np.sin(a)
-            te = np.tan(e)
-            m = np.zeros(h2.shape, 'f4')
-            for st in range(1, int(125 / te / 4) + 2):
-                d = st * 2.0  # half-res px
-                sx, sy = int(round(ux * d)), int(round(uy * d))
-                oc = np.roll(h2, (-sy, -sx), (0, 1)) - d * 2 * te - h2
-                m = np.maximum(m, oc)
-            acc += 1 - np.clip(m / 2.2, 0, 1)
-        a = nd.zoom(G(acc / n, 0.7), 2, order=1)[:H, :W]
-        return a
-
+        col = np.where((t < r * 1.35)[..., None], np.array([0.10, 0.10, 0.11], 'f4'), np.array([0.78, 0.58, 0.37], 'f4') * (1 + 0.07 * noise(sh, (9, 2), 30))[..., None])
+        col = np.where((t > scal)[..., None], np.array([0.70, 0.42, 0.10], 'f4') * (1 + 0.03 * noise(sh, 3, 31))[..., None], col)
+        col = np.where(((t > L - 5.2 * r) & (t <= L - 1.9 * r))[..., None], np.array([0.56, 0.52, 0.42], 'f4') * (1 + 0.25 * np.sin(t * 1.1))[..., None], col)
+        col = np.where((t > L - 1.9 * r)[..., None], np.array([0.62, 0.30, 0.25], 'f4'), col); alb = np.where(inside[..., None], col, alb); gloss = np.where(inside, 0.34, gloss)
+    # ── light: low sun from an upper-left window, and a bright room
+    hgt = hgt.astype('f4'); hs_ = G(hgt, 0.8); gy, gx_ = np.gradient(hs_); k = 1 / np.sqrt(1 + gx_ ** 2 + gy ** 2); h2 = hgt[::2, ::2]
+    up = lambda a: nd.zoom(a, 2, order=1)[:H, :W]
+    acc = np.zeros(h2.shape, 'f4')
+    for i in range(9):
+        a = np.radians(214 + 10 * ((i + 0.5) / 9 - 0.5)); e = np.radians(38 + 5 * (((i * 7) % 9 + 0.5) / 9 - 0.5)); te = np.tan(e); m = np.zeros(h2.shape, 'f4')
+        for st in range(1, int(125 / te / 4) + 2):
+            dd = st * 2.0; m = np.maximum(m, np.roll(h2, (-int(round(np.sin(a) * dd)), -int(round(np.cos(a) * dd))), (0, 1)) - dd * 2 * te - h2)
+        acc += 1 - np.clip(m / 2.2, 0, 1)
+    S = up(G(acc / 9, 0.7))
     ao = np.ones(sh, 'f4')
-    for s_, w_ in ((6, 0.030), (18, 0.016), (48, 0.010)):
-        ao *= np.exp(-w_ * np.clip(nd.zoom(G(h2, s_ / 2), 2, order=1)[:H, :W] - hgt, 0, None))
-    ao = np.clip(ao, 0.12, 1)
-    fold = np.exp(-(np.abs(x - cx) / (pw * 0.012))) * (pr > 0)
-    ao *= 1 - 0.4 * fold
-
-    def lam(az, el):
-        a, e = np.radians(az), np.radians(el)
-        l = (np.cos(a) * np.cos(e), np.sin(a) * np.cos(e), np.sin(e))
-        return np.clip((-gx_ * l[0] - gy * l[1] + l[2]) * k, 0, None) / l[2], l
-
-    def spec(l, p, m):
-        hx, hy, hz = l[0], l[1], l[2] + 1
-        nn = np.sqrt(hx * hx + hy * hy + hz * hz)
-        return m * np.clip((-gx_ * hx - gy * hy + hz) / nn * k, 0, 1) ** p
-
-    gl = np.where(inside, 0.34, np.where((pr < 0) & (cov < 0), 0.035, 0)).astype('f4')
-
-    def tone(c):
-        c = np.clip(c, 0, None)
-        m = c.max(-1, keepdims=True)
-        t = np.where(m > 0.82, 0.82 + 0.17 * (1 - np.exp(-(m - 0.82) / 0.17)), m)
-        return np.clip(c * t / np.maximum(m, 1e-4), 0, 1)
-
-    def save(rgb, suf):
-        d = rng.normal(0, 0.0035, sh)[..., None]
-        out_images[suf] = (np.clip(tone(rgb) + d, 0, 1) * 255).astype('u1')
-
-    # day: low sun from upper-left window + cool sky
-    D, l = lam(214, 38)
-    S = shadow(214, 38, 5, 9)
-    sun = np.array([1.0, 0.955, 0.86], 'f4') * 0.72
-    sky = np.array([0.93, 0.965, 1.0], 'f4') * 0.36
-    fall = 1.06 - 0.20 * ((x / W) * 0.6 + (y / H) * 0.4)
-    day = (
-        alb * ((D**1.25 * S * fall)[..., None] * sun + (ao * 0.98)[..., None] * sky)
-        + (spec(l, 60, gl) * S)[..., None] * sun
-    )
-    save(day, 'day')
-    # night: a warm desk lamp at upper-right, dim indigo room
-    lx, ly = lamp_at
-    Dn, ln = lam(312, 46)
-    Sn = shadow(312, 46, 9, 9)
-    R = np.hypot((x - lx), (y - ly) * 1.1) / lamp_reach
-    pool = 1 / (1 + R**2.0 * 0.42)
-    lamp = np.array([1.0, 0.79, 0.54], 'f4') * 0.90
-    room = np.array([0.44, 0.50, 0.64], 'f4') * 0.27
-    nt = (
-        alb * ((Dn**1.2 * Sn * pool)[..., None] * lamp + ao[..., None] * room)
-        + (spec(ln, 60, gl) * Sn * pool)[..., None] * lamp
-    )
-    save(nt, 'night')
-    return out_images, inside
+    for s_, w_ in ((6, 0.026), (18, 0.014), (48, 0.009)):
+        ao *= np.exp(-w_ * np.clip(up(G(h2, s_ / 2)) - hgt, 0, None))
+    ao = np.clip(ao, 0.12, 1); fold = np.exp(-(np.abs(gx) / 7.0)) * (pr > 0); ao *= 1 - 0.55 * fold
+    a, e = np.radians(214), np.radians(38); l = (np.cos(a) * np.cos(e), np.sin(a) * np.cos(e), np.sin(e))
+    D = np.clip((-gx_ * l[0] - gy * l[1] + l[2]) * k, 0, None) / l[2]
+    hx, hy, hz = l[0], l[1], l[2] + 1; nn = np.sqrt(hx * hx + hy * hy + hz * hz)
+    spec = gloss * np.clip((-gx_ * hx - gy * hy + hz) / nn * k, 0, 1) ** 50
+    sun = np.array([1.0, 0.955, 0.87], 'f4') * 0.70; sky = np.array([0.95, 0.965, 0.98], 'f4') * 0.40
+    fall_ = 1.06 - 0.13 * ((x / W) * 0.6 + (y / H) * 0.4)
+    Dp = np.where(pr > 0, np.clip(D, 0, 1.18), D)
+    # The facing page is lit, so the fold is filled with light off paper: warm, never black.
+    bounce = np.exp(-u / 0.075) * (pr > 0) * np.clip(1 - Dp * S, 0, 1)
+    # Leaves glow a little where the light comes through them, even on the side turned from the window.
+    Dp = np.where(block, 0.58 + 0.42 * np.clip(D, 0, 1.1), Dp); S = np.where(block, 0.60 + 0.40 * S, S); ao = np.where(block, np.clip(ao, 0.70, 1), ao)
+    bounce = np.where(block, 0.62, bounce)
+    img = alb * ((Dp ** 1.2 * S * fall_)[..., None] * sun + (ao * 0.98)[..., None] * sky + bounce[..., None] * np.array([0.30, 0.245, 0.17], 'f4')) + (spec * S)[..., None] * sun
+    # hard edges between materials are smoothed over a pixel, as a lens would
+    lab = inside * 1 + rib * 2 + (pr > 0) * 4 + block * 8 + (cov > 0) * 16
+    jag = (nd.maximum_filter(lab, 3) != nd.minimum_filter(lab, 3)).astype('f4')
+    img = mix(img, np.dstack([G(img[..., i], 0.95) for i in range(3)]), np.clip(G(jag, 0.7) * 1.4, 0, 1))
+    img = np.clip(img, 0, None); mx = img.max(-1, keepdims=True); t = np.where(mx > 0.84, 0.84 + 0.15 * (1 - np.exp(-(mx - 0.84) / 0.15)), mx)
+    img = np.clip(img * t / np.maximum(mx, 1e-4), 0, 1) + np.random.default_rng(7).normal(0, 0.0035, sh)[..., None]
+    return (np.clip(img, 0, 1) * 255).astype('u1'), inside
 
 
 def save_webp(pixels, name, **options):
@@ -260,28 +241,17 @@ def pencil_layer(with_pencil, without, mask, box):
 
 
 def draw_notebook():
-    lamp = dict(lamp_at=(2145, 422), lamp_reach=1200)
-    book = dict(W=3000, H=1820, cx=1500, top=300, bot=1520, pw=1040, tl=26, tr=58, **lamp)
+    book = dict(W=3000, H=1820, cx=1500, top=300, bot=1520, pw=1040, tl=26, tr=58, fl=20, fr=38, sq=30)
     spread, _ = render_scene(**book)
     held, mask = render_scene(**book, pencil=(2010, 1452, 2700, 1352, 14))
+    # A phone shows this one from just inside the fold to just past the board.
     page, _ = render_scene(
-        W=3000,
-        H=2540,
-        cx=1250,
-        top=180,
-        bot=2440,
-        pw=1040,
-        tl=26,
-        tr=44,
-        lamp_at=(2030, 250),
-        lamp_reach=2100,
+        W=3000, H=2540, cx=1250, top=180, bot=2440, pw=1040, tl=26, tr=44, fl=16, fr=26, sq=22
     )
-    for light in ('day', 'night'):
-        save_webp(spread[light], f'spread-{light}.webp', quality=80)
-        save_webp(page[light], f'page-{light}.webp', quality=76)
-        save_webp(page[light][:, 1266:2346], f'page-phone-{light}.webp', quality=78)
-        layer = pencil_layer(held[light], spread[light], mask, (1960, 1290, 2860, 1560))
-        save_webp(layer, f'pencil-{light}.webp', quality=86)
+    save_webp(spread, 'spread.webp', quality=78)
+    save_webp(page, 'page.webp', quality=74)
+    save_webp(page[:, 1266:2346], 'page-phone.webp', quality=74)
+    save_webp(pencil_layer(held, spread, mask, (1960, 1290, 2860, 1560)), 'pencil.webp', quality=86)
 
 
 # ── Khánh's drawing, inked on the paper ─────────────────────────────────
@@ -367,11 +337,8 @@ def draw_light():
 
 
 # ── Handwriting: every letter leans, sits and swells a little differently ──
-F = TTFont(sys.argv[1])
-gs, cm, U = F.getGlyphSet(), F.getBestCmap(), F['head'].unitsPerEm
 r = np.random.default_rng(21)
 drift = [0.0]
-asc, desc = int(U * 1.12), int(U * 0.42)
 
 
 def written(text):
@@ -439,7 +406,11 @@ def save_svg(name, width, height, body, extra=''):
         )
 
 
-def write_ink():
+def write_ink(font):
+    global gs, cm, U, asc, desc
+    face = TTFont(font)
+    gs, cm, U = face.getGlyphSet(), face.getBestCmap(), face['head'].unitsPerEm
+    asc, desc = int(U * 1.12), int(U * 0.42)
     for name, text in (
         ('ink-chua-xong', 'Chưa xong.'),
         ('ink-va-co-le', 'Và có lẽ, đó mới là điều hay.'),
@@ -491,7 +462,8 @@ def stroke(pts, w, taper=(0.25, 0.15), seed=0, n=60):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    write_ink()
+    if len(sys.argv) > 1:
+        write_ink(sys.argv[1])
     draw_light()
     draw_figure()
     draw_notebook()

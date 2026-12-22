@@ -25,10 +25,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 			if (path === '/ve-toi') {
 				await expect(page.getByTestId('about-message')).toBeInViewport({ ratio: 1 });
 				// The chapter's second page faces the first, or follows it where only one fits.
-				await expect(page.getByTestId('intro-home')).toHaveAttribute(
-					'data-atmosphere-ready',
-					'true',
-				);
+				await expect(page.getByTestId('intro-home')).toHaveAttribute('data-ready', 'true');
 				if (width <= 1000) await page.getByRole('button', { name: /Trang sau/ }).click();
 				await expect(page.getByTestId('contact-linkedin')).toBeVisible();
 			}
@@ -90,7 +87,7 @@ test('Về tôi opens from the cover with the keyboard and reduced motion', asyn
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/ve-toi$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Về tôi' })).toBeFocused();
-	for (const band of ['Liên hệ trực tiếp', 'Có thể làm cùng nhau']) {
+	for (const band of ['Liên hệ trực tiếp', 'Những việc ta có thể cùng làm']) {
 		await expect(page.getByRole('heading', { level: 2, name: band })).toBeVisible();
 	}
 	await page.getByTestId('contact-email').focus();

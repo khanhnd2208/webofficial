@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import QuickContactPanel from '@/components/contact/QuickContactPanel';
 import {
@@ -12,17 +13,12 @@ import {
 } from '@/components/contact/ContactContext';
 import { useMotionTier } from '@/components/motion/MotionProvider';
 import { PRIMARY_NAV_LINKS } from '@/config/navigation';
+import { routes } from '@/config/routes';
 import { SITE_NAME } from '@/config/site';
 import { introPage } from '@/content/publicMarketing';
 import type { InquiryType } from '@/features/inquiries/constants';
 
 import AboutSpread from './cover/AboutSpread';
-import {
-	atmosphereToggleCopy,
-	readInitialClientAtmosphere,
-	writeStoredAtmosphere,
-	type CoverAtmosphere,
-} from './cover/coverAtmosphere';
 import LearningSpread, { type OpenCourse } from './cover/LearningSpread';
 import {
 	CHAPTERS,
@@ -36,8 +32,6 @@ import { useNotebook } from './cover/useNotebook';
 import { useWindowWeather } from './cover/useWindowWeather';
 import './cover/notebook.css';
 
-const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
-
 /** Browser-tab titles, the same as each address's own metadata. */
 const TITLES: Record<Chapter, string> = {
 	cover: `${SITE_NAME} — ${introPage.headline}`,
@@ -50,19 +44,20 @@ const TITLES: Record<Chapter, string> = {
  * and `/khoa-hoc` are three places in the same book.
  * - The server HTML holds the spread at the address, complete and visible; without JavaScript the
  *   links to the others load them. In the browser the paper turns to them instead (`useNotebook`).
- * - The pre-paint script sets `html[data-cover-atmosphere]`, and every light in `notebook.css`
- *   follows it: window sun by day, a desk lamp at night.
+ * - It has one light, morning sun through a window; the Dawn/Night choice of the other pages does
+ *   not reach it.
+ * - Signed in, Học tập is the learner's own page, so the book ends at Về tôi and links lead there.
  */
 export default function IntroLanding({ courses = [] }: { courses?: readonly OpenCourse[] }) {
 	const { reduced, allowsAmbient } = useMotionTier();
 	const address = chapterAt(usePathname() ?? '/');
 	const sceneRef = useRef<HTMLElement>(null);
 	const lightRef = useRef<HTMLDivElement>(null);
-	const [atmosphere, setAtmosphere] = useState<CoverAtmosphere>('dawn');
 	const [ready, setReady] = useState(false);
 	const [message, setMessage] = useState<{ open: boolean; context?: ContactContextInput }>({
 		open: false,
 	});
+	const learner = useSession().status === 'authenticated';
 	const { place, read, turnLeaf, onGrab } = useNotebook(sceneRef, address, ready && !reduced);
 	useWindowWeather(lightRef, allowsAmbient);
 
@@ -87,25 +82,12 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 		document.title = TITLES[chapter];
 	}, [chapter]);
 
-	useIsoLayoutEffect(() => {
-		const initial = readInitialClientAtmosphere();
-		document.documentElement.dataset.coverAtmosphere = initial;
-		setAtmosphere(initial);
+	// Drawn on the server at one spread; the others join once the browser can turn to them.
+	useEffect(() => {
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- only true in the browser
 		setReady(true);
-		return () => {
-			delete document.documentElement.dataset.coverAtmosphere;
-		};
 	}, []);
 
-	const toggleAtmosphere = useCallback(() => {
-		const root = document.documentElement;
-		const next: CoverAtmosphere = root.dataset.coverAtmosphere === 'night' ? 'dawn' : 'night';
-		writeStoredAtmosphere(next);
-		root.dataset.coverAtmosphere = next;
-		setAtmosphere(next);
-	}, []);
-
-	const toggleCopy = atmosphereToggleCopy(atmosphere);
 	const [firstWord, ...otherWords] = introPage.headline.split(' ');
 	const spread = (id: Chapter): SpreadState => ({
 		open: id === chapter,
@@ -114,19 +96,19 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 	});
 	const inBook = (id: Chapter) => ready || id === chapter;
 	const position = CHAPTERS.indexOf(chapter);
+	const lastPosition = learner ? CHAPTERS.indexOf('about') : CHAPTERS.length - 1;
 
 	return (
 		<>
 			<div
 				className="notebook"
 				data-testid="intro-home"
-				data-atmosphere={atmosphere}
-				data-atmosphere-ready={ready ? 'true' : undefined}
+				data-ready={ready ? 'true' : undefined}
+				data-learner={learner ? 'true' : undefined}
 				data-chapter={chapter}
 			>
 				<main ref={sceneRef} className="notebook-scene">
-					<div className="notebook-desk notebook-paper-day" aria-hidden="true" />
-					<div className="notebook-desk notebook-paper-night" aria-hidden="true" />
+					<div className="notebook-desk" aria-hidden="true" />
 					{inBook('cover') ? (
 						<Spread
 							chapter="cover"
@@ -182,24 +164,16 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 									/>
 									<Handwriting text={introPage.hereNote} ink="here" className="notebook-here" />
 									<span className="notebook-ink notebook-ink-arrow" aria-hidden="true" />
-									<button
-										type="button"
-										className="notebook-sun"
-										onClick={toggleAtmosphere}
+									{/* "tôi đây": the figure leads to Về tôi, like the first line of the contents. */}
+									<Link
+										className="notebook-figure"
+										href={routes.contact}
+										onClick={followInNotebook}
+										title={introPage.figureHint}
 										tabIndex={-1}
-										aria-label={toggleCopy.ariaLabel}
-										title={toggleCopy.hint}
+										aria-hidden="true"
+										data-testid="cover-figure"
 									/>
-									<button
-										type="button"
-										className="notebook-toggle"
-										onClick={toggleAtmosphere}
-										aria-label={toggleCopy.ariaLabel}
-										title={toggleCopy.hint}
-										data-testid="cover-atmosphere-toggle"
-									>
-										{toggleCopy.label}
-									</button>
 								</>
 							}
 						/>
@@ -218,7 +192,7 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 							data-testid="cover-page-edge-left"
 						/>
 					) : null}
-					{!reduced && position < CHAPTERS.length - 1 ? (
+					{!reduced && position < lastPosition ? (
 						<div
 							className="notebook-grip notebook-grip-right"
 							onPointerDown={(event) => void onGrab(event, 1)}
@@ -226,6 +200,8 @@ export default function IntroLanding({ courses = [] }: { courses?: readonly Open
 							data-testid="cover-page-edge"
 						/>
 					) : null}
+					<div className="notebook-curl notebook-curl-left" aria-hidden="true" />
+					<div className="notebook-curl notebook-curl-right" aria-hidden="true" />
 					<div className="notebook-pencil" aria-hidden="true" />
 					<div ref={lightRef} className="notebook-light" aria-hidden="true">
 						<div className="notebook-beam">

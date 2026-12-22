@@ -136,16 +136,11 @@ export function runAtmosphereViewTransition(options: {
 export const COVER_ATMOSPHERE_STORAGE_KEY = 'dk-cover-atmosphere-v1';
 
 /**
- * Synchronous pre-paint bootstrap shared by the public pages so evening visitors
- * open straight into Night indigo at 0ms (no Dawn flash). Without JS, SSR stays warm Dawn paper.
+ * Synchronous pre-paint bootstrap for the pages with a Dawn/Night toggle: they open in light, and
+ * in Night only for a reader who chose it on this device, without a flash of Dawn first.
+ * The notebook has one light and never runs this.
  */
-export const COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT = `(()=>{try{var p=new URLSearchParams(location.search).get('mode');var s=sessionStorage.getItem('${COVER_ATMOSPHERE_STORAGE_KEY}');var h=new Date().getHours();var m=p==='dawn'||p==='night'?p:s==='dawn'||s==='night'?s:(h>=6&&h<18?'dawn':'night');document.documentElement.dataset.coverAtmosphere=m;}catch(e){}})();`;
-
-/** Hours 06:00–17:59 open in warm Dawn paper; 18:00–05:59 open in serene Night indigo. */
-export function resolveTimeAtmosphere(date: Date = new Date()): CoverAtmosphere {
-	const hour = date.getHours();
-	return hour >= 6 && hour < 18 ? 'dawn' : 'night';
-}
+export const COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT = `(()=>{var r=document.documentElement;r.dataset.coverAtmosphere='dawn';try{var p=new URLSearchParams(location.search).get('mode');var s=localStorage.getItem('${COVER_ATMOSPHERE_STORAGE_KEY}');r.dataset.coverAtmosphere=p==='dawn'||p==='night'?p:s==='night'?'night':'dawn';}catch(e){}})();`;
 
 export function parseAtmosphereParam(value: string | null | undefined): CoverAtmosphere | null {
 	if (value === 'dawn' || value === 'night') return value;
@@ -155,7 +150,7 @@ export function parseAtmosphereParam(value: string | null | undefined): CoverAtm
 export function readStoredAtmosphere(): CoverAtmosphere | null {
 	if (typeof window === 'undefined') return null;
 	try {
-		return parseAtmosphereParam(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY));
+		return parseAtmosphereParam(window.localStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY));
 	} catch {
 		return null;
 	}
@@ -164,9 +159,9 @@ export function readStoredAtmosphere(): CoverAtmosphere | null {
 export function writeStoredAtmosphere(atmosphere: CoverAtmosphere): void {
 	if (typeof window === 'undefined') return;
 	try {
-		window.sessionStorage.setItem(COVER_ATMOSPHERE_STORAGE_KEY, atmosphere);
+		window.localStorage.setItem(COVER_ATMOSPHERE_STORAGE_KEY, atmosphere);
 	} catch {
-		// Private browsing or blocked storage leaves the cover fully usable.
+		// Private browsing or blocked storage leaves the page fully usable.
 	}
 }
 
@@ -175,7 +170,5 @@ export function readInitialClientAtmosphere(): CoverAtmosphere {
 	const fromDataset = parseAtmosphereParam(document.documentElement.dataset.coverAtmosphere);
 	if (fromDataset) return fromDataset;
 	const params = new URLSearchParams(window.location.search);
-	return (
-		parseAtmosphereParam(params.get('mode')) ?? readStoredAtmosphere() ?? resolveTimeAtmosphere()
-	);
+	return parseAtmosphereParam(params.get('mode')) ?? readStoredAtmosphere() ?? 'dawn';
 }

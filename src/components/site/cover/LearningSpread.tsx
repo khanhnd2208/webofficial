@@ -105,7 +105,7 @@ export default function LearningSpread({
 							>
 								<LeaderRow
 									label={courses.length > COURSE_LINES ? selfPaced.more : selfPaced.resume}
-									end="→"
+									end={<span className="notebook-row-arrow">→</span>}
 								/>
 							</Link>
 						</li>

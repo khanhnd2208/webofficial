@@ -11,7 +11,7 @@ test.describe('Học tập', () => {
 	test('a guest reaches Học tập and Về tôi without leaving the notebook', async ({ page }) => {
 		const book = page.getByTestId('intro-home');
 		await page.goto('/');
-		await expect(book).toHaveAttribute('data-atmosphere-ready', 'true');
+		await expect(book).toHaveAttribute('data-ready', 'true');
 		await page.evaluate(() => Object.assign(window, { sameDocument: true }));
 
 		await page.getByTestId('cover-door-learning').click();

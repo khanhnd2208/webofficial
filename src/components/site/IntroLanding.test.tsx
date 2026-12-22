@@ -5,6 +5,7 @@ import { COVER_ATMOSPHERE_STORAGE_KEY } from './cover/coverAtmosphere';
 import IntroLanding from './IntroLanding';
 
 const motion = vi.hoisted(() => ({ reduced: true }));
+const session = vi.hoisted(() => ({ status: 'unauthenticated' }));
 
 vi.mock('@/components/motion/MotionProvider', () => ({
 	useMotionTier: () => ({
@@ -37,7 +38,7 @@ vi.mock('next/navigation', async () => {
 	};
 });
 vi.mock('next-auth/react', () => ({
-	useSession: () => ({ data: null, status: 'unauthenticated' }),
+	useSession: () => ({ data: null, status: session.status }),
 }));
 
 const COURSES = [{ slug: 'quan-tri', title: 'Quản trị học căn bản', lessonCount: 2 }];
@@ -48,8 +49,9 @@ describe('IntroLanding', () => {
 	beforeEach(() => {
 		motion.reduced = true;
 		delete document.documentElement.dataset.coverAtmosphere;
-		window.sessionStorage.clear();
-		window.history.replaceState({}, '', '/?mode=dawn');
+		session.status = 'unauthenticated';
+		window.localStorage.clear();
+		window.history.replaceState({}, '', '/');
 	});
 
 	afterEach(() => {
@@ -57,7 +59,7 @@ describe('IntroLanding', () => {
 		vi.restoreAllMocks();
 	});
 
-	it('writes the opening page of the notebook, with both doors and the light switch', () => {
+	it('writes the opening page of the notebook, with both doors', () => {
 		render(<IntroLanding />);
 
 		expect(screen.getByText('Nguyễn Duy Khánh')).toBeInTheDocument();
@@ -75,42 +77,47 @@ describe('IntroLanding', () => {
 		expect(screen.getByTestId('cover-door-learning')).toHaveAttribute('href', '/khoa-hoc');
 		expect(screen.getByTestId('cover-door-learning')).toHaveTextContent(/khóa học tự học/i);
 
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
-		const toggle = screen.getByTestId('cover-atmosphere-toggle');
-		expect(toggle).toHaveTextContent('Giao diện tối');
-		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện tối');
+		// The drawing is a third way to Về tôi for a mouse, and says nothing twice to a screen reader.
+		const figure = screen.getByTestId('cover-figure');
+		expect(figure).toHaveAttribute('href', '/ve-toi');
+		expect(figure).toHaveAttribute('aria-hidden', 'true');
 	});
 
-	it('honors pre-paint html[data-cover-atmosphere] without flash and cleans up on unmount', () => {
-		document.documentElement.dataset.coverAtmosphere = 'night';
-		const { unmount } = render(<IntroLanding />);
-
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'night');
-		expect(screen.getByTestId('cover-atmosphere-toggle')).toHaveTextContent('Giao diện sáng');
-
-		unmount();
-		expect(document.documentElement.dataset.coverAtmosphere).toBeUndefined();
-	});
-
-	it('toggles between Dawn and Night and remembers the visitor choice in sessionStorage', () => {
+	it('has one light: a stored Night choice from other pages does not reach the book', () => {
+		window.localStorage.setItem(COVER_ATMOSPHERE_STORAGE_KEY, 'night');
+		window.history.replaceState({}, '', '/?mode=night');
 		render(<IntroLanding />);
 
-		const toggle = screen.getByTestId('cover-atmosphere-toggle');
-		fireEvent.click(toggle);
+		expect(document.documentElement.dataset.coverAtmosphere).toBeUndefined();
+		expect(screen.queryByRole('button', { name: /giao diện/i })).not.toBeInTheDocument();
+	});
 
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'night');
-		expect(toggle).toHaveTextContent('Giao diện sáng');
-		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
+	it('turns to Về tôi from the drawing', async () => {
+		render(<IntroLanding />);
+		fireEvent.click(screen.getByTestId('cover-figure'));
+		await waitFor(() => expect(chapterShown()).toBe('about'));
+	});
 
-		fireEvent.click(toggle);
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
-		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('dawn');
+	it('sends a signed-in learner out of the book to their own Học tập', () => {
+		motion.reduced = false;
+		session.status = 'authenticated';
+		window.history.replaceState({}, '', '/ve-toi');
+		render(<IntroLanding courses={COURSES} />);
 
-		// Rapid consecutive clicks never drop state updates (6 clicks from dawn -> dawn)
-		for (let i = 0; i < 6; i += 1) {
-			fireEvent.click(toggle);
-		}
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
+		let leftToBrowser = false;
+		window.addEventListener(
+			'click',
+			(event) => {
+				leftToBrowser = !event.defaultPrevented;
+				event.preventDefault();
+			},
+			{ once: true },
+		);
+		fireEvent.click(screen.getByRole('link', { name: /Học tập →/ }));
+		expect(leftToBrowser).toBe(true);
+		expect(chapterShown()).toBe('about');
+		// Nor can the guest page be reached by pulling the paper.
+		expect(screen.queryByTestId('cover-page-edge')).not.toBeInTheDocument();
 	});
 
 	it('opens a door inside the book: the address and title change, and Back returns', async () => {

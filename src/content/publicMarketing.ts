@@ -12,41 +12,59 @@ export const corePositioning = {
 /** The Về tôi spread of the notebook (`/ve-toi`). */
 export const contactPage = {
 	intro: [
-		'Tôi dạy quản trị, thiết kế trải nghiệm học tập và khám phá cách AI có thể giúp con người học và làm việc tốt hơn.',
-		'Với tôi, một lớp học tốt cần kiến thức chính xác, cơ hội thực hành và sự chăm chút trong cách dẫn dắt. Tôi muốn người học hiểu được mối liên hệ giữa các ý tưởng và biết vận dụng vào tình huống của mình.',
+		'Tôi dạy quản trị, thiết kế trải nghiệm học tập, và tìm hiểu cách AI có thể giúp chúng ta học và làm việc tốt hơn.',
+		'Với tôi, một lớp học tốt cần ba điều: kiến thức chính xác, cơ hội thực hành, và sự chăm chút trong cách dẫn dắt. Tôi mong người học nhìn ra mối liên hệ giữa các ý tưởng, rồi mang chúng vào câu chuyện của chính mình.',
 	],
 	messageLabel: 'Gửi lời nhắn',
 	/** In Khánh's hand beside the message line. */
 	messageNote: 'vài dòng là đủ',
 	channelsTitle: 'Liên hệ trực tiếp',
-	collaborationTitle: 'Có thể làm cùng nhau',
+	collaborationTitle: 'Những việc ta có thể cùng làm',
 } as const;
 
 /** The Học tập spread of the notebook (`/khoa-hoc` for guests). */
 export const learningPage = {
 	/** The first letter is set as a drop cap. */
-	lead: 'Học quản trị ở đây là cùng phân tích những vấn đề thực tế để tổ chức công việc, cân nhắc lựa chọn và ra quyết định.',
+	lead: 'Học quản trị ở đây bắt đầu từ những vấn đề thực tế: nhìn cho rõ, cân nhắc các lựa chọn, rồi tập ra quyết định.',
 	classes: {
 		title: 'Lớp học của bạn',
-		lead: 'Điểm danh, điểm chuyên cần và tài liệu ôn tập của lớp bạn đang học.',
-		empty: 'Trang lớp mở bằng link thầy gửi trong nhóm lớp.',
+		lead: 'Nơi bạn xem điểm danh, điểm chuyên cần và tài liệu ôn tập của lớp mình.',
+		empty: 'Hãy mở trang lớp bằng link thầy gửi trong nhóm lớp.',
 		/** In Khánh's hand, while no class has been opened on this device. */
 		note: ['mở một lần,', 'lần sau lớp sẽ hiện ở đây'],
 	},
 	courses: {
 		title: 'Khóa học tự học',
-		lead: 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.',
+		lead: 'Bạn cứ xem trước chương trình và chọn điều mình muốn học. Đến khi vào bài đầu tiên mới cần đăng nhập.',
 		empty: 'Hiện chưa có khóa học nào đang mở. Khi có khóa mới, chương trình sẽ hiện ở đây.',
-		resume: 'Học tiếp khóa của bạn',
-		more: 'Xem tất cả khóa học',
+		resume: 'Đăng nhập để học tiếp',
+		more: 'Đăng nhập để xem tất cả khóa học',
 	},
 	method: {
 		title: 'Cách học',
-		before: 'Kiến thức cần chính xác, và cần được thực hành. Đừng chỉ nhớ từng ý: hãy tìm ',
+		before: 'Hiểu cho đúng, rồi thực hành. Đừng dừng ở việc nhớ từng ý: hãy tìm ',
 		marked: 'mối liên hệ',
-		after: ' giữa các ý tưởng, rồi vận dụng vào tình huống của chính mình.',
+		after: ' giữa các ý tưởng, rồi thử dùng chúng trong tình huống của chính bạn.',
 	},
 	closingNote: 'Chưa xong. Và vẫn đang tiếp tục.',
+} as const;
+
+/** The login page, set as a spread of the same book. */
+export const loginPage = {
+	lead: 'Đăng nhập để lưu tiến độ học và ghi chú của bạn.',
+	privacy: 'Trang này chỉ dùng tên, email và ảnh đại diện Google của bạn, và không đăng gì thay bạn.',
+	classHint: 'Xem trang lớp thì không cần đăng nhập: bạn mở link thầy gửi trong nhóm lớp.',
+	open: {
+		title: 'Chưa đăng nhập vẫn xem được',
+		classes: 'Trang lớp, bằng link thầy gửi trong nhóm lớp.',
+		courses: 'Chương trình các khóa học tự học',
+	},
+	account: {
+		title: 'Đăng nhập rồi thì có thêm',
+		before: 'Vào học từng bài, và được ',
+		marked: 'lưu lại tiến độ',
+		after: ' cùng ghi chú để học tiếp trên mọi thiết bị.',
+	},
 } as const;
 
 /** Direct channels on the Về tôi spread. */
@@ -71,7 +89,7 @@ export const contactChannels = [
 		value: '@turamisi.nk',
 		href: 'https://www.instagram.com/turamisi.nk/',
 		description: 'Nhắn tin nhanh và cập nhật thường ngày.',
-		note: 'Khi follow, hãy nhắn cho tôi một tin nhắn để tôi biết bạn là ai trước khi tôi chấp nhận nhé.',
+		note: 'Khi gửi yêu cầu theo dõi, bạn nhắn thêm một câu để tôi biết mình đang kết nối với ai nhé.',
 	},
 ] as const;
 
@@ -95,9 +113,10 @@ export const introPage = {
 	},
 	/** One plain line under each door, so a first-time visitor knows what is behind it. */
 	doorHints: {
-		about: 'Công việc giảng dạy và cách nhắn cho tôi',
-		learning: 'Khóa học tự học và trang lớp học',
+		about: 'Tôi dạy gì, tin điều gì, và cách liên hệ',
+		learning: 'Trang lớp của bạn và các khóa học tự học',
 	},
 	hereNote: 'tôi đây',
+	figureHint: 'Lật sang Về tôi',
 	drawingAlt: 'Hình vẽ Khánh đeo ba lô đứng trên vách đá, nhìn về phía mặt trời',
 } as const;

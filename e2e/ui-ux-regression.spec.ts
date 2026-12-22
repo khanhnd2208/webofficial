@@ -61,7 +61,7 @@ for (const width of [375, 1440]) {
 			await page.goto(path);
 			await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
 			const text = page
-				.getByText(/^Điểm danh, điểm chuyên cần và tài liệu ôn tập/)
+				.getByText(/^Nơi bạn xem điểm danh, điểm chuyên cần/)
 				.filter({ visible: true });
 			const size = await text.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
 			expect(size).toBeGreaterThanOrEqual(15);
@@ -119,27 +119,24 @@ test.describe('Public accessibility, Dawn/Night unity, and multi-role audit chec
 		}
 	});
 
-	test('Dawn and Night atmosphere persists from the notebook into Lớp học without overflow', async ({
+	test('Lớp học opens light at any hour and remembers Night, which never reaches the notebook', async ({
 		page,
 		context,
 	}) => {
+		await page.clock.setFixedTime(new Date('2026-11-27T22:00:00+07:00'));
 		await page.setViewportSize({ width: 1280, height: 900 });
-		await page.goto('/?mode=dawn');
-		const book = page.getByTestId('intro-home');
-		await expect(book).toHaveAttribute('data-atmosphere', 'dawn');
-
-		// Switch to Night on the cover and follow the persistent header into Học tập
-		await page.getByTestId('cover-atmosphere-toggle').click();
-		await expect(book).toHaveAttribute('data-atmosphere', 'night');
-		await page.getByTestId('site-header-nav-learning').click();
-		await expect(page).toHaveURL(/\/khoa-hoc$/);
-		await expect(book).toHaveAttribute('data-chapter', 'learning');
-		await expect(page.locator('html')).toHaveAttribute('data-cover-atmosphere', 'night');
-
-		// Signed in, Lớp học is a page of its own under the same light.
 		await addStudentSession(context);
 		await page.goto('/lop');
-		await expect(page.getByTestId('classes-page')).toHaveAttribute('data-atmosphere', 'night');
+		const classes = page.getByTestId('classes-page');
+		await expect(classes).toHaveAttribute('data-atmosphere', 'dawn');
+
+		await page.getByTestId('editorial-atmosphere-toggle').click();
+		await expect(classes).toHaveAttribute('data-atmosphere', 'night');
+		await page.goto('/');
+		await expect(page.getByTestId('intro-home')).toHaveAttribute('data-ready', 'true');
+		await expect(page.locator('html')).not.toHaveAttribute('data-cover-atmosphere', 'night');
+		await page.goto('/lop');
+		await expect(classes).toHaveAttribute('data-atmosphere', 'night');
 
 		// Check responsive fit in Night mode across mobile, tablet, and desktop
 		for (const width of [320, 375, 768, 1024, 1440]) {
