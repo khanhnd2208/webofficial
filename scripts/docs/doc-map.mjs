@@ -118,7 +118,6 @@ export const NARRATIVE_DOCS = {
 	'docs/00-PRODUCT_DIRECTION.md': 'product boundaries and audiences',
 	'docs/01-BUSINESS_CONTEXT.md': 'vision and personas',
 	'docs/04-ADR_AND_CHANGELOG.md': 'decision log, append-only',
-	'docs/07-CONTENT_MARKETING_PLAN.md': 'content plan',
 	'docs/08-PROOF_COLLECTION_TEMPLATE.md': 'template for collecting proof',
 	'docs/ACTIVE-RECALL-ANALYTICS-PLAN.md': 'plan',
 	'docs/deployment/ACTIVE-RECALL-ANALYTICS.md': 'operator runbook',

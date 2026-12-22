@@ -38,7 +38,7 @@
 | **Styling**   | TailwindCSS v4 + `@tailwindcss/typography`                          |
 | **Rich Text** | TipTap v3 (15+ extensions)                                          |
 | **Build**     | Turbopack (dev) / Webpack (prod)                                    |
-| **Runtime**   | Node.js server components/route handlers; no active middleware file |
+| **Runtime**   | Node.js server components/route handlers; `src/proxy.ts` closes paused modules |
 
 ---
 
@@ -136,22 +136,17 @@ All API responses use a consistent envelope:
 
 | Method | Route                         | Description                                            |
 | ------ | ----------------------------- | ------------------------------------------------------ |
-| `GET`  | `/api/posts`                  | List published posts (pagination, tag/category filter) |
-| `GET`  | `/api/posts/[slug]`           | Get single post by slug                                |
-| `GET`  | `/api/posts/search?q=`        | Full-text search (≥2 chars)                            |
-| `GET`  | `/api/posts/tags`             | All tags in use                                        |
-| `GET`  | `/api/posts/categories`       | Predefined + used categories                           |
-| `POST` | `/api/posts/[slug]/reactions` | Increment a reaction (no auth)                         |
-| `GET`  | `/api/vocab-sets/store`       | List public vocabulary sets                            |
+| `POST` | `/api/inquiries`              | Send the contact form (rate-limited)                   |
+| `GET`  | `/api/health/live`            | Liveness; `/ready` and `/version` sit beside it        |
+
+Class pages and Active Recall have their own public routes under `/api/teaching` and
+`/api/active-recall`. Posts and vocabulary are paused, so `/api/posts/*` and `/api/vocab-sets/*`
+answer admins only.
 
 ### Authenticated Endpoints
 
 | Method           | Route                       | Description                            |
 | ---------------- | --------------------------- | -------------------------------------- |
-| `GET/POST`       | `/api/vocab-sets`           | List / create vocabulary sets          |
-| `GET/PUT/DELETE` | `/api/vocab-sets/[id]`      | Get / edit / delete a set              |
-| `POST`           | `/api/vocab-sets/store`     | Clone a public set                     |
-| `GET`            | `/api/vocab-sets/all-terms` | Aggregate all terms across user's sets |
 | `GET/POST`       | `/api/streak`               | Get / record login streak              |
 | `GET/PATCH`      | `/api/profile`              | Get / update user profile              |
 
@@ -173,7 +168,7 @@ All API responses use a consistent envelope:
 
 1. Go to `/dang-nhap` and sign in with the Google account matching `ADMIN_EMAIL`.
 2. The `admin` role is assigned automatically on first sign-in.
-3. Navigate to `/admin` for the full Writer Studio.
+3. Navigate to `/admin`. Classes are run from `/my-space/teaching`, linked in its sidebar.
 
 Role can also be changed manually via MongoDB or via `/admin/users` in the UI.
 

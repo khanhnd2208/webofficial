@@ -3,13 +3,13 @@
 > This document captures *why* key architectural decisions were made.  
 > Format: **ADR-NNN** — Decision → Context → Rationale → Consequences.
 
-## Current-state note (2026-08-10)
+## Current-state note (2026-12-22)
 
 The active application has moved beyond several early ADRs. The current source
 of truth is `docs/02-ARCHITECTURE.md`: it uses MongoDB/Mongoose for auth and
-content domains, Prisma/PostgreSQL for vocabulary, courses and My Space tests,
-and protects admin pages in `src/app/admin/layout.tsx`. There is no active
-`src/middleware.ts`. ADRs below are retained as historical decisions; when an
+content domains, Prisma/PostgreSQL for teaching, Active Recall and courses,
+and protects admin pages in `src/app/admin/layout.tsx`. `src/proxy.ts` closes the
+public pages of paused modules. ADRs below are retained as historical decisions; when an
 ADR conflicts with active code, current code and the architecture document win.
 
 ---
@@ -503,6 +503,18 @@ npm run test:coverage # with coverage report
 - `TEST_KU_OUT_OF_COURSE` is a publish warning, not a blocker.
 - Public play URLs stay `/my-space/my-class/[courseSlug]/tests/[testSlug]` and resolve the most specific published placement.
 - Studio bank is `/admin/my-class/bank`; `/admin/my-class/questions` redirects there.
+
+---
+
+## Changelog — Tái cấu trúc, đợt 1: dọn nhanh (2026-12-22)
+
+- API bài viết và từ vựng chỉ còn mở cho admin. Trước đó trang đã báo 404 nhưng API vẫn trả dữ liệu.
+- Quầy quà FMT 2026 đã xong: trang `/fmt2026` hiện lời kết, API công khai trả 410, kho quà và lịch sử nằm trong Kho lưu trữ.
+- **Người dùng** trở lại menu chính của trang quản trị.
+- `/khoa-hoc` nói rõ khi chưa có khóa nào đang mở. Trang chủ và Về tôi không còn hứa sẵn khóa học.
+- Tài liệu định hướng, bối cảnh, danh mục nội dung và kiến trúc viết lại theo web hiện tại.
+
+Các đợt sau: (2) gỡ các phần đã ngưng, (3) gom chỗ làm việc của giảng viên vào `/admin`, (4) nối lớp, ôn tập và khóa tự học theo từng môn.
 
 ---
 

@@ -2,7 +2,7 @@
 
 Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COURSE_ALIASES`),
 `next.config.ts` (other redirects), `src/config/navigation.ts` and `src/config/moduleRegistry.ts`
-(menus). Checked against `src/app` on 2026-12-03.
+(menus). Checked against `src/app` on 2026-12-22.
 
 ## Public pages
 
@@ -11,11 +11,10 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 | `/` | Cover and main entry, with the two doors **Về tôi** and **Học tập** |
 | `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
-| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. `?xem=quan-ly` is the admin's course management view |
+| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. With no open course it says so and leads to `/lop` and the message form. `?xem=quan-ly` is the admin's course management view |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
-| `/my-space/tests`, `/my-space/tests/[slug]/play` | Subject-first MCQ tests |
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
-| `/fmt2026`, `/unreleased`, `/unreleasedgift` | Event pages |
+| `/fmt2026`, `/unreleased`, `/unreleasedgift` | Finished events: a closing note, and their public APIs answer 410 |
 
 `/my-space` itself has no page; it redirects to `/`, and only its sub-paths exist.
 
@@ -60,13 +59,25 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 | `/dang-nhap` | Sign in (Google) |
 | `/tai-khoan` | Account |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/my-space/my-class/*` | My Class study tool |
-| `/vocabulary/*`, `/messages/*`, `/m/[slug]`, `/ghi-chep/*`, `/progress` | Tools and notes |
-| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts`, paused ones under `/admin/archive` |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), paused ones under `/admin/archive` |
 | `/api/*` | Backend APIs |
 
 These pages do not render the public navigation or footer, and most are disallowed in
 `src/app/robots.ts`.
+
+## Paused modules
+
+Only an admin can still open these, from **Kho lưu trữ** (`/admin/archive`).
+
+| Module | Public pages | Public APIs |
+|--------|--------------|-------------|
+| My Class | `/my-space/my-class/*`: 404 from `src/proxy.ts` | `/api/my-class/*`: 404 |
+| My Space tests | `/my-space/tests/*`: 404 | `/api/myspace-tests/*`: 404 |
+| Vocabulary | `/vocabulary/*`: 404 | `/api/vocab-sets/*`: admin only |
+| Posts | `/ghi-chep/*`: 404 | `/api/posts/*`: admin only |
+| Messages | `/messages/*` redirects to `/admin/tools/messages`; `/m/[slug]` links already sent still open | `/api/m/*` serves those links |
+
+`/progress` redirects to `/khoa-hoc`.
 
 ## Retired routes
 
