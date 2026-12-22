@@ -58,7 +58,7 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
 | **Course studio** | `/khoa-hoc/<slug>/studio` | The studio's own blue editor palette |
-| **Admin Studio** | `/admin/**` shell and active admin pages | Light blue-gray canvas, white panels, Inter, task-focused data controls |
+| **Admin Studio** | `/admin/**` shell and active admin pages, including the course list (`/admin/learn-courses`) | Light blue-gray canvas, white panels, Inter, task-focused data controls |
 
 Do not force the teacher's tools to look like the editorial pages. Do not soft-card
 the public site to look like a product UI.
