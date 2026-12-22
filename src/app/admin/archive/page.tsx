@@ -7,6 +7,8 @@ import styles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
 import { getArchivedModules, type OperatingModule } from '@/config/moduleRegistry';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 type ArchiveCategory = {
@@ -25,7 +27,10 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 	},
 ];
 
-export default function AdminArchivePage() {
+export default async function AdminArchivePage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const modules = getArchivedModules();
 	const byId = new Map<string, OperatingModule>(modules.map((m) => [m.id, m]));
 	const assigned = new Set<string>();

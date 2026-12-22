@@ -144,6 +144,9 @@ export const SHARED = [
 	'src/app/my-space/error.tsx',
 	// Admin shell
 	'src/app/admin/layout.tsx',
+	'src/app/admin/requireAdmin.tsx',
+	'src/app/admin/requireAdmin.test.tsx',
+	'src/app/admin/pageGuards.unit.test.ts',
 	'src/app/admin/page.tsx',
 	'src/app/admin/error.tsx',
 	'src/app/admin/loading.tsx',

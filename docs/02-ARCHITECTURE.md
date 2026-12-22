@@ -91,8 +91,10 @@ Client Component
 
 `src/lib/auth.config.ts` is the shared Auth.js configuration and defines the
 JWT/session shape and custom Vietnamese sign-in page. `src/lib/auth.ts` adds the
-MongoDB adapter and server-side callbacks. Page protection is in
-`src/app/admin/layout.tsx` and `src/app/my-space/teaching/layout.tsx`; API protection is
+MongoDB adapter and server-side callbacks. Every page under `src/app/admin` starts with
+`requireAdmin()` (`src/app/admin/requireAdmin.tsx`), because a layout does not decide whether its
+page runs; `pageGuards.unit.test.ts` next to it checks this for new pages too. The teaching
+workspace is protected in `src/app/my-space/teaching/layout.tsx`; API protection is
 independent and uses `src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. `src/proxy.ts` (Next 16's
 name for middleware) hands the requested path to the layouts; it does not check roles.
 

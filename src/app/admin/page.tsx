@@ -23,6 +23,8 @@ import {
 } from '@/services/adminDashboardService';
 import { listInquiries } from '@/services/inquiryService';
 
+import { requireAdmin } from './requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 const vi = (value: number) => value.toLocaleString('vi-VN');
@@ -42,6 +44,9 @@ function DeltaPill({ delta }: { delta: ReturnType<typeof computeDelta> }) {
 }
 
 export default async function AdminHomePage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const [stats, recent, failedNotifications, activeClasses, pulse] = await Promise.all([
 		getAdminOverviewStats(),
 		listInquiries({ status: 'NEW', page: 1, limit: 6 }),

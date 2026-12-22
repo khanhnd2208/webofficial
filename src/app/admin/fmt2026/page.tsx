@@ -6,9 +6,14 @@ import { FMT2026_IS_CLOSED } from '@/features/fmt2026/availability';
 import { AdminBoothPanel } from '@/features/fmt2026/components/AdminBoothPanel';
 import { getAdminOverview } from '@/features/fmt2026/services/drawService';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 export default async function Fmt2026AdminPage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const overview = await getAdminOverview();
 
 	return (

@@ -8,7 +8,7 @@
 The active application has moved beyond several early ADRs. The current source
 of truth is `docs/02-ARCHITECTURE.md`: it uses MongoDB/Mongoose for auth and
 content domains, Prisma/PostgreSQL for teaching, Active Recall and courses,
-and protects admin pages in `src/app/admin/layout.tsx`. My Class, My Space
+and protects admin pages with `src/app/admin/requireAdmin.tsx`. My Class, My Space
 tests, vocabulary, posts and messages were removed on 2026-12-22, so ADR-013 to ADR-017 and the
 `constants.ts` of ADR-006 describe code that is no longer here. ADRs below are retained as historical decisions; when an
 ADR conflicts with active code, current code and the architecture document win.
@@ -28,7 +28,7 @@ ADR conflicts with active code, current code and the architecture document win.
 
 **Consequences:**
 - The original design used `middleware.ts` as the edge guard; the active code now
-  guards pages in `src/app/admin/layout.tsx` and keeps API checks at route level.
+  guards pages with `src/app/admin/requireAdmin.tsx` and keeps API checks at route level.
 - API routes and server components import from `auth.ts` — full power, Node.js runtime.
 - Cookie names/options are duplicated across both files and **must be kept in sync manually**.
 

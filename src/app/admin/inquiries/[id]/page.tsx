@@ -22,6 +22,7 @@ import {
 } from '@/features/inquiries/constants';
 import { getAdjacentInquiryIds, getInquiry } from '@/services/inquiryService';
 import InquiryAdminActions, { CopyEmailButton } from '../InquiryAdminActions';
+import { requireAdmin } from '../../requireAdmin';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +33,9 @@ export default async function AdminInquiryDetailPage({
 	params: Promise<{ id: string }>;
 	searchParams?: Promise<InquiryQuery>;
 }) {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const { id } = await params;
 	const query = (await searchParams) ?? {};
 	const returnHref = inquiryListHref(query);

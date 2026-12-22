@@ -9,6 +9,7 @@ const redirect = vi.hoisted(() =>
 	}),
 );
 vi.mock('next/navigation', () => ({ redirect }));
+vi.mock('../requireAdmin', () => ({ requireAdmin: async () => null }));
 vi.mock('@/services/inquiryService', () => ({
 	listInquiries: list,
 	countInquiriesByStatus: counts,

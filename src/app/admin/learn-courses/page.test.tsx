@@ -5,6 +5,9 @@ const auth = vi.hoisted(() => vi.fn());
 const list = vi.hoisted(() => vi.fn());
 vi.mock('@/lib/auth', () => ({ auth }));
 vi.mock('@/features/learn/adminCatalog', () => ({ listLearnCoursesForAdmin: list }));
+vi.mock('next/headers', () => ({
+	headers: async () => new Headers({ 'x-pathname': '/admin/learn-courses' }),
+}));
 vi.mock('next/navigation', () => ({
 	redirect: (url: string) => {
 		throw new Error('redirect:' + url);
