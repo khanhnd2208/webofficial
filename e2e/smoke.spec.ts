@@ -252,18 +252,4 @@ test.describe('API health', () => {
 			});
 		}
 	});
-
-	test('GET /api/posts returns ok envelope', async ({ request }) => {
-		const res = await request.get('/api/posts');
-		expect(res.ok()).toBeTruthy();
-		const json = await res.json();
-		expect(json.ok).toBe(true);
-	});
-
-	test('GET /api/posts/categories returns ok envelope', async ({ request }) => {
-		const res = await request.get('/api/posts/categories');
-		expect(res.ok()).toBeTruthy();
-		const json = await res.json();
-		expect(json.ok).toBe(true);
-	});
 });

@@ -37,6 +37,22 @@ test.describe('archived public learning surfaces', () => {
 		}
 	});
 
+	test('keeps the posts and vocabulary APIs for admins only', async ({ request }) => {
+		for (const path of [
+			'/api/posts',
+			'/api/posts/tags',
+			'/api/posts/categories',
+			'/api/posts/search?q=lop',
+			'/api/vocab-sets',
+			'/api/vocab-sets/store',
+			'/api/vocab-sets/sample',
+		]) {
+			const response = await request.get(path);
+			expect(response.status(), path).toBe(401);
+			await expect(response.json()).resolves.toMatchObject({ ok: false });
+		}
+	});
+
 	test('sends the retired My Space hub to the cover, which leads to Học tập', async ({ page }) => {
 		await page.goto('/my-space');
 		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);

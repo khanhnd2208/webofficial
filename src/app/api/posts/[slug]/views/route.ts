@@ -1,10 +1,10 @@
 import { type NextRequest } from 'next/server';
 
-import { withErrorHandling, apiSuccess, apiError } from '@/lib/apiUtils';
+import { withAdmin, apiSuccess, apiError } from '@/lib/apiUtils';
 import dbConnect from '@/lib/dbConnect';
 import Post from '@/models/Post';
 
-export const POST = withErrorHandling(async (_request: NextRequest, context) => {
+export const POST = withAdmin(async (_request: NextRequest, _user, context) => {
 	const { slug } = await context!.params;
 
 	await dbConnect();
