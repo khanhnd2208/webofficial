@@ -8,6 +8,11 @@ import { LiftedPage, Press, sheetBetween, type Place } from './pageTurn';
 
 /** On a device too slow for the turn, the visitor still gets to the page by now. */
 const PATIENCE_MS = 3200;
+/** A press on the edge that stays this short and this still is a click: it asks for the page. */
+const CLICK_MS = 500;
+const CLICK_PX = 6;
+/** Quicker than the paper, or where none can be drawn, a pull this far inward asks for it too. */
+const PULL_PX = 80;
 
 const same = (a: Place, b: Place) => a.chapter === b.chapter && a.leaf === b.leaf;
 
@@ -144,37 +149,50 @@ export function useNotebook(
 				return;
 			busyRef.current = true;
 			event.preventDefault();
-			const { clientX: startX, clientY: startY } = event;
+			const { clientX: startX, clientY: startY, timeStamp: pressedAt } = event;
 			let x = startX;
+			let still = true;
 			let held = true;
 			const scene = sceneRef.current;
 			const move = (e: globalThis.PointerEvent) => {
 				x = e.clientX;
+				if (Math.abs(x - startX) >= CLICK_PX) still = false;
 				pageRef.current?.follow(x);
 			};
-			const drop = () => {
-				held = false;
-				window.removeEventListener('pointermove', move);
-				window.removeEventListener('pointerup', drop);
-				window.removeEventListener('pointercancel', drop);
-				if (scene) delete scene.dataset.held;
-				pageRef.current?.release();
-			};
+			// Resolves when the hand lets go: did it ask for the page, or put it back?
+			const asked = new Promise<boolean>((resolve) => {
+				const drop = (e: globalThis.PointerEvent) => {
+					held = false;
+					window.removeEventListener('pointermove', move);
+					window.removeEventListener('pointerup', drop);
+					window.removeEventListener('pointercancel', drop);
+					if (scene) delete scene.dataset.held;
+					const letGo = e.type === 'pointerup';
+					const click = letGo && still && e.timeStamp - pressedAt < CLICK_MS;
+					const pulled = letGo && (startX - x) * edge >= PULL_PX;
+					// Lifting takes a moment, so a click may already hold the page: finish the turn for it.
+					if (click) pageRef.current?.carryOver();
+					else pageRef.current?.release();
+					resolve(click || pulled);
+				};
+				window.addEventListener('pointerup', drop);
+				window.addEventListener('pointercancel', drop);
+			});
 			window.addEventListener('pointermove', move);
-			window.addEventListener('pointerup', drop);
-			window.addEventListener('pointercancel', drop);
 			if (scene) scene.dataset.held = '';
 
 			const to: Place = { chapter, leaf: 0 };
 			const page = await lift(to);
-			// A click on the edge, or a hand quicker than the paper: turn it the usual way.
-			const quick = !held && Math.abs(x - startX) < 6;
-			let over = false;
+			let over: boolean;
 			if (page && held) {
 				const resting = page.hold(startY);
 				page.follow(x);
 				over = await resting;
-			} else if (quick) over = page ? await page.turn() : true;
+			} else {
+				// Let go before the paper was up, or no paper can be drawn here.
+				over = await asked;
+				if (page && over) over = await page.turn();
+			}
 			if (goneRef.current) return;
 			if (over) {
 				wantedRef.current = to;

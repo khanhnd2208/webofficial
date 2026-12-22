@@ -254,12 +254,19 @@ export class LiftedPage {
 
 	/** The notebook turns its own page. */
 	turn() {
+		this.carryOver();
+		return this.run();
+	}
+
+	/** Turns the page from where it is, also when a visitor who held it only meant to click. */
+	carryOver() {
 		const start = this.sheet.time;
+		this.pointer = null;
+		this.started = start;
 		this.hand = (time) => {
 			const at = handAt(time - start, this.sheet.width);
 			return at && { x: at.x * this.from, z: at.z };
 		};
-		return this.run();
 	}
 
 	/** A visitor holds the edge of the page at this height on screen. */
