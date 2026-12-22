@@ -351,6 +351,7 @@ a.book-row:is(:hover, :focus-visible) .book-row-label {
 	align-items: center;
 	gap: 0.45rem;
 	padding-inline: 1px;
+	border: 0;
 	background: url('/brand/notebook/ink-underline.svg') 0 calc(100% - 0.35rem) / 100% 6px no-repeat;
 	font-family: var(--book-serif);
 	font-size: 1.0625rem;
