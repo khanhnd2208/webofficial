@@ -17,7 +17,7 @@ repeats their values.
 | Production URL | https://toiladuykhanh.com |
 | Idea | A personal book that is still being written: _Trở thành_ — _Chưa xong. Và có lẽ, đó mới là điều hay._ |
 
-The open notebook on the desk, its window sun and night lamp, the illustrated explorer and
+The open cloth-bound notebook on the oak desk, its window sun, the illustrated explorer and
 landscape, handwritten ink, warm paper and the serif display face belong to the identity. Do not replace them with generic sales copy or
 product-style heroes.
 
@@ -36,6 +36,7 @@ product-style heroes.
 | `/` | Meets the open notebook and picks one of its two doors, **Về tôi** or **Học tập** |
 | `/ve-toi` | Chapter 1 of the same notebook: reads who Khánh is and sends a message |
 | `/khoa-hoc` | Chapter 2, **Học tập**: opens a class page or a self-paced course. Signed in, a course list instead |
+| `/dang-nhap` | A page of the same notebook: signs in with Google, and says what is open without an account |
 
 Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`;
 the former contents page `/muc-luc` redirects to `/` ([01-ROUTE_MAP.md](./01-ROUTE_MAP.md)).
