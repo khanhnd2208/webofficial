@@ -20,7 +20,8 @@ These hold everywhere, whatever the palette. A surface section below may be stri
    collide and wide tracking reads as decoration.
 4. **No decorative effects.** No hue-to-hue gradients on surfaces, gradient text, glows,
    coloured shadows, emoji used as icons, or looping animation on things that are not live.
-   Skeletons may pulse while content loads.
+   Skeletons may pulse while content loads. The one exception is the light on the cover
+   ([The cover](#the-cover)).
 5. **Motion names its properties.** Transition `color`, `background-color`, `border-color`,
    `opacity` or `transform`; never `transition: all` and never width, height, top or left.
    Every animation has a `prefers-reduced-motion` fallback.
@@ -45,7 +46,8 @@ The public map is the cover (`/`) with two doors: **Về tôi** (`/ve-toi`) and
 **Học tập**, whose tabs are Khóa học (`/khoa-hoc`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
 account menu) is the only other public navigation; admin workspaces are linked from the account menu.
-The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`.
+The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. On the cover the
+header lies on the walnut desk, in warm brown and cream, day and night.
 
 On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
 does not glare against the indigo page. The atmosphere toggle's visible label is the plain mode it
@@ -100,6 +102,26 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 - Sections as full-width hairline bands; cards rare — `/khoa-hoc` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
 - In plain CSS, use `var(--font-serif-display), 'Source Serif 4', Georgia, serif` for serif titles; `--font-display` exists only inside Tailwind's `@theme`.
 - `LearningHubHeader` gives Khóa học and Lớp học the same chapter eyebrow, title, and bronze-underlined tab row.
+
+### The cover
+
+`/` is an open notebook on a walnut desk (`src/components/site/IntroLanding.tsx`,
+`src/components/site/cover/`). Khánh's own drawing is on the right page; the title, the
+handwritten note and the two doors are on the left. Below 1001px the pages stack into one sheet.
+
+- **It behaves like the real object.** Day is low sun through a window at the upper left; night is
+  one desk lamp. Every shadow follows that light, and a shadow softens as its object lifts away.
+  `notebookLight.ts` and `scripts/brand/notebook_cover.py` hold the same angles; change both.
+- **The words are real text.** Handwriting is drawn ink over `sr-only` text. Artwork holds no
+  copy, so it never needs redrawing for a wording change.
+- **Opening a door turns the page.** `paperSheet.ts` simulates the sheet in SI units,
+  `paperRenderer.ts` draws it with WebGL2, and `pageTurn.ts` puts it over the page. With a mouse,
+  the page's right edge can also be pulled by hand. Reduced motion, no JavaScript and no graphics
+  card all open the door at once: the turn is never the only way in.
+- **Ambient light, by day only.** A gust moves the leaf shadows every 8 to 17 seconds and a cloud
+  passes every 34 to 60 seconds; between them nothing animates. Reduced motion stops both.
+- The physical numbers (paper weight, stiffness, air) are real-world values. Tune the hand in
+  `turningHand.ts` before touching them.
 
 ---
 

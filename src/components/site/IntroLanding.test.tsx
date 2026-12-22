@@ -1,38 +1,26 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { COVER_ATMOSPHERE_STORAGE_KEY } from './cover/coverAtmosphere';
 import IntroLanding from './IntroLanding';
 
+const motion = vi.hoisted(() => ({ reduced: true }));
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock('@/components/motion/MotionProvider', () => ({
 	useMotionTier: () => ({
-		tier: 'reduced',
-		reduced: true,
+		tier: motion.reduced ? 'reduced' : 'full',
+		reduced: motion.reduced,
 		allowsAmbient: false,
-		allowsReveal: false,
+		allowsReveal: !motion.reduced,
 	}),
 }));
-
-class ResizeObserverStub {
-	observe() {}
-	disconnect() {}
-}
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 
 describe('IntroLanding', () => {
-	let desktopMatch = true;
-
 	beforeEach(() => {
-		desktopMatch = true;
-		vi.stubGlobal('ResizeObserver', ResizeObserverStub);
-		vi.stubGlobal(
-			'matchMedia',
-			vi.fn().mockImplementation((query: string) => ({
-				matches: query.includes('1024px') ? desktopMatch : false,
-				media: query,
-				addEventListener: vi.fn(),
-				removeEventListener: vi.fn(),
-			})),
-		);
+		motion.reduced = true;
+		push.mockClear();
 		delete document.documentElement.dataset.coverAtmosphere;
 		window.sessionStorage.clear();
 		window.history.replaceState({}, '', '/?mode=dawn');
@@ -40,22 +28,30 @@ describe('IntroLanding', () => {
 
 	afterEach(() => {
 		delete document.documentElement.dataset.coverAtmosphere;
-		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
 	});
 
-	it('renders the canonical book-cover copy, role, both doors, and atmosphere toggle', () => {
+	it('writes the opening page of the notebook, with both doors and the light switch', () => {
 		render(<IntroLanding />);
 
 		expect(screen.getByText('Nguyễn Duy Khánh')).toBeInTheDocument();
 		expect(screen.getByText('Giảng viên Quản trị')).toBeInTheDocument();
 		expect(screen.getByRole('heading', { level: 1, name: 'Trở thành' })).toBeInTheDocument();
-		expect(screen.getByTestId('cover-orientation')).toHaveTextContent(/khóa học tự học/i);
+		expect(screen.getByText('[động từ]')).toBeInTheDocument();
+		// The handwriting is drawn, so its words must also be there as text.
+		expect(screen.getByText('Chưa xong.')).toBeInTheDocument();
+		expect(screen.getByText('Và có lẽ, đó mới là điều hay.')).toBeInTheDocument();
+		expect(screen.getByRole('img', { name: /Hình vẽ Khánh đeo ba lô/ })).toBeInTheDocument();
+
+		const contents = screen.getByRole('navigation', { name: 'Mục lục' });
+		expect(contents.querySelectorAll('a')).toHaveLength(2);
 		expect(screen.getByTestId('cover-door-about')).toHaveAttribute('href', '/ve-toi');
 		expect(screen.getByTestId('cover-door-learning')).toHaveAttribute('href', '/khoa-hoc');
+		expect(screen.getByTestId('cover-door-learning')).toHaveTextContent(/khóa học tự học/i);
+
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 		const toggle = screen.getByTestId('cover-atmosphere-toggle');
 		expect(toggle).toHaveTextContent('Giao diện tối');
-		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện tối (Đón đêm sao)');
 		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện tối');
 	});
 
@@ -91,28 +87,43 @@ describe('IntroLanding', () => {
 		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-atmosphere', 'dawn');
 	});
 
-	it('unfolds the author notes from [động từ] and closes via Escape or close button', () => {
+	it('leaves the doors as plain links and hides the page edge with reduced motion', () => {
 		render(<IntroLanding />);
 
-		expect(screen.queryByTestId('cover-author-whisper')).not.toBeInTheDocument();
-
-		const posTrigger = screen.getByRole('button', { name: '[động từ]' });
-		fireEvent.click(posTrigger);
-
-		expect(screen.getByTestId('intro-home')).toHaveAttribute('data-whisper-open', 'true');
-		const whisper = screen.getByTestId('cover-author-whisper');
-		expect(whisper).toHaveTextContent('Tôi vẫn đang học cách trở thành một người thầy tốt hơn.');
-
-		fireEvent.keyDown(document, { key: 'Escape' });
-		expect(screen.queryByTestId('cover-author-whisper')).not.toBeInTheDocument();
-		expect(screen.getByTestId('intro-home')).not.toHaveAttribute('data-whisper-open');
+		expect(screen.queryByTestId('cover-page-edge')).not.toBeInTheDocument();
+		const door = screen.getByTestId('cover-door-about');
+		// Let the click through to the link, then stop jsdom from trying to navigate.
+		let handledByCover = true;
+		const stop = (event: MouseEvent) => {
+			handledByCover = event.defaultPrevented;
+			event.preventDefault();
+		};
+		window.addEventListener('click', stop, { once: true });
+		door.removeAttribute('href');
+		fireEvent.click(door);
+		expect(handledByCover).toBe(false);
+		expect(document.querySelector('.notebook-chapter')).toBeNull();
 	});
 
-	it('keeps one quiet aside: no marginalia markers on the artwork', () => {
-		desktopMatch = false;
+	it('still opens a door when the browser cannot draw the turning page', async () => {
+		motion.reduced = false;
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 		render(<IntroLanding />);
 
-		expect(document.querySelector('.cover-marginalia')).toBeNull();
-		expect(screen.queryByTestId('cover-docked-note')).not.toBeInTheDocument();
+		expect(screen.getByTestId('cover-page-edge')).toBeInTheDocument();
+		fireEvent.click(screen.getByTestId('cover-door-learning'));
+		await waitFor(() => expect(push).toHaveBeenCalledWith('/khoa-hoc'));
+		expect(push).toHaveBeenCalledTimes(1);
+	});
+
+	it('leaves a modified click to the browser', () => {
+		motion.reduced = false;
+		render(<IntroLanding />);
+
+		const door = screen.getByTestId('cover-door-about');
+		window.addEventListener('click', (event) => event.preventDefault(), { once: true });
+		fireEvent.click(door, { metaKey: true });
+		expect(document.querySelector('.notebook-chapter')).toBeNull();
+		expect(push).not.toHaveBeenCalled();
 	});
 });
