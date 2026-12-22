@@ -35,7 +35,7 @@ product-style heroes.
 | --- | --- |
 | `/` | Meets the open notebook and picks one of its two doors, **Về tôi** or **Học tập** |
 | `/ve-toi` | Chapter 1 of the same notebook: reads who Khánh is and sends a message |
-| `/khoa-hoc` | Chapter 2, **Học tập**: opens a class page or a self-paced course. Signed in, a course list instead |
+| `/khoa-hoc` | Chapter 2, **Học tập**: opens a class page or a self-paced course. Signed in, it lists the learner's own courses |
 | `/dang-nhap` | A page of the same notebook: signs in with Google, and says what is open without an account |
 
 Retired portfolio pages (`/gioi-thieu`, `/du-an`, `/dich-vu`, `/lien-he`) redirect to `/ve-toi`;

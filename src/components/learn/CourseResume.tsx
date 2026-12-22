@@ -4,15 +4,6 @@ import { routes } from '@/config/routes';
 import { percentOf } from '@/features/learn/progress';
 import type { LearnCourseListItem } from '@/features/learn/types';
 
-/** The course this learner touched last that still has an unfinished section. */
-export function pickResumeCourse(courses: LearnCourseListItem[]): LearnCourseListItem | null {
-	return (
-		courses
-			.filter((course) => course.lastActivityAt && course.nextSectionId)
-			.sort((a, b) => (b.lastActivityAt ?? '').localeCompare(a.lastActivityAt ?? ''))[0] ?? null
-	);
-}
-
 /** "Tiếp tục nơi bạn dừng lại": one course, its progress, and a button straight to the next part. */
 export default function CourseResume({ course }: { course: LearnCourseListItem }) {
 	const percent = percentOf(course.completedCount, course.sectionCount);

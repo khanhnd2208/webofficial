@@ -303,6 +303,17 @@ a.notebook-row:hover :is(.notebook-row-label, .notebook-row-end) {
 	line-height: 1.35;
 }
 
+.notebook-resume {
+	margin-top: calc(18 * var(--u));
+}
+
+.notebook-resume-title {
+	margin-left: 0.6em;
+	font-size: 0.72em;
+	font-style: italic;
+	font-weight: 400;
+}
+
 .notebook-message .notebook-ink-arrow {
 	left: calc(330 * var(--u));
 	top: calc(2 * var(--u));

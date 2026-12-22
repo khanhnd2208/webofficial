@@ -11,7 +11,7 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 | `/` | Main entry: the notebook, open at its cover, with the two doors **Về tôi** and **Học tập** |
 | `/ve-toi` | The notebook open at **Về tôi**: about and contact. `?type=<topic>` and `#contact-form` open the message sheet. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
-| `/khoa-hoc` | Signed out: the notebook open at **Học tập** (classes opened on this device, open courses, how to study). Signed in: the learner's courses with progress |
+| `/khoa-hoc` | Signed out: the notebook open at **Học tập** (classes opened on this device, open courses, how to study). Signed in, the same spread lists the learner's own courses with progress; `?xem=tat-ca` is the full list with covers and search |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
 | `/fmt2026`, `/unreleased`, `/unreleasedgift` | Finished events: a closing note, and their public APIs answer 410 |

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { LearnerShelf } from '@/types/learnerShelf';
+
 import { COVER_ATMOSPHERE_STORAGE_KEY } from './cover/coverAtmosphere';
 import IntroLanding from './IntroLanding';
 
@@ -42,6 +44,15 @@ vi.mock('next-auth/react', () => ({
 }));
 
 const COURSES = [{ slug: 'quan-tri', title: 'Quản trị học căn bản', lessonCount: 2 }];
+
+const SHELF: LearnerShelf = {
+	name: 'Lan',
+	isAdmin: false,
+	resume: { title: 'Quản trị học căn bản', href: '/khoa-hoc/quan-tri?s=2' },
+	courses: [
+		{ slug: 'quan-tri', title: 'Quản trị học căn bản', lessonCount: 2, percent: 50, draft: false },
+	],
+};
 
 const chapterShown = () => screen.getByTestId('intro-home').dataset.chapter;
 
@@ -98,26 +109,64 @@ describe('IntroLanding', () => {
 		await waitFor(() => expect(chapterShown()).toBe('about'));
 	});
 
-	it('sends a signed-in learner out of the book to their own Học tập', () => {
-		motion.reduced = false;
+	it('keeps a signed-in learner in the book, with their own courses on the Học tập spread', async () => {
 		session.status = 'authenticated';
+		const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: SHELF }));
 		window.history.replaceState({}, '', '/ve-toi');
 		render(<IntroLanding courses={COURSES} />);
 
-		let leftToBrowser = false;
-		window.addEventListener(
-			'click',
-			(event) => {
-				leftToBrowser = !event.defaultPrevented;
-				event.preventDefault();
-			},
-			{ once: true },
-		);
 		fireEvent.click(screen.getByRole('link', { name: /Học tập →/ }));
-		expect(leftToBrowser).toBe(true);
+		await waitFor(() => expect(chapterShown()).toBe('learning'));
+		expect(request).toHaveBeenCalledWith('/api/learn/shelf', expect.anything());
+		expect(await screen.findByText(/^Chào Lan, hôm nay bạn học gì/)).toBeInTheDocument();
+		expect(screen.getByTestId('course-resume')).toHaveAttribute('href', '/khoa-hoc/quan-tri?s=2');
+		expect(screen.getByTestId('learner-courses')).toHaveTextContent('đã học 50%');
+		expect(screen.queryByTestId('learning-resume')).not.toBeInTheDocument();
+		expect(screen.queryByTestId('learning-teaching')).not.toBeInTheDocument();
+	});
+
+	it('prints the courses the server sent, and the way to teach and manage for an admin', () => {
+		session.status = 'loading';
+		const request = vi.spyOn(globalThis, 'fetch');
+		window.history.replaceState({}, '', '/khoa-hoc');
+		render(<IntroLanding shelf={{ ...SHELF, isAdmin: true }} />);
+
+		expect(request).not.toHaveBeenCalled();
+		expect(screen.getByTestId('learning-teaching')).toHaveAttribute('href', '/lop');
+		expect(screen.getByRole('link', { name: /Quản lý khóa học/ })).toHaveAttribute(
+			'href',
+			'/admin/learn-courses',
+		);
+	});
+
+	it.each(['unauthenticated', 'authenticated'])(
+		'turns to Học tập when the page edge is clicked (%s)',
+		async (status) => {
+			motion.reduced = false;
+			session.status = status;
+			vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: SHELF }));
+			vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+			window.history.replaceState({}, '', '/ve-toi');
+			render(<IntroLanding courses={COURSES} />);
+
+			fireEvent.pointerDown(screen.getByTestId('cover-page-edge'), { button: 0, clientX: 900 });
+			fireEvent.pointerUp(window, { clientX: 900 });
+			await waitFor(() => expect(chapterShown()).toBe('learning'));
+			expect(window.location.pathname).toBe('/khoa-hoc');
+		},
+	);
+
+	it('lays the page back when it was pulled only a little', async () => {
+		motion.reduced = false;
+		vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+		window.history.replaceState({}, '', '/ve-toi');
+		render(<IntroLanding courses={COURSES} />);
+
+		fireEvent.pointerDown(screen.getByTestId('cover-page-edge'), { button: 0, clientX: 900 });
+		fireEvent.pointerMove(window, { clientX: 870 });
+		fireEvent.pointerUp(window, { clientX: 870 });
+		await new Promise((resolve) => setTimeout(resolve, 50));
 		expect(chapterShown()).toBe('about');
-		// Nor can the guest page be reached by pulling the paper.
-		expect(screen.queryByTestId('cover-page-edge')).not.toBeInTheDocument();
 	});
 
 	it('opens a door inside the book: the address and title change, and Back returns', async () => {

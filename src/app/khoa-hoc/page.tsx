@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 
-import CourseResume, { pickResumeCourse } from '@/components/learn/CourseResume';
+import CourseResume from '@/components/learn/CourseResume';
 import LearnCatalogBrowser from '@/components/learn/LearnCatalogBrowser';
 import NotebookPage from '@/components/marketing/NotebookPage';
 import LearningHubHeader from '@/components/site/LearningHubHeader';
@@ -12,6 +12,7 @@ import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/cover
 import { routes } from '@/config/routes';
 import { absoluteUrl } from '@/config/site';
 import { listLearnCourses } from '@/features/learn/service';
+import { getLearnerShelf, pickResumeCourse } from '@/features/learn/shelf';
 import { auth } from '@/lib/auth';
 
 import { learnViewerFrom } from '../my-space/courses/viewer';
@@ -48,8 +49,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The one course address. A guest finds the notebook open at Học tập; a signed-in learner sees
- * their courses with progress. Admins manage courses in /admin/learn-courses.
+ * The one course address: the notebook open at Học tập, with the learner's own courses when signed
+ * in. `?xem=tat-ca` lists every course with covers and search. Admins manage courses in
+ * /admin/learn-courses.
  */
 export default async function CoursesPage({
 	searchParams,
@@ -63,8 +65,9 @@ export default async function CoursesPage({
 	const viewer = learnViewerFrom(session);
 	// The admin's management list moved into /admin; the old address still leads there.
 	if (viewer.isAdmin && query.xem === 'quan-ly') redirect(routes.admin.learnCourses);
-
-	const firstName = session.user.name?.trim().split(/\s+/).at(-1);
+	if (query.xem !== 'tat-ca') {
+		return <NotebookPage shelf={await getLearnerShelf(viewer, session.user.name)} />;
+	}
 
 	const courses = await listLearnCourses(viewer);
 	const resume = pickResumeCourse(courses);
@@ -72,7 +75,7 @@ export default async function CoursesPage({
 		<Shell>
 			<LearningHubHeader
 				active="courses"
-				title={firstName ? `Chào ${firstName}, hôm nay học gì?` : 'Khóa học của bạn'}
+				title="Tất cả khóa học"
 				lead="Tiến độ được lưu theo tài khoản của bạn."
 				actions={
 					viewer.isAdmin ? (
