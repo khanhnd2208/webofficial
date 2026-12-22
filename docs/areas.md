@@ -70,7 +70,7 @@ Code dùng chung đúng ra không nên phụ thuộc vào một khu cụ thể. 
 | ---------------------------------------------------------------------------------- | -------------------------------------------- |
 | `src/lib/apiUtils.ts`                                                              | `features/teaching/groupBoardAvailability`   |
 | `src/lib/inquiryEmail.ts`, `models/Inquiry.ts`, `services/inquiryService.ts`       | `features/inquiries`                         |
-| `src/components/site/PublicMinimalChrome.tsx`                                      | `components/contact/QuickContactPanel`       |
+| `src/components/site/SiteHeader.tsx`, `IntroLanding.tsx`                           | `components/contact/QuickContactPanel`       |
 
 Hướng sửa thường gặp: chuyển phần được dùng chung xuống `src/components/ui` hoặc `src/lib`.
 

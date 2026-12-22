@@ -21,9 +21,14 @@ order of use:
 
 ## Public structure
 
+One open notebook with three spreads; moving between them turns a page and never leaves the book.
+
 1. **Trang chủ** (`/`): the cover, with two doors.
-2. **Về tôi** (`/ve-toi`): introduction, collaboration, contact channels and the message form.
-3. **Học tập**: two tabs, **Khóa học** (`/khoa-hoc`) and **Lớp học** (`/lop`).
+2. **Về tôi** (`/ve-toi`): introduction, collaboration, contact channels and the message sheet.
+3. **Học tập** (`/khoa-hoc`): classes opened on this device, open courses, how to study.
+
+A signed-in learner gets their own Học tập instead, with two tabs: **Khóa học** (`/khoa-hoc`) and
+**Lớp học** (`/lop`).
 
 Everything else is reached by a link from the lecturer, from the account menu, or is an old
 address that redirects. Full list: [01-ROUTE_MAP.md](./01-ROUTE_MAP.md).
