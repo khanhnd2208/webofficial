@@ -193,7 +193,18 @@ describe('RecallArena', () => {
 			.getAllByTestId('arena-player')
 			.map((node) => node.querySelector('[title]')?.textContent);
 		expect(names).toEqual(['An', 'Bình']);
-		expect(screen.queryByText(/Challenging|Supporting/)).toBeNull();
+		expect(screen.queryByText(/TYAL|Teach you a lesson|Prince/)).toBeNull();
+	});
+
+	it('leaves Prince/Princess students alone unless the lecturer changes the rule', async () => {
+		render(<RecallArena data={arenaData()} />);
+		openStep('Luật gọi');
+		expect(
+			within(setupDialog()).getByRole('radio', { name: /^Teach you a lesson/ }),
+		).toHaveProperty('checked', true);
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
+		expect(await screen.findByRole('dialog', { name: 'Nguyễn An' })).toBeTruthy();
 	});
 
 	it('moves keyboard focus into the setup dialog when it opens', () => {
@@ -207,7 +218,7 @@ describe('RecallArena', () => {
 			cpAfter: 1,
 		});
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Challenging');
+		chooseRule('Teach you a lesson');
 		enterGame();
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
@@ -240,7 +251,7 @@ describe('RecallArena', () => {
 			cpAfter: 1,
 		});
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Challenging');
+		chooseRule('Teach you a lesson');
 		enterGame();
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
@@ -253,7 +264,7 @@ describe('RecallArena', () => {
 			screen.getAllByTestId('arena-player').find((node) => within(node).queryByText('An'))?.dataset
 				.attacking,
 		).toBe('true');
-		// An was the only Challenging student, so nobody is left to call.
+		// An was the only Teach you a lesson student, so nobody is left to call.
 		expect(screen.getByRole('button', { name: /Đã gọi hết/ })).toHaveProperty('disabled', true);
 
 		await waitFor(() => expect(screen.getByLabelText('Máu quái vật 9/10')).toBeTruthy(), {
@@ -278,7 +289,7 @@ describe('RecallArena', () => {
 		});
 		try {
 			render(<RecallArena data={arenaData()} />);
-			chooseRule('Chỉ Challenging');
+			chooseRule('Teach you a lesson');
 			enterGame();
 			arenaSound.play.mockClear();
 
@@ -371,6 +382,7 @@ describe('RecallArena', () => {
 
 	it('closes a catch with X or Esc without grading, and the student keeps their turn', async () => {
 		render(<RecallArena data={arenaData()} />);
+		chooseRule('Cả lớp');
 		enterGame();
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
@@ -416,6 +428,7 @@ describe('RecallArena', () => {
 	it('goes on when a Gift save gets no answer, so a reload cannot add a second Gift', async () => {
 		apiMock.mockRejectedValueOnce(new DOMException('signal timed out', 'TimeoutError'));
 		const view = render(<RecallArena data={arenaData()} />);
+		chooseRule('Cả lớp');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
@@ -456,6 +469,7 @@ describe('RecallArena', () => {
 		const data = arenaData();
 		data.players[2]!.attendance = { s1: 'PRESENT' };
 		const view = render(<RecallArena data={data} />);
+		chooseRule('Cả lớp');
 		enterGame();
 		async function catchPlayer() {
 			fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
@@ -537,6 +551,7 @@ describe('RecallArena', () => {
 
 	it('calls a named student in the room and keeps the skipped student eligible', async () => {
 		render(<RecallArena data={arenaData()} />);
+		chooseRule('Cả lớp');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const first = await screen.findByRole('dialog', { name: /Nguyễn/ });
@@ -641,7 +656,7 @@ describe('RecallArena', () => {
 		});
 		fireEvent.click(within(setup).getByRole('button', { name: 'Lưu sửa' }));
 		expect(within(manualList).getByText('Lê Minh Bình')).toBeTruthy();
-		chooseRule('Chỉ Challenging');
+		chooseRule('Teach you a lesson');
 		fireEvent.click(within(setup).getByRole('button', { name: 'Vào trận' }));
 
 		expect(within(screen.getByTestId('arena-player')).getByText('Bình')).toBeTruthy();
@@ -665,7 +680,7 @@ describe('RecallArena', () => {
 			target: { value: 'CHALLENGE' },
 		});
 		fireEvent.click(within(setup).getByRole('button', { name: 'Thêm vào trận' }));
-		chooseRule('Chỉ Challenging');
+		chooseRule('Teach you a lesson');
 		fireEvent.click(within(setup).getByRole('button', { name: 'Vào trận' }));
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Lê Minh An' });
@@ -679,7 +694,7 @@ describe('RecallArena', () => {
 	it('never calls a student twice, marks them, and sums up the session at the end', async () => {
 		apiMock.mockResolvedValue({ cpPrevious: 0, cpAfter: 1 });
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		expect(screen.getAllByTestId('arena-player')).toHaveLength(2);
 
@@ -717,7 +732,7 @@ describe('RecallArena', () => {
 	it('keeps the phiên across reloads and ends it only after a confirmation', async () => {
 		apiMock.mockResolvedValue({ cpPrevious: 0, cpAfter: 1 });
 		const view = render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
@@ -769,7 +784,7 @@ describe('RecallArena', () => {
 	it('says why a reopened phiên cannot continue when the whole called group has answered', async () => {
 		apiMock.mockResolvedValue({ cpPrevious: 0, cpAfter: 1 });
 		const view = render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
@@ -798,7 +813,7 @@ describe('RecallArena', () => {
 	it('lists the Gift a missed answer added in the summary', async () => {
 		apiMock.mockResolvedValue({ giftAfter: 2 });
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
@@ -816,7 +831,7 @@ describe('RecallArena', () => {
 		apiMock.mockResolvedValueOnce({ giftAfter: 1 });
 		apiMock.mockResolvedValueOnce({ cpAfter: 1, cpPrevious: 0 });
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
@@ -858,7 +873,7 @@ describe('RecallArena', () => {
 	it('goes back to the picker without a Gift when the volunteer misses too', async () => {
 		apiMock.mockResolvedValueOnce({ giftAfter: 1 });
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
@@ -877,9 +892,9 @@ describe('RecallArena', () => {
 		expect(screen.getByLabelText('Máu quái vật 10/10')).toBeTruthy();
 	});
 
-	it('gives only a Challenging student a 30-second thinking clock', async () => {
+	it('gives only a Teach you a lesson student a 30-second thinking clock', async () => {
 		const view = render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Challenging');
+		chooseRule('Teach you a lesson');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn An' });
@@ -890,7 +905,7 @@ describe('RecallArena', () => {
 		window.localStorage.clear();
 
 		render(<RecallArena data={arenaData()} />);
-		chooseRule('Chỉ Supporting');
+		chooseRule('Chỉ Prince/Princess');
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const supported = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });

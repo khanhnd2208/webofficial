@@ -38,7 +38,6 @@ function enrollment(
 	dateOfBirth: Date | null,
 	overrides: {
 		learningExperience?: 'CHALLENGE' | 'SUPPORT' | null;
-		learningExperienceChangeCount?: number;
 	} = {},
 ) {
 	return {
@@ -47,7 +46,6 @@ function enrollment(
 		learningExperienceSelectedAt: overrides.learningExperience
 			? new Date('2026-08-23T00:00:00.000Z')
 			: null,
-		learningExperienceChangeCount: overrides.learningExperienceChangeCount ?? 0,
 		student: {
 			studentCode: '2406090045',
 			familyName: 'Nguyễn',
@@ -168,7 +166,6 @@ describe('loginToLearningExperience', () => {
 			authenticated: true,
 			accessMode: 'DOB_PASSWORD',
 			student: { studentCode: '2406090045', fullName: 'Nguyễn Minh Anh' },
-			changesRemaining: 1,
 			locked: false,
 		});
 		expect(mocks.enrollmentFindFirst).toHaveBeenCalledWith(
@@ -194,37 +191,23 @@ describe('saveLearningExperienceChoice', () => {
 		mocks.cookieSet.mockReset();
 	});
 
-	it('saves the first choice without consuming the change quota', async () => {
+	it('saves the first choice and locks it', async () => {
 		const current = enrollment(new Date('2006-05-29T00:00:00.000Z'));
-		const saved = {
+		mocks.enrollmentFindFirst.mockResolvedValue(current);
+		mocks.enrollmentUpdateMany.mockResolvedValue({ count: 1 });
+		mocks.enrollmentFindUnique.mockResolvedValue({
 			...current,
 			learningExperience: 'CHALLENGE' as const,
 			learningExperienceSelectedAt: new Date(),
-		};
-		mocks.enrollmentFindFirst.mockResolvedValue(current);
-		mocks.enrollmentUpdateMany.mockResolvedValue({ count: 1 });
-		mocks.enrollmentFindUnique.mockResolvedValue(saved);
+		});
 
 		const result = await saveLearningExperienceChoice('hrm-01', { choice: 'CHALLENGE' });
 
-		expect(mocks.enrollmentUpdateMany).toHaveBeenCalledWith(
-			expect.objectContaining({
-				where: {
-					id: 'enrollment-1',
-					learningExperience: null,
-					learningExperienceChangeCount: 0,
-				},
-				data: expect.objectContaining({
-					learningExperience: 'CHALLENGE',
-					learningExperienceChangeCount: 0,
-				}),
-			}),
-		);
-		expect(result).toMatchObject({
-			choice: 'CHALLENGE',
-			changesRemaining: 1,
-			locked: false,
+		expect(mocks.enrollmentUpdateMany).toHaveBeenCalledWith({
+			where: { id: 'enrollment-1', learningExperience: null },
+			data: { learningExperience: 'CHALLENGE', learningExperienceSelectedAt: expect.any(Date) },
 		});
+		expect(result).toMatchObject({ choice: 'CHALLENGE', locked: true });
 	});
 
 	it('treats a matching choice as a no-op', async () => {
@@ -235,48 +218,7 @@ describe('saveLearningExperienceChoice', () => {
 		const result = await saveLearningExperienceChoice('hrm-01', { choice: 'SUPPORT' });
 
 		expect(mocks.enrollmentUpdateMany).not.toHaveBeenCalled();
-		expect(result).toMatchObject({
-			choice: 'SUPPORT',
-			changesRemaining: 1,
-			locked: false,
-		});
-	});
-
-	it('allows one change and then locks the session', async () => {
-		const current = enrollment(new Date('2006-05-29T00:00:00.000Z'), {
-			learningExperience: 'CHALLENGE',
-			learningExperienceChangeCount: 0,
-		});
-		const saved = {
-			...current,
-			learningExperience: 'SUPPORT' as const,
-			learningExperienceChangeCount: 1,
-			learningExperienceSelectedAt: new Date(),
-		};
-		mocks.enrollmentFindFirst.mockResolvedValue(current);
-		mocks.enrollmentUpdateMany.mockResolvedValue({ count: 1 });
-		mocks.enrollmentFindUnique.mockResolvedValue(saved);
-
-		const result = await saveLearningExperienceChoice('hrm-01', { choice: 'SUPPORT' });
-
-		expect(mocks.enrollmentUpdateMany).toHaveBeenCalledWith(
-			expect.objectContaining({
-				where: {
-					id: 'enrollment-1',
-					learningExperience: 'CHALLENGE',
-					learningExperienceChangeCount: 0,
-				},
-				data: expect.objectContaining({
-					learningExperience: 'SUPPORT',
-					learningExperienceChangeCount: 1,
-				}),
-			}),
-		);
-		expect(result).toMatchObject({
-			choice: 'SUPPORT',
-			changesRemaining: 0,
-			locked: true,
-		});
+		expect(result).toMatchObject({ choice: 'SUPPORT', locked: true });
 	});
 
 	it('rejects a concurrent write instead of silently overwriting the first choice', async () => {
@@ -292,11 +234,10 @@ describe('saveLearningExperienceChoice', () => {
 		expect(mocks.enrollmentFindUnique).not.toHaveBeenCalled();
 	});
 
-	it('rejects a second change after the quota is used', async () => {
+	it('never lets a student change a saved choice', async () => {
 		mocks.enrollmentFindFirst.mockResolvedValue(
 			enrollment(new Date('2006-05-29T00:00:00.000Z'), {
 				learningExperience: 'SUPPORT',
-				learningExperienceChangeCount: 1,
 			}),
 		);
 

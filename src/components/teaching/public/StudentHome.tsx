@@ -1,5 +1,6 @@
 'use client';
 
+import { LEARNING_EXPERIENCE_NAME } from '@/features/teaching/domain/learningExperience';
 import type {
 	LearningExperienceChoice,
 	PublicAttendanceBoardStudent,
@@ -12,7 +13,7 @@ import { StudentIdentityPicker } from './StudentIdentityPicker';
 import { StudentStatusCard } from './StudentStatusCard';
 
 function learningStyleName(choice: LearningExperienceChoice): string {
-	return choice === 'CHALLENGE' ? 'Teach me a lesson' : 'Prince / Princess treatment';
+	return LEARNING_EXPERIENCE_NAME[choice];
 }
 
 export function StudentHome({
@@ -89,7 +90,8 @@ export function StudentHome({
 										<span className="min-w-0">
 											<span className="teaching-public-row-title">Chọn phong cách học</span>
 											<span className="teaching-public-row-sub">
-												Teach me a lesson hoặc Prince / Princess treatment · khoảng 1 phút
+												{LEARNING_EXPERIENCE_NAME.CHALLENGE} hoặc {LEARNING_EXPERIENCE_NAME.SUPPORT} · khoảng 1
+												phút
 											</span>
 										</span>
 										<span aria-hidden="true" className="teaching-public-row-go">
@@ -121,13 +123,6 @@ export function StudentHome({
 													{learningStyleName(learningChoice)}
 												</span>
 											</span>
-											<button
-												type="button"
-												onClick={onOpenLearning}
-												className="teaching-public-link -my-2"
-											>
-												Đổi
-											</button>
 										</div>
 									) : null}
 									{recallCount > 0 ? (

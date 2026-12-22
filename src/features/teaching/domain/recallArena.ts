@@ -19,8 +19,16 @@ export function isInRoom(status: AttendanceStatus | null | undefined): boolean {
 	return status != null && IN_ROOM.has(status);
 }
 
+/**
+ * The usual rule: Teach you a lesson students are called, Prince/Princess students are not
+ * unless the lecturer changes the rule for the day.
+ */
+export const DEFAULT_ARENA_GROUP_FILTER: ArenaGroupFilter = 'CHALLENGE';
+
+/** A student who has not chosen yet is called like Teach you a lesson: not choosing is no way out. */
 export function matchesGroupFilter(group: ArenaGroup | null, filter: ArenaGroupFilter): boolean {
-	return filter === 'ALL' || group === filter;
+	if (filter === 'ALL') return true;
+	return filter === 'SUPPORT' ? group === 'SUPPORT' : group !== 'SUPPORT';
 }
 
 /**

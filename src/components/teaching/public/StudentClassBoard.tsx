@@ -13,6 +13,7 @@ import {
 	PUBLIC_TUTORIAL_ALL,
 	resolvePublicTutorialId,
 } from '@/features/teaching/domain/publicBoardFilter';
+import { LEARNING_EXPERIENCE_NAME } from '@/features/teaching/domain/learningExperience';
 import type { LearningExperienceChoice, PublicClassBoard } from '@/features/teaching/types';
 
 import { TeachingIcon, type TeachingIconName } from '../ui/TeachingIcon';
@@ -198,9 +199,7 @@ export function StudentClassBoard({
 		setLearningOpen(false);
 		pushTabUrl('me', gradebookView, false);
 		setToast(
-			choice === 'CHALLENGE'
-				? 'Đã lưu phong cách học: Teach me a lesson.'
-				: 'Đã lưu phong cách học: Prince / Princess treatment.',
+			`Đã lưu phong cách học: ${LEARNING_EXPERIENCE_NAME[choice]}.`,
 		);
 	}
 

@@ -1,5 +1,6 @@
 import {
 	buildArenaRoster,
+	DEFAULT_ARENA_GROUP_FILTER,
 	matchesGroupFilter,
 	type ArenaGroup,
 	type ArenaGroupFilter,
@@ -362,8 +363,8 @@ export function enabledDecksFor(data: RecallArenaData, classIds: readonly string
 /**
  * Where a new game starts. Classes: the one the lecturer came from, else the
  * classes meeting today, else the ones ticked last time. Each class plays
- * its default session (today's). Players added or removed by hand only carry
- * over within the same day. Lessons: last choice, else the lessons the
+ * its default session (today's). The call rule and players added or removed by
+ * hand only carry over within the same day. Lessons: last choice, else the lessons the
  * ticked classes have switched on.
  */
 export function initialConfig(
@@ -390,11 +391,15 @@ export function initialConfig(
 				: remembered;
 	const sameDay = stored?.savedOn === data.todayIso;
 	const storedDecks = onlyKnown(stored?.deckIds, deckIds);
-	const filter = stored?.filter;
+	// A changed call rule lasts one day, so a Prince/Princess class is not called by a forgotten setting.
+	const filter = sameDay ? stored?.filter : undefined;
 	return {
 		classIds: chosen,
 		sessionByClass: defaultSessions(data, chosen),
-		filter: filter === 'CHALLENGE' || filter === 'SUPPORT' ? filter : 'ALL',
+		filter:
+			filter === 'ALL' || filter === 'CHALLENGE' || filter === 'SUPPORT'
+				? filter
+				: DEFAULT_ARENA_GROUP_FILTER,
 		deckIds: storedDecks.length ? storedDecks : enabledDecksFor(data, chosen),
 		guestIds: sameDay ? onlyKnown(stored?.guestIds, playerIds) : [],
 		manualPlayers: sameDay ? validManualPlayers(stored?.manualPlayers) : [],
