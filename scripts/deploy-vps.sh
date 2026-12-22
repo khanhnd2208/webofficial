@@ -357,38 +357,40 @@ expect_redirect_location() {
 }
 
 # Runs on the new release and on the one it replaces, so every line must hold for both.
+# `|| return 1`: bash ignores `set -e` inside a function called from an `if`, as the
+# rollback check is, so without it only the last line would count.
 assert_shared_smoke() {
 	local base_url="$1"
 	local removed_path
 
-	expect_http_status "$base_url" '/lop/no-such-class-ever' 404
-	expect_redirect_location "$base_url" '/admin/teaching?tab=cp' '/my-space/teaching?tab=cp'
-	expect_redirect_location "$base_url" '/my-space/teaching?tab=cp' '/dang-nhap?from=%2Fmy-space%2Fteaching%3Ftab%3Dcp'
-	expect_http_status "$base_url" '/api/admin/active-recall' 401
+	expect_http_status "$base_url" '/lop/no-such-class-ever' 404 || return 1
+	expect_redirect_location "$base_url" '/admin/teaching?tab=cp' '/my-space/teaching?tab=cp' || return 1
+	expect_redirect_location "$base_url" '/my-space/teaching?tab=cp' '/dang-nhap?from=%2Fmy-space%2Fteaching%3Ftab%3Dcp' || return 1
+	expect_http_status "$base_url" '/api/admin/active-recall' 401 || return 1
 
 	for removed_path in \
 		/my-space/tests /my-space/my-class /vocabulary /vocabulary/store \
 		/api/myspace-tests /api/my-class; do
-		expect_http_status "$base_url" "$removed_path" 404
+		expect_http_status "$base_url" "$removed_path" 404 || return 1
 	done
 }
 
 assert_candidate_smoke() {
 	local removed_path
 
-	assert_shared_smoke "$1"
+	assert_shared_smoke "$1" || return 1
 	# Learners still use the published My Space catalogue; keep that URL live.
-	expect_http_status "$1" '/my-space/active-recall' 200
+	expect_http_status "$1" '/my-space/active-recall' 200 || return 1
 	# Removed modules. Releases from before the removal answer 401 or a redirect here.
 	for removed_path in /messages /api/posts /api/vocab-sets/store; do
-		expect_http_status "$1" "$removed_path" 404
+		expect_http_status "$1" "$removed_path" 404 || return 1
 	done
 }
 
 assert_rollback_smoke() {
 	# The previous release may differ from the new one in ways that are fine to
 	# return to. Require only the shared checks, or automatic rollback is disabled.
-	assert_shared_smoke "$1"
+	assert_shared_smoke "$1" || return 1
 }
 
 pm2_process_uses_current_config() {
@@ -817,7 +819,7 @@ if wait_for_ready "$LIVE_PORT" 1 && \
 	echo "The previous release passed the required rollback smoke."
 else
 	echo "WARNING: the previous release is not a safe automatic rollback target." >&2
-	echo "A failed promotion will stop PM2 to keep unfinished public features fail-closed." >&2
+	echo "A failed promotion will stop PM2 instead of restoring that release." >&2
 fi
 printf 'rollback_smoke_safe=%s\n' "$ROLLBACK_SMOKE_SAFE" >>"$RELEASE_DIR/.deploy-metadata"
 
