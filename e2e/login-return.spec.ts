@@ -141,6 +141,22 @@ test.describe('Sign-in returns to where it started', () => {
 	});
 });
 
+test('the login page belongs to the book and leads back to where the guest was', async ({
+	page,
+}) => {
+	await page.goto('/dang-nhap?from=%2Fkhoa-hoc%2Fbat-ky%3Fs%3Dbai-1');
+	await expect(page.getByRole('heading', { level: 1, name: 'Đăng nhập' })).toBeVisible();
+	await expect(page.locator("[data-spread='login'] > .notebook-page-left")).toBeVisible();
+	await expect(page.getByTestId('login-back')).toHaveAttribute('href', '/khoa-hoc/bat-ky');
+	for (const width of [320, 390, 768, 1024, 1440]) {
+		await page.setViewportSize({ width, height: 800 });
+		expect(
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+			`login @ ${width}px`,
+		).toBe(true);
+	}
+});
+
 test('www redirects preserve the path and query before an auth gate', async ({ request }) => {
 	const response = await request.get('/khoa-hoc/ai50?section=intro', {
 		headers: { host: 'www.toiladuykhanh.com' },
