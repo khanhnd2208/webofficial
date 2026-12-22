@@ -6,16 +6,18 @@ import { cleanupTeachingClass } from './helpers/teachingCleanup';
 /** Học tập: two tabs (Khóa học at /khoa-hoc, Lớp học at /lop) under the same site header. */
 test.describe('Học tập', () => {
 	test('a guest switches between the two tabs under one header', async ({ page }) => {
+		// While the page streams in, a hidden copy of the header exists for a moment.
+		const tab = (id: string) => page.getByTestId(id).filter({ visible: true });
 		await page.goto('/khoa-hoc');
 		await expect(page.getByTestId('site-header')).toBeVisible();
-		await expect(page.getByTestId('learning-tab-courses')).toHaveAttribute('aria-current', 'page');
-		await page.getByTestId('learning-tab-classes').click();
+		await expect(tab('learning-tab-courses')).toHaveAttribute('aria-current', 'page');
+		await tab('learning-tab-classes').click();
 		await expect(page).toHaveURL(/\/lop$/);
 		await expect(page.getByTestId('site-header')).toBeVisible();
-		await expect(page.getByTestId('learning-tab-classes')).toHaveAttribute('aria-current', 'page');
+		await expect(tab('learning-tab-classes')).toHaveAttribute('aria-current', 'page');
 		await expect(page.getByTestId('classes-empty')).toBeVisible();
 		await expect(page.getByTestId('teaching-classes')).toHaveCount(0);
-		await page.getByTestId('learning-tab-courses').click();
+		await tab('learning-tab-courses').click();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
 
