@@ -153,9 +153,14 @@ test.describe('Public pages smoke', () => {
 		for (const path of ['/khoa-hoc', '/kham-pha-khoa-hoc']) {
 			await page.goto(path);
 			await expect(page).toHaveURL(/\/khoa-hoc$/);
-			await expect(
-				page.getByRole('heading', { name: 'Một điều mới bắt đầu từ đây.' }),
-			).toBeVisible();
+			// The title depends on whether a course is open; an empty catalog must say so.
+			const title = page.getByRole('heading', { level: 1 });
+			await expect(title).toHaveText(/^(Một điều mới bắt đầu từ đây\.|Khóa học tự học)$/);
+			if ((await title.textContent()) === 'Khóa học tự học') {
+				await expect(
+					page.getByRole('heading', { name: 'Hiện chưa có khóa học nào đang mở' }),
+				).toBeVisible();
+			}
 			await expect(page).not.toHaveURL(/dang-nhap/);
 		}
 	});
