@@ -101,7 +101,11 @@ export default function LearnCourseOverview({
 						{cta.href || isAdmin ? (
 							<div className="ln-overview__actions">
 								{cta.href ? (
-									<Link href={cta.href} className="ln-btn ln-btn--primary ln-cta">
+									<Link
+										href={cta.href}
+										className="ln-btn ln-btn--primary ln-cta"
+										data-login-to={signedIn ? undefined : ''}
+									>
 										<span className="ln-cta__label">{cta.label}</span>
 										{cta.detail ? <span className="ln-cta__detail">{cta.detail}</span> : null}
 										<LearnLinkPending />

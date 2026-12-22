@@ -75,18 +75,29 @@ function matchesPrefix(pathname: string, prefix: string): boolean {
 	return pathname === prefix || pathname.startsWith(`${prefix}/`);
 }
 
+/** A course's overview, which anyone may read, inside a course address such as one of its lessons. */
+function courseOverviewPath(pathname: string): string | null {
+	return /^\/(?:khoa-hoc|my-space\/courses)\/[^/]+/.exec(pathname)?.[0] ?? null;
+}
+
 /**
- * Where "Đăng xuất" lands: the same page when it stays readable signed out, otherwise the cover so
- * nobody is bounced straight into the login page they just left.
+ * The nearest page a signed-out visitor can read: the same one when it is public, a course's
+ * overview for one of its lessons, otherwise the cover. Used by "Đăng xuất" and by "Quay lại" on
+ * the login page, so nobody is bounced straight into the login page they just left.
  */
 export function afterSignOutPath(location: string): string {
-	return isSignInRequiredPath(location) ? routes.home : location;
+	if (!isSignInRequiredPath(location)) return location;
+	return courseOverviewPath(location.split(/[?#]/)[0]) ?? routes.home;
 }
 
 /** True when a signed-out visitor opening this path would be sent to the login page. */
 export function isSignInRequiredPath(location: string): boolean {
-	const pathname = location.split(/[?#]/)[0] || routes.home;
+	const [beforeHash] = location.split('#');
+	const [path, query = ''] = beforeHash.split('?');
+	const pathname = path || routes.home;
 	if (pathname === routes.learnCourses) return false;
+	// A course opens on its public overview; only its lessons (`?s=`) and Studio need an account.
+	if (courseOverviewPath(pathname) === pathname) return new URLSearchParams(query).has('s');
 	return SIGN_IN_REQUIRED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
 }
 
