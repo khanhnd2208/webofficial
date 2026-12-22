@@ -1,10 +1,14 @@
 import { AdminComingSoon } from '../AdminComingSoon';
+import { requireAdmin } from '../requireAdmin';
 
 export const metadata = {
 	title: 'Thư viện tệp | Admin',
 };
 
-export default function AdminMediaPage() {
+export default async function AdminMediaPage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	return (
 		<AdminComingSoon
 			title="Thư viện tệp"

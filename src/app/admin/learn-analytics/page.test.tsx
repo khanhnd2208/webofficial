@@ -22,6 +22,7 @@ vi.mock('@/features/learn', async (importOriginal) => {
 		getLearnStudyLearnerReport: learnerReport,
 	};
 });
+vi.mock('next/headers', () => ({ headers: async () => new Headers() }));
 vi.mock('next/navigation', () => ({
 	redirect: (url: string) => {
 		throw new Error('redirect:' + url);

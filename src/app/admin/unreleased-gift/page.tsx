@@ -11,6 +11,8 @@ import { feedbackSummary, RATING_LABELS } from '@/features/unreleased-gift/domai
 import { listFeedback } from '@/features/unreleased-gift/services/feedbackService';
 import { UNRELEASED_IS_CLOSED } from '@/features/unreleased-quiz/availability';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
@@ -23,6 +25,9 @@ const timeFormatter = new Intl.DateTimeFormat('vi-VN', {
 });
 
 export default async function UnreleasedGiftAdminPage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const rows = await listFeedback();
 	const summary = feedbackSummary(rows);
 	const average = (value: number | null) => (value === null ? '—' : `${value.toFixed(1)}/10`);

@@ -15,6 +15,8 @@ import { MISMATCH_NOTES, resultCopy } from '@/features/unreleased-quiz/content/r
 import type { GroupId, QuestionId } from '@/features/unreleased-quiz/domain/quiz';
 import { getQuizReport } from '@/features/unreleased-quiz/services/responseService';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 const GROUPS: GroupId[] = ['chua-chon-bai', 'ban-nhap', 'doi-giong', 'dung-bai'];
@@ -48,6 +50,9 @@ function Bar({ share }: { share: number }) {
 }
 
 export default async function UnreleasedQuizAdminPage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const { report, recent } = await getQuizReport();
 	const people = report.people;
 
