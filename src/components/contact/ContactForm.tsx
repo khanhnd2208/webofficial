@@ -209,10 +209,10 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 
 	if (success) {
 		return (
-			<div className="border border-success/35 bg-success-subtle p-6" role="status">
-				<p className="editorial-label !text-success">Lời nhắn đã được gửi</p>
-				<p className="type-h3 mt-4">Cảm ơn bạn đã chia sẻ.</p>
-				<p className="mt-3 text-base leading-relaxed text-ink-secondary">
+			<div role="status" className="pb-2">
+				<p className="book-heading">Lời nhắn đã được gửi</p>
+				<p className="book-lead">Cảm ơn bạn đã chia sẻ.</p>
+				<p className="book-hint mt-3">
 					Tôi sẽ đọc bối cảnh, xem mình có phù hợp để hỗ trợ hay không và phản hồi bằng một câu hỏi
 					hoặc bước tiếp theo.
 				</p>
@@ -220,15 +220,11 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 		);
 	}
 
-	const inputClass =
-		'premium-field mt-2 rounded-lg placeholder:text-ink-secondary/55 read-only:cursor-not-allowed read-only:bg-paper read-only:text-ink-secondary';
-	const labelClass = 'block text-sm font-semibold tracking-[0.02em] text-ink';
-
 	return (
 		<form
 			ref={formRef}
 			onSubmit={onSubmit}
-			className="space-y-6"
+			className="space-y-5"
 			noValidate
 			aria-busy={pending}
 			aria-describedby={errorSummary ? ids.errorSummary : undefined}
@@ -242,11 +238,7 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 			}}
 		>
 			{errorSummary ? (
-				<div
-					id={ids.errorSummary}
-					role="alert"
-					className="border border-error/40 bg-error-subtle px-4 py-3 text-sm leading-[1.6] text-ink"
-				>
+				<div id={ids.errorSummary} role="alert" className="book-notice">
 					{errorSummary}
 				</div>
 			) : null}
@@ -263,29 +255,29 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 				</label>
 			</div>
 
-			<div className="grid gap-6">
+			<div className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
 				<div>
-					<label htmlFor={ids.name} className={labelClass}>
+					<label htmlFor={ids.name} className="book-label">
 						Tên
 					</label>
 					<input
 						id={ids.name}
 						required
 						autoComplete="name"
-						className={inputClass}
+						className="book-field"
 						value={form.name}
 						onChange={(event) => update('name', event.target.value)}
 						aria-invalid={Boolean(fieldErrors.name)}
 						aria-describedby={fieldErrors.name ? `${ids.name}-error` : undefined}
 					/>
 					{fieldErrors.name ? (
-						<p id={`${ids.name}-error`} className="mt-2 text-xs text-error">
+						<p id={`${ids.name}-error`} className="book-error">
 							{fieldErrors.name}
 						</p>
 					) : null}
 				</div>
 				<div>
-					<label htmlFor={ids.email} className={labelClass}>
+					<label htmlFor={ids.email} className="book-label">
 						Email
 					</label>
 					<input
@@ -294,7 +286,7 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 						required
 						readOnly={isAccount}
 						autoComplete="email"
-						className={inputClass}
+						className="book-field"
 						value={form.email}
 						onChange={(event) => update('email', event.target.value)}
 						aria-describedby={[ids.emailHelp, fieldErrors.email ? `${ids.email}-error` : '']
@@ -302,13 +294,13 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 							.join(' ')}
 						aria-invalid={Boolean(fieldErrors.email)}
 					/>
-					<p id={ids.emailHelp} className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
+					<p id={ids.emailHelp} className="book-hint">
 						{isAccount
 							? 'Tôi sẽ phản hồi vào email của tài khoản này.'
 							: 'Email bạn thường dùng để nhận phản hồi.'}
 					</p>
 					{fieldErrors.email ? (
-						<p id={`${ids.email}-error`} className="mt-2 text-xs text-error">
+						<p id={`${ids.email}-error`} className="book-error">
 							{fieldErrors.email}
 						</p>
 					) : null}
@@ -316,12 +308,12 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 			</div>
 
 			<div>
-				<label htmlFor={ids.inquiryType} className={labelClass}>
+				<label htmlFor={ids.inquiryType} className="book-label">
 					Chủ đề
 				</label>
 				<select
 					id={ids.inquiryType}
-					className={inputClass}
+					className="book-field"
 					value={form.inquiryType}
 					onChange={(event) => update('inquiryType', event.target.value as InquiryType)}
 				>
@@ -334,14 +326,14 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 			</div>
 
 			<div>
-				<label htmlFor={ids.context} className={labelClass}>
+				<label htmlFor={ids.context} className="book-label">
 					Lời nhắn
 				</label>
 				<textarea
 					id={ids.context}
 					required
 					rows={5}
-					className={`${inputClass} min-h-36 resize-y`}
+					className="book-field"
 					placeholder="Bạn đang học, đang làm hay đang băn khoăn điều gì? Vài dòng là đủ."
 					value={form.context}
 					onChange={(event) => update('context', event.target.value)}
@@ -349,18 +341,18 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 					aria-describedby={fieldErrors.context ? `${ids.context}-error` : undefined}
 				/>
 				{fieldErrors.context ? (
-					<p id={`${ids.context}-error`} className="mt-2 text-xs text-error">
+					<p id={`${ids.context}-error`} className="book-error">
 						{fieldErrors.context}
 					</p>
 				) : null}
 			</div>
 
 			<div>
-				<label className="flex min-h-11 items-start gap-3 border-t border-hairline pt-6 text-sm leading-relaxed text-ink-secondary">
+				<label className="flex min-h-11 items-center gap-3 text-base leading-relaxed text-ink-secondary">
 					<input
 						type="checkbox"
 						required
-						className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--accent)]"
+						className="h-5 w-5 shrink-0 accent-[var(--pen)]"
 						checked={form.agreedPrivacy}
 						onChange={(event) => update('agreedPrivacy', event.target.checked)}
 						aria-invalid={Boolean(fieldErrors.agreedPrivacy)}
@@ -375,7 +367,7 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 					</span>
 				</label>
 				{fieldErrors.agreedPrivacy ? (
-					<p id={ids.privacyError} className="mt-2 text-xs text-error">
+					<p id={ids.privacyError} className="book-error">
 						{fieldErrors.agreedPrivacy}
 					</p>
 				) : null}
@@ -384,17 +376,9 @@ export default function ContactForm({ contactContext }: { contactContext?: Conta
 			<button
 				type="submit"
 				disabled={pending || sessionStatus === 'loading'}
-				className="group inline-flex min-h-13 w-full items-center justify-center rounded-lg border border-ink bg-ink px-7 text-sm font-semibold tracking-[0.01em] text-paper transition-colors duration-(--dur-1) ease-(--ease-out) hover:border-accent hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60"
+				className="book-button"
 			>
 				{pending ? 'Đang gửi…' : 'Gửi lời nhắn'}
-				{!pending && sessionStatus !== 'loading' ? (
-					<span
-						className="ml-3 transition-transform duration-(--dur-1) ease-(--ease-out) group-hover:translate-x-1"
-						aria-hidden
-					>
-						→
-					</span>
-				) : null}
 			</button>
 		</form>
 	);

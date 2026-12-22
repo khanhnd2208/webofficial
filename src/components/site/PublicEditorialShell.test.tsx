@@ -55,7 +55,7 @@ describe('PublicEditorialShell', () => {
 		document.documentElement.dataset.coverAtmosphere = 'night';
 
 		const { unmount } = render(
-			<PublicEditorialShell as="div" bareContent testId="student-class-page">
+			<PublicEditorialShell as="div" wide testId="student-class-page">
 				<p>Lớp học</p>
 			</PublicEditorialShell>,
 		);

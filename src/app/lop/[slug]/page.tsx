@@ -61,23 +61,30 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 			<SurfaceTheme
 				surface="teaching"
 				audience="student"
-				className="mc mc-studio min-h-screen bg-canvas text-ink"
+				className="mc mc-studio min-h-screen text-ink"
 			>
-				<PublicEditorialShell as="div" bareContent pageNumber="tr. 03" testId="student-class-page">
-					<SiteHeader
-						trail={[
-							{ label: 'Học tập', href: routes.learnCourses },
-							{ label: 'Lớp học', href: routes.classes },
-							{ label: board.courseCode || board.title },
-						]}
-					/>
+				<PublicEditorialShell
+					as="div"
+					wide
+					pageNumber="tr. 03"
+					testId="student-class-page"
+					header={
+						<SiteHeader
+							trail={[
+								{ label: 'Học tập', href: routes.learnCourses },
+								{ label: 'Lớp học', href: routes.classes },
+								{ label: board.courseCode || board.title },
+							]}
+						/>
+					}
+				>
 					{ended ? (
 						// The course has ended: only the goodbye and the lecturer's letters remain.
-						<RecallClosedPanel closure={ended} letters={board.letters} classSlug={slug} />
+						<RecallClosedPanel onSheet closure={ended} letters={board.letters} classSlug={slug} />
 					) : (
 						<>
 							<RememberClassVisit slug={slug} title={board.title} code={board.courseCode} />
-							<main className="mx-auto w-[min(100%-2rem,74rem)] py-8 sm:w-[min(100%-3rem,74rem)] sm:py-10">
+							<main>
 								<StudentClassBoard
 									board={board}
 									groupBoardEnabled={groupBoardEnabled}

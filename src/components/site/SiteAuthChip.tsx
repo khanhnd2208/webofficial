@@ -241,7 +241,7 @@ export default function SiteAuthChip({
 					id={panelId}
 					aria-label="Tài khoản"
 					role="group"
-					className="absolute top-full right-0 z-[60] mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
+					className="site-menu absolute top-full right-0 z-[60] mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
 				>
 					<div className="border-b border-hairline px-3.5 py-3">
 						<div className="flex items-center gap-2">

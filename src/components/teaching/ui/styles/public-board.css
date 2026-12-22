@@ -54,6 +54,11 @@
 [data-surface='teaching'] .teaching-public-board .teaching-public-tab-icon {
 	display: none;
 }
+@media (min-width: 640px) {
+	[data-surface='teaching'] .teaching-public-board .mc-tabbar :is(a, button) {
+		font-size: 1rem;
+	}
+}
 @media (max-width: 639px) {
 	[data-surface='teaching'] .teaching-public-board .mc-tabbar {
 		gap: 1.25rem;
@@ -158,7 +163,8 @@
 	z-index: 5;
 	grid-template-areas: 'strip strip';
 	padding-block: 0.5rem;
-	background: var(--canvas);
+	background: var(--book-paper) var(--book-grain) 0 0 / 320px;
+	background-blend-mode: multiply;
 	color: var(--ink-tertiary);
 	font-size: 0.75rem;
 	font-weight: 500;

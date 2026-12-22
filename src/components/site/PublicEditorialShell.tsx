@@ -29,8 +29,10 @@ interface PublicEditorialShellProps {
 	pageNumber?: string;
 	/** Render the root as <main> (default) or <div> when a child owns <main>. */
 	as?: 'main' | 'div';
-	/** When true, render children directly without adding the standard 1080px padded container. */
-	bareContent?: boolean;
+	/** The page's own site header, which lies on the desk above the sheet. */
+	header?: ReactNode;
+	/** A wider sheet, for tables. */
+	wide?: boolean;
 	/** Show the archival book colophon footer with the Dawn/Night toggle. */
 	showColophon?: boolean;
 	/** Test id on the outer container. */
@@ -40,17 +42,18 @@ interface PublicEditorialShellProps {
 }
 
 /**
- * Shared public editorial shell for Học tập (/khoa-hoc, /khoa-hoc/[slug], /lop, /lop/[slug]).
+ * A page of Học tập outside the open notebook (/khoa-hoc?xem=tat-ca, /khoa-hoc/[slug], /lop,
+ * /lop/[slug]): a sheet of the book on the oak desk, with the page foot printed on it.
  *
- * Keeps the warm sunlit rag paper & starlit midnight indigo atmosphere in sync with `/`,
- * and `/ve-toi`, and clears `html[data-cover-atmosphere]` on unmount so teacher,
+ * Holds the Dawn/Night choice, and clears `html[data-cover-atmosphere]` on unmount so teacher,
  * admin, studio, and My Class surfaces stay on their own light palettes.
  */
 export default function PublicEditorialShell({
 	children,
 	pageNumber,
 	as = 'main',
-	bareContent = false,
+	header,
+	wide = false,
 	showColophon = true,
 	testId,
 	className = '',
@@ -109,75 +112,76 @@ export default function PublicEditorialShell({
 
 	return (
 		<Root
-			className={`editorial-surface ${bareContent ? 'editorial-surface--full ' : ''}${className}`.trim()}
+			className={`editorial-surface book-desk ${className}`.trim()}
 			data-editorial-surface="true"
 			data-testid={testId}
 			data-atmosphere={atmosphere}
 			data-atmosphere-ready={ready ? 'true' : undefined}
 		>
-			<div className="editorial-surface__wash" aria-hidden="true" />
-			<div className={bareContent ? 'editorial-surface__body' : 'editorial-surface__container'}>
+			{header}
+			<div className={`book-sheet ${wide ? 'book-sheet--wide' : ''}`.trim()}>
 				{children}
+				{showColophon ? (
+					<footer className="editorial-colophon">
+						<div className="editorial-colophon__inner">
+							<div className="editorial-colophon__left">
+								<svg
+									className="editorial-colophon__seal"
+									viewBox="0 0 24 24"
+									fill="none"
+									aria-hidden="true"
+								>
+									<rect
+										x="2.2"
+										y="2.2"
+										width="19.6"
+										height="19.6"
+										rx="3.5"
+										stroke="currentColor"
+										strokeWidth="1.25"
+									/>
+									<path
+										d="M6.5 16.5 L10.2 10.2 L13 13.8 L15.4 11.2 L18 16.5"
+										stroke="currentColor"
+										strokeWidth="1.2"
+										strokeLinecap="round"
+										strokeLinejoin="round"
+									/>
+									<circle cx="15.8" cy="7.6" r="1.4" fill="currentColor" />
+								</svg>
+								<span className="editorial-colophon__note">Chưa xong. Và vẫn đang tiếp tục.</span>
+								{pageNumber ? (
+									<span className="editorial-colophon__page" aria-hidden="true">
+										{pageNumber}
+									</span>
+								) : null}
+							</div>
+
+							<div className="editorial-colophon__right">
+								<Link href={routes.policyPrivacy} className="editorial-colophon__link">
+									Chính sách bảo mật
+								</Link>
+								<button
+									type="button"
+									className="editorial-colophon__toggle"
+									onClick={toggleAtmosphere}
+									aria-pressed={atmosphere === 'night'}
+									aria-label={toggleCopy.ariaLabel}
+									title={toggleCopy.hint}
+									data-testid="editorial-atmosphere-toggle"
+								>
+									<span className="editorial-colophon__toggle-icon" aria-hidden="true">
+										{atmosphere === 'night' ? '☼' : '☾'}
+									</span>
+									<span>{toggleCopy.label}</span>
+								</button>
+							</div>
+						</div>
+					</footer>
+				) : null}
+				<span className="book-ribbon" aria-hidden="true" />
 			</div>
-
-			{showColophon ? (
-				<footer className="editorial-colophon">
-					<div className="editorial-colophon__inner">
-						<div className="editorial-colophon__left">
-							<svg
-								className="editorial-colophon__seal"
-								viewBox="0 0 24 24"
-								fill="none"
-								aria-hidden="true"
-							>
-								<rect
-									x="2.2"
-									y="2.2"
-									width="19.6"
-									height="19.6"
-									rx="3.5"
-									stroke="currentColor"
-									strokeWidth="1.25"
-								/>
-								<path
-									d="M6.5 16.5 L10.2 10.2 L13 13.8 L15.4 11.2 L18 16.5"
-									stroke="currentColor"
-									strokeWidth="1.2"
-									strokeLinecap="round"
-									strokeLinejoin="round"
-								/>
-								<circle cx="15.8" cy="7.6" r="1.4" fill="currentColor" />
-							</svg>
-							<span className="editorial-colophon__note">Chưa xong. Và vẫn đang tiếp tục.</span>
-							{pageNumber ? (
-								<span className="editorial-colophon__page" aria-hidden="true">
-									{pageNumber}
-								</span>
-							) : null}
-						</div>
-
-						<div className="editorial-colophon__right">
-							<Link href={routes.policyPrivacy} className="editorial-colophon__link">
-								Chính sách bảo mật
-							</Link>
-							<button
-								type="button"
-								className="editorial-colophon__toggle"
-								onClick={toggleAtmosphere}
-								aria-pressed={atmosphere === 'night'}
-								aria-label={toggleCopy.ariaLabel}
-								title={toggleCopy.hint}
-								data-testid="editorial-atmosphere-toggle"
-							>
-								<span className="editorial-colophon__toggle-icon" aria-hidden="true">
-									{atmosphere === 'night' ? '☼' : '☾'}
-								</span>
-								<span>{toggleCopy.label}</span>
-							</button>
-						</div>
-					</div>
-				</footer>
-			) : null}
+			<div className="book-window" aria-hidden="true" />
 		</Root>
 	);
 }

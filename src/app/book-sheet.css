@@ -1,0 +1,722 @@
+/* Every page outside the notebook that a visitor can use: a sheet of the same paper on the same
+ * cloth board, lying on the same desk, growing with what is written on it.
+ *
+ *   .book-desk    the page's root: the book's colours and type; puts the oak under everything
+ *   .book-sheet   the paper with its board
+ *   .book-*       the few things printed on it
+ *
+ * The pictures come from `draw_sheet` in scripts/brand/notebook_cover.py. Markup: `PublicEditorialShell`
+ * (follows Dawn/Night) and `BookSheet` (always day). The open book itself is cover/notebook.css. */
+
+/* On body, where the font variables are. */
+body {
+	--book-serif: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
+	--book-paper: #f1e4c9;
+	--book-grain: url('/brand/notebook/paper-grain.webp');
+}
+
+/* ── Colours ─────────────────────────────────────────────────────────── */
+.book-desk,
+html:has(.book-desk, .notebook) dialog:not([data-surface='teaching']) {
+	--canvas: var(--book-paper);
+	--background: var(--canvas);
+	--background-secondary: #eadcbd;
+	--paper: #eadcbd;
+	--surface: #f5ebd5;
+	--surface-secondary: #eadcbd;
+	--surface-elevated: #f7efdd;
+	--surface-hover: #e6d7b5;
+	--surface-active: #dfcea8;
+	--section-tint: #eadcbd;
+	--ink: #26231f;
+	--ink-secondary: #574f43;
+	--foreground: var(--ink);
+	--foreground-secondary: #3d372e;
+	--muted: var(--ink-secondary);
+	--muted-foreground: #574f43;
+	--hairline: #cfc09d;
+	--border: var(--hairline);
+	--border-hover: #ab9a76;
+	--border-strong: #8d8372;
+	--bronze: #8a3f1c;
+	--vermilion: #8a3f1c;
+	--accent: #8a3f1c;
+	--accent-hover: #6a2e12;
+	--accent-subtle: #ecdab8;
+	--accent-muted: #dcc49b;
+	--accent-foreground: #fbf4e3;
+	--success: #38603f;
+	--success-subtle: #e0dfbd;
+	--warning: #7a5510;
+	--warning-subtle: #efdcae;
+	--error: #98301b;
+	--error-subtle: #f0d5bb;
+	--pen: #24355f;
+	--leader: #8d8372;
+	--cloth: #1f3b2d;
+	--cloth-hover: #2a4d3b;
+	--on-cloth: #f6ecd6;
+	/* Paper has corners, not curves. */
+	--radius-sm: 2px;
+	--radius-md: 3px;
+	--radius-media: 2px;
+	--radius-lg: 3px;
+	--radius-xl: 3px;
+}
+
+.book-desk {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100svh - var(--site-header-height, 52px));
+	color: var(--ink);
+	font-family: var(--book-serif);
+	overflow-x: clip;
+}
+
+/* The class page's Teaching surface wraps the sheet; the oak shows through it. */
+[data-surface='teaching'][data-audience='student']:has(.book-desk),
+.ln:has(> .book-desk) {
+	background-color: transparent;
+}
+
+html:has(.book-desk) body {
+	background: #ab794b url('/brand/notebook/desk.webp') 50% 0 / 1360px auto;
+}
+
+.book-desk :is(.rounded-sm, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl) {
+	border-radius: 3px;
+}
+
+/* The bar lies on the oak: over the open book (where it also takes no room) and above a sheet. */
+html:has(.notebook, .book-desk) header[data-testid='site-header'] {
+	--canvas: #c0905f;
+	--paper: #cfa273;
+	--surface: #d8b083;
+	--surface-elevated: #e3c096;
+	--surface-hover: #cfa273;
+	--ink: #1f1208;
+	--ink-secondary: #2f1d0e;
+	--foreground: #1f1208;
+	--muted: #2f1d0e;
+	--hairline: rgba(47, 29, 14, 0.28);
+	--border: rgba(47, 29, 14, 0.28);
+	--bronze: #5e230a;
+	--accent: #5e230a;
+	color: #1f1208;
+}
+
+/* What opens from the bar is a slip of the page's paper. */
+html:not([data-cover-atmosphere='night']):has(.notebook, .book-desk)
+	header[data-testid='site-header']
+	.site-menu {
+	--canvas: #f7efdd;
+	--paper: #ecdfc3;
+	--ink: #26231f;
+	--ink-secondary: #574f43;
+	--hairline: #cfc09d;
+}
+
+.site-menu {
+	border-radius: 3px;
+}
+
+/* The bar is part of the page here, or there is none: the desk is the whole screen. */
+.book-desk:has(header[data-testid='site-header']),
+html:not(:has(header[data-testid='site-header'])) .book-desk {
+	min-height: 100svh;
+}
+
+.book-desk header[data-testid='site-header'] {
+	font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+
+/* ── The sheet ───────────────────────────────────────────────────────── */
+.book-sheet {
+	/* The board and leaf edges, drawn at 60% of the scene: how far the paper is from the board's rim. */
+	--rim-top: 18px;
+	--rim-right: 41px;
+	--rim-bottom: 23px;
+	--rim-left: 30px;
+	--margin-x: clamp(28px, 6vw, 88px);
+
+	position: relative;
+	z-index: 0;
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	width: min(100% - 48px, 1120px);
+	margin: 14px auto 72px;
+	padding: calc(var(--rim-top) + clamp(32px, 4.4vw, 60px))
+		calc(var(--rim-right) + var(--margin-x) - 10px) calc(var(--rim-bottom) + 20px)
+		calc(var(--rim-left) + var(--margin-x));
+}
+
+.book-sheet--wide {
+	--margin-x: clamp(20px, 4vw, 56px);
+	width: min(100% - 48px, 1340px);
+}
+
+/* Paper: grain, and the warm edge that old leaves have. */
+.book-sheet::before {
+	content: '';
+	position: absolute;
+	inset: var(--rim-top) var(--rim-right) var(--rim-bottom) var(--rim-left);
+	z-index: -2;
+	background: var(--book-paper) var(--book-grain) 0 0 / 320px;
+	background-blend-mode: multiply;
+	box-shadow: inset 0 0 70px 6px rgba(158, 112, 44, 0.2);
+}
+
+/* What stays in place while the page scrolls under it is the same paper, not a lighter strip. */
+.book-leaf {
+	background: var(--book-paper) var(--book-grain) 0 0 / 320px;
+	background-blend-mode: multiply;
+}
+
+/* A question asked over the page covers the whole desk, the bar and the light included. */
+.book-sheet:has([aria-modal='true']:not(dialog)) {
+	z-index: 60;
+}
+
+/* Board and leaves, with the shade they throw on the desk away from the window. */
+.book-sheet::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+	border: 1px solid transparent;
+	border-image: url('/brand/notebook/board.webp') 90 120 90 90 / 54px 72px 54px 54px round;
+	border-radius: 8px;
+	box-shadow:
+		1px 2px 3px rgba(38, 20, 6, 0.55),
+		6px 9px 14px rgba(38, 20, 6, 0.42),
+		18px 26px 46px rgba(38, 20, 6, 0.36);
+}
+
+/* Morning light through the window, as over the open book. */
+.book-window {
+	position: absolute;
+	inset: -60px 0 auto;
+	height: max(760px, 100svh);
+	z-index: 1;
+	pointer-events: none;
+	background: url('/brand/notebook/light-window.webp') 50% 0 / 100% 100% no-repeat;
+	mix-blend-mode: multiply;
+	opacity: 0.13;
+	mask: linear-gradient(#000 62%, transparent);
+}
+
+/* The ribbon that marks the place. */
+.book-ribbon {
+	position: absolute;
+	right: 21%;
+	bottom: -46px;
+	z-index: -1;
+	width: 15px;
+	height: 58px;
+	background: linear-gradient(90deg, #5d160e, #8c2618 38%, #7a1f13 62%, #55130c);
+	clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 8px), 0 100%);
+	filter: drop-shadow(2px 3px 2px rgba(38, 20, 6, 0.45));
+}
+
+/* ── Printed on it ───────────────────────────────────────────────────── */
+.book-desk :is(.eyebrow, .editorial-label),
+.book-kicker {
+	font-family: var(--book-serif);
+	font-size: 0.9375rem;
+	font-weight: 400;
+	line-height: 1.5;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--ink-secondary);
+}
+
+.book-title {
+	margin: 0.1em 0 0 -0.03em;
+	font-family: var(--book-serif);
+	font-size: clamp(2.25rem, 4.4vw, 3.375rem);
+	font-weight: 600;
+	line-height: 1.14;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
+	color: var(--ink);
+}
+
+.book-lead {
+	max-width: 40em;
+	margin-top: 0.85rem;
+	font-size: 1.125rem;
+	line-height: 1.65;
+	color: var(--ink);
+}
+
+.book-heading {
+	font-family: var(--book-serif);
+	font-size: 1.4375rem;
+	font-weight: 600;
+	line-height: 1.35;
+	letter-spacing: -0.012em;
+	color: var(--ink);
+}
+
+.book-heading > .book-number,
+.book-number {
+	margin-right: 0.35em;
+	font-weight: 400;
+	color: var(--accent);
+}
+
+/* A few words on an otherwise empty page: an error, a goodbye. */
+.book-short {
+	max-width: 38rem;
+	margin-block: clamp(1rem, 7vh, 5rem) 4rem;
+}
+
+.book-list {
+	margin-top: 0.5rem;
+	font-size: 1.0625rem;
+	line-height: 1.7;
+}
+
+.book-list > li {
+	padding-left: 1.4em;
+	text-indent: -1.4em;
+}
+
+.book-list > li::before {
+	content: '–';
+	display: inline-block;
+	width: 1.4em;
+	text-indent: 0;
+	color: var(--accent);
+}
+
+/* Glued in, a little askew. */
+.book-photo {
+	width: 4.5rem;
+	height: 4.5rem;
+	flex-shrink: 0;
+	object-fit: cover;
+	border: 5px solid #fbf6ea;
+	box-shadow: 1px 2px 5px rgba(38, 20, 6, 0.4);
+	transform: rotate(2.5deg);
+}
+
+/* A line of the contents: label, dotted leader, what it leads to. */
+.book-row {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: baseline;
+	gap: 0.6em;
+	padding-block: 0.5rem;
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	color: var(--ink);
+	text-decoration: none;
+}
+
+.book-row-label {
+	min-width: 0;
+	padding-bottom: 1px;
+	background: linear-gradient(var(--pen), var(--pen)) 0 100% / 0 2px no-repeat;
+	transition: background-size var(--dur-3) var(--ease-out);
+}
+
+.book-row-leader {
+	flex: 1;
+	min-width: 1.5em;
+	border-bottom: 2px dotted var(--leader);
+	transform: translateY(-0.28em);
+	opacity: 0.7;
+}
+
+.book-row-end {
+	flex-shrink: 0;
+	color: var(--ink-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+a.book-row:is(:hover, :focus-visible) .book-row-label {
+	background-size: 100% 2px;
+}
+
+/* A link in the text, underlined by hand. */
+.book-link,
+.book-desk .editorial-text-link {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.45rem;
+	padding-inline: 1px;
+	background: url('/brand/notebook/ink-underline.svg') 0 calc(100% - 0.35rem) / 100% 6px no-repeat;
+	font-family: var(--book-serif);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	color: var(--ink);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.book-link:hover,
+.book-desk .editorial-text-link:is(:hover, :focus-visible) {
+	color: var(--accent);
+	background-image: url('/brand/notebook/ink-underline.svg');
+}
+
+.book-link--quiet {
+	background-image: none;
+	font-weight: 400;
+	color: var(--ink-secondary);
+	text-decoration: underline 1px var(--leader);
+	text-underline-offset: 0.3em;
+}
+
+.book-link--quiet:hover {
+	background-image: none;
+	text-decoration-color: currentColor;
+}
+
+/* The one thing to press on a page: a label of the book's cloth. */
+.book-button,
+.book-desk .editorial-button-dark {
+	display: inline-flex;
+	min-height: 3rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	padding: 0.4rem 1.5rem;
+	border: 0;
+	border-radius: 3px;
+	background: var(--cloth);
+	box-shadow:
+		inset 0 0 0 3px var(--cloth),
+		inset 0 0 0 4px color-mix(in srgb, var(--on-cloth) 34%, transparent),
+		0 1px 2px rgba(38, 20, 6, 0.4);
+	font-family: var(--book-serif);
+	font-size: 1.0625rem;
+	font-weight: 600;
+	line-height: 1.2;
+	color: var(--on-cloth);
+	text-decoration: none;
+	cursor: pointer;
+	transition:
+		background-color var(--dur-1) var(--ease-out),
+		transform var(--dur-1) var(--ease-out);
+}
+
+.book-button:hover:not(:disabled),
+.book-desk .editorial-button-dark:is(:hover, :focus-visible) {
+	background: var(--cloth-hover);
+	color: var(--on-cloth);
+}
+
+.book-button:active:not(:disabled) {
+	transform: translateY(1px);
+}
+
+.book-button:disabled {
+	cursor: not-allowed;
+	opacity: 0.6;
+}
+
+/* A second choice beside it: the same label, ruled in ink. */
+.book-button--plain {
+	background: transparent;
+	box-shadow: inset 0 0 0 1px var(--border-strong);
+	color: var(--ink);
+}
+
+.book-button--plain:hover:not(:disabled) {
+	background: var(--surface-hover);
+	color: var(--ink);
+}
+
+:is(.book-desk, .book-letter) :is(a, button, input, select, textarea, summary):focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 3px;
+}
+
+/* ── A form is filled in with the pen, on ruled lines ────────────────── */
+.book-label {
+	display: block;
+	font-family: var(--book-serif);
+	font-size: 0.9375rem;
+	line-height: 1.5;
+	color: var(--ink-secondary);
+}
+
+.book-field {
+	display: block;
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.35rem 0.1rem 0.3rem;
+	border: 0;
+	border-bottom: 1px solid var(--border-strong);
+	border-radius: 0;
+	background: transparent;
+	font-family: var(--book-serif);
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	color: var(--pen);
+	transition:
+		border-color var(--dur-1) var(--ease-out),
+		box-shadow var(--dur-1) var(--ease-out);
+}
+
+.book-field::placeholder {
+	font-style: italic;
+	color: var(--ink-secondary);
+	opacity: 0.78;
+}
+
+.book-field:hover:not(:disabled, :read-only) {
+	border-color: var(--ink);
+}
+
+.book-field:focus,
+:is(.book-desk, .book-letter) .book-field:focus-visible {
+	border-color: var(--pen);
+	outline: none;
+	box-shadow: 0 1px 0 var(--pen);
+}
+
+.book-field:is(:disabled, input:read-only) {
+	border-bottom-style: dotted;
+	color: var(--ink);
+	opacity: 1;
+	-webkit-text-fill-color: currentColor;
+}
+
+.book-field[aria-invalid='true'] {
+	border-color: var(--error);
+	box-shadow: 0 1px 0 var(--error);
+}
+
+textarea.book-field {
+	--line: 2rem;
+	min-height: calc(var(--line) * 5);
+	padding: 0 0.1rem;
+	border-bottom: 0;
+	background: linear-gradient(transparent calc(var(--line) - 1px), var(--border-strong) 0) 0 0 /
+		100% var(--line) local;
+	line-height: var(--line);
+	resize: vertical;
+}
+
+textarea.book-field:is(:focus, :focus-visible, [aria-invalid='true']) {
+	box-shadow: none;
+}
+
+textarea.book-field:focus {
+	background-image: linear-gradient(transparent calc(var(--line) - 1px), var(--pen) 0);
+}
+
+textarea.book-field[aria-invalid='true'] {
+	background-image: linear-gradient(transparent calc(var(--line) - 1px), var(--error) 0);
+}
+
+select.book-field {
+	appearance: none;
+	padding-right: 1.75rem;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23574f43' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M1.5 1.8 6.2 6.3 10.6 1.6'/%3E%3C/svg%3E")
+		calc(100% - 0.25rem) 55% / 12px no-repeat;
+	cursor: pointer;
+}
+
+.book-hint,
+.book-error {
+	margin-top: 0.35rem;
+	font-size: 0.875rem;
+	line-height: 1.5;
+	color: var(--ink-secondary);
+}
+
+.book-error {
+	color: var(--error);
+}
+
+/* A notice is a ruled box on the page, as on the login spread. */
+.book-notice {
+	padding: 0.9rem 1.1rem;
+	border: 1px solid currentColor;
+	border-radius: 2px;
+	font-size: 1rem;
+	line-height: 1.55;
+	color: var(--error);
+}
+
+/* ── The letter: a loose sheet over whatever page is open ────────────── */
+.book-letter {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: min(100%, 41rem);
+	max-height: min(94dvh, 56rem);
+	margin: auto;
+	overflow: hidden;
+	background: var(--book-paper) var(--book-grain) 0 0 / 320px;
+	background-blend-mode: multiply;
+	box-shadow:
+		inset 0 0 60px 4px rgba(158, 112, 44, 0.2),
+		0 1px 2px rgba(38, 20, 6, 0.5),
+		10px 18px 40px rgba(38, 20, 6, 0.45);
+	color: var(--ink);
+	font-family: var(--book-serif);
+	transform: rotate(-0.35deg);
+	animation: book-letter-laid 460ms var(--ease-out) backwards;
+}
+
+.book-letter-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1.9rem 1.1rem 0 3rem;
+}
+
+.book-letter-body {
+	overflow-y: auto;
+	padding: 0.4rem 3rem 2.4rem;
+}
+
+.book-letter-close {
+	display: grid;
+	width: 2.75rem;
+	height: 2.75rem;
+	flex-shrink: 0;
+	place-items: center;
+	border-radius: 2px;
+	font-size: 1.75rem;
+	line-height: 1;
+	color: var(--ink-secondary);
+}
+
+.book-letter-close:hover {
+	color: var(--accent);
+}
+
+dialog:has(> .book-letter)::backdrop {
+	background: rgba(43, 26, 11, 0.5);
+}
+
+@keyframes book-letter-laid {
+	from {
+		opacity: 0;
+		transform: translate(2%, 28px) rotate(1.4deg);
+	}
+}
+
+/* ── Foot of the sheet ───────────────────────────────────────────────── */
+.book-desk .editorial-colophon {
+	margin-top: auto;
+	padding: 56px 0 0;
+	border-top: 0;
+}
+
+.book-desk .editorial-colophon__inner {
+	width: 100%;
+	padding-inline: 0;
+	font-size: 0.9375rem;
+}
+
+.book-desk .editorial-colophon__toggle {
+	font: inherit;
+	letter-spacing: 0;
+}
+
+/* ── Night: the lamp is off, and the paper is the site's indigo ──────── */
+html[data-cover-atmosphere='night']:has(.book-desk) body {
+	background:
+		linear-gradient(rgba(8, 14, 24, 0.84), rgba(8, 14, 24, 0.84)),
+		#1a140e url('/brand/notebook/desk.webp') 50% 0 / 1360px auto;
+}
+
+html[data-cover-atmosphere='night'] .book-desk,
+html[data-cover-atmosphere='night']:has(.book-desk) dialog:not([data-surface='teaching']) {
+	--book-paper: #131f2d;
+	--pen: #a9c2ee;
+	--leader: #7f8fa0;
+	--cloth: #2b5440;
+	--cloth-hover: #356650;
+	--on-cloth: #f4e8cd;
+}
+
+html[data-cover-atmosphere='night'] .book-sheet::before {
+	box-shadow: inset 0 0 70px 6px rgba(4, 8, 14, 0.5);
+}
+
+html[data-cover-atmosphere='night'] .book-sheet::after {
+	filter: brightness(0.42) saturate(0.7);
+}
+
+html[data-cover-atmosphere='night'] .book-window {
+	opacity: 0;
+}
+
+html[data-cover-atmosphere='night'] :is(.book-link, .editorial-text-link) {
+	background-image: linear-gradient(var(--pen), var(--pen));
+	background-size: 100% 1px;
+}
+
+/* ── Phone: the page fills the screen; the rest of the book runs off its left side ── */
+@media (max-width: 767px) {
+	.book-desk {
+		overflow: clip;
+	}
+
+	.book-sheet,
+	.book-sheet--wide {
+		--rim-top: 9px;
+		--rim-right: 13px;
+		--rim-bottom: 0px;
+		--rim-left: 0px;
+		--margin-x: 20px;
+		width: 100%;
+		margin: 4px 0 0;
+		padding: calc(var(--rim-top) + 28px) calc(var(--rim-right) + 16px)
+			max(20px, env(safe-area-inset-bottom)) var(--margin-x);
+	}
+
+	.book-sheet::after {
+		inset: 0 0 -30px -30px;
+		border-image-width: 27px 23px 27px 27px;
+		border-radius: 4px;
+	}
+
+	.book-ribbon {
+		display: none;
+	}
+
+	.book-window {
+		background-position: 62% 0;
+		background-size: auto 100%;
+		opacity: 0.11;
+	}
+
+	.book-title {
+		font-size: clamp(2rem, 9.4vw, 2.625rem);
+	}
+
+	.book-letter {
+		max-height: 94dvh;
+		margin: auto 0 0;
+		transform: none;
+	}
+
+	.book-letter-head {
+		padding: 1.25rem 0.5rem 0 1.25rem;
+	}
+
+	.book-letter-body {
+		padding: 0.25rem 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.book-letter {
+		animation: none;
+	}
+}

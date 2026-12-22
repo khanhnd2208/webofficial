@@ -2,6 +2,8 @@
 
 import { useEffect } from 'react';
 
+import BookSheet from '@/components/site/BookSheet';
+
 export default function PublicClassError({
 	error,
 	reset,
@@ -14,17 +16,17 @@ export default function PublicClassError({
 	}, [error]);
 
 	return (
-		<main className="flex min-h-svh flex-col items-center justify-center bg-canvas px-6 text-center text-ink">
-			<p className="editorial-label">Bảng lớp</p>
-			<h1 className="mt-4 font-display text-title-1 font-medium tracking-tight text-ink">
-				Không tải được bảng lớp
-			</h1>
-			<p className="mt-3 max-w-sm text-body text-ink-secondary">
-				Có lỗi khi mở trang công khai. Thử lại hoặc hỏi giảng viên đường dẫn mới.
-			</p>
-			<button type="button" onClick={reset} className="editorial-button editorial-button-dark mt-8">
-				Thử lại
-			</button>
-		</main>
+		<BookSheet>
+			<div className="book-short">
+				<p className="book-kicker">Lớp học</p>
+				<h1 className="book-title">Không tải được bảng lớp</h1>
+				<p className="book-lead">
+					Có lỗi khi mở trang công khai. Thử lại hoặc hỏi giảng viên đường dẫn mới.
+				</p>
+				<button type="button" onClick={reset} className="book-button mt-9">
+					Thử lại
+				</button>
+			</div>
+		</BookSheet>
 	);
 }

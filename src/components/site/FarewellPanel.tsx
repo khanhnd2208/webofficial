@@ -18,27 +18,13 @@ export default function FarewellPanel({
 	testId?: string;
 }) {
 	return (
-		<main
-			className="flex min-h-[70vh] flex-col items-center justify-center px-6 py-16"
-			data-testid={testId}
-		>
-			<div className="mx-auto flex max-w-md flex-col items-center text-center">
-				{eyebrow ? (
-					<p className="text-caption font-semibold uppercase tracking-[0.08em] text-accent">
-						{eyebrow}
-					</p>
-				) : null}
-				<h1 className="mt-2.5 font-display type-page-title font-medium text-ink">
-					{ENDED_COURSE_TITLE}
-				</h1>
-				{children ? <div className="mt-8">{children}</div> : null}
-				<Link
-					href={routes.home}
-					className="mt-8 text-sm font-semibold text-foreground-secondary hover:text-foreground"
-				>
-					Về trang chủ
-				</Link>
-			</div>
+		<main className="book-short" data-testid={testId}>
+			{eyebrow ? <p className="book-kicker">{eyebrow}</p> : null}
+			<h1 className="book-title">{ENDED_COURSE_TITLE}</h1>
+			{children ? <div className="mt-8">{children}</div> : null}
+			<Link href={routes.home} className="book-link mt-7">
+				Về trang chủ
+			</Link>
 		</main>
 	);
 }

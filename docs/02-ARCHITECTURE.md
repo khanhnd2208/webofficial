@@ -148,7 +148,8 @@ Run migrations with `npm run db:migrate` locally or
   `.mc` product theme (`workspace-theme.css`, about 10 KB gzipped). The theme
   stays global on purpose: `/admin`, `/lop`, `/my-space`, and
   shared form components use it, so per-layout imports would save little and
-  risk unstyled screens. `learn.css` is route-scoped to `/my-space/courses`.
+  risk unstyled screens. `learn.css` and `learn-book.css` are
+  route-scoped to `/my-space/courses` and `/khoa-hoc`.
 
 ## 6. Testing harness
 
