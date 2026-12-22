@@ -33,7 +33,6 @@ describe('admin navigation', () => {
 		expect(hrefs).not.toContain(routes.admin.unreleasedQuiz);
 		expect(hrefs).not.toContain(routes.admin.unreleasedGift);
 		expect(hrefs).not.toContain(routes.admin.fmt2026);
-		expect(hrefs).not.toContain(routes.admin.teaching);
 		const outside = ADMIN_NAV_GROUPS.flatMap((group) => group.items).filter(
 			(item) => !item.href.startsWith('/admin'),
 		);
@@ -43,9 +42,7 @@ describe('admin navigation', () => {
 
 	it('keeps paused modules in the archive sidebar instead of the main menu', () => {
 		const hrefs = ARCHIVE_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
-		expect(hrefs).toContain(routes.admin.media);
-		expect(hrefs).toContain(routes.admin.settings);
-		expect(hrefs).not.toContain(routes.admin.teaching);
+		expect(hrefs).not.toContain(routes.mySpaceTeaching);
 		expect(hrefs).not.toContain(routes.admin.activeRecall);
 		expect(hrefs).toContain(routes.admin.unreleasedQuiz);
 		expect(hrefs).toContain(routes.admin.unreleasedGift);
@@ -70,7 +67,5 @@ describe('admin navigation', () => {
 	it('resolves labels for archived admin routes so topbar breadcrumbs stay specific', () => {
 		expect(resolveAdminRoute(routes.admin.users).label).toBe('Người dùng');
 		expect(resolveAdminRoute(routes.admin.fmt2026).label).toBe('Quầy quà FMT 2026');
-		expect(resolveAdminRoute(routes.admin.media).label).toBe('Thư viện tệp');
-		expect(resolveAdminRoute(routes.admin.settings).label).toBe('Cài đặt');
 	});
 });

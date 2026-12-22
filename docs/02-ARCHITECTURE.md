@@ -104,6 +104,11 @@ with a closing note and answers 410 from its public APIs (`src/features/fmt2026/
 A module nobody uses is deleted instead: its URLs answer 404, its data stays, and
 `docs/archive/src-archived.md` names the last commit that has the code.
 
+`/admin` holds what only the admin does: messages, users, self-paced courses and statistics. Running
+a class (attendance, marks, the recall game) stays in `/my-space/teaching`, outside Admin, so that
+lecturers without the admin role can be let in there. The admin menu links to it and marks the link
+as leaving Admin.
+
 The admin role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
 database role is the source used by normal authorization checks.

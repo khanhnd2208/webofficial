@@ -87,10 +87,10 @@ describe('AdminShell', () => {
 	});
 
 	it('uses the archive shell with a warning when opening a paused module', () => {
-		navigation.pathname = '/admin/media';
+		navigation.pathname = '/admin/unreleased-quiz';
 		render(
 			<AdminShell>
-				<p>Media workspace</p>
+				<p>Quiz results</p>
 			</AdminShell>,
 		);
 
@@ -98,11 +98,11 @@ describe('AdminShell', () => {
 		expect(screen.getByTestId('archive-banner')).toBeInTheDocument();
 		expect(screen.getByTestId('archive-back-to-admin')).toHaveAttribute('href', '/admin');
 		expect(screen.getByTestId('archive-sidebar-back')).toHaveAttribute('href', '/admin');
-		expect(screen.getByRole('link', { name: 'Tệp media' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Quiz UNRELEASED' })).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Quầy quà FMT 2026' })).toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Teaching' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Active Recall' })).not.toBeInTheDocument();
-		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Thư viện tệp');
+		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Quiz UNRELEASED');
 	});
 
 	it('shows the active section label in the mobile bar when away from overview', () => {

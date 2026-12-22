@@ -68,8 +68,6 @@ const ROUTE_META: AdminRouteMeta[] = [
 	{ href: routes.admin.unreleasedGift, label: 'Đánh giá UNRELEASED', width: 'wide' },
 	{ href: routes.admin.archive, label: 'Kho lưu trữ', width: 'standard' },
 	{ href: routes.admin.users, label: 'Người dùng', width: 'standard' },
-	{ href: routes.admin.media, label: 'Thư viện tệp', width: 'standard' },
-	{ href: routes.admin.settings, label: 'Cài đặt', width: 'standard' },
 	{ href: routes.admin.home, label: 'Tổng quan', width: 'standard' },
 ];
 

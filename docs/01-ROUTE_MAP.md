@@ -60,7 +60,7 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 | `/tai-khoan` | Account |
 | `/admin/learn-courses` | Every self-paced course: create one, open Studio, see its status. The old `/khoa-hoc?xem=quan-ly` leads an admin here |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events and unfinished screens under `/admin/archive` |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events under `/admin/archive` |
 | `/api/*` | Backend APIs |
 
 These pages do not render the public navigation or footer, and most are disallowed in

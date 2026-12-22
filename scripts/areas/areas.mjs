@@ -35,7 +35,6 @@ export const AREAS = {
 			'src/app/api/admin/teaching',
 			'src/app/api/admin/active-recall',
 			'src/app/api/active-recall',
-			'src/app/admin/teaching',
 			'src/app/admin/recall-analytics',
 			'src/app/admin/tools/active-recall',
 			'content/active-recall',
@@ -149,10 +148,7 @@ export const SHARED = [
 	'src/app/admin/error.tsx',
 	'src/app/admin/loading.tsx',
 	'src/app/admin/AdminSidebar.tsx',
-	'src/app/admin/AdminComingSoon.tsx',
 	'src/app/admin/archive',
-	'src/app/admin/media',
-	'src/app/admin/settings',
 	'src/app/admin/users',
 	// Platform APIs
 	'src/app/api/auth',

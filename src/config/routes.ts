@@ -126,11 +126,7 @@ export const routes = {
 		unreleasedGift: '/admin/unreleased-gift',
 		unreleasedGiftExport: '/api/admin/unreleased-gift/export',
 		fmt2026: '/admin/fmt2026',
-		/** Old Teaching hub; next.config redirects it to routes.mySpaceTeaching. */
-		teaching: '/admin/teaching',
 		users: '/admin/users',
-		media: '/admin/media',
-		settings: '/admin/settings',
 	},
 } as const;
 
