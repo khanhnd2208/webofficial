@@ -11,8 +11,8 @@ import {
 	StudioField,
 	StudioInput,
 	StudioTextarea,
-} from '@/components/myclass/admin/studio';
-import { McIcon } from '@/components/myclass/ui';
+} from '@/components/workspace/controls';
+import { McIcon } from '@/components/workspace/ui';
 import { routes } from '@/config/routes';
 import type { TeachingPublicPageConfig, TeachingClassRecord } from '@/features/teaching/types';
 

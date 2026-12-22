@@ -41,7 +41,7 @@ The user directs agents in plain language and does not read diffs. A short reque
 
 ## Where code goes
 
-- Four areas plus shared code. `scripts/areas/areas.mjs` is the map and `docs/areas.md` explains it; ESLint rejects imports across areas.
+- Two areas plus shared code. `scripts/areas/areas.mjs` is the map and `docs/areas.md` explains it; ESLint rejects imports across areas.
 - A new folder or route goes into `areas.mjs`; then run `npm run areas:sync`.
 - Placement table and conventions: `docs/03-CODING_STANDARDS.md` §11. New persistent data goes to PostgreSQL with a Prisma migration.
 - Source files stay under 800 lines (ESLint `max-lines`). Files above that are capped in `eslint.config.mjs`: split them, never raise a cap.

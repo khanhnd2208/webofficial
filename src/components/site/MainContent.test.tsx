@@ -18,14 +18,14 @@ vi.mock('./JourneyTransition', () => ({
 describe('persistent internal layouts', () => {
 	it.each([
 		[
-			'/my-space/my-class/course/lesson/unit-1',
-			'/my-space/my-class/course/lesson/unit-2',
-			'/my-space/my-class/course/lesson/unit-3',
+			'/khoa-hoc/course/studio/unit-1',
+			'/khoa-hoc/course/studio/unit-2',
+			'/khoa-hoc/course/studio/unit-3',
 		],
 		[
-			'/admin/my-class/courses/one/overview',
-			'/admin/my-class/courses/one/content',
-			'/admin/my-class/courses/one/settings',
+			'/my-space/teaching/courses/one',
+			'/my-space/teaching/courses/one/case-study',
+			'/my-space/teaching/courses/one/letters',
 		],
 	])('keeps state and mounted connections across %s', (first, second, third) => {
 		const disconnect = vi.fn();

@@ -1,4 +1,25 @@
-# Retired source code (`src/_archived`)
+# Retired source code
+
+## Modules removed on 2026-12-22
+
+The owner confirmed these were no longer used. Commit `218b3706` on `main` is the last one that
+has all of them.
+
+| Module | Where it lived | Data that stays |
+|--------|----------------|-----------------|
+| My Class | `src/features/my-class`, `src/components/myclass`, `src/components/knowledge`, `src/app/my-space/my-class`, `src/app/admin/my-class`, `src/app/api/my-class`, `src/app/api/admin/my-class` | PostgreSQL `MyClass*` tables |
+| My Space tests | `src/features/myspace-tests`, `src/components/myspace`, `src/app/my-space/tests`, `src/app/admin/myspace-tests`, `src/app/api/myspace-tests` | PostgreSQL tables for subjects, questions, tests and sessions |
+| Vocabulary | `src/app/vocabulary`, `src/components/vocab`, `src/lib/vocab`, `src/services/vocabSetService.ts`, `src/app/admin/tools/vocabulary` | PostgreSQL vocabulary sets, words and scores |
+| Posts (Ghi chép) | `src/app/ghi-chep`, `src/features/posts`, `src/app/admin/posts`, `src/services/postService.ts` | MongoDB `posts` |
+| Messages | `src/app/m`, `src/app/messages`, `src/app/admin/tools/messages`, `src/services/messageService.ts`, `public/music/*.mp3` | MongoDB messages; uploads in `public/music/uploads` on the server |
+| Lucky Card | `src/app/admin/tools/lucky-card` | None; it ran in the browser |
+
+The Prisma models and migrations were not touched. To bring a module back, check its folders out
+of that commit (`git checkout 218b3706 -- <path>`), restore its entries in `src/config/routes.ts`,
+`src/config/moduleRegistry.ts` and `scripts/areas/areas.mjs`, and its npm packages. Dropping the
+tables is a separate decision that needs a backup and a migration.
+
+## `src/_archived`
 
 Until 2026-09-30 the repo kept retired UI and product experiments under
 `src/_archived/` (355 files, about 47 MB, mostly K'sTrip card art). Nothing in
@@ -7,7 +28,7 @@ the live app imported it; TypeScript, Vitest, and ESLint excluded it.
 It was removed from `main` to keep the working tree and code search focused on
 the live app. The files stay in git history.
 
-## Restoring
+### Restoring
 
 Commit `4e3e2ff` on `main` is the last commit that has the folder.
 
@@ -25,7 +46,7 @@ After restoring, re-add the exclusions it needs (`tsconfig.json`,
 deliberately: routes, imports, navigation, and an area in
 `scripts/areas/areas.mjs`.
 
-## What was there
+### What was there
 
 ```
 src/_archived/

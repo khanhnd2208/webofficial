@@ -86,29 +86,6 @@ for (const width of [375, 1440]) {
 			}
 		}
 	});
-
-	test(`admin course controls keep their original density at ${width}px`, async ({
-		page,
-		context,
-	}) => {
-		await addAdminSession(context);
-		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/admin/my-class/courses');
-		await expect(page.getByRole('columnheader', { name: 'Khóa học', exact: true })).toBeVisible();
-		const create = page.getByRole('link', { name: 'Tạo khóa học', exact: true });
-		await expect(create).toBeVisible();
-		if (process.env.UI_UX_SCREENSHOT_DIR) {
-			await mkdir(process.env.UI_UX_SCREENSHOT_DIR, { recursive: true });
-			await page.screenshot({
-				path: join(process.env.UI_UX_SCREENSHOT_DIR, `admin-courses-${width}.jpg`),
-				fullPage: true,
-			});
-		}
-		await expect(create).toHaveCSS('font-size', '14px');
-		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
-			true,
-		);
-	});
 }
 
 test.describe('Public accessibility, Dawn/Night unity, and multi-role audit checks', () => {

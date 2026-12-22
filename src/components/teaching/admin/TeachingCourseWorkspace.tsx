@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import {
 	StudioButton,
 	StudioField,
 	StudioInput,
 	StudioSelect,
-} from '@/components/myclass/admin/studio';
+} from '@/components/workspace/controls';
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingIcon } from '../ui/TeachingIcon';
 import { TeachingEmpty } from '../ui/TeachingElements';

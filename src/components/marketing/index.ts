@@ -12,5 +12,4 @@ export { ServiceDisclosure } from './ServiceDisclosure';
 export { SocialProofSection } from './SocialProofSection';
 export { EditorialHero } from './EditorialHero';
 export { SectionIntro } from './SectionIntro';
-export { NotePreview } from './NotePreview';
 export { TreasureItem } from './TreasureItem';

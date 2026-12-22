@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import Link from 'next/link';
 
-import { StudioButton, StudioField, StudioTextarea } from '@/components/myclass/admin/studio';
-import { McIcon } from '@/components/myclass/ui';
+import { StudioButton, StudioField, StudioTextarea } from '@/components/workspace/controls';
+import { McIcon } from '@/components/workspace/ui';
 import { absoluteUrl } from '@/config/site';
 import type { TeachingAttendanceBoardConfig } from '@/features/teaching/types';
 

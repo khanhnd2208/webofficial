@@ -1,6 +1,6 @@
 'use client';
 
-import { McIcon } from '@/components/myclass/ui/McIcon';
+import { McIcon } from '@/components/workspace/ui/McIcon';
 import type { SessionLifecycleAction } from '@/features/teaching/schemas';
 
 export function GridWeekActions({

@@ -22,8 +22,6 @@ GOOGLE_CLIENT_SECRET
 ADMIN_EMAIL
 ADMIN_SECRET
 TEACHING_GROUP_BOARD_ENABLED
-PUBLIC_TESTS_ENABLED
-PUBLIC_KNOWLEDGE_ENABLED
 ```
 
 `NEXTAUTH_URL` is accepted as a compatibility URL alias. `NEXTAUTH_SECRET` may
@@ -35,7 +33,7 @@ All of these conditions are mandatory:
 
 1. The intended revision is committed; the local worktree is completely clean.
 2. CI succeeded for that exact commit on `main`.
-3. Teaching, admin authentication, Active Recall, and the intended public locks
+3. Teaching, admin authentication, and Active Recall
    passed their targeted smoke tests.
 4. SSH, PM2, databases, free disk, Nginx, and both health endpoints are healthy.
 5. `/opt/scripts/backup-databases.sh` exists and is executable. The canonical
@@ -58,15 +56,9 @@ npm run deploy:vps -- --dry-run
 
 The script refuses a dirty worktree. It uses `git archive`, so ignored local
 files and uncommitted source cannot leak into production. This is intentional:
-commit every reviewed Teaching, Active Recall, migration, seed, and feature-lock
+commit every reviewed Teaching, Active Recall, migration, and seed
 file before deploying, including files that were previously untracked. The
 release metadata records that exact commit SHA.
-
-`EXPECT_PUBLIC_LEARNING_LOCKS` defaults to `true`. In that mode the deploy
-requires both `PUBLIC_TESTS_ENABLED=false` and
-`PUBLIC_KNOWLEDGE_ENABLED=false`, then proves the Test and Knowledge page/API
-surfaces return 404. Set it to `false` only in a separately approved future
-release that intentionally opens those public features.
 
 ## Canonical deployment sequence
 
@@ -119,15 +111,16 @@ The script performs these steps in order:
    content is not reseeding during deploy; production decks stay as stored.
 7. Starts the candidate on port 4001 and verifies readiness, liveness, Google
    Auth provider metadata, Active Recall availability, admin API protection,
-   the intended Test/Knowledge 404 locks, and that the paused vocabulary and
-   posts APIs answer guests with 401. Pausing or reopening a module changes this
-   list: update `assert_candidate_smoke` in the same pull request.
+   and that removed modules answer 404. The same shared checks run on the release
+   being replaced; if they fail there, automatic rollback is off. So a check that
+   only the new release can pass belongs in `assert_candidate_smoke`, not in
+   `assert_shared_smoke`.
 8. Atomically replaces the `current` symlink, then uses the release's PM2
    ecosystem config to reload or start `nextjs-app` on port 4000. On the first
    cutover it detects the legacy npm command/cwd and deliberately replaces that
    managed process; it then asserts PM2 adopted the release-based executable
    and cwd rather than trusting `startOrReload` to change immutable metadata.
-9. Repeats the health, Auth, Active Recall, admin-protection, and public-lock
+9. Repeats the health, Auth, Active Recall, admin-protection, and removed-module
    checks against the promoted HTTPS origin.
 10. Runs `pm2 save --force` so reboot restores the same release and environment.
 
@@ -165,7 +158,7 @@ gh secret set --env production VPS_KNOWN_HOSTS < /tmp/webofficial_known_hosts
 
 CI's `Build and end-to-end tests` job uploads `.next` as `next-build-<source
 tree>` and records three files in it: `SOURCE_TREE`, `DEPLOYMENT_ID`, and
-`BUILD_ENV` (the `NEXT_PUBLIC_*` values and public learning locks Next.js
+`BUILD_ENV` (the `NEXT_PUBLIC_*` values Next.js
 inlined). When that job's Playwright run fails, it also keeps `test-results/`
 for seven days so the hanging step can be read from the retry trace. The deploy workflow downloads the artifact for the deployed commit's
 tree from a CI run in this repository that fully succeeded, end-to-end tests
@@ -183,7 +176,7 @@ variables that must mirror the VPS `.env.local`: `NEXT_PUBLIC_UMAMI_SCRIPT_URL`,
 `NEXT_PUBLIC_UMAMI_WEBSITE_ID`, and, only if `.env.local` sets them,
 `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_URL` (Settings → Secrets and variables
 → Actions → Variables). The deploy compares every `NEXT_PUBLIC_*` key on either
-side plus `PUBLIC_TESTS_ENABLED` and `PUBLIC_KNOWLEDGE_ENABLED`. Any difference
+side. Any difference
 prints the differing key names and falls back to building on the VPS, so a
 missing variable costs time, never correctness. A new `NEXT_PUBLIC_*` key needs
 the variable and an entry in the build step of `.github/workflows/ci.yml`.
@@ -200,13 +193,11 @@ That restores source, `node_modules`, and `.next` together. Candidate processes
 are removed and the pre-migration database backup is retained.
 
 Automatic rollback is allowed only if the currently running release first
-passes the same Active Recall, admin-protection, and public-lock smoke. This
-matters during the first release-based rollout because today's legacy build may
-still expose unfinished Test/Knowledge routes. If that previous build is not a
-safe rollback target, a failed promotion stops and saves the PM2 process state
-instead of reopening those routes; the site then fails closed until an operator
-repairs or completes the release. The 401 check on the paused APIs applies to the
-new release only, so an older release that still served them can be restored.
+passes the shared smoke (`assert_shared_smoke`: class pages, redirects, admin
+protection). If it does not, it is not a safe rollback target: a failed promotion
+then stops the PM2 process and saves that state, and the site stays down until an
+operator repairs or completes the release. Checks that only the new release can
+pass are in `assert_candidate_smoke`, so an older release can still be restored.
 
 Database migrations are not automatically reversed. Automatic DB restore could
 discard legitimate writes made after the backup. For additive/backward-compatible

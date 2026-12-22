@@ -32,8 +32,6 @@ describe('admin navigation', () => {
 		]);
 		expect(hrefs).not.toContain(routes.admin.unreleasedQuiz);
 		expect(hrefs).not.toContain(routes.admin.unreleasedGift);
-		expect(hrefs).not.toContain(routes.admin.myClass);
-		expect(hrefs).not.toContain(routes.admin.posts);
 		expect(hrefs).not.toContain(routes.admin.fmt2026);
 		expect(hrefs).not.toContain(routes.admin.teaching);
 		const outside = ADMIN_NAV_GROUPS.flatMap((group) => group.items).filter(
@@ -48,10 +46,8 @@ describe('admin navigation', () => {
 
 	it('keeps paused modules in the archive sidebar instead of the main menu', () => {
 		const hrefs = ARCHIVE_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.href));
-		expect(hrefs).toContain(routes.admin.posts);
-		expect(hrefs).toContain(routes.admin.myClass);
-		expect(hrefs).toContain(routes.admin.vocabulary);
-		expect(hrefs).toContain(routes.admin.messages);
+		expect(hrefs).toContain(routes.admin.media);
+		expect(hrefs).toContain(routes.admin.settings);
 		expect(hrefs).not.toContain(routes.admin.teaching);
 		expect(hrefs).not.toContain(routes.admin.activeRecall);
 		expect(hrefs).toContain(routes.admin.unreleasedQuiz);
@@ -64,7 +60,6 @@ describe('admin navigation', () => {
 		expect(getAdminNavGroupsForPath(routes.admin.home)).toBe(ADMIN_NAV_GROUPS);
 		expect(getAdminNavGroupsForPath(routes.admin.inquiries)).toBe(ADMIN_NAV_GROUPS);
 		expect(getAdminNavGroupsForPath(routes.admin.unreleasedQuiz)).toBe(ARCHIVE_NAV_GROUPS);
-		expect(getAdminNavGroupsForPath(routes.admin.myClass)).toBe(ARCHIVE_NAV_GROUPS);
 		expect(getAdminNavGroupsForPath(routes.admin.archive)).toBe(ARCHIVE_NAV_GROUPS);
 	});
 
@@ -75,23 +70,9 @@ describe('admin navigation', () => {
 		);
 	});
 
-	it('does not highlight the archived tools hub on Active Recall', () => {
-		expect(isAdminNavActive(routes.admin.activeRecall, routes.admin.tools)).toBe(false);
-		expect(isAdminNavActive(routes.admin.tools, routes.admin.tools)).toBe(true);
-		expect(isAdminNavActive(routes.admin.activeRecall, routes.admin.activeRecall)).toBe(true);
-	});
-
-	it('resolves My Class to a wide workspace with local navigation', () => {
-		const meta = resolveAdminRoute('/admin/my-class/courses/abc/content');
-		expect(meta.width).toBe('wide');
-		expect(meta.localNav?.length).toBeGreaterThan(3);
-		expect(isAdminNavActive('/admin/my-class/courses', routes.admin.myClassCourses)).toBe(true);
-	});
-
 	it('resolves labels for archived admin routes so topbar breadcrumbs stay specific', () => {
 		expect(resolveAdminRoute(routes.admin.users).label).toBe('Người dùng');
-		expect(resolveAdminRoute(routes.admin.myspaceTests).label).toBe('Bài kiểm tra My Space');
-		expect(resolveAdminRoute(routes.admin.luckyCard).label).toBe('Lucky Card');
+		expect(resolveAdminRoute(routes.admin.fmt2026).label).toBe('Quầy quà FMT 2026');
 		expect(resolveAdminRoute(routes.admin.media).label).toBe('Thư viện tệp');
 		expect(resolveAdminRoute(routes.admin.settings).label).toBe('Cài đặt');
 	});

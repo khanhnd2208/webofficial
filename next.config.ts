@@ -103,9 +103,6 @@ const nextConfig: NextConfig = {
 			// The Website hub only listed links to public pages; "Xem website" covers it.
 			{ source: '/admin/website', destination: '/admin', permanent: false },
 
-			// Admin vocabulary alias
-			{ source: '/admin/vocabulary', destination: '/admin/tools/vocabulary', permanent: true },
-
 			// Teaching now lives in My Space. Keep old bookmarks working without
 			// rendering the Admin shell before the compatibility redirect completes.
 			{
@@ -153,10 +150,6 @@ const nextConfig: NextConfig = {
 
 			// The My Space hub repeated the cover's two doors. Temporary while the merge settles.
 			{ source: '/my-space', destination: '/', permanent: false },
-
-			// Temporary admin workspace consolidations (non-permanent until stable)
-			{ source: '/messages', destination: '/admin/tools/messages', permanent: false },
-			{ source: '/messages/:path*', destination: '/admin/tools/messages/:path*', permanent: false },
 
 			// Board games moved to fun.toiladuykhanh.com. Temporary for two weeks so a
 			// rollback still reaches players; the hub copy already says the move is permanent.

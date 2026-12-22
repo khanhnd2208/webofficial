@@ -15,7 +15,7 @@ export interface ApiUser {
  * Returns null if the user is not signed in.
  *
  * Used by API routes that require user-level authentication
- * (vocab-sets, vocab-stats, streak, comments, etc.).
+ * (profile, streak, uploads, etc.).
  */
 export async function getApiUser(_request: NextRequest): Promise<ApiUser | null> {
 	const session = await auth();

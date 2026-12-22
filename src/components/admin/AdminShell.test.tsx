@@ -87,10 +87,10 @@ describe('AdminShell', () => {
 	});
 
 	it('uses the archive shell with a warning when opening a paused module', () => {
-		navigation.pathname = '/admin/posts';
+		navigation.pathname = '/admin/media';
 		render(
 			<AdminShell>
-				<p>Posts workspace</p>
+				<p>Media workspace</p>
 			</AdminShell>,
 		);
 
@@ -98,24 +98,11 @@ describe('AdminShell', () => {
 		expect(screen.getByTestId('archive-banner')).toBeInTheDocument();
 		expect(screen.getByTestId('archive-back-to-admin')).toHaveAttribute('href', '/admin');
 		expect(screen.getByTestId('archive-sidebar-back')).toHaveAttribute('href', '/admin');
-		expect(screen.getByRole('link', { name: 'Bài viết / Ghi chép' })).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'My Class' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Tệp media' })).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Quầy quà FMT 2026' })).toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Teaching' })).not.toBeInTheDocument();
 		expect(screen.queryByRole('link', { name: 'Active Recall' })).not.toBeInTheDocument();
-		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Bài viết');
-	});
-
-	it('keeps My Class local navigation inside the archive shell', () => {
-		navigation.pathname = '/admin/my-class/courses';
-		render(
-			<AdminShell>
-				<p>My Class studio</p>
-			</AdminShell>,
-		);
-
-		expect(screen.getByTestId('admin-shell')).toHaveAttribute('data-variant', 'archive');
-		expect(screen.getByRole('navigation', { name: 'Điều hướng mục' })).toBeInTheDocument();
-		expect(screen.getByRole('link', { name: 'Khóa học' })).toHaveAttribute('aria-current', 'page');
+		expect(screen.getByTestId('admin-topbar')).toHaveTextContent('Thư viện tệp');
 	});
 
 	it('shows the active section label in the mobile bar when away from overview', () => {

@@ -32,12 +32,3 @@ export async function disconnectTestPrisma(): Promise<void> {
 		pool = null;
 	}
 }
-
-/** Remove test data for given user IDs and owner IDs. */
-export async function cleanupVocabTestData(userIds: string[], ownerIds: string[]): Promise<void> {
-	const db = getTestPrisma();
-	await db.userVocabSet.deleteMany({ where: { userId: { in: userIds } } });
-	await db.gameScore.deleteMany({ where: { userId: { in: userIds } } });
-	await db.word.deleteMany({ where: { vocabSet: { ownerId: { in: ownerIds } } } });
-	await db.vocabSet.deleteMany({ where: { ownerId: { in: ownerIds } } });
-}

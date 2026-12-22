@@ -162,7 +162,6 @@ export default function UsersTable({
 										</button>
 									</th>
 									<th>Vai trò</th>
-									<th className={`${styles.numeric} hidden sm:table-cell`}>Từ vựng</th>
 									<th className={`${styles.numeric} hidden md:table-cell`}>Streak</th>
 									<th className={`${styles.numeric} hidden lg:table-cell`}>
 										<button
@@ -285,9 +284,6 @@ function UserRow({
 						</option>
 					))}
 				</select>
-			</td>
-			<td className={`${styles.numeric} hidden sm:table-cell`}>
-				<span className="font-medium text-foreground">{user.vocabSetCount}</span>
 			</td>
 			<td className={`${styles.numeric} hidden md:table-cell`}>
 				<span className={user.currentStreak > 0 ? 'font-semibold text-warning' : 'text-muted'}>

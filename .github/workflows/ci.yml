@@ -30,9 +30,6 @@ env:
   GOOGLE_CLIENT_ID: ci-not-a-real-google-client-id
   GOOGLE_CLIENT_SECRET: ci-not-a-real-google-client-secret
   MONGODB_URI: mongodb://127.0.0.1:27017/ci_placeholder
-  # Release builds mirror production: unfinished learner surfaces fail closed.
-  PUBLIC_TESTS_ENABLED: 'false'
-  PUBLIC_KNOWLEDGE_ENABLED: 'false'
   TEACHING_GROUP_BOARD_ENABLED: 'false'
 
 jobs:
@@ -278,8 +275,6 @@ jobs:
               printf '%s=%s\n' "$key" "$value" >> "$build_env"
             fi
           done
-          printf 'PUBLIC_TESTS_ENABLED=%s\nPUBLIC_KNOWLEDGE_ENABLED=%s\n' \
-            "$PUBLIC_TESTS_ENABLED" "$PUBLIC_KNOWLEDGE_ENABLED" >> "$build_env"
           npm run build
           cp "$build_env" .next/BUILD_ENV
           printf '%s\n' "$NEXT_DEPLOYMENT_ID" > .next/DEPLOYMENT_ID
@@ -418,8 +413,6 @@ jobs:
           if is_true "$RUN_ALL_E2E" || is_true "$AREA_SHARED" || is_true "$AREA_OUTSIDE"; then
             run_all=1
           fi
-          # e2e/my-class.admin.spec.ts remains excluded because its vocabulary CSV
-          # headless clipboard case already fails on main (2026-09-30).
           specs=(
             e2e/smoke.spec.ts
             e2e/public-feature-locks.spec.ts
@@ -448,8 +441,6 @@ jobs:
               e2e/teaching-attendance-board.spec.ts
               e2e/teaching-learning-experience-mobile.spec.ts
               e2e/teaching-learning-experience-multi-device.spec.ts
-              e2e/my-class.spec.ts
-              e2e/myspace-tests.spec.ts
             )
           fi
           echo "E2E selection full=${RUN_ALL_E2E} classroom=${AREA_CLASSROOM} portfolio=${AREA_PORTFOLIO} shared=${AREA_SHARED} outside=${AREA_OUTSIDE}"

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 
 import { ARENA_MAX_HP } from './arenaGame';
 import { isArenaMuted, setArenaMuted, subscribeArenaMuted } from './arenaSound';

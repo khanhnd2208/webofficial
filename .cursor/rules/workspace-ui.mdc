@@ -1,0 +1,31 @@
+---
+description: Shared workspace UI — McIcon, Studio controls and the .mc theme used by Teaching
+globs:
+  - src/components/workspace/**
+  - src/app/workspace-theme.css
+# Claude Code reads `paths` (via .claude/rules/ symlink); Cursor reads `globs`. Keep both lists equal.
+paths:
+  - src/components/workspace/**
+  - src/app/workspace-theme.css
+alwaysApply: false
+---
+
+# Workspace UI
+
+Full spec: `docs/09-DESIGN_SYSTEM.md`, section "Workspace theme". The theme started as My Class
+(removed 2026-12-22); Teaching and the student class page now build on it.
+
+## Do
+
+- Use `McIcon` for icons and `StudioButton`, `StudioField`, `StudioInput`, `StudioTextarea`,
+  `StudioSelect` for forms
+- Keep colours, radii and durations in tokens: `--mc-*` here, Teaching's own values in
+  `src/components/teaching/ui/styles/tokens.css`
+- Radius: `--mc-r-xs`/`sm` (8 controls), `--mc-r-md` (12 panels), `--mc-r-lg` (20 overlays)
+- Check `/my-space/teaching` and `/lop/[slug]` after any change to the theme
+
+## Do not
+
+- Import an area (`features/*`, `components/teaching`) from `src/components/workspace`
+- Hardcode hex outside the theme file, or nest cards for decoration
+- Use gradients, or serif and bronze editorial tokens, inside `.mc`

@@ -65,10 +65,10 @@ Open [http://localhost:3000](http://localhost:3000).
 Create `.env.local` in the project root:
 
 ```bash
-# MongoDB — auth, users, profiles, posts, messages, inquiries, streaks
+# MongoDB — auth, users, profiles, inquiries, streaks
 MONGODB_URI=mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/<dbname>
 
-# PostgreSQL — vocabulary, courses, enrollments, progress, My Space tests
+# PostgreSQL — teaching, Active Recall, self-paced courses and their progress
 DATABASE_URL=postgresql://<user>:<password>@<host>:5432/<dbname>
 
 # Auth.js v5
@@ -140,8 +140,7 @@ All API responses use a consistent envelope:
 | `GET`  | `/api/health/live`            | Liveness; `/ready` and `/version` sit beside it        |
 
 Class pages and Active Recall have their own public routes under `/api/teaching` and
-`/api/active-recall`. Posts and vocabulary are paused, so `/api/posts/*` and `/api/vocab-sets/*`
-answer admins only.
+`/api/active-recall`.
 
 ### Authenticated Endpoints
 
@@ -154,12 +153,9 @@ answer admins only.
 
 | Method             | Route                        | Description                                 |
 | ------------------ | ---------------------------- | ------------------------------------------- |
-| `GET`              | `/api/admin/posts`           | List all posts (including drafts)           |
-| `GET/PATCH/DELETE` | `/api/admin/posts/[id]`      | Get / update / delete post                  |
 | `GET`              | `/api/admin/users`           | List users with pagination/search           |
 | `GET`              | `/api/admin/users/[id]`      | Get user detail                             |
 | `PATCH`            | `/api/admin/users/[id]/role` | Change user role                            |
-| `GET`              | `/api/admin/vocab-sets`      | List admin's own sets                       |
 | `POST`             | `/api/uploads`               | Upload image (stored in `/public/uploads/`) |
 
 ---

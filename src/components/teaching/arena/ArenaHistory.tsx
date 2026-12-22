@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { recallVisibleText } from '@/features/active-recall/richText';
 

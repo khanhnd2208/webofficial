@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { aboutCollaboration, aboutHero } from './about';
-import { NOTES_PUBLIC_MIN, areNotesPublic, getPublishedNotes, notes } from './notes';
 import {
 	TREASURE_PUBLIC_MIN,
 	getPublishableTreasure,
@@ -25,16 +24,6 @@ describe('about content', () => {
 			'Ứng dụng AI vào công việc',
 			'Học tập và tiếng Anh',
 		]);
-	});
-});
-
-describe('notes gating', () => {
-	it('keeps seed notes draft until the owner publishes enough work', () => {
-		expect(notes).toHaveLength(3);
-		expect(notes.every((note) => note.status === 'draft')).toBe(true);
-		expect(getPublishedNotes()).toHaveLength(0);
-		expect(areNotesPublic()).toBe(false);
-		expect(NOTES_PUBLIC_MIN).toBe(3);
 	});
 });
 

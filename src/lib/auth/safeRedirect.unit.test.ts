@@ -56,7 +56,6 @@ describe('sanitizeAuthRedirect', () => {
 		expect(sanitizeAuthRedirect('/my-space/teaching/class-1?tab=cp')).toBe(
 			'/my-space/teaching/class-1?tab=cp',
 		);
-		expect(sanitizeAuthRedirect('/messages/hello')).toBe('/admin/tools/messages/hello');
 	});
 
 	it('falls back to the homepage, for admins and students alike', () => {
@@ -77,17 +76,17 @@ describe('loginRedirectTarget', () => {
 		expect(loginRedirectTarget('/my-space/teaching/class-1?tab=cp')).toBe(
 			'/my-space/teaching/class-1?tab=cp',
 		);
-		expect(loginRedirectTarget('/admin/posts')).toBe('/admin/posts');
+		expect(loginRedirectTarget('/admin/inquiries')).toBe('/admin/inquiries');
 		expect(loginRedirectTarget('/')).toBe('/');
 	});
 
 	it('uses the first usable candidate', () => {
-		expect(loginRedirectTarget(undefined, '/ghi-chep/bai-1#y-chinh', '/muc-luc')).toBe(
-			'/ghi-chep/bai-1#y-chinh',
+		expect(loginRedirectTarget(undefined, '/khoa-hoc/itm#bai-1', '/muc-luc')).toBe(
+			'/khoa-hoc/itm#bai-1',
 		);
-		expect(loginRedirectTarget(null, null, 'https://toiladuykhanh.com/admin/posts?tab=draft')).toBe(
-			'/admin/posts?tab=draft',
-		);
+		expect(
+			loginRedirectTarget(null, null, 'https://toiladuykhanh.com/admin/inquiries?status=NEW'),
+		).toBe('/admin/inquiries?status=NEW');
 		expect(loginRedirectTarget('/dang-nhap', '//evil.example', '/gioi-thieu')).toBe('/gioi-thieu');
 	});
 

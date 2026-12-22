@@ -22,7 +22,7 @@ import TableHeader from '@tiptap/extension-table-header';
 import Superscript from '@tiptap/extension-superscript';
 import Subscript from '@tiptap/extension-subscript';
 import { common, createLowlight } from 'lowlight';
-import { normalizeDraftHtml } from '@/features/my-class/client/adminDraft';
+import { normalizeDraftHtml } from '@/lib/normalizeDraftHtml';
 
 const lowlight = createLowlight(common);
 

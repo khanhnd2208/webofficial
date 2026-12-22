@@ -12,7 +12,7 @@ Tài liệu này giải thích cách repo hướng dẫn AI agent (Claude Code, 
 | Thực thi cứng | `.claude/settings.json` (`permissions`, `hooks`) | Claude Code (client, không phải model) | Không tốn token; hook SessionStart in 1–2 dòng | 0 / ~40 token |
 | Tài liệu chi tiết | `docs/*.md` | Mọi agent | Chỉ khi agent tự mở | Tùy file |
 
-Luật theo đường dẫn hiện có: `my-class-ui`, `learn-content`, `prisma`, `vps-deploy`. Mỗi luật chỉ viết một lần trong `.cursor/rules/`. Frontmatter có cả `globs` (Cursor) và `paths` (Claude), hai danh sách phải giống nhau.
+Luật theo đường dẫn hiện có: `workspace-ui`, `learn-content`, `prisma`, `vps-deploy`. Mỗi luật chỉ viết một lần trong `.cursor/rules/`. Frontmatter có cả `globs` (Cursor) và `paths` (Claude), hai danh sách phải giống nhau.
 
 Skill hiện có: `ship-change` (từ tạo nhánh đến deploy), `publish-lecture` (đưa bài giảng lên production) và `design-boss` (thiết kế boss cho Arena).
 
@@ -38,7 +38,7 @@ Codex và Cursor không đọc `.claude/settings.json`. Với các tool đó, h�
 | Phương án | Tác dụng | Chi phí hoặc rủi ro | Quyết định |
 | --- | --- | --- | --- |
 | Giữ `AGENTS.md` ngắn (dưới ~150 dòng), chỉ trỏ tới docs | Tiết kiệm ở mọi phiên; model tuân thủ tốt hơn khi file ngắn | Phải giữ kỷ luật khi thêm luật | **Áp dụng** |
-| Luật theo đường dẫn thay vì nhét vào `AGENTS.md` | Luật My Class, Prisma, deploy chỉ tốn token khi đụng tới file liên quan | Hai danh sách `globs`/`paths` phải khớp | **Áp dụng** |
+| Luật theo đường dẫn thay vì nhét vào `AGENTS.md` | Luật giao diện workspace, Prisma, deploy chỉ tốn token khi đụng tới file liên quan | Hai danh sách `globs`/`paths` phải khớp | **Áp dụng** |
 | Skill cho quy trình dài | Quy trình ship và đăng bài giảng không chiếm ngữ cảnh khi không dùng | Chỉ Claude dùng được skill | **Áp dụng** |
 | `permissions.deny` cho file cồng kềnh | Chặn những lần đọc tốn hàng trăm nghìn token (lockfile khoảng 150k token) | Muốn xem phiên bản package thì dùng `npm ls` | **Áp dụng** |
 | Hook SessionStart báo trạng thái workspace | ~40 token; tránh lỗi đắt nhất là sửa đè việc dở của người khác | Chạy `git status` mỗi phiên (nhanh) | **Áp dụng** |

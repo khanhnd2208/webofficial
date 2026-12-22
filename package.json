@@ -29,8 +29,6 @@
 		"test:db:setup": "bash scripts/setup-test-db.sh",
 		"check": "npm run typecheck && npm run lint -- --max-warnings=0 && npm run format:check && npm run areas:check && npm run test:all && npm audit --omit=dev --audit-level=moderate && npm run build",
 		"prepare": "node .husky/install.mjs",
-		"db:seed": "npx tsx prisma/seed.ts",
-		"db:seed:my-class": "npx tsx scripts/seed-my-class.ts",
 		"db:sync:active-recall": "npx tsx scripts/replace-active-recall-revisions.ts",
 		"db:seed:teaching": "npx tsx scripts/seed-teaching.ts",
 		"db:seed:teaching:excel": "npx tsx scripts/seed-teaching-from-excel.ts",
@@ -43,9 +41,6 @@
 		"test:lint-tooling": "node --test scripts/vendor/next-eslint-glob/*.test.mjs scripts/design-lint.test.mjs scripts/docs/check.test.mjs",
 		"test:deploy-tooling": "node --test scripts/deploy-prune-releases.test.mjs"
 	},
-	"prisma": {
-		"seed": "npx tsx prisma/seed.ts"
-	},
 	"dependencies": {
 		"@auth/mongodb-adapter": "^3.11.3",
 		"@dnd-kit/core": "^6.3.1",
@@ -55,7 +50,6 @@
 		"@prisma/adapter-pg": "^7.7.0",
 		"@prisma/client": "^7.9.1",
 		"@tailwindcss/typography": "^0.5.19",
-		"@tanstack/react-table": "^8.21.3",
 		"@tiptap/extension-code-block-lowlight": "^3.19.0",
 		"@tiptap/extension-color": "^3.19.0",
 		"@tiptap/extension-highlight": "^3.19.0",
@@ -76,7 +70,6 @@
 		"@tiptap/pm": "^3.19.0",
 		"@tiptap/react": "^3.19.0",
 		"@tiptap/starter-kit": "^3.19.0",
-		"bcryptjs": "^3.0.3",
 		"canvas-confetti": "^1.9.4",
 		"csv-parse": "^7.0.2",
 		"diff": "^9.0.0",
@@ -88,7 +81,6 @@
 		"mermaid": "^12.0.0",
 		"mongodb": "^7.10.0",
 		"mongoose": "^9.13.4",
-		"nanoid": "^5.1.16",
 		"next": "^16.4.5",
 		"next-auth": "^5.0.0-beta.32",
 		"pg": "^8.20.0",
@@ -96,7 +88,6 @@
 		"react-dom": "^19.2.4",
 		"react-image-crop": "^11.0.10",
 		"react-markdown": "^10.1.0",
-		"react-qr-code": "^2.2.0",
 		"read-excel-file": "^9.3.10",
 		"remark-breaks": "^4.0.0",
 		"remark-gfm": "^4.0.1",
@@ -111,7 +102,6 @@
 		"@testing-library/jest-dom": "^6.9.1",
 		"@testing-library/react": "^16.3.2",
 		"@testing-library/user-event": "^14.6.1",
-		"@types/bcryptjs": "^2.4.6",
 		"@types/canvas-confetti": "^1.9.0",
 		"@types/node": "^25.2.3",
 		"@types/pg": "^8.20.0",

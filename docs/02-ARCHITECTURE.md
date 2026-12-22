@@ -20,11 +20,9 @@ The application uses a hybrid data strategy:
 
 | Domain                                                                                        | Storage    | Main access layer                                                   |
 | --------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| Auth.js users/accounts, profiles, posts, inquiries, messages, streaks                         | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
-| Vocabulary sets, words, library entries, game scores                                          | PostgreSQL | Prisma 7 + `@prisma/adapter-pg`                                     |
+| Auth.js users/accounts, profiles, inquiries, streaks                                          | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
 | Self-paced courses, lessons, sections, progress, study sessions                               | PostgreSQL | `src/features/learn`                                                |
-| My Space subjects, MCQ questions, tests, sessions, personal progress                          | PostgreSQL | Prisma-backed repositories/services in `src/features/myspace-tests` |
-| My Class courses, knowledge units, question bank, test library, placements, cohorts, attempts | PostgreSQL | Prisma-backed repositories/services in `src/features/my-class`      |
+| Removed modules (My Class, My Space tests, vocabulary)                                         | PostgreSQL | None; tables stay in `prisma/schema.prisma`, no code reads them     |
 | Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; courses listed in `src/config/endedCourses.ts` are filtered the same way for good, except their letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
 
 User IDs in PostgreSQL are strings that reference the MongoDB Auth.js user ID;
@@ -41,14 +39,13 @@ src/
 │   ├── khoa-hoc/        course catalog (readers are served by my-space/courses)
 │   ├── lop/, active-recall/  student class pages and revision
 │   ├── my-space/        teaching workspace and course readers
-│   ├── fmt2026/, unreleased*/  finished events (closing notes)
-│   └── vocabulary/, messages/, m/, ghi-chep/  paused modules
-├── components/          UI by area (myclass, teaching, learn, vocab, messages…)
-│                        and shared UI: ui/, forms/, site/, admin/, motion/
+│   └── fmt2026/, unreleased*/  finished events (closing notes)
+├── components/          UI by area (teaching, active-recall, learn, marketing…) and
+│                        shared UI: ui/, workspace/, forms/, site/, admin/, motion/
 ├── config/              routes, navigation, site metadata and shared constants
 ├── content/             editorial and marketing content kept separate from UI
 ├── features/            vertical slices: teaching, active-recall, learn, inquiries;
-│                        paused: my-class, myspace-tests, posts, fmt2026, unreleased-*
+│                        finished events: fmt2026, unreleased-*
 ├── lib/                 auth, database clients, API wrappers, validation and utilities
 ├── models/              Mongoose schemas for MongoDB-backed domains
 ├── services/            established business services shared by routes/components
@@ -97,17 +94,15 @@ JWT/session shape and custom Vietnamese sign-in page. `src/lib/auth.ts` adds the
 MongoDB adapter and server-side callbacks. Page protection is in
 `src/app/admin/layout.tsx` and `src/app/my-space/teaching/layout.tsx`; API protection is
 independent and uses `src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. `src/proxy.ts` (Next 16's
-name for middleware) closes the public pages of paused modules and hands the requested path to
-the layouts; it does not check roles.
+name for middleware) hands the requested path to the layouts; it does not check roles.
 
-### Active and paused modules
+### Active, archived and removed modules
 
 `src/config/moduleRegistry.ts` marks every product module `active` or `archived`. Active modules
-fill the admin sidebar; archived ones move to `/admin/archive`. Pausing a module also means
-closing its public side: list its pages and APIs in `publicPrefixes` (and in the matcher of
-`src/proxy.ts`), or wrap its routes with `withAdmin` when the archived admin screens still call
-them (posts, vocabulary). A finished event keeps its page with a closing note and answers 410
-from its public APIs (`src/features/fmt2026/availability.ts`).
+fill the admin sidebar; archived ones move to `/admin/archive`. A finished event keeps its page
+with a closing note and answers 410 from its public APIs (`src/features/fmt2026/availability.ts`).
+A module nobody uses is deleted instead: its URLs answer 404, its data stays, and
+`docs/archive/src-archived.md` names the last commit that has the code.
 
 The admin role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
@@ -131,23 +126,20 @@ MongoClient while application domains use Mongoose.
   driver adapter.
 - `prisma/schema.prisma`: source of truth for relational learning/tool data.
 - `src/features/*/repositories`: feature-specific persistence operations.
-- `src/services/vocabSetService.ts` and `scoreService.ts`: established Prisma
-  services for vocabulary flows.
 
 Run migrations with `npm run db:migrate` locally or
 `npm run db:migrate:deploy` in deployment environments.
 
 ## 5. Caching, uploads and public content
 
-- Public editorial reads may use Next.js cache/revalidation in the post service.
 - Admin mutations revalidate affected public paths where applicable.
 - Image uploads are written to `public/uploads/`, suitable for the current
   single-server VPS deployment but not for horizontal scaling.
 - Editorial/marketing content is primarily composed from `src/content` and
   feature data; it is not equivalent to the archived `/blog` application.
 - Global CSS: `src/app/layout.tsx` loads `globals.css`, which imports the
-  `.mc` product theme (`my-class-theme.css`, about 10 KB gzipped). The theme
-  stays global on purpose: `/admin`, `/lop`, `/my-space`, `/vocabulary`, and
+  `.mc` product theme (`workspace-theme.css`, about 10 KB gzipped). The theme
+  stays global on purpose: `/admin`, `/lop`, `/my-space`, and
   shared form components use it, so per-layout imports would save little and
   risk unstyled screens. `learn.css` is route-scoped to `/my-space/courses`.
 

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { TeachingActiveClasses } from '@/components/teaching/admin/TeachingActiveClasses';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingCourseCards } from '@/components/teaching/admin/TeachingCourseCards';

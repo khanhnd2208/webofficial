@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 
 import { TeachingIcon } from '../ui/TeachingIcon';
-import { McIcon } from '@/components/myclass/ui';
+import { McIcon } from '@/components/workspace/ui';
 import { useTeachingDismissible } from '@/components/teaching/TeachingPopover';
 import type { TeachingTutorialRecord } from '@/features/teaching/types';
 

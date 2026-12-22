@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('archived public learning surfaces', () => {
-	test('returns non-cacheable 404s for Tests, My Class and vocabulary pages', async ({
-		request,
-	}) => {
+test.describe('removed learning surfaces', () => {
+	test('answers 404 on every page and API of a removed module', async ({ request }) => {
 		for (const path of [
 			'/my-space/tests',
 			'/my-space/tests/example/play',
@@ -11,45 +9,17 @@ test.describe('archived public learning surfaces', () => {
 			'/my-space/my-class/example/lesson/unit',
 			'/vocabulary',
 			'/vocabulary/store',
+			'/ghi-chep',
+			'/messages',
+			'/m/example',
+			'/api/myspace-tests',
+			'/api/my-class/courses',
+			'/api/posts',
+			'/api/vocab-sets/store',
+			'/api/admin/my-class/courses',
 		]) {
 			const response = await request.get(path, { maxRedirects: 0 });
 			expect(response.status(), path).toBe(404);
-			expect(response.headers()['cache-control'], path).toBe('no-store');
-			expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow');
-		}
-	});
-
-	test('returns the standard 404 envelope for direct public APIs', async ({ request }) => {
-		for (const path of [
-			'/api/myspace-tests',
-			'/api/myspace-tests/example/sessions',
-			'/api/my-class/courses',
-			'/api/my-class/progress',
-		]) {
-			const response = await request.get(path);
-			expect(response.status(), path).toBe(404);
-			expect(response.headers()['cache-control'], path).toBe('no-store');
-			expect(response.headers()['x-robots-tag'], path).toBe('noindex, nofollow');
-			await expect(response.json()).resolves.toMatchObject({
-				ok: false,
-				code: 'FEATURE_NOT_AVAILABLE',
-			});
-		}
-	});
-
-	test('keeps the posts and vocabulary APIs for admins only', async ({ request }) => {
-		for (const path of [
-			'/api/posts',
-			'/api/posts/tags',
-			'/api/posts/categories',
-			'/api/posts/search?q=lop',
-			'/api/vocab-sets',
-			'/api/vocab-sets/store',
-			'/api/vocab-sets/sample',
-		]) {
-			const response = await request.get(path);
-			expect(response.status(), path).toBe(401);
-			await expect(response.json()).resolves.toMatchObject({ ok: false });
 		}
 	});
 

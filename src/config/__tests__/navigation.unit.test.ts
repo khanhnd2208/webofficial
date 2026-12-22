@@ -18,9 +18,7 @@ import {
 	brandHierarchy,
 } from '@/config/site';
 import { PUBLIC_REDIRECTS, routes } from '@/config/routes';
-import { getActivePublicCategories, selectHomeArticles } from '@/features/posts/publicAdapter';
 import { PUBLIC_INQUIRY_TYPE_OPTIONS } from '@/features/inquiries/constants';
-import type { PostListItemDTO } from '@/types/post';
 
 describe('brand identity', () => {
 	it('uses Duy Khánh as the master brand with a personal positioning line', () => {
@@ -68,12 +66,9 @@ describe('sign-in gates', () => {
 	it('knows every path that sends a signed-out visitor to the login page', () => {
 		for (const path of [
 			'/admin/inquiries',
-			'/messages',
 			'/tai-khoan/hoc',
-			'/vocabulary/abc',
 			'/my-space/teaching/123?tab=cp',
 			'/my-space/courses/itm',
-			'/my-space/my-class',
 			'/khoa-hoc/hrm?s=1',
 		]) {
 			expect(isSignInRequiredPath(path), path).toBe(true);
@@ -123,28 +118,6 @@ describe('redirect map', () => {
 	});
 });
 
-describe('writing adapters', () => {
-	it('hides categories with fewer than two posts', () => {
-		expect(
-			getActivePublicCategories(
-				[{ category: 'A' }, { category: 'A' }, { category: 'B' }, { category: null }],
-				2,
-			),
-		).toEqual(['A']);
-	});
-
-	it('prefers featured post for homepage selection', () => {
-		const posts = [
-			{ id: '1', isFeatured: false, title: 'a' },
-			{ id: '2', isFeatured: true, title: 'b' },
-			{ id: '3', isFeatured: false, title: 'c' },
-		] as PostListItemDTO[];
-		const { featured, latest } = selectHomeArticles(posts);
-		expect(featured?.id).toBe('2');
-		expect(latest.map((p) => p.id)).toEqual(['1', '3']);
-	});
-});
-
 describe('route map', () => {
 	it('keeps the public destinations and internal route constants', () => {
 		expect(routes.contact).toBe('/ve-toi');
@@ -152,7 +125,6 @@ describe('route map', () => {
 		expect(routes.learnCourses).toBe('/khoa-hoc');
 		expect(routes.classes).toBe('/lop');
 		expect(routes.mySpace).toBe('/my-space');
-		expect(routes.notes).toBe('/ghi-chep');
 		expect(routes.admin.archive).toBe('/admin/archive');
 	});
 });
@@ -183,9 +155,6 @@ describe('site header trail', () => {
 		expect(getSiteTrail('/my-space')).toEqual([]);
 		expect(getSiteTrail('/my-space/active-recall')).toEqual([{ label: 'Ôn tập' }]);
 		expect(getSiteTrail('/my-space/active-recall/hrm')).toEqual([{ label: 'Ôn tập' }]);
-		expect(getSiteTrail('/my-space/tests')).toEqual([{ label: 'Bài kiểm tra' }]);
-		expect(getSiteTrail('/my-space/tests/hrm')).toEqual([{ label: 'Bài kiểm tra' }]);
-		expect(getSiteTrail('/my-space/tests/hrm/play')).toEqual([]);
 		expect(getSiteTrail('/khong-co-trang')).toEqual([]);
 	});
 
@@ -204,8 +173,6 @@ describe('site header trail', () => {
 			'/my-space/board-game/spy-fall',
 			'/my-space/board-game/ma-soi/room/ABCD',
 			'/my-space/active-recall',
-			'/my-space/tests',
-			'/my-space/tests/hrm',
 			'/khong-co-trang',
 			'/',
 		]) {
@@ -217,14 +184,10 @@ describe('site header trail', () => {
 			routes.publicCourseRecallDeck('course-1', 'lesson-9'),
 			'/my-space/active-recall/hrm',
 			'/admin',
-			'/my-space/my-class/ai50',
 			'/my-space/teaching/class-1',
 			'/my-space/courses/ai50',
 			'/khoa-hoc/ai50',
 			'/khoa-hoc/ai50/studio?s=reading',
-			'/my-space/tests/hrm/play',
-			'/messages',
-			'/vocabulary',
 			'/unreleased',
 			'/unreleasedgift',
 			'/unreleasedgift/thank-you',

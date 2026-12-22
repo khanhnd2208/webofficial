@@ -10,8 +10,8 @@ import {
 	StudioField,
 	StudioInput,
 	StudioSelect,
-} from '@/components/myclass/admin/studio';
-import { McIcon } from '@/components/myclass/ui';
+} from '@/components/workspace/controls';
+import { McIcon } from '@/components/workspace/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import type { TeachingClassRecord } from '@/features/teaching/types';
 
