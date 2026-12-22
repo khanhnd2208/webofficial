@@ -8,7 +8,7 @@ import { AdminBadge } from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserDetail, UserListItem } from '@/services/userManagementService';
-import type { UserRole } from '@/types/user';
+import { USER_ROLE_LABEL, USER_ROLES, type UserRole } from '@/types/user';
 import { formatDateTime, formatDistanceToNow } from '@/utils/formatDate';
 
 interface Props {
@@ -85,9 +85,9 @@ export default function UserDetailPanel({ userId, userSummary, onClose, onRoleCh
 					disabled={roleChanging}
 					className={pageStyles.inlineSelect}
 				>
-					{(['student', 'admin'] as UserRole[]).map((r) => (
+					{USER_ROLES.map((r) => (
 						<option key={r} value={r}>
-							{r === 'admin' ? 'Admin' : 'Người dùng'}
+							{USER_ROLE_LABEL[r]}
 						</option>
 					))}
 				</select>

@@ -52,6 +52,20 @@ describe('SettingsForm', () => {
 		expect(screen.getByRole('button', { name: 'Lưu thiết lập' })).toBeDisabled();
 		expect(screen.getByRole('button', { name: 'Cập nhật trạng thái' })).toBeEnabled();
 	});
+	it('assigns the class to a lecturer and sends that field only when it changes', async () => {
+		vi.mocked(teachingApi).mockResolvedValue(undefined as never);
+		const lecturers = [{ id: 'gv-1', name: 'Cô Lan', email: 'lan@example.com' }];
+		render(<SettingsForm teachingClass={teachingClass} lecturers={lecturers} />);
+		const body = () => JSON.parse(vi.mocked(teachingApi).mock.calls.at(-1)![1]!.body as string);
+
+		fireEvent.change(screen.getByLabelText('Mã lớp'), { target: { value: '02' } });
+		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Lưu thiết lập' })));
+		expect(body()).not.toHaveProperty('teacherUserId');
+
+		fireEvent.change(screen.getByLabelText(/Giáo viên phụ trách/), { target: { value: 'gv-1' } });
+		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Lưu thiết lập' })));
+		expect(body()).toMatchObject({ teacherUserId: 'gv-1' });
+	});
 	it('warns on closing and restores the form URL when browser history changes with unsaved edits', () => {
 		const previous = window.location.href;
 		window.history.replaceState({}, '', '/my-space/teaching/class-1?tab=setup');

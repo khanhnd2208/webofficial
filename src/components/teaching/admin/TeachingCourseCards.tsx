@@ -14,6 +14,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
 import { formatDependencySummary } from '@/features/teaching/domain/adminLifecycle';
 import type { TeachingCourseListItem, TeachingCourseRecord } from '@/features/teaching/types';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 type StatusFilter = 'active' | 'archived' | 'all';
 
@@ -73,6 +74,11 @@ function CourseRow({
 						</span>
 					</div>
 				) : null}
+				{course.endedAt ? (
+					<span className="teaching-status shrink-0 text-xs" data-tone="warning">
+						Đã kết thúc
+					</span>
+				) : null}
 				{course.status === 'ARCHIVED' ? (
 					<span className="teaching-status shrink-0 text-xs" data-tone="muted">
 						Đã lưu trữ
@@ -96,6 +102,7 @@ function mutationError(reason: unknown, fallback: string) {
 
 export function TeachingCourseCards({ courses }: { courses: TeachingCourseListItem[] }) {
 	const router = useRouter();
+	const isAdmin = useTeachingAdmin();
 	const { confirm, dialog } = useAdminConfirm();
 	const [query, setQuery] = useState('');
 	const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
@@ -158,6 +165,11 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 			disabled: busy,
 			items: [
 				{ id: 'edit', label: 'Sửa', onSelect: () => openEdit(course) },
+				{
+					id: 'end',
+					label: course.endedAt ? 'Mở lại môn' : 'Kết thúc môn',
+					onSelect: () => void endCourse(course),
+				},
 				archived
 					? {
 							id: 'restore',
@@ -250,6 +262,26 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 		});
 	}
 
+	/** Learners of an ended course get a goodbye page; the teaching workspace keeps working. */
+	async function endCourse(course: TeachingCourseListItem) {
+		const ended = !course.endedAt;
+		const ok = await confirm({
+			title: ended ? 'Kết thúc môn học' : 'Mở lại môn học',
+			description: ended
+				? `Sinh viên ${course.courseCode} sẽ thấy lời tạm biệt thay cho trang lớp và Active Recall; thư của giảng viên vẫn đọc được. Bạn mở lại được bất cứ lúc nào.`
+				: `Sinh viên ${course.courseCode} xem lại được trang lớp và Active Recall.`,
+			confirmLabel: ended ? 'Kết thúc môn' : 'Mở lại',
+			tone: 'default',
+		});
+		if (!ok) return;
+		await run(async () => {
+			await teachingApi(`/api/admin/teaching/courses/${course.id}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ ended }),
+			});
+		});
+	}
+
 	async function deleteCourse(course: TeachingCourseListItem) {
 		if (!course.canDelete) {
 			setError(
@@ -306,9 +338,11 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 							</button>
 						))}
 					</div>
-					<StudioButton variant="secondary" onClick={openCreate} disabled={busy}>
-						Thêm môn
-					</StudioButton>
+					{isAdmin ? (
+						<StudioButton variant="secondary" onClick={openCreate} disabled={busy}>
+							Thêm môn
+						</StudioButton>
+					) : null}
 				</div>
 			</div>
 
@@ -321,11 +355,15 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 			{courses.length === 0 ? (
 				<TeachingEmpty
 					icon="course"
-					title="Chưa có môn học"
-					description="Thêm môn trước, rồi tạo lớp rỗng và nhập sinh viên sau."
+					title={isAdmin ? 'Chưa có môn học' : 'Chưa có lớp nào được giao'}
+					description={
+						isAdmin
+							? 'Thêm môn trước, rồi tạo lớp rỗng và nhập sinh viên sau.'
+							: 'Khi admin giao lớp cho bạn, lớp sẽ hiện ở đây.'
+					}
 					data-testid="teaching-empty-all"
 				>
-					<StudioButton onClick={openCreate}>Thêm môn đầu tiên</StudioButton>
+					{isAdmin ? <StudioButton onClick={openCreate}>Thêm môn đầu tiên</StudioButton> : null}
 				</TeachingEmpty>
 			) : filtered.length === 0 ? (
 				<TeachingEmpty
@@ -341,7 +379,7 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 					>
 						{arranged.listed.map((course) => (
 							<CourseRow key={course.id} course={course} showCounts>
-								{course.status === 'ACTIVE' ? (
+								{isAdmin && course.status === 'ACTIVE' ? (
 									<Link
 										href={routes.mySpaceTeachingCourseNewClass(course.id)}
 										className="teaching-icon-button hidden min-h-8 px-2.5 text-xs font-semibold md:inline-flex"
@@ -357,7 +395,7 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 										compact
 									/>
 								) : null}
-								<TeachingQuickMenu {...courseMenu(course)} />
+								{isAdmin ? <TeachingQuickMenu {...courseMenu(course)} /> : null}
 							</CourseRow>
 						))}
 					</div>
@@ -369,7 +407,7 @@ export function TeachingCourseCards({ courses }: { courses: TeachingCourseListIt
 							<div className="divide-y divide-border/70 border-t border-border/70">
 								{arranged.unused.map((course) => (
 									<CourseRow key={course.id} course={course}>
-										<TeachingQuickMenu {...courseMenu(course)} />
+										{isAdmin ? <TeachingQuickMenu {...courseMenu(course)} /> : null}
 									</CourseRow>
 								))}
 							</div>

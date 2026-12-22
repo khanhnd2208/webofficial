@@ -1,5 +1,6 @@
 import { NewTeachingClassWorkspace } from '@/components/teaching/admin/NewTeachingClassWorkspace';
 import { listTeachingCourses, listTeachingTerms } from '@/features/teaching';
+import { getTeachingAdmin } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,6 +9,7 @@ export default async function MySpaceNewTeachingClassPage({
 }: {
 	searchParams: Promise<{ courseId?: string }>;
 }) {
+	if (!(await getTeachingAdmin())) return null;
 	const { courseId } = await searchParams;
 	const [courses, termSuggestions] = await Promise.all([
 		listTeachingCourses(),

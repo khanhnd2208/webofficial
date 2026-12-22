@@ -9,6 +9,7 @@ import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { routes } from '@/config/routes';
 import type { TeachingClassRecallAssignment } from '@/features/teaching/types';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 function deckStatusTone(status: TeachingClassRecallAssignment['status']) {
 	if (status === 'PUBLISHED') return { label: 'Công khai', tone: 'ok' as const };
@@ -25,6 +26,7 @@ export function ClassRecallWorkspace({
 	courseId: string;
 	initial: TeachingClassRecallAssignment[];
 }) {
+	const isAdmin = useTeachingAdmin();
 	const [assignments, setAssignments] = useState(initial);
 	const [query, setQuery] = useState('');
 	const [busy, setBusy] = useState(false);
@@ -120,12 +122,14 @@ export function ClassRecallWorkspace({
 					</p>
 				</div>
 				<div className="flex flex-wrap items-center gap-2">
-					<Link
-						href={routes.mySpaceTeachingCourseTab(courseId, 'recall')}
-						className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
-					>
-						Thư viện môn
-					</Link>
+					{isAdmin ? (
+						<Link
+							href={routes.mySpaceTeachingCourseTab(courseId, 'recall')}
+							className="teaching-icon-button min-h-10 px-3 text-xs font-semibold"
+						>
+							Thư viện môn
+						</Link>
+					) : null}
 					<button
 						type="button"
 						onClick={() => void save()}
@@ -155,7 +159,10 @@ export function ClassRecallWorkspace({
 
 			{assignments.length === 0 ? (
 				<p className="text-sm text-ink-secondary">
-					Môn này chưa có bộ thẻ. Hãy tạo bộ Active Recall trong thư viện môn trước.
+					Môn này chưa có bộ thẻ.{' '}
+					{isAdmin
+						? 'Hãy tạo bộ Active Recall trong thư viện môn trước.'
+						: 'Admin sẽ thêm thẻ cho môn.'}
 				</p>
 			) : (
 				<>
@@ -250,12 +257,14 @@ export function ClassRecallWorkspace({
 											↓
 										</button>
 									</div>
-									<Link
-										href={routes.mySpaceTeachingRecallEdit(courseId, item.deckId)}
-										className="teaching-icon-button min-h-8 px-2.5 text-xs font-semibold text-accent"
-									>
-										Sửa bộ thẻ
-									</Link>
+									{isAdmin ? (
+										<Link
+											href={routes.mySpaceTeachingRecallEdit(courseId, item.deckId)}
+											className="teaching-icon-button min-h-8 px-2.5 text-xs font-semibold text-accent"
+										>
+											Sửa bộ thẻ
+										</Link>
+									) : null}
 								</li>
 							);
 						})}

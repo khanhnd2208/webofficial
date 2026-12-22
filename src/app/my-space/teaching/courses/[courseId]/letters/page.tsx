@@ -4,6 +4,7 @@ import { TeachingLettersWorkspace } from '@/components/teaching/admin/TeachingLe
 import { getAdminRecallLetterBoard } from '@/features/active-recall';
 import { getTeachingCourse } from '@/features/teaching';
 import { AppError } from '@/lib/appError';
+import { getTeachingAdmin } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export default async function TeachingLettersPage({
 }: {
 	params: Promise<{ courseId: string }>;
 }) {
+	if (!(await getTeachingAdmin())) return null;
 	const { courseId } = await params;
 	let course: Awaited<ReturnType<typeof getTeachingCourse>>;
 	try {

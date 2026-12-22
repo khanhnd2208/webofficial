@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
+import { TeachingAccessProvider } from '@/components/teaching/TeachingAccess';
 import { TeachingPopoverRoot } from '@/components/teaching/TeachingPopover';
 import type { TeachingCourseListItem } from '@/features/teaching/types';
 
@@ -50,6 +51,20 @@ function course(overrides: Partial<TeachingCourseListItem> = {}): TeachingCourse
 }
 
 describe('TeachingCourseCards', () => {
+	it('gives a lecturer the course without any way to add or change it', () => {
+		render(
+			<TeachingAccessProvider isAdmin={false}>
+				<TeachingPopoverRoot>
+					<TeachingCourseCards courses={[course({ endedAt: '2026-12-01T00:00:00.000Z' })]} />
+				</TeachingPopoverRoot>
+			</TeachingAccessProvider>,
+		);
+		expect(screen.getByText('61MGT3HRM')).toBeInTheDocument();
+		expect(screen.getByText('Đã kết thúc')).toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: /Thêm môn|Thao tác/ })).not.toBeInTheDocument();
+		expect(screen.queryByRole('link', { name: /Lớp$/ })).not.toBeInTheDocument();
+	});
+
 	it('shows compact course identity and keeps the menu outside the open link', () => {
 		render(
 			<TeachingPopoverRoot>

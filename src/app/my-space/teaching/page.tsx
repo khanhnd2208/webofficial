@@ -5,12 +5,15 @@ import { TeachingActiveClasses } from '@/components/teaching/admin/TeachingActiv
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { TeachingCourseCards } from '@/components/teaching/admin/TeachingCourseCards';
 import { routes } from '@/config/routes';
-import { listTeachingCourses } from '@/features/teaching';
+import { listTeachingCourses, teacherScope } from '@/features/teaching';
+import { getTeachingViewer } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MySpaceTeachingPage() {
-	const courses = await listTeachingCourses();
+	const viewer = await getTeachingViewer();
+	if (!viewer) return null;
+	const courses = await listTeachingCourses(teacherScope(viewer));
 	const activeCourses = courses.filter((course) => course.status === 'ACTIVE');
 	const activeClasses = activeCourses.flatMap((course) =>
 		course.classes.filter((item) => item.status === 'ACTIVE'),
@@ -32,26 +35,28 @@ export default async function MySpaceTeachingPage() {
 				title="Lớp và môn học"
 				description="Mở lớp để điểm danh, chấm CP hoặc chia sẻ link cho sinh viên."
 				actions={
-					<div className="flex flex-wrap items-center gap-2">
-						<Link
-							href={routes.mySpaceTeachingRecallAnalytics}
-							className="teaching-icon-button min-h-11 text-xs font-semibold"
-						>
-							<McIcon name="bar_chart" size={16} />
-							<span>Thống kê Active Recall</span>
-						</Link>
-						<Link
-							href={routes.admin.home}
-							className="teaching-icon-button min-h-11 text-xs font-semibold"
-						>
-							<McIcon name="dashboard" size={16} />
-							<span>Quản trị</span>
-						</Link>
-						<Link href={routes.mySpaceTeachingNew} className="teaching-primary-action">
-							<McIcon name="add" size={17} />
-							<span>Tạo lớp</span>
-						</Link>
-					</div>
+					viewer.isAdmin ? (
+						<div className="flex flex-wrap items-center gap-2">
+							<Link
+								href={routes.mySpaceTeachingRecallAnalytics}
+								className="teaching-icon-button min-h-11 text-xs font-semibold"
+							>
+								<McIcon name="bar_chart" size={16} />
+								<span>Thống kê Active Recall</span>
+							</Link>
+							<Link
+								href={routes.admin.home}
+								className="teaching-icon-button min-h-11 text-xs font-semibold"
+							>
+								<McIcon name="dashboard" size={16} />
+								<span>Quản trị</span>
+							</Link>
+							<Link href={routes.mySpaceTeachingNew} className="teaching-primary-action">
+								<McIcon name="add" size={17} />
+								<span>Tạo lớp</span>
+							</Link>
+						</div>
+					) : null
 				}
 			/>
 			<div className="mt-6 space-y-7 sm:mt-7">

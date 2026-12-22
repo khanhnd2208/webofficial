@@ -10,7 +10,7 @@ const COOKIE_NAME = 'authjs.session-token';
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 
 async function sessionCookieValues(
-	role: 'admin' | 'student',
+	role: 'admin' | 'lecturer' | 'student',
 	token: { sub: string; name: string },
 ) {
 	const secret = process.env.AUTH_SECRET;
@@ -33,7 +33,7 @@ async function sessionCookieValues(
 
 async function addSession(
 	context: BrowserContext,
-	role: 'admin' | 'student',
+	role: 'admin' | 'lecturer' | 'student',
 	token: { sub: string; name: string },
 ) {
 	const cookies = await sessionCookieValues(role, token);

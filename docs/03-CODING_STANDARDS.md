@@ -7,7 +7,7 @@
 
 ## 1. API Route Wrappers — `src/lib/apiUtils.ts`
 
-All API route handlers **must** use one of the three wrappers below. Raw `async function GET(...)` declarations are forbidden.
+All API route handlers **must** use one of the wrappers below. Raw `async function GET(...)` declarations are forbidden.
 
 ### 1.1 Wrapper Reference
 
@@ -16,6 +16,7 @@ All API route handlers **must** use one of the three wrappers below. Raw `async 
 | `withErrorHandling` | ❌ | ❌ | Public endpoints (class pages, contact form) |
 | `withAuth` | ✅ | ❌ | Any authenticated user (streak, profile, course progress) |
 | `withAdmin` | ✅ | ✅ | Admin-only mutations (classes, decks, user roles, uploads) |
+| `withClassAccess`, `withSessionAccess`, `withEnrollmentAccess`, `withCourseAccess` (`src/features/teaching/apiAccess.ts`) | ✅ | Admin, or the lecturer who runs that class | Teaching routes a lecturer may use; blanks private student fields for them |
 
 ### 1.2 Handler Signatures
 
@@ -49,7 +50,7 @@ interface ApiUser {
   id: string;      // MongoDB ObjectId as string
   email: string;
   name: string;
-  role: string;    // currently 'student' | 'admin'; legacy 'teacher' is normalized
+  role: string;    // 'student' | 'lecturer' | 'admin'; legacy 'teacher' is normalized
   image?: string;
 }
 ```

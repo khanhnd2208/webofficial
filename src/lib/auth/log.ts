@@ -1,3 +1,4 @@
+import type { UserRole } from '@/types/user';
 /**
  * Structured auth logs. Never include tokens, cookies, or email addresses.
  */
@@ -22,7 +23,7 @@ export type AuthLogEntry = {
 	code?: string;
 	cause?: string;
 	provider?: string;
-	role?: 'admin' | 'student';
+	role?: UserRole;
 };
 
 const EMAIL_PATTERN = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;

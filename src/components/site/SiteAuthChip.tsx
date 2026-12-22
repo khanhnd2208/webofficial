@@ -6,7 +6,12 @@ import { useSession } from 'next-auth/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { ADMIN_MENU_LINKS, USER_MENU_LINKS, afterSignOutPath } from '@/config/navigation';
+import {
+	ADMIN_MENU_LINKS,
+	LECTURER_MENU_LINKS,
+	USER_MENU_LINKS,
+	afterSignOutPath,
+} from '@/config/navigation';
 import { routes } from '@/config/routes';
 import { signOutTo } from '@/lib/auth/signOutTo';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
@@ -154,6 +159,11 @@ export default function SiteAuthChip({
 	}
 
 	const isAdmin = session.user.role === 'admin';
+	const workspace = isAdmin
+		? { title: 'Không gian quản trị', links: ADMIN_MENU_LINKS }
+		: session.user.role === 'lecturer'
+			? { title: 'Giảng dạy', links: LECTURER_MENU_LINKS }
+			: null;
 	const name = shortName(session.user.name, session.user.email);
 	const hideAdminPillOnPhone = variant === 'bar' || variant === 'chrome';
 
@@ -251,16 +261,16 @@ export default function SiteAuthChip({
 						</div>
 						<p className="mt-0.5 truncate text-caption text-ink-secondary">{session.user.email}</p>
 					</div>
-					{isAdmin ? (
+					{workspace ? (
 						<div className="py-1.5">
 							<p className="px-3.5 pb-1 pt-0.5 text-caption font-semibold text-ink-secondary">
-								Không gian quản trị
+								{workspace.title}
 							</p>
-							<ul>{ADMIN_MENU_LINKS.map(renderMenuItem)}</ul>
+							<ul>{workspace.links.map(renderMenuItem)}</ul>
 						</div>
 					) : null}
-					<div className={isAdmin ? 'border-t border-hairline py-1.5' : 'py-1.5'}>
-						{isAdmin ? (
+					<div className={workspace ? 'border-t border-hairline py-1.5' : 'py-1.5'}>
+						{workspace ? (
 							<p className="px-3.5 pb-1 pt-0.5 text-caption font-semibold text-ink-secondary">
 								Cá nhân
 							</p>

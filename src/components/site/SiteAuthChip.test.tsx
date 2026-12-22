@@ -66,7 +66,7 @@ describe('SiteAuthChip sign-in', () => {
 });
 
 describe('SiteAuthChip account menu', () => {
-	function signIn(role: 'admin' | 'student') {
+	function signIn(role: 'admin' | 'lecturer' | 'student') {
 		mocks.session.mockReturnValue({
 			data: { user: { name: 'Nguyễn Duy Khánh', email: 'k@example.com', role } },
 			status: 'authenticated',
@@ -86,6 +86,11 @@ describe('SiteAuthChip account menu', () => {
 		]);
 		expect(screen.getByText('Không gian quản trị')).toBeInTheDocument();
 		expect(screen.getByText('Cá nhân')).toBeInTheDocument();
+	});
+
+	it('gives a lecturer only their classes', () => {
+		expect(signIn('lecturer')).toEqual(['Lớp của tôi', 'Khóa học của tôi', 'Tài khoản']);
+		expect(screen.queryByText('Không gian quản trị')).not.toBeInTheDocument();
 	});
 
 	it('keeps the admin workspaces out of a learner menu', () => {

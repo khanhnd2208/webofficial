@@ -8,6 +8,7 @@ import SpotIllustration from '@/components/site/SpotIllustration';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
+import { teacherScope, teachingViewer } from '@/features/teaching/domain/viewer';
 import { auth } from '@/lib/auth';
 import { listActiveClasses, type AdminActiveClass } from '@/services/adminDashboardService';
 
@@ -98,8 +99,8 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 /** Học tập, tab Lớp học. Class pages stay unlisted; this only shows the ones opened here. */
 export default async function ClassesPage() {
 	const session = await auth();
-	const isAdmin = session?.user?.role === 'admin';
-	const teaching = isAdmin ? await listActiveClasses(20) : null;
+	const viewer = session?.user ? teachingViewer(session.user) : null;
+	const teaching = viewer ? await listActiveClasses(20, teacherScope(viewer)) : null;
 
 	return (
 		<>

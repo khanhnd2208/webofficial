@@ -33,6 +33,7 @@ import {
 } from '@/features/teaching/domain/adminLifecycle';
 import { compareRecallDeckTitles } from '@/features/active-recall/deckOrder';
 import type { TeachingCourseListItem } from '@/features/teaching/types';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 function isPublishedWithCards(deck: ActiveRecallDeckListItem) {
 	return deck.status === 'PUBLISHED' && deck.cardCount > 0;
@@ -66,6 +67,7 @@ export function TeachingCourseWorkspace({
 	closure: AdminRecallClosure;
 }) {
 	const router = useRouter();
+	const isAdmin = useTeachingAdmin();
 	const { confirm, dialog } = useAdminConfirm();
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState('');
@@ -188,12 +190,12 @@ export function TeachingCourseWorkspace({
 				backLabel="Các môn"
 				eyebrow={`Teaching · ${course.courseCode}`}
 				title={course.courseName}
-				description={`${course.activeClassCount} lớp · ${course.deckCount} bộ Active Recall`}
+				description={`${course.activeClassCount} lớp · ${course.deckCount} bộ Active Recall${course.endedAt ? ' · Đã kết thúc' : ''}`}
 				actions={
 					archived ? null : (
 						<div className="flex items-center gap-2">
 							{course.activeClassCount > 0 ? <TeachingArenaLauncher courseId={course.id} /> : null}
-							{tab === 'recall' ? (
+							{!isAdmin ? null : tab === 'recall' ? (
 								<Link
 									href={routes.mySpaceTeachingRecallNew(course.id)}
 									className="teaching-primary-action"
@@ -212,40 +214,42 @@ export function TeachingCourseWorkspace({
 					)
 				}
 				tabs={
-					<nav
-						aria-label="Khu vực môn học"
-						className="mc-tabbar teaching-core-tabs overflow-x-auto"
-					>
-						<Link
-							href={routes.mySpaceTeachingCourseTab(course.id, 'classes')}
-							aria-current={tab === 'classes' ? 'page' : undefined}
-							data-active={tab === 'classes'}
+					isAdmin ? (
+						<nav
+							aria-label="Khu vực môn học"
+							className="mc-tabbar teaching-core-tabs overflow-x-auto"
 						>
-							<TeachingIcon name="class" size={18} /> Lớp theo kỳ
-						</Link>
-						<Link
-							href={routes.mySpaceTeachingCourseTab(course.id, 'recall')}
-							aria-current={tab === 'recall' ? 'page' : undefined}
-							data-active={tab === 'recall'}
-						>
-							<TeachingIcon name="recall" size={18} /> Active Recall
-						</Link>
-						<Link href={routes.mySpaceTeachingCaseStudy(course.id)}>
-							<McIcon name="assignment" size={16} />
-							<span>Case Study</span>
-						</Link>
-						<Link href={routes.mySpaceTeachingLetters(course.id)}>
-							<McIcon name="mail" size={16} />
-							<span>Thư</span>
-						</Link>
-						<Link
-							href={`${routes.mySpaceTeachingRecallAnalytics}?course=${encodeURIComponent(course.id)}`}
-						>
-							<McIcon name="bar_chart" size={16} />
-							<span>Thống kê Active Recall</span>
-							<McIcon name="open_in_new" size={13} className="opacity-55" />
-						</Link>
-					</nav>
+							<Link
+								href={routes.mySpaceTeachingCourseTab(course.id, 'classes')}
+								aria-current={tab === 'classes' ? 'page' : undefined}
+								data-active={tab === 'classes'}
+							>
+								<TeachingIcon name="class" size={18} /> Lớp theo kỳ
+							</Link>
+							<Link
+								href={routes.mySpaceTeachingCourseTab(course.id, 'recall')}
+								aria-current={tab === 'recall' ? 'page' : undefined}
+								data-active={tab === 'recall'}
+							>
+								<TeachingIcon name="recall" size={18} /> Active Recall
+							</Link>
+							<Link href={routes.mySpaceTeachingCaseStudy(course.id)}>
+								<McIcon name="assignment" size={16} />
+								<span>Case Study</span>
+							</Link>
+							<Link href={routes.mySpaceTeachingLetters(course.id)}>
+								<McIcon name="mail" size={16} />
+								<span>Thư</span>
+							</Link>
+							<Link
+								href={`${routes.mySpaceTeachingRecallAnalytics}?course=${encodeURIComponent(course.id)}`}
+							>
+								<McIcon name="bar_chart" size={16} />
+								<span>Thống kê Active Recall</span>
+								<McIcon name="open_in_new" size={13} className="opacity-55" />
+							</Link>
+						</nav>
+					) : undefined
 				}
 			/>
 

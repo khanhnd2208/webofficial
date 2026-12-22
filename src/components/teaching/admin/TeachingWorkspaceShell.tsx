@@ -20,7 +20,7 @@ import { GradebookWorkspace } from './GradebookWorkspace';
 import { GradeSummaryWorkspace } from './GradeSummaryWorkspace';
 import { RosterWorkspace } from './RosterWorkspace';
 import { SessionsWorkspace } from './SessionsWorkspace';
-import { SettingsForm } from './SettingsForm';
+import { SettingsForm, type ClassLecturerOption } from './SettingsForm';
 import { TeachingArenaLauncher } from './TeachingArenaLauncher';
 import { TeachingAppHeader } from './TeachingAppHeader';
 import { TeachingClassSwitcher, type TeachingClassSwitchOption } from './TeachingClassSwitcher';
@@ -45,6 +45,7 @@ export function TeachingWorkspaceShell({
 	tab,
 	notes,
 	recallAssignments,
+	lecturers,
 	activeClasses = [],
 	week,
 	tutorialId,
@@ -59,6 +60,7 @@ export function TeachingWorkspaceShell({
 	tab?: string;
 	notes?: TeachingClassNoteRecord[];
 	recallAssignments?: TeachingClassRecallAssignment[];
+	lecturers?: ClassLecturerOption[];
 	activeClasses?: TeachingClassSwitchOption[];
 	week?: number | null;
 	tutorialId?: string;
@@ -171,7 +173,7 @@ export function TeachingWorkspaceShell({
 					) : null}
 					{activeTab === 'setup' ? (
 						<div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
-							<SettingsForm teachingClass={gradebook.class} />
+							<SettingsForm teachingClass={gradebook.class} lecturers={lecturers} />
 							<div className="min-w-0 xl:sticky xl:top-6">
 								<SessionsWorkspace classId={gradebook.class.id} tutorials={gradebook.tutorials} />
 							</div>

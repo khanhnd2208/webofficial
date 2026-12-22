@@ -77,8 +77,9 @@ async function enablePublishedDecksInTransaction(
 	});
 }
 
-export async function listTeachingClasses() {
-	const rows = await repo.listClasses();
+/** Pass a lecturer's id to get only the classes they run. */
+export async function listTeachingClasses(teacherUserId?: string) {
+	const rows = await repo.listClasses(teacherUserId);
 	return rows.map(mapClassListItem).sort(compareTeachingClasses);
 }
 
@@ -86,8 +87,8 @@ export async function countActiveTeachingClasses() {
 	return repo.countActiveClasses();
 }
 
-export async function listActiveTeachingClassOptions() {
-	const rows = await repo.listActiveClassSwitchRows();
+export async function listActiveTeachingClassOptions(teacherUserId?: string) {
+	const rows = await repo.listActiveClassSwitchRows(teacherUserId);
 	return rows
 		.map((row) => ({
 			id: row.id,
@@ -372,6 +373,7 @@ export async function updateTeachingClass(id: string, input: UpdateTeachingClass
 					absenceThresholdPercent: input.absenceThresholdPercent,
 					exceedingAbsenceZeroesAttendance: input.exceedingAbsenceZeroesAttendance,
 					lateGraceMinutes: input.lateGraceMinutes,
+					teacherUserId: input.teacherUserId,
 					status: input.status,
 				},
 				include: {

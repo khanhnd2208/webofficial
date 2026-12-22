@@ -17,6 +17,7 @@ import type {
 	TeachingRosterStudent,
 	TeachingTutorialRecord,
 } from '@/features/teaching/types';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 type StudentEditDraft = {
 	enrollmentId: string;
@@ -45,6 +46,7 @@ export function RosterWorkspace({
 	students: TeachingRosterStudent[];
 }) {
 	const router = useRouter();
+	const isAdmin = useTeachingAdmin();
 	const { confirm, dialog } = useAdminConfirm();
 	const [error, setError] = useState<string | null>(null);
 	const [importMessage, setImportMessage] = useState('');
@@ -210,13 +212,16 @@ export function RosterWorkspace({
 							<TeachingIcon name="students" size={18} /> Danh sách sinh viên
 						</h2>
 						<p className="mc-meta mt-0.5 text-xs">
-							Bổ sung sinh viên bằng nhập tay, dán bảng, CSV mẫu hoặc Excel. Nhấn Sửa để chỉnh hồ sơ
-							trong ngăn kéo bên phải.
+							{isAdmin
+								? 'Bổ sung sinh viên bằng nhập tay, dán bảng, CSV mẫu hoặc Excel. Nhấn Sửa để chỉnh hồ sơ trong ngăn kéo bên phải.'
+								: 'Đổi phong cách học của sinh viên tại đây. Admin quản lý danh sách và hồ sơ.'}
 						</p>
 					</div>
-					<StudioButton onClick={() => setAddOpen((open) => !open)}>
-						{addOpen ? 'Đóng khung bổ sung' : 'Bổ sung sinh viên'}
-					</StudioButton>
+					{isAdmin ? (
+						<StudioButton onClick={() => setAddOpen((open) => !open)}>
+							{addOpen ? 'Đóng khung bổ sung' : 'Bổ sung sinh viên'}
+						</StudioButton>
+					) : null}
 				</div>
 
 				{addOpen ? (
@@ -308,17 +313,20 @@ export function RosterWorkspace({
 								<th className="whitespace-nowrap">Mã SV</th>
 								<th className="whitespace-nowrap">Họ và tên</th>
 								<th className="whitespace-nowrap">Lớp · Ngành</th>
-								<th className="whitespace-nowrap">Ngày sinh</th>
+								{isAdmin ? <th className="whitespace-nowrap">Ngày sinh</th> : null}
 								<th className="whitespace-nowrap">Từ tuần</th>
 								<th className="whitespace-nowrap">Tutorial</th>
 								<th className="whitespace-nowrap">Phong cách học</th>
-								<th className="w-1 whitespace-nowrap text-right">Thao tác</th>
+								{isAdmin ? <th className="w-1 whitespace-nowrap text-right">Thao tác</th> : null}
 							</tr>
 						</thead>
 						<tbody>
 							{filteredStudents.length === 0 ? (
 								<tr>
-									<td colSpan={9} className="p-8 text-center text-sm text-ink-secondary">
+									<td
+										colSpan={isAdmin ? 9 : 7}
+										className="p-8 text-center text-sm text-ink-secondary"
+									>
 										Không tìm thấy sinh viên phù hợp.
 									</td>
 								</tr>
@@ -359,86 +367,100 @@ export function RosterWorkspace({
 												</div>
 											) : null}
 										</td>
-										<td
-											className="mc-num whitespace-nowrap text-xs text-ink-secondary"
-											title={
-												student.dateOfBirth
-													? 'Mật khẩu chọn phong cách học: ddmmyyyy'
-													: 'Chưa có ngày sinh — sinh viên vào LE trực tiếp'
-											}
-										>
-											{formatDob(student.dateOfBirth)}
-										</td>
-										<td className="whitespace-nowrap">
-											<input
-												type="number"
-												min={1}
-												max={40}
-												aria-label={`Enrolled from week for ${student.studentCode}`}
-												className="mc-input min-h-8 w-14 px-2 text-center text-xs tabular-nums"
-												defaultValue={student.enrolledFromWeek}
-												onBlur={(event) => {
-													const next = Number(event.target.value);
-													if (!Number.isInteger(next) || next === student.enrolledFromWeek) return;
-													setError(null);
-													void teachingApi(
-														`/api/admin/teaching/enrollments/${student.enrollmentId}`,
-														{
-															method: 'PATCH',
-															body: JSON.stringify({ enrolledFromWeek: next }),
-														},
-													)
-														.then(() => router.refresh())
-														.catch((err: unknown) => {
-															setError(
-																err instanceof Error
-																	? err.message
-																	: 'Không thể cập nhật tuần bắt đầu học',
-															);
-														});
-												}}
-											/>
-										</td>
-										<td className="whitespace-nowrap">
-											<select
-												aria-label={`Tutorial cho ${student.studentCode}`}
-												className="mc-input min-h-8 text-xs"
-												value={student.tutorialClassId ?? ''}
-												onChange={(event) =>
-													assignTutorial(student.enrollmentId, event.target.value)
+										{isAdmin ? (
+											<td
+												className="mc-num whitespace-nowrap text-xs text-ink-secondary"
+												title={
+													student.dateOfBirth
+														? 'Mật khẩu chọn phong cách học: ddmmyyyy'
+														: 'Chưa có ngày sinh — sinh viên vào LE trực tiếp'
 												}
 											>
-												<option value="">Chưa phân</option>
-												{tutorials.map((tutorial) => (
-													<option key={tutorial.id} value={tutorial.id}>
-														{tutorial.code}
-													</option>
-												))}
-											</select>
-										</td>
-										<td className="whitespace-nowrap">{learningSelect(student)}</td>
-										<td className="whitespace-nowrap text-right">
-											{student.status === 'ACTIVE' ? (
-												<div className="inline-flex items-center justify-end gap-1.5">
-													<button
-														type="button"
-														className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
-														onClick={() => beginEdit(student)}
-													>
-														Sửa
-													</button>
-													<button
-														type="button"
-														className="inline-flex min-h-8 items-center rounded-[var(--mc-r-sm)] px-2.5 text-xs font-semibold text-error transition-colors hover:bg-error-subtle"
-														onClick={() => void withdraw(student)}
-													>
-														Xoá khỏi lớp
-													</button>
-												</div>
+												{formatDob(student.dateOfBirth)}
+											</td>
+										) : null}
+										<td className="whitespace-nowrap">
+											{isAdmin ? (
+												<input
+													type="number"
+													min={1}
+													max={40}
+													aria-label={`Enrolled from week for ${student.studentCode}`}
+													className="mc-input min-h-8 w-14 px-2 text-center text-xs tabular-nums"
+													defaultValue={student.enrolledFromWeek}
+													onBlur={(event) => {
+														const next = Number(event.target.value);
+														if (!Number.isInteger(next) || next === student.enrolledFromWeek)
+															return;
+														setError(null);
+														void teachingApi(
+															`/api/admin/teaching/enrollments/${student.enrollmentId}`,
+															{
+																method: 'PATCH',
+																body: JSON.stringify({ enrolledFromWeek: next }),
+															},
+														)
+															.then(() => router.refresh())
+															.catch((err: unknown) => {
+																setError(
+																	err instanceof Error
+																		? err.message
+																		: 'Không thể cập nhật tuần bắt đầu học',
+																);
+															});
+													}}
+												/>
 											) : (
-												<span className="text-xs text-ink-tertiary">Đã rút</span>
+												<span className="mc-num">{student.enrolledFromWeek}</span>
 											)}
 										</td>
+										<td className="whitespace-nowrap">
+											{isAdmin ? (
+												<select
+													aria-label={`Tutorial cho ${student.studentCode}`}
+													className="mc-input min-h-8 text-xs"
+													value={student.tutorialClassId ?? ''}
+													onChange={(event) =>
+														assignTutorial(student.enrollmentId, event.target.value)
+													}
+												>
+													<option value="">Chưa phân</option>
+													{tutorials.map((tutorial) => (
+														<option key={tutorial.id} value={tutorial.id}>
+															{tutorial.code}
+														</option>
+													))}
+												</select>
+											) : (
+												(tutorials.find((tutorial) => tutorial.id === student.tutorialClassId)
+													?.code ?? '—')
+											)}
+										</td>
+										<td className="whitespace-nowrap">{learningSelect(student)}</td>
+										{isAdmin ? (
+											<td className="whitespace-nowrap text-right">
+												{student.status === 'ACTIVE' ? (
+													<div className="inline-flex items-center justify-end gap-1.5">
+														<button
+															type="button"
+															className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
+															onClick={() => beginEdit(student)}
+														>
+															Sửa
+														</button>
+														<button
+															type="button"
+															className="inline-flex min-h-8 items-center rounded-[var(--mc-r-sm)] px-2.5 text-xs font-semibold text-error transition-colors hover:bg-error-subtle"
+															onClick={() => void withdraw(student)}
+														>
+															Xoá khỏi lớp
+														</button>
+													</div>
+												) : (
+													<span className="text-xs text-ink-tertiary">Đã rút</span>
+												)}
+											</td>
+										) : null}
 									</tr>
 								))
 							)}
@@ -481,7 +503,7 @@ export function RosterWorkspace({
 							</div>
 							<div className="mt-3">{learningSelect(student)}</div>
 							<div className="mt-3 flex justify-end gap-2">
-								{student.status === 'ACTIVE' ? (
+								{isAdmin && student.status === 'ACTIVE' ? (
 									<>
 										<StudioButton variant="secondary" size="sm" onClick={() => beginEdit(student)}>
 											Sửa

@@ -11,7 +11,7 @@ import dbConnect from '@/lib/dbConnect';
 import User from '@/models/User';
 import LoginStreak from '@/models/LoginStreak';
 import { prisma } from '@/lib/prisma';
-import type { UserRole } from '@/types/user';
+import { normalizeUserRole, type UserRole } from '@/types/user';
 // Note: LoginStreak is retained for lastLoginDate in UserDetail and streak data in UserListItem.
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -141,8 +141,7 @@ export async function getAdminUserList({
 			id: uid,
 			name: u.name,
 			email: u.email,
-			// Normalize legacy 'teacher' → 'student'.
-			role: (rawRole === 'admin' ? 'admin' : 'student') as UserRole,
+			role: normalizeUserRole(rawRole),
 			image: u.image,
 			createdAt: toISO(u.createdAt, oid),
 			currentStreak: streak?.currentStreak ?? 0,
@@ -233,7 +232,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 		id: userId,
 		name: user.name,
 		email: user.email,
-		role: (rawRole === 'admin' ? 'admin' : 'student') as UserRole,
+		role: normalizeUserRole(rawRole),
 		image: user.image,
 		createdAt: toISO(user.createdAt, oid),
 		updatedAt: toISO(user.updatedAt, oid),
@@ -251,4 +250,25 @@ export async function setUserRole(userId: string, role: UserRole): Promise<boole
 		{ $set: { role } },
 	);
 	return result.modifiedCount > 0;
+}
+
+// ─── Lecturers ────────────────────────────────────────────────────────────────
+
+export interface LecturerOption {
+	id: string;
+	name: string;
+	email: string;
+}
+
+/** Accounts an admin can put in charge of a class. */
+export async function listLecturers(): Promise<LecturerOption[]> {
+	await dbConnect();
+	const rows = await User.find({ role: 'lecturer' }).select('name email').sort({ name: 1 }).lean();
+	return rows.map((row) => ({ id: String(row._id), name: row.name, email: row.email }));
+}
+
+export async function isLecturer(userId: string): Promise<boolean> {
+	if (!mongoose.isValidObjectId(userId)) return false;
+	await dbConnect();
+	return Boolean(await User.exists({ _id: userId, role: 'lecturer' }));
 }

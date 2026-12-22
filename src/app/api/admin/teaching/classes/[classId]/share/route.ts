@@ -5,9 +5,10 @@ import {
 	shareTeachingClass,
 	shareTeachingClassSchema,
 } from '@/features/teaching';
-import { apiSuccess, withAdmin } from '@/lib/apiUtils';
+import { apiSuccess } from '@/lib/apiUtils';
+import { withClassAccess } from '@/features/teaching/apiAccess';
 
-export const PATCH = withAdmin(async (request: NextRequest, _user, context) =>
+export const PATCH = withClassAccess(async (request: NextRequest, _user, context) =>
 	apiSuccess(
 		await shareTeachingClass(
 			String((await context!.params).classId),

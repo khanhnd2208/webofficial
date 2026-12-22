@@ -33,6 +33,21 @@ describe('applyStoredRole', () => {
 		expect(needsRoleRecheck(token, NOW + ADMIN_ROLE_RECHECK_SECONDS)).toBe(false);
 	});
 
+	it('rechecks a lecturer and drops the role once an admin takes it back', () => {
+		const token = adminToken({ role: 'lecturer' });
+		expect(needsRoleRecheck(token, NOW)).toBe(true);
+		expect(applyStoredRole(token, { status: 'found', role: 'lecturer' }, NOW).role).toBe(
+			'lecturer',
+		);
+		expect(applyStoredRole(token, { status: 'found', role: 'student' }, NOW).role).toBe('student');
+	});
+
+	it('reads the retired teacher role as a student', () => {
+		expect(applyStoredRole(adminToken(), { status: 'found', role: 'teacher' }, NOW).role).toBe(
+			'student',
+		);
+	});
+
 	it('drops admin when the account no longer exists', () => {
 		const token = applyStoredRole(adminToken(), { status: 'found', role: undefined }, NOW);
 		expect(token.role).toBe('student');

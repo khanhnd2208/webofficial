@@ -34,11 +34,27 @@ databases (`docs/archive/src-archived.md`).
 | --- | --- | --- |
 | Visitor | No account | `/`, `/ve-toi`, `/khoa-hoc`, `/lop`, class and Active Recall links, policies |
 | Student | Google sign-in, role `student` (default) | The above, plus course readers with saved progress and `/tai-khoan` |
+| Lecturer (Giáo viên) | Google sign-in, role `lecturer`, given by the admin | The above, plus `/my-space/teaching` for the classes the admin assigned to them |
 | Admin | Google sign-in, role `admin` in MongoDB | Everything, including `/admin` and `/my-space/teaching` |
 
 Class pages and Active Recall need no sign-in: whoever has the link can open them. The role
-model is `student | admin`; legacy `teacher` values are normalized to `student`. The admin
-grants roles in `/admin/users`.
+model is `student | lecturer | admin`; legacy `teacher` values are normalized to `student`. The
+admin grants roles in `/admin/users`; the person signs out and in again to get a new role.
+
+### What a lecturer can do
+
+The admin picks **Giáo viên phụ trách** in a class's **Thiết lập** tab. That lecturer then runs the
+class; other classes, also of the same course, answer 404 to them.
+
+| Task | Admin | Lecturer, own classes |
+| --- | --- | --- |
+| Create courses, classes and cards; give roles; assign classes; end a course | Yes | No |
+| Add, edit or remove students; grading scale; groups | Yes | No |
+| Birth date, phone and email of students | Yes | Never sent to their browser |
+| Attendance, CP, gifts, Kiểm tra bài cũ | Yes | Yes |
+| Learning style, student note, class notes, class page, decks on or off for the class | Yes | Yes |
+| Show or hide scores on the class page; export the gradebook | Yes | Yes (no birth dates in the file) |
+| Letters, Case Study, Active Recall statistics | Yes | No |
 
 ## 3. Core flows
 
@@ -54,8 +70,9 @@ Lecturer creates a course and a class in `/my-space/teaching`
 
 ### Ending a course
 
-`src/config/endedCourses.ts` lists the courses that have ended. Learners who open one of their
-links see "Tạm biệt và hẹn gặp lại"; the lecturer's own tools still open them.
+A teaching course ends with **Kết thúc môn** in the course menu on `/my-space/teaching`, and reopens
+the same way. Self-paced courses that have ended are listed in `src/config/endedCourses.ts`. Learners
+who open one of their links see "Tạm biệt và hẹn gặp lại"; the lecturer's own tools still open them.
 
 ### Self-paced course
 
@@ -84,7 +101,7 @@ Visitor submits the form on `/ve-toi`
   → the server callback reads the role from MongoDB
   → the role is copied into the JWT/session
   → admin and teaching layouts check the session
-  → API routes check it again with `withAuth` / `withAdmin`
+  → API routes check it again with `withAuth` / `withAdmin`; teaching routes a lecturer may use also check the class
 ```
 
 `src/proxy.ts` (Next 16's name for middleware) passes the requested path to the layouts. It does

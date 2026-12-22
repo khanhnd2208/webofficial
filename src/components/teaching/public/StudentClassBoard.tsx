@@ -61,9 +61,10 @@ export function StudentClassBoard({
 	const recallClosure = board.recallClosure?.closed ? board.recallClosure : null;
 	const recallEnabled =
 		Boolean(recallClosure) || recallDecks.length > 0 || caseStudyCount > 0 || letters.length > 0;
+	const scoresVisible = board.scoresVisible !== false;
 	const navOptions = useMemo(
-		() => ({ groupBoardEnabled, notesEnabled, recallEnabled }),
-		[groupBoardEnabled, notesEnabled, recallEnabled],
+		() => ({ groupBoardEnabled, notesEnabled, recallEnabled, scoresVisible }),
+		[groupBoardEnabled, notesEnabled, recallEnabled, scoresVisible],
 	);
 	const navSections = useMemo(() => getPublicNavSections(navOptions), [navOptions]);
 	const initialRoute = resolvePublicBoardRoute(initialTab, navOptions);
@@ -315,7 +316,9 @@ export function StudentClassBoard({
 					recallCount={recallDecks.length}
 					onSelectMe={selectMeFromList}
 					onClearMe={() => chooseMe('')}
-					onOpenGradebook={() => changeSection('gradebook', 'attendance')}
+					onOpenGradebook={
+						scoresVisible ? () => changeSection('gradebook', 'attendance') : undefined
+					}
 					onOpenGroups={() => changeSection('groups')}
 					onOpenRecall={() => changeSection('recall')}
 					onOpenLearning={openLearningSheet}

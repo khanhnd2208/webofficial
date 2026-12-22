@@ -11,7 +11,7 @@ import styles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserListItem, UserListResult } from '@/services/userManagementService';
-import type { UserRole } from '@/types/user';
+import { USER_ROLE_LABEL, USER_ROLES, type UserRole } from '@/types/user';
 import { formatDistanceToNow } from '@/utils/formatDate';
 
 import UserDetailPanel from './UserDetailPanel';
@@ -26,8 +26,7 @@ interface Props {
 
 const ROLE_TABS: ReadonlyArray<{ value: UserRole | 'all'; label: string }> = [
 	{ value: 'all', label: 'Tất cả' },
-	{ value: 'student', label: 'Người dùng' },
-	{ value: 'admin', label: 'Admin' },
+	...USER_ROLES.map((value) => ({ value, label: USER_ROLE_LABEL[value] })),
 ];
 
 function SortIcon({
@@ -278,9 +277,9 @@ function UserRow({
 					disabled={roleChanging}
 					className={pageStyles.inlineSelect}
 				>
-					{(['student', 'admin'] as UserRole[]).map((r) => (
+					{USER_ROLES.map((r) => (
 						<option key={r} value={r}>
-							{r === 'admin' ? 'Admin' : 'Người dùng'}
+							{USER_ROLE_LABEL[r]}
 						</option>
 					))}
 				</select>

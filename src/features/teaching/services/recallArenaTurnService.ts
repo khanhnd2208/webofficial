@@ -82,13 +82,14 @@ export async function recordRecallArenaTurn(
 	courseId: string,
 	input: RecallArenaTurnInput,
 	userId?: string,
+	teacherUserId?: string,
 ): Promise<RecallArenaTurnRecord> {
 	await requireCourse(courseId);
 	return recallArenaTransaction(async (tx) => {
 		const where = { clientId: input.clientId };
 		const existing = await tx.teachingArenaTurn.findUnique({
 			where,
-			select: { ...turnSelect, courseId: true },
+			select: { ...turnSelect, courseId: true, recordedById: true },
 		});
 		const result = RESULT_TO_DB[input.result];
 		const award = input.award ?? null;
@@ -99,6 +100,9 @@ export async function recordRecallArenaTurn(
 			giftAfter: input.giftAfter ?? null,
 		};
 		if (existing) {
+			if (teacherUserId !== undefined && existing.recordedById !== teacherUserId) {
+				throw new AppError('Lượt này do người khác lưu', 409, 'CONFLICT');
+			}
 			if (existing.courseId !== courseId) {
 				throw new AppError('Lượt này đã lưu cho môn khác', 409, 'CONFLICT');
 			}
@@ -132,7 +136,7 @@ export async function recordRecallArenaTurn(
 
 		const enrollment = input.enrollmentId
 			? await tx.teachingEnrollment.findFirst({
-					where: { id: input.enrollmentId, class: { courseId } },
+					where: { id: input.enrollmentId, class: { courseId, teacherUserId } },
 					select: {
 						id: true,
 						status: true,
@@ -193,14 +197,22 @@ export async function recordRecallArenaTurn(
 	});
 }
 
+/** A lecturer's history: their students' calls, plus the guests they called themselves. */
+function turnScope(teacherUserId?: string) {
+	return teacherUserId === undefined
+		? {}
+		: { OR: [{ enrollment: { class: { teacherUserId } } }, { recordedById: teacherUserId }] };
+}
+
 /** Every call saved for a course on one game day, oldest first. */
 export async function listRecallArenaTurns(
 	courseId: string,
 	isoDay: string,
+	teacherUserId?: string,
 ): Promise<RecallArenaTurnRecord[]> {
 	await requireCourse(courseId);
 	const rows = await repo.prisma.teachingArenaTurn.findMany({
-		where: { courseId, playedOn: dayColumn(isoDay) },
+		where: { courseId, playedOn: dayColumn(isoDay), ...turnScope(teacherUserId) },
 		orderBy: [{ playedAt: 'asc' }, { createdAt: 'asc' }],
 		select: turnSelect,
 	});
@@ -208,10 +220,14 @@ export async function listRecallArenaTurns(
 }
 
 /** Game days that have saved calls, newest first, for the history picker. */
-export async function listRecallArenaDays(courseId: string, limit = 60): Promise<string[]> {
+export async function listRecallArenaDays(
+	courseId: string,
+	teacherUserId?: string,
+	limit = 60,
+): Promise<string[]> {
 	await requireCourse(courseId);
 	const rows = await repo.prisma.teachingArenaTurn.findMany({
-		where: { courseId },
+		where: { courseId, ...turnScope(teacherUserId) },
 		distinct: ['playedOn'],
 		orderBy: { playedOn: 'desc' },
 		take: limit,

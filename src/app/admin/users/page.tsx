@@ -42,7 +42,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps) {
 			<AdminPageHeader
 				title="Người dùng"
 				badge={<AdminBadge>{result.total.toLocaleString('vi-VN')} tài khoản</AdminBadge>}
-				description="Tra cứu tài khoản đã đăng ký, phân quyền quản trị và xem lịch sử ghi danh."
+				description="Tra cứu tài khoản đã đăng ký, phân quyền và xem lịch sử ghi danh. Người vừa được cấp quyền cần đăng xuất rồi đăng nhập lại; giao lớp cho giáo viên ở phần Thiết lập của lớp."
 			/>
 
 			<Suspense fallback={null}>

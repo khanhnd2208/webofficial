@@ -1,7 +1,6 @@
 import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 
-import { ENDED_TEACHING_COURSE_CODES, isEndedTeachingCourse } from '@/config/endedCourses';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
@@ -12,7 +11,7 @@ import type { AdminRecallClosure, RecallClosure } from './closureTime';
  * The course is closed while `from <= now < until`; a missing bound is open-ended, and with
  * both bounds empty the course is never closed. Only learner-facing reads honour this.
  *
- * A course listed in `@/config/endedCourses` is closed for good: learners get a goodbye, and
+ * A course the admin ended (`endedAt`) is closed for good: learners get a goodbye, and
  * only its letters stay readable.
  */
 export type RecallClosureWindow = {
@@ -29,11 +28,10 @@ export function isRecallClosed(window: RecallClosureWindow, now = new Date()) {
 }
 
 export function recallClosure(
-	window: RecallClosureWindow & { courseCode?: string },
+	window: RecallClosureWindow & { endedAt?: Date | null },
 	now = new Date(),
 ): RecallClosure {
-	if (isEndedTeachingCourse(window.courseCode))
-		return { closed: true, reopensAt: null, ended: true };
+	if (window.endedAt) return { closed: true, reopensAt: null, ended: true };
 	if (!isRecallClosed(window, now)) return { closed: false };
 	return { closed: true, reopensAt: window.recallClosedUntil?.toISOString() ?? null };
 }
@@ -49,31 +47,24 @@ function closureOpenWhere(now: Date): Prisma.TeachingCourseWhereInput {
 	};
 }
 
-/** Prisma filter for the courses that have ended (see `@/config/endedCourses`). */
-export function endedCourseWhere(): Prisma.TeachingCourseWhereInput {
-	return {
-		OR: ENDED_TEACHING_COURSE_CODES.map((code) => ({
-			courseCode: { contains: code, mode: 'insensitive' as const },
-		})),
-	};
-}
+const ENDED_COURSE = { endedAt: { not: null } } satisfies Prisma.TeachingCourseWhereInput;
 
 /** Prisma filter for courses whose Active Recall is open at `now`. */
 export function recallOpenCourseWhere(now = new Date()): {
 	AND: Prisma.TeachingCourseWhereInput[];
 } {
-	return { AND: [closureOpenWhere(now), { NOT: endedCourseWhere() }] };
+	return { AND: [closureOpenWhere(now), { endedAt: null }] };
 }
 
 /** Prisma filter for courses whose letters learners may read: open now, or ended. */
 export function recallLettersCourseWhere(now = new Date()): {
 	OR: Prisma.TeachingCourseWhereInput[];
 } {
-	return { OR: [closureOpenWhere(now), endedCourseWhere()] };
+	return { OR: [closureOpenWhere(now), ENDED_COURSE] };
 }
 
 const windowSelect = {
-	courseCode: true,
+	endedAt: true,
 	recallClosedFrom: true,
 	recallClosedUntil: true,
 } as const;

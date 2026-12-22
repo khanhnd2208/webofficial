@@ -6,18 +6,19 @@ import {
 	reorderClassNotes,
 	reorderTeachingClassNotesSchema,
 } from '@/features/teaching';
-import { apiSuccess, withAdmin } from '@/lib/apiUtils';
+import { apiSuccess } from '@/lib/apiUtils';
 import type { NextRequest } from 'next/server';
+import { withClassAccess } from '@/features/teaching/apiAccess';
 
 async function params(context?: { params: Promise<{ classId: string }> }) {
 	return (await context!.params).classId;
 }
 
-export const GET = withAdmin(async (_request, _user, context) =>
+export const GET = withClassAccess(async (_request, _user, context) =>
 	apiSuccess(await getClassNotes(await params(context))),
 );
 
-export const POST = withAdmin(async (request: NextRequest, _user, context) =>
+export const POST = withClassAccess(async (request: NextRequest, _user, context) =>
 	apiSuccess(
 		await createClassNote(
 			await params(context),
@@ -27,7 +28,7 @@ export const POST = withAdmin(async (request: NextRequest, _user, context) =>
 	),
 );
 
-export const PUT = withAdmin(async (request: NextRequest, _user, context) =>
+export const PUT = withClassAccess(async (request: NextRequest, _user, context) =>
 	apiSuccess(
 		await reorderClassNotes(
 			await params(context),

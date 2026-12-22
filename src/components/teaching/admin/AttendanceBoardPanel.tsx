@@ -35,7 +35,7 @@ export function AttendanceBoardPanel({
 	});
 	const shareUrl = sharePath ? absoluteUrl(sharePath) : null;
 
-	async function save(next: { shared: boolean; classRules?: string }) {
+	async function save(next: { shared: boolean; classRules?: string; scoresVisible?: boolean }) {
 		if (busy) return false;
 		setBusy(true);
 		setMessage('');
@@ -52,11 +52,15 @@ export function AttendanceBoardPanel({
 			onSaved?.(updated);
 			if (next.classRules !== undefined) setRules(updated.classRules);
 			setMessage(
-				next.classRules !== undefined
-					? 'Đã lưu nội quy.'
-					: next.shared
-						? 'Đã chia sẻ. Ai có đường dẫn đều có thể theo dõi toàn bộ lớp.'
-						: 'Đã tắt chia sẻ.',
+				next.scoresVisible !== undefined
+					? next.scoresVisible
+						? 'Sinh viên xem được điểm danh và điểm.'
+						: 'Đã ẩn điểm danh và điểm trên trang sinh viên.'
+					: next.classRules !== undefined
+						? 'Đã lưu nội quy.'
+						: next.shared
+							? 'Đã chia sẻ. Ai có đường dẫn đều có thể theo dõi toàn bộ lớp.'
+							: 'Đã tắt chia sẻ.',
 			);
 			return true;
 		} catch (reason) {
@@ -122,6 +126,30 @@ export function AttendanceBoardPanel({
 							Mở trang sinh viên
 						</Link>
 					) : null}
+				</div>
+
+				<div className="flex flex-wrap items-center justify-between gap-3 border-t border-mc-rule pt-3">
+					<div>
+						<h3 className="text-sm font-semibold text-ink">
+							{config.scoresVisible ? 'Đang hiện điểm' : 'Đang ẩn điểm'}
+						</h3>
+						<p className="mc-meta mt-0.5 text-xs">
+							Gồm điểm danh, CP và tổng điểm. Khi ẩn, sinh viên vẫn xem được thông tin lớp và ôn
+							tập.
+						</p>
+					</div>
+					<StudioButton
+						variant="secondary"
+						disabled={busy}
+						onClick={() =>
+							void save({
+								shared: config.attendanceVisible,
+								scoresVisible: !config.scoresVisible,
+							})
+						}
+					>
+						{config.scoresVisible ? 'Ẩn điểm' : 'Hiện điểm'}
+					</StudioButton>
 				</div>
 
 				{!config.attendanceVisible ? (
