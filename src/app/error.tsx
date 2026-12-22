@@ -28,7 +28,7 @@ export default function Error({
 					Không tải được trang này
 				</h1>
 				<p className="mt-3 text-[17px] leading-relaxed text-foreground-secondary">
-					Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, bạn có thể mở mục lục để chọn một trang khác.
+					Vui lòng thử lại. Nếu lỗi vẫn tiếp diễn, bạn có thể về trang chủ để chọn một trang khác.
 				</p>
 				<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
 					<button

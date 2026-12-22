@@ -1,5 +1,8 @@
 # Kế hoạch cải tạo nội dung website lên chuẩn 10/10
 
+> Lưu trữ ngày 22/12/2026: kế hoạch này viết cho các trang Dự án, Dịch vụ, Giới thiệu và Liên hệ,
+> nay đã gộp vào `/ve-toi`. Định hướng hiện hành: `docs/00-PRODUCT_DIRECTION.md`.
+
 **Vai trò:** Marketing strategy, positioning, content architecture và conversion  
 **Phạm vi:** 6 giao diện công khai: Trang chủ, Dịch vụ, Dự án, Case study, Giới thiệu, Liên hệ  
 **Căn cứ:** Feedback expert ngày 2026-08-02 và nội dung hiện có trong source  

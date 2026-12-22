@@ -1,10 +1,10 @@
 import { revalidatePath } from 'next/cache';
 import { type NextRequest } from 'next/server';
 
-import { withAdmin, withErrorHandling, apiSuccess } from '@/lib/apiUtils';
+import { withAdmin, apiSuccess } from '@/lib/apiUtils';
 import { createPost, getAllPosts } from '@/services/postService';
 
-export const GET = withErrorHandling(async (request: NextRequest) => {
+export const GET = withAdmin(async (request: NextRequest) => {
 	const url = new URL(request.url);
 	const page = Number(url.searchParams.get('page') ?? '1');
 	const limit = Number(url.searchParams.get('limit') ?? '9');

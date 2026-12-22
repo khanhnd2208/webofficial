@@ -76,7 +76,11 @@ test.describe('Focused operating mode', () => {
 		);
 		await expect(nav.getByRole('link', { name: 'My Class' })).toHaveCount(0);
 		await expect(nav.getByRole('link', { name: 'Bài viết' })).toHaveCount(0);
-		await expect(nav.getByRole('link', { name: 'Người dùng' })).toHaveCount(0);
+		await expect(nav.getByRole('link', { name: 'Người dùng' })).toHaveAttribute(
+			'href',
+			'/admin/users',
+		);
+		await expect(nav.getByRole('link', { name: 'Quầy quà FMT 2026' })).toHaveCount(0);
 		await expect(page.getByTestId('admin-archive-link')).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
 		await expect(page.getByRole('region', { name: 'Liên hệ mới' })).toBeVisible();

@@ -34,7 +34,7 @@ const ADMIN_NAV_ICONS: Record<string, AdminIconName> = {
 	[routes.admin.inquiries]: 'inbox',
 	[routes.admin.learnAnalytics]: 'analytics',
 	[routes.admin.recallAnalytics]: 'recallAnalytics',
-	[routes.admin.fmt2026]: 'gift',
+	[routes.admin.users]: 'users',
 	[routes.mySpaceTeaching]: 'teaching',
 	[routes.myCoursesManage]: 'courses',
 	[routes.mySpaceTeachingRecallAnalytics]: 'recallAnalytics',

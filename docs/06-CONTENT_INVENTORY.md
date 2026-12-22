@@ -1,68 +1,41 @@
 # Content inventory
 
-**Last updated:** 2026-08-02
+**Last reviewed:** 2026-12-22
 
-## Public portfolio
+What a person can read on the site today, and where the words live.
 
-| Surface                      | Status                                                            | Source                                    |
-| ---------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
-| Homepage                     | ready — need-state routing and new positioning                    | `src/app/page.tsx`                        |
-| About                        | ready — current work, three roles and verified milestones         | `src/app/gioi-thieu/page.tsx`             |
-| Project index                | ready — filter removed until portfolio is deep enough             | `src/app/du-an/page.tsx`                  |
-| Four project details         | ready — scope separated from verified impact                      | `src/features/portfolio/data/projects.ts` |
-| Services                     | ready — three productized offers                                  | `src/app/dich-vu/page.tsx`                |
-| My Space Tests               | ready — Learning Workspace catalogue; personal progress; Subject entity; smart import + CSV | `src/app/my-space/tests`, `src/app/admin/myspace-tests` |
-| My Class                     | ready — Course/KU hub, question bank, reusable test library via placements | `src/app/my-space/my-class`, `src/app/admin/my-class` |
-| About / Contact              | ready — timeframe visible; delivery remains environment-dependent | `src/app/ve-toi/page.tsx`                 |
-| Shared public marketing copy | ready                                                             | `src/content/publicMarketing.ts`          |
-| Public proof approval gate   | ready — empty until evidence is approved                          | `src/content/publicProof.ts`              |
-| Proof collection template    | ready                                                             | `docs/08-PROOF_COLLECTION_TEMPLATE.md`    |
-| Sitemap / robots             | ready                                                             | `src/app/sitemap.ts`, `src/app/robots.ts` |
-| Social preview               | ready                                                             | `public/og-editorial-premium.jpg`                           |
+## Public pages
 
-## Project records
+| Surface | Content now | Source |
+| --- | --- | --- |
+| Cover `/` | Title, orientation line, two doors | `src/content/publicMarketing.ts` (`introPage`) |
+| Về tôi `/ve-toi` | Introduction, three kinds of collaboration, contact channels, message form | `src/content/about.ts`, `src/content/publicMarketing.ts` |
+| Khóa học `/khoa-hoc` | Published courses that have not ended. ITM and HRM ended in 2026-12, so the page says no course is open | PostgreSQL (`LearnCourse`), `src/config/endedCourses.ts` |
+| Lớp học `/lop` | Classes opened on this device | The visitor's browser |
+| Policies `/chinh-sach/[slug]` | Privacy, terms, cancellation, AI | `src/content/policies.ts` |
+| Social preview | Cover image | `src/app/opengraph-image.tsx` |
+| Sitemap, robots | `/`, `/khoa-hoc`, `/ve-toi` are listed | `src/app/sitemap.ts`, `src/app/robots.ts` |
 
-1. AI50 — AI cho mọi người
-2. Strategic Management Learning Experience
-3. Moonie Café Business Development
-4. AI in Recruitment Research
+## Learning content
 
-Project copy deliberately avoids unverified participant counts, revenue,
-performance claims, and invented outcomes.
+| Content | Where it is edited | Copy in the repo |
+| --- | --- | --- |
+| Self-paced lectures | Learn Studio | `content/learn/itm`, `content/learn/hrm` (seed files; production is newer) |
+| Active Recall decks | `/my-space/teaching/courses/[courseId]`, tab Active Recall | `content/active-recall` |
+| Case Studies, letters | The same course page | None |
 
-Current project gallery images are branded illustrations rather than real
-artefacts. Every caption identifies this limitation and names the approved
-artefact that should replace it.
+## Kept in the archive
 
-## Preserved internal domains
+Posts, vocabulary sets, My Class lessons, My Space tests, private messages, and the results of
+UNRELEASED and FMT 2026. Only an admin can open them. Code that was already removed is listed in
+`docs/archive/src-archived.md`.
 
-- Admin and authentication
-- MongoDB and PostgreSQL data
-- Posts and editorial administration
-- Course, enrollment, and lesson systems
-- Vocabulary and message tools
-- Inquiry storage and email delivery
+These source files only serve paused or unused components: `src/content/journal.ts`,
+`src/content/notes.ts`, `src/content/treasure.ts` and `src/content/publicProof.ts`.
 
-## Archived public domains
+## Waiting on the owner
 
-Blog, podcast, lab/resources, former service hubs, case studies, prior
-homepage iterations, and standalone experiments are no longer in
-the working tree. `docs/archive/src-archived.md` lists them and shows how to
-restore them from git history. They are not public navigation destinations.
-
-Notable feature archives:
-
-- Personality Test research — `features/personality-test-research-2026`
-- K'sTrip (MyTrip boardgames: spy, night-market, mafia) — `features/kstrip-2026`
-
-## Owner follow-up
-
-1. Add a public email and approved LinkedIn/CV URLs.
-2. Replace illustration fallbacks with approved real portrait, classroom,
-   workshop, project photos, and artefacts.
-3. Supply three approved testimonials or keep social proof hidden.
-4. Confirm project years and publish measurable outcomes only when evidence is
-   available.
-5. Confirm the exact public degree names, institutions, and preferred role title.
-6. Confirm a response-time promise before adding one to the contact page.
-7. Complete legal review of public policies.
+1. Real portrait, classroom or workshop photos to replace the illustrations
+   ([08-PROOF_COLLECTION_TEMPLATE.md](./08-PROOF_COLLECTION_TEMPLATE.md)).
+2. Approved testimonials; until then the site shows none.
+3. Legal review of the public policies.

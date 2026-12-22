@@ -3,6 +3,15 @@ import { describe, expect, it } from 'vitest';
 import nextConfig from '../../next.config';
 
 describe('Next redirects', () => {
+	it('never sends a retired address to another redirect', async () => {
+		const redirects = (await nextConfig.redirects?.()) ?? [];
+		const plainSources = new Set(
+			redirects.filter((entry) => !entry.has).map((entry) => entry.source),
+		);
+		const chained = redirects.filter((entry) => plainSources.has(entry.destination));
+		expect(chained.map((entry) => `${entry.source} -> ${entry.destination}`)).toEqual([]);
+	});
+
 	it('redirects legacy Admin Teaching pages toward the canonical workspace only', async () => {
 		const redirects = await nextConfig.redirects?.();
 

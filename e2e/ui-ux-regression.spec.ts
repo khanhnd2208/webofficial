@@ -61,6 +61,11 @@ for (const width of [375, 1440]) {
 			['discovery', '/khoa-hoc', 'Một điều mới bắt đầu từ đây.'],
 		]) {
 			await page.goto(path);
+			await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+			test.skip(
+				await page.getByRole('heading', { name: 'Khóa học tự học', exact: true }).isVisible(),
+				'The intro line shows only while a course is open',
+			);
 			await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
 			const intro = page
 				.getByText(

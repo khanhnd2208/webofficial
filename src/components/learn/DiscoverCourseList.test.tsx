@@ -160,8 +160,13 @@ describe('DiscoverCourseList', () => {
 	it('shows the empty catalog without a course link', () => {
 		render(<DiscoverCourseList courses={[]} />);
 		expect(
-			screen.getByRole('heading', { name: 'Các khóa học đang được chuẩn bị' }),
+			screen.getByRole('heading', { name: 'Hiện chưa có khóa học nào đang mở' }),
 		).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: /Vào Lớp học/ })).toHaveAttribute('href', '/lop');
+		expect(screen.getByRole('link', { name: /Gửi lời nhắn/ })).toHaveAttribute(
+			'href',
+			'/ve-toi#contact-form',
+		);
 		expect(screen.queryByRole('link', { name: /Vào khóa học/ })).not.toBeInTheDocument();
 	});
 });

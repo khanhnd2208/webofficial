@@ -112,7 +112,7 @@ export const aboutFormPrompts = {
 export const aboutCompanion = {
 	eyebrow: 'Chương 02 · Tiếp theo',
 	title: 'Học tập',
-	description: 'Khám phá các khóa học tự học đang mở, hoặc quay lại trang lớp của bạn.',
+	description: 'Xem khóa học tự học khi có khóa đang mở, hoặc quay lại trang lớp của bạn.',
 	coursesCta: 'Xem khóa học',
 	classesCta: 'Trang lớp học',
 } as const;

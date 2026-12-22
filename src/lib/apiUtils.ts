@@ -215,7 +215,7 @@ export function withAdmin(handler: AuthenticatedHandler): WrappedHandler {
 /**
  * Wraps a public route handler with error handling only (no auth).
  *
- * Useful for routes like GET /api/posts that are accessible to everyone.
+ * Useful for routes like POST /api/inquiries that are accessible to everyone.
  */
 export function withErrorHandling(handler: PublicHandler): WrappedHandler {
 	return async (request: NextRequest, context?: RouteContext): Promise<NextResponse> => {

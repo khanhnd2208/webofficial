@@ -22,7 +22,7 @@ The application uses a hybrid data strategy:
 | --------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
 | Auth.js users/accounts, profiles, posts, inquiries, messages, streaks                         | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
 | Vocabulary sets, words, library entries, game scores                                          | PostgreSQL | Prisma 7 + `@prisma/adapter-pg`                                     |
-| Courses, modules, lessons, enrollments, lesson progress                                       | PostgreSQL | Prisma-backed repositories/services in `src/features`               |
+| Self-paced courses, lessons, sections, progress, study sessions                               | PostgreSQL | `src/features/learn`                                                |
 | My Space subjects, MCQ questions, tests, sessions, personal progress                          | PostgreSQL | Prisma-backed repositories/services in `src/features/myspace-tests` |
 | My Class courses, knowledge units, question bank, test library, placements, cohorts, attempts | PostgreSQL | Prisma-backed repositories/services in `src/features/my-class`      |
 | Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; courses listed in `src/config/endedCourses.ts` are filtered the same way for good, except their letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
@@ -37,18 +37,18 @@ src/
 ├── app/                 Next.js pages, layouts and API route handlers
 │   ├── admin/           server-guarded Admin Studio
 │   ├── api/             HTTP boundary; auth and response wrappers
-│   ├── vocabulary/      learner vocabulary UI and game modes
-│   ├── kham-pha-khoa-hoc/ public course catalog (/khoa-hoc)
-│   ├── my-space/        personal experiments and MCQ tests
-│   ├── messages/, m/    private message management and public unlock view
-│   └── public routes     marketing, notes, projects, services, policies, contact
+│   ├── page.tsx, ve-toi/, chinh-sach/  public pages
+│   ├── khoa-hoc/        course catalog (readers are served by my-space/courses)
+│   ├── lop/, active-recall/  student class pages and revision
+│   ├── my-space/        teaching workspace and course readers
+│   ├── fmt2026/, unreleased*/  finished events (closing notes)
+│   └── vocabulary/, messages/, m/, ghi-chep/  paused modules
 ├── components/          UI by area (myclass, teaching, learn, vocab, messages…)
 │                        and shared UI: ui/, forms/, site/, admin/, motion/
 ├── config/              routes, navigation, site metadata and shared constants
 ├── content/             editorial and marketing content kept separate from UI
-├── features/            vertical slices: courses, enrollments, progress,
-│                        myspace-tests, my-class, teaching, active-recall,
-│                        portfolio, posts, and services
+├── features/            vertical slices: teaching, active-recall, learn, inquiries;
+│                        paused: my-class, myspace-tests, posts, fmt2026, unreleased-*
 ├── lib/                 auth, database clients, API wrappers, validation and utilities
 ├── models/              Mongoose schemas for MongoDB-backed domains
 ├── services/            established business services shared by routes/components
@@ -94,10 +94,20 @@ Client Component
 
 `src/lib/auth.config.ts` is the shared Auth.js configuration and defines the
 JWT/session shape and custom Vietnamese sign-in page. `src/lib/auth.ts` adds the
-MongoDB adapter and server-side callbacks. Active page protection is in
-`src/app/admin/layout.tsx`; API protection is independent and uses
-`src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. There is currently no active
-`src/middleware.ts`.
+MongoDB adapter and server-side callbacks. Page protection is in
+`src/app/admin/layout.tsx` and `src/app/my-space/teaching/layout.tsx`; API protection is
+independent and uses `src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. `src/proxy.ts` (Next 16's
+name for middleware) closes the public pages of paused modules and hands the requested path to
+the layouts; it does not check roles.
+
+### Active and paused modules
+
+`src/config/moduleRegistry.ts` marks every product module `active` or `archived`. Active modules
+fill the admin sidebar; archived ones move to `/admin/archive`. Pausing a module also means
+closing its public side: list its pages and APIs in `publicPrefixes` (and in the matcher of
+`src/proxy.ts`), or wrap its routes with `withAdmin` when the archived admin screens still call
+them (posts, vocabulary). A finished event keeps its page with a closing note and answers 410
+from its public APIs (`src/features/fmt2026/availability.ts`).
 
 The admin role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
@@ -167,7 +177,7 @@ Area ownership is documented in `docs/areas.md`.
 ## 7. Source-of-truth files
 
 - URL and redirect policy: `src/config/routes.ts`
-- Public/admin navigation: `src/config/navigation.ts`
+- Public navigation: `src/config/navigation.ts`; admin navigation: `src/config/moduleRegistry.ts`
 - Site metadata and brand constants: `src/config/site.ts`
 - Relational schema: `prisma/schema.prisma`
 - API response/auth conventions: `src/lib/apiUtils.ts`, `src/lib/apiAuth.ts`

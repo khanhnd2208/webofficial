@@ -1,13 +1,13 @@
 import { type NextRequest } from 'next/server';
 
-import { withErrorHandling, apiSuccess, apiError } from '@/lib/apiUtils';
+import { withAdmin, apiSuccess, apiError } from '@/lib/apiUtils';
 import dbConnect from '@/lib/dbConnect';
 import Post from '@/models/Post';
 
 const VALID_REACTIONS = ['like', 'love', 'fire', 'clap'] as const;
 type ReactionType = (typeof VALID_REACTIONS)[number];
 
-export const POST = withErrorHandling(async (request: NextRequest, context) => {
+export const POST = withAdmin(async (request: NextRequest, _user, context) => {
 	const { slug } = await context!.params;
 
 	const body = (await request.json()) as unknown;

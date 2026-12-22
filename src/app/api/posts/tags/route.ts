@@ -1,7 +1,7 @@
-import { withErrorHandling, apiSuccess } from '@/lib/apiUtils';
+import { withAdmin, apiSuccess } from '@/lib/apiUtils';
 import { getAllTags } from '@/services/postService';
 
-export const GET = withErrorHandling(async () => {
+export const GET = withAdmin(async () => {
 	const tags = await getAllTags();
 	return apiSuccess(tags);
 });

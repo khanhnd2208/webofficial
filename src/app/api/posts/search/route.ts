@@ -1,10 +1,10 @@
 import { type NextRequest } from 'next/server';
 
-import { withErrorHandling, apiSuccess } from '@/lib/apiUtils';
+import { withAdmin, apiSuccess } from '@/lib/apiUtils';
 import dbConnect from '@/lib/dbConnect';
 import Post from '@/models/Post';
 
-export const GET = withErrorHandling(async (request: NextRequest) => {
+export const GET = withAdmin(async (request: NextRequest) => {
 	const url = new URL(request.url);
 	const q = url.searchParams.get('q')?.trim();
 
