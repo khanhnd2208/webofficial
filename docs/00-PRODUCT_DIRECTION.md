@@ -17,7 +17,7 @@ order of use:
 | --- | --- | --- |
 | Visitor | Know who Khánh is, start a conversation | `/`, `/ve-toi` |
 | Student | Class page, revision, self-paced courses | `/lop/…`, `/active-recall/…`, `/khoa-hoc/…` |
-| Khánh (admin) | Teach, write courses, read statistics and messages | `/my-space/teaching`, `/khoa-hoc?xem=quan-ly`, `/admin` |
+| Khánh (admin) | Teach, write courses, read statistics and messages | `/admin`, with `/my-space/teaching` for classes |
 
 ## Public structure
 

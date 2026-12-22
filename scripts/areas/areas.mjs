@@ -86,6 +86,7 @@ export const AREAS = {
 			'src/app/api/admin/learn',
 			'src/app/admin/inquiries',
 			'src/app/admin/learn-analytics',
+			'src/app/admin/learn-courses',
 			'src/content',
 			'src/app/learn.css',
 			'src/app/personal-book.css',

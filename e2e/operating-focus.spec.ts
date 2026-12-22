@@ -58,7 +58,7 @@ test.describe('Focused operating mode', () => {
 		await expect(nav.getByRole('link', { name: 'Quiz UNRELEASED' })).toHaveCount(0);
 		await expect(nav.getByRole('link', { name: /Khóa học tự học/ })).toHaveAttribute(
 			'href',
-			'/khoa-hoc?xem=quan-ly',
+			'/admin/learn-courses',
 		);
 		await expect(nav.getByRole('link', { name: /Thống kê Recall/ })).toHaveAttribute(
 			'href',

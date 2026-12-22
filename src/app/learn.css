@@ -2487,8 +2487,7 @@
 
 /* ─── Studio ──────────────────────────────────────────────────────────── */
 
-.ln .ln-studio,
-.ln .ln-admin {
+.ln .ln-studio {
 	--bronze: #365cce;
 	--accent-hover: #2949ab;
 	--accent-subtle: #eaf0ff;
@@ -3632,18 +3631,6 @@ button.ln-save.ln-btn--primary {
 	display: grid;
 	grid-template-columns: 14rem minmax(0, 1fr);
 	gap: 1rem;
-}
-.ln-admin__row {
-	display: flex;
-	justify-content: space-between;
-	gap: 1rem;
-	padding: 0.8rem 0;
-	border-bottom: 1px solid var(--hairline);
-}
-.ln-admin__actions {
-	display: flex;
-	gap: 0.5rem;
-	align-items: center;
 }
 
 .ln-import-target {

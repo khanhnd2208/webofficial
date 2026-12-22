@@ -52,6 +52,7 @@ const ROUTE_META: AdminRouteMeta[] = [
 		width: 'standard',
 	},
 	{ href: routes.admin.activeRecall, label: 'Teaching', width: 'standard' },
+	{ href: routes.admin.learnCourses, label: 'Khóa học tự học', width: 'standard' },
 	{
 		href: routes.admin.learnAnalytics,
 		label: 'Thống kê khóa học',

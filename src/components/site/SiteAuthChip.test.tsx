@@ -77,13 +77,7 @@ describe('SiteAuthChip account menu', () => {
 	}
 
 	it('lists the admin workspaces above the personal links for an admin', () => {
-		expect(signIn('admin')).toEqual([
-			'Lớp & môn học',
-			'Quản lý khóa học',
-			'Quản trị',
-			'Khóa học của tôi',
-			'Tài khoản',
-		]);
+		expect(signIn('admin')).toEqual(['Lớp & môn học', 'Quản trị', 'Khóa học của tôi', 'Tài khoản']);
 		expect(screen.getByText('Không gian quản trị')).toBeInTheDocument();
 		expect(screen.getByText('Cá nhân')).toBeInTheDocument();
 	});

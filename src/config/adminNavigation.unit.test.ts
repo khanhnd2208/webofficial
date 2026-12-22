@@ -18,7 +18,7 @@ describe('admin navigation', () => {
 			routes.admin.inquiries,
 			routes.admin.users,
 			routes.mySpaceTeaching,
-			routes.myCoursesManage,
+			routes.admin.learnCourses,
 			routes.admin.learnAnalytics,
 			routes.admin.recallAnalytics,
 		]);
@@ -37,10 +37,7 @@ describe('admin navigation', () => {
 		const outside = ADMIN_NAV_GROUPS.flatMap((group) => group.items).filter(
 			(item) => !item.href.startsWith('/admin'),
 		);
-		expect(outside.map((item) => item.href)).toEqual([
-			routes.mySpaceTeaching,
-			routes.myCoursesManage,
-		]);
+		expect(outside.map((item) => item.href)).toEqual([routes.mySpaceTeaching]);
 		expect(outside.every((item) => item.leavesAdmin)).toBe(true);
 	});
 

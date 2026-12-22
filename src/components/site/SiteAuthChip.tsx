@@ -15,7 +15,6 @@ import { startGoogleSignIn } from '@/lib/auth/startGoogleSignIn';
 
 const MENU_ICONS: Record<string, IconName> = {
 	[routes.mySpaceTeaching]: 'school',
-	[routes.myCoursesManage]: 'library_books',
 	[routes.admin.home]: 'dashboard',
 	[routes.myCourses]: 'book',
 	[routes.account]: 'person',

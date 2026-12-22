@@ -36,8 +36,6 @@ export const routes = {
 	learnCourses: '/khoa-hoc',
 	/** The signed-in course list; the same page as learnCourses. */
 	myCourses: '/khoa-hoc',
-	/** The admin's course management view of the course list. */
-	myCoursesManage: '/khoa-hoc?xem=quan-ly',
 	/** Học tập, tab Lớp học: class pages opened on this device (and, for admins, active classes). */
 	classes: '/lop',
 	learnCourse: (slug: string, sectionId?: string | null) =>
@@ -119,6 +117,8 @@ export const routes = {
 		activeRecall: '/admin/tools/active-recall',
 		activeRecallNew: '/admin/tools/active-recall/new',
 		activeRecallEdit: (id: string) => `/admin/tools/active-recall/${id}` as const,
+		/** Every self-paced course. `/admin/courses` stays a permanent redirect, so browsers may cache it. */
+		learnCourses: '/admin/learn-courses',
 		learnAnalytics: '/admin/learn-analytics',
 		recallAnalytics: '/admin/recall-analytics',
 		unreleasedQuiz: '/admin/unreleased-quiz',
@@ -187,6 +187,6 @@ export const PUBLIC_REDIRECTS: ReadonlyArray<{
 	{ source: '/kham-pha-khoa-hoc', destination: routes.learnCourses, permanent: true },
 	// The signed-in course list moved to /khoa-hoc. Redirect here, before the sign-in layout, so a
 	// signed-out visitor with an old link reaches the public page instead of the login form.
-	// `?xem=quan-ly` carries over.
+	// `?xem=quan-ly` carries over, and that page sends an admin on to the course list in /admin.
 	{ source: '/my-space/courses', destination: routes.learnCourses, permanent: false },
 ];
