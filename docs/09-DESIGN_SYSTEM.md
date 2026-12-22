@@ -1,7 +1,7 @@
 # 09 — Design System
 
 **Status:** active — the only design source of truth. Root `DESIGN.md` only points here.
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-22
 
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
@@ -48,15 +48,17 @@ Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
 account menu) is the only other public navigation; admin workspaces are linked from the account menu.
 The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. Over the notebook the
-header lies on the walnut desk, in warm brown and cream, day and night.
+header lies on the oak desk in dark brown ink.
 
+Every public page opens in light, at any hour. The editorial pages keep a toggle to the night
+atmosphere, remembered on the device; the notebook has one light and no toggle.
 On the night atmosphere, course cover images in `.course-card-media` are dimmed so cream artwork
 does not glare against the indigo page. The atmosphere toggle's visible label is the plain mode it
 switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live in its tooltip.
 
 | Surface | Routes | Grammar |
 | --- | --- | --- |
-| **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc` signed out | [The notebook](#the-notebook) |
+| **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc` signed out, `/dang-nhap` | [The notebook](#the-notebook) |
 | **Editorial** | `/khoa-hoc` and `/lop` signed in, `/active-recall/**`, policies, account | Warm paper, ink, bronze, serif display, hairline bands, rare cards |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`) | Editorial tokens plus `--ln-*` reading tokens; ink primary button; serif page and lesson titles |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"`: editorial paper, ink and bronze, serif class name; attendance status colours unchanged |
@@ -97,8 +99,8 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 `src/app/globals.css` (`.editorial-*`, `.premium-*`), and
 `src/app/personal-book.css` (`.editorial-surface`, `.editorial-colophon`).
 
-- Unified Dawn palette across every public/student page (`/`, `/ve-toi`, `/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
-- Unified Night atmosphere (`data-cover-atmosphere="night"`, synced via `sessionStorage` and `PublicEditorialShell`): midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
+- Unified Dawn palette across every public/student page (`/khoa-hoc`, `/khoa-hoc/[slug]`, `/lop`, `/lop/[slug]`): warm rag paper `#F8F4EA` (`--canvas`), soft paper `#F2ECE0` (`--paper`), elevated sheet `#FFFCF7`, forest-charcoal ink `#24362E` (`--ink`), secondary `#595650`, bronze accent `#8A5634` (`--bronze` / `--accent`), warm hairline `#DFD6C6`.
+- Night atmosphere (`data-cover-atmosphere="night"`), only when the reader picks it on `PublicEditorialShell`; the choice is kept in `localStorage` and never follows the clock: midnight indigo `#0E1925`, elevated slate `#142334` / `#17283B`, cream ink `#F4E8CD`, secondary `#B4BEC8`, antique gold `#E4BA7C`. Clears automatically on unmount so teacher, admin, studio, and My Class surfaces stay light.
 - Source Serif 4 display + Inter body; secondary UI labels stay ≥ 13px (`--type-footnote`) without full uppercase on long accented Vietnamese strings.
 - Three public action tiers: primary solid ink button (`.editorial-button.editorial-button-dark`, `8px` radius, bronze hover), editorial text link (`.editorial-text-link`, upright sans medium with hairline underline turning bronze on hover + `→`, `min-h-11`), and quiet hairline secondary button (`.editorial-button-quiet` / `.ln-btn`).
 - Sections as full-width hairline bands; cards rare — `/khoa-hoc` uses a 2-column hairline folio grid (or horizontal feature spread for 1 course) inside the shared 1080px container rather than rounded SaaS cards.
@@ -107,7 +109,8 @@ Source of truth: [05-BRAND_BRIEF.md](./05-BRAND_BRIEF.md),
 
 ### The notebook
 
-`/`, `/ve-toi` and `/khoa-hoc` (signed out) are three spreads of one open notebook on a walnut desk
+`/`, `/ve-toi` and `/khoa-hoc` (signed out) are three spreads of one open notebook: moss-green
+cloth boards, sewn leaves and a red ribbon, on a light oak desk
 (`src/components/site/IntroLanding.tsx`, `src/components/site/cover/`). On the cover, Khánh's own
 drawing is on the right page; the title, the handwritten note and the two doors are on the left.
 Up to 1000px wide the cover stacks into one sheet and a chapter shows one page at a time.
@@ -121,9 +124,17 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
 - **Khánh's hand is the only ornament.** At most two short ink notes and one underline a page, in
   `--pen`. A new line of handwriting is a new drawing: add it to `scripts/brand/notebook_cover.py`.
 - **Messages are written on a sheet** (`QuickContactPanel`) laid over the book.
+- **The login page is a spread too** (`NotebookStill`): the same paper and light, with no page to
+  turn. Google's button keeps its own colours. An error or browser notice is a ruled box
+  (`.notebook-notice`) on the page, not a card.
+- **What can be pressed answers in ink and paper.** Under the pointer a door or a leader row is
+  underlined by the pen, its arrow moves on, and the outer corner of the page that would turn lifts.
+  The drawn figure (_tôi đây_) also leads to Về tôi. On touch the links look the same at rest.
+- **It ends where the reader's book ends.** Signed in, Học tập is the learner's own page, so the
+  paper turns only as far as Về tôi and links to Học tập load that page.
 
-- **It behaves like the real object.** Day is low sun through a window at the upper left; night is
-  one desk lamp. Every shadow follows that light, and a shadow softens as its object lifts away.
+- **It behaves like the real object.** The only light is low morning sun through a window at the
+  upper left; there is no night version. Every shadow follows that light, and a shadow softens as its object lifts away.
   `notebookLight.ts` and `scripts/brand/notebook_cover.py` hold the same angles; change both.
 - **The words are real text.** Handwriting is drawn ink over `sr-only` text. Artwork holds no
   copy, so it never needs redrawing for a wording change.
@@ -131,7 +142,7 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
   `paperRenderer.ts` draws it with WebGL2, and `pageTurn.ts` puts it over the page. With a mouse,
   the outer edges can also be pulled by hand. With reduced motion or no graphics card the spread
   changes at once; without JavaScript every link loads its spread.
-- **Ambient light, by day only.** A gust moves the leaf shadows every 8 to 17 seconds and a cloud
+- **Ambient light.** A gust moves the leaf shadows every 8 to 17 seconds and a cloud
   passes every 34 to 60 seconds; between them nothing animates. Reduced motion stops both.
 - The physical numbers (paper weight, stiffness, air) are real-world values. Tune the hand in
   `turningHand.ts` before touching them.

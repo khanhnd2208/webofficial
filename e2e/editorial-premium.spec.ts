@@ -49,7 +49,9 @@ test.describe('Editorial premium public experience', () => {
 		await expect(page).toHaveURL(/\/ve-toi$/);
 		// On a phone they are on the second page of the chapter.
 		await page.getByRole('button', { name: /Trang sau/ }).click();
-		await expect(page.getByRole('heading', { name: 'Có thể làm cùng nhau' })).toBeVisible();
+		await expect(
+			page.getByRole('heading', { name: 'Những việc ta có thể cùng làm' }),
+		).toBeVisible();
 		for (const topic of ['Đào tạo quản trị', 'Ứng dụng AI vào công việc', 'Học tập và tiếng Anh']) {
 			await expect(page.getByRole('button', { name: topic })).toBeVisible();
 		}
@@ -67,11 +69,9 @@ test.describe('Editorial premium public experience', () => {
 		await expect(page.getByText(/Đang kiểm tra thông tin tài khoản/i)).toHaveCount(0);
 	});
 
-	test('Về tôi writes about a topic without leaving the book, and keeps the light', async ({
-		page,
-	}) => {
+	test('Về tôi writes about a topic without leaving the book', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/ve-toi?mode=night');
+		await page.goto('/ve-toi');
 		const book = page.getByTestId('intro-home');
 		await expect(page.getByTestId('about-message')).toBeInViewport();
 
@@ -82,6 +82,5 @@ test.describe('Editorial premium public experience', () => {
 
 		await page.getByRole('link', { name: /Học tập →/ }).click();
 		await expect(book).toHaveAttribute('data-chapter', 'learning');
-		await expect(book).toHaveAttribute('data-atmosphere', 'night');
 	});
 });

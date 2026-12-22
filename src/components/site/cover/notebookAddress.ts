@@ -36,7 +36,11 @@ export const isPlainClick = (event: MouseEvent) =>
 export function followInNotebook(event: MouseEvent<HTMLAnchorElement>) {
 	const { origin, pathname, search, hash } = new URL(event.currentTarget.href);
 	if (origin !== window.location.origin || !chapterAt(pathname) || !isPlainClick(event)) return;
-	if (!document.querySelector('[data-testid="intro-home"]')) return;
+	const book = document.querySelector<HTMLElement>('[data-testid="intro-home"]');
+	// Until the book is ready, nothing listens for a new address: let the link load its page.
+	if (!book?.dataset.ready) return;
+	// Signed in, Học tập is the learner's own course list: a page, not a spread.
+	if (book.dataset.learner && pathname === CHAPTER_HREF.learning) return;
 	event.preventDefault();
 	if (pathname !== window.location.pathname)
 		window.history.pushState(null, '', `${pathname}${search}${hash}`);

@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+	COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT,
 	parseAtmosphereParam,
-	resolveTimeAtmosphere,
 	runAtmosphereViewTransition,
 } from './coverAtmosphere';
 
@@ -11,14 +11,32 @@ describe('coverAtmosphere helpers', () => {
 		vi.unstubAllGlobals();
 	});
 
-	it('resolves warm Dawn during daytime hours (06:00–17:59) and Night after dusk', () => {
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 6, 0))).toBe('dawn');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 12, 30))).toBe('dawn');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 17, 59))).toBe('dawn');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 18, 0))).toBe('night');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 23, 45))).toBe('night');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 0, 15))).toBe('night');
-		expect(resolveTimeAtmosphere(new Date(2026, 10, 27, 5, 59))).toBe('night');
+	it.each([
+		['', null, 'dawn'],
+		['', 'night', 'night'],
+		['?mode=dawn', 'night', 'dawn'],
+		['?mode=night', null, 'night'],
+		['?mode=dark', 'later', 'dawn'],
+	])('opens a page at %j with %j stored in %s, whatever the hour', (search, stored, expected) => {
+		const dataset: Record<string, string> = {};
+		vi.stubGlobal('document', { documentElement: { dataset } });
+		vi.stubGlobal('location', { search });
+		vi.stubGlobal('localStorage', { getItem: () => stored });
+		new Function(COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT)();
+		expect(dataset.coverAtmosphere).toBe(expected);
+	});
+
+	it('opens in light when storage is blocked', () => {
+		const dataset: Record<string, string> = {};
+		vi.stubGlobal('document', { documentElement: { dataset } });
+		vi.stubGlobal('location', { search: '' });
+		vi.stubGlobal('localStorage', {
+			getItem: () => {
+				throw new Error('blocked');
+			},
+		});
+		new Function(COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT)();
+		expect(dataset.coverAtmosphere).toBe('dawn');
 	});
 
 	it('parses only valid atmosphere overrides', () => {

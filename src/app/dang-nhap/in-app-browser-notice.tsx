@@ -28,14 +28,12 @@ export default function InAppBrowserNotice() {
 	}
 
 	return (
-		<aside
-			aria-label="Mở bằng trình duyệt"
-			className="mt-5 rounded-lg border border-hairline bg-paper p-4 text-sm text-ink"
-		>
+		<aside aria-label="Mở bằng trình duyệt" className="notebook-notice">
 			<p>
-				Bạn đang mở trong {browser}. Google có thể chặn đăng nhập ở đây — hãy mở bằng Chrome/Safari.
+				Bạn đang mở trong {browser}. Google có thể chặn đăng nhập ở đây, nên bạn hãy mở bằng Chrome
+				hoặc Safari.
 			</p>
-			<div className="mt-2 flex flex-wrap gap-x-4">
+			<div className="flex flex-wrap gap-x-4">
 				<button
 					type="button"
 					onClick={() => void copyLink()}
@@ -52,7 +50,7 @@ export default function InAppBrowserNotice() {
 					</a>
 				) : null}
 			</div>
-			<p role="status" className="text-xs text-ink-secondary">
+			<p role="status">
 				{copyStatus === 'copied'
 					? 'Đã sao chép link.'
 					: copyStatus === 'failed'
@@ -65,7 +63,7 @@ export default function InAppBrowserNotice() {
 					value={url}
 					readOnly
 					onFocus={(event) => event.target.select()}
-					className="mt-2 w-full rounded border border-hairline bg-canvas p-2 text-xs"
+					className="mt-2 w-full rounded border border-current bg-transparent p-2"
 				/>
 			) : null}
 		</aside>

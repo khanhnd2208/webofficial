@@ -37,12 +37,16 @@ describe('login page', () => {
 	it('offers the compact Google flow and a safe return link', async () => {
 		await show({ from: '/khoa-hoc/ai50' });
 		expect(screen.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
-		expect(screen.getByTestId('login-back')).toHaveAttribute('href', '/');
-		expect(screen.getByText(/Chỉ dùng tên và email Google/)).toBeVisible();
+		expect(screen.getByTestId('login-back')).toHaveAttribute('href', '/khoa-hoc/ai50');
+		expect(screen.getByText(/chỉ dùng tên, email và ảnh đại diện Google/)).toBeVisible();
 		fireEvent.click(screen.getByRole('button', { name: 'Tiếp tục với Google' }));
 		await waitFor(() =>
 			expect(mocks.start).toHaveBeenCalledWith('/khoa-hoc/ai50', { chooseAccount: false }),
 		);
+	});
+	it('leads back from a lesson to its course, not into the login page again', async () => {
+		await show({ from: '/khoa-hoc/ai50?s=abc' });
+		expect(screen.getByTestId('login-back')).toHaveAttribute('href', '/khoa-hoc/ai50');
 	});
 	it('leaves an auth error visible with a retry button', async () => {
 		await show({ error: 'OAuthCallbackError', from: '/gioi-thieu' });

@@ -35,13 +35,13 @@ export const aboutCollaboration = {
 		{
 			id: 'applied-ai',
 			title: 'Ứng dụng AI vào công việc',
-			description: 'Cùng xác định việc phù hợp, thiết kế quy trình và cách kiểm tra đầu ra.',
+			description: 'Cùng chọn đúng việc nên giao cho AI, dựng quy trình và cách kiểm tra kết quả.',
 			inquiryType: 'ai',
 		},
 		{
 			id: 'learning-programs',
 			title: 'Học tập và tiếng Anh',
-			description: 'Chương trình phù hợp với mục tiêu, trình độ và bối cảnh sử dụng của người học.',
+			description: 'Chương trình may đo theo mục tiêu, trình độ và hoàn cảnh sử dụng của người học.',
 			inquiryType: 'learning-design',
 		},
 	] as readonly AboutCollaborationItem[],

@@ -1,5 +1,4 @@
 import IntroLanding from '@/components/site/IntroLanding';
-import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { listPublishedCoursePreviews } from '@/features/learn/publicCatalog';
 
 /** The open courses for the Học tập spread. A build may run without a database: it then prints none. */
@@ -17,18 +16,17 @@ async function openCourses() {
 export default async function NotebookPage() {
 	return (
 		<>
-			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
-			{/* The day scene is the largest paint; the night one follows from the stylesheet. */}
+			{/* The photograph of the book is the largest paint. */}
 			<link
 				rel="preload"
 				as="image"
-				href="/brand/notebook/page-phone-day.webp"
+				href="/brand/notebook/page-phone.webp"
 				media="(max-width: 639px)"
 			/>
 			<link
 				rel="preload"
 				as="image"
-				href="/brand/notebook/spread-day.webp"
+				href="/brand/notebook/spread.webp"
 				media="(min-width: 1001px)"
 			/>
 			<IntroLanding courses={await openCourses()} />

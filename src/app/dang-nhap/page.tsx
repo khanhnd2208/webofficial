@@ -6,9 +6,12 @@ import { redirect } from 'next/navigation';
 import InAppBrowserNotice from './in-app-browser-notice';
 import SignInWithGoogleButton from './sign-in-with-google-button';
 import SwitchAccountButton from './switch-account-button';
-import { isSignInRequiredPath } from '@/config/navigation';
+import NotebookStill from '@/components/site/cover/NotebookStill';
+import { Handwriting, LeaderRow } from '@/components/site/cover/Spread';
+import { afterSignOutPath } from '@/config/navigation';
 import { routes } from '@/config/routes';
 import { SITE_NAME } from '@/config/site';
+import { learningPage, loginPage } from '@/content/publicMarketing';
 import { auth } from '@/lib/auth';
 import { AUTH_CALLBACK_URL_COOKIE } from '@/lib/auth.config';
 import { authErrorMessage } from '@/lib/auth/errors';
@@ -54,89 +57,94 @@ export default async function LoginPage({
 	const errorMessage = authErrorMessage(sp?.error);
 	const backLabel = destinationLabel(from);
 	// "Quay lại" must not lead a signed-out visitor straight back here.
-	const backIsHome = from === routes.home || (!session?.user && isSignInRequiredPath(from));
-	const backHref = backIsHome ? routes.home : from;
-	const backText = backIsHome ? 'trang chủ' : (backLabel ?? 'trang trước');
-	const continueText = from === routes.home ? 'trang chủ' : (backLabel ?? 'trang trước');
+	const backHref = session?.user ? from : afterSignOutPath(from);
+	const backText = (href: string) =>
+		href === routes.home ? 'trang chủ' : (destinationLabel(href) ?? 'trang trước');
 
 	return (
-		<div className="mx-auto min-h-svh max-w-6xl px-5 sm:px-8">
-			<main className="flex min-h-[calc(100svh-var(--site-header-height))] items-start justify-center pb-12 pt-10 sm:items-center sm:py-16">
-				<div className="w-full max-w-sm rounded-xl border border-hairline bg-canvas p-6 sm:p-8">
-					<Link
-						href={routes.home}
-						className="text-xs font-medium text-ink-secondary hover:text-ink"
-					>
-						{SITE_NAME}
-					</Link>
-					{session?.user ? (
-						<section data-testid="login-signed-in">
-							<h1 className="mt-5 font-display text-3xl font-medium text-ink">Bạn đã đăng nhập</h1>
-							<p className="mt-3 break-words text-sm text-ink-secondary">
-								Đang dùng <span className="text-ink">{session.user.email}</span>
-								{session.user.role === 'admin' ? ' với quyền admin' : ''}.
-							</p>
-							<div className="mt-6 space-y-3">
-								<Link
-									href={from}
-									data-testid="login-continue"
-									className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-ink px-4 text-sm font-medium text-canvas"
-								>
-									Tiếp tục tới {continueText}
-								</Link>
-								<SwitchAccountButton
-									loginHref={`${routes.login}?from=${encodeURIComponent(from)}`}
+		<NotebookStill
+			spread="login"
+			left={
+				session?.user ? (
+					<section data-testid="login-signed-in">
+						<p className="notebook-byline">Tài khoản</p>
+						<h1 className="notebook-chapter-title">Bạn đã đăng nhập</h1>
+						<p className="notebook-body break-words">
+							Đang dùng {session.user.email}
+							{session.user.role === 'admin' ? ' với quyền admin' : ''}.
+						</p>
+						<div className="notebook-login-action">
+							<Link
+								href={from}
+								data-testid="login-continue"
+								className="notebook-link notebook-message-link"
+							>
+								<span className="notebook-marked">Tiếp tục tới {backText(from)}</span>
+							</Link>
+						</div>
+						<div className="notebook-login-action">
+							<SwitchAccountButton loginHref={`${routes.login}?from=${encodeURIComponent(from)}`} />
+						</div>
+					</section>
+				) : (
+					<>
+						<p className="notebook-byline">Tài khoản</p>
+						<h1 className="notebook-chapter-title">Đăng nhập</h1>
+						<p className="notebook-body">
+							{loginPage.lead}
+							{backLabel ? ` Xong, bạn sẽ trở lại ${backLabel}.` : null}
+						</p>
+						{errorMessage ? (
+							<div role="alert" className="notebook-notice">
+								<p>
+									<strong>Không đăng nhập được.</strong> {errorMessage}
+								</p>
+								<p>
+									Bạn thử lại bên dưới. Nếu vẫn lỗi, hãy dùng đúng tài khoản Google đã liên kết.
+								</p>
+							</div>
+						) : null}
+						<InAppBrowserNotice />
+						<div className="notebook-login-action">
+							<SignInWithGoogleButton redirectTo={from} chooseAccount={sp?.chon === '1'} />
+						</div>
+						<p className="notebook-aside">
+							{loginPage.privacy} <Link href={routes.policyPrivacy}>Chính sách bảo mật</Link>
+						</p>
+						<p className="notebook-aside notebook-single-only">{loginPage.classHint}</p>
+						<nav className="notebook-foot" aria-label="Quay lại">
+							<Link href={backHref} data-testid="login-back">
+								← Quay lại {backText(backHref)}
+							</Link>
+						</nav>
+					</>
+				)
+			}
+			right={
+				<>
+					<h2 className="notebook-heading">{loginPage.open.title}</h2>
+					<p className="notebook-body">{loginPage.open.classes}</p>
+					<ul className="notebook-rows">
+						<li>
+							<Link className="notebook-row" href={routes.learnCourses}>
+								<LeaderRow
+									label={loginPage.open.courses}
+									end={<span className="notebook-row-arrow">→</span>}
 								/>
-							</div>
-						</section>
-					) : (
-						<>
-							<h1 className="mt-5 font-display text-3xl font-medium text-ink">Đăng nhập</h1>
-							<p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-								Để lưu tiến độ học và quay lại đúng trang bạn đang xem.
-								{backLabel ? (
-									<>
-										{' '}
-										Sau khi đăng nhập, bạn sẽ quay lại <span className="text-ink">{backLabel}</span>
-										.
-									</>
-								) : null}
-							</p>
-							{errorMessage ? (
-								<div
-									role="alert"
-									className="mt-5 rounded-lg border border-vermilion/40 bg-accent-subtle px-4 py-3 text-sm text-ink"
-								>
-									<p className="font-medium">Không đăng nhập được</p>
-									<p className="mt-1 text-ink-secondary">{errorMessage}</p>
-									<p className="mt-2 text-xs text-ink-secondary">
-										Thử lại bên dưới. Nếu vẫn lỗi, dùng đúng tài khoản Google đã liên kết.
-									</p>
-								</div>
-							) : null}
-							<InAppBrowserNotice />
-							<div className="mt-6">
-								<SignInWithGoogleButton redirectTo={from} chooseAccount={sp?.chon === '1'} />
-							</div>
-							<p className="mt-3 text-center text-xs leading-relaxed text-ink-secondary">
-								Chỉ dùng tên và email Google của bạn. Không đăng bài thay bạn.
-							</p>
-							<p className="mt-6 text-xs leading-relaxed text-ink-secondary">
-								Sinh viên xem lớp? Mở link lớp giảng viên gửi.
-							</p>
-							<p className="mt-6 text-center text-xs text-ink-secondary">
-								<Link
-									href={backHref}
-									className="inline-flex min-h-10 items-center hover:text-ink"
-									data-testid="login-back"
-								>
-									← Quay lại {backText}
-								</Link>
-							</p>
-						</>
-					)}
-				</div>
-			</main>
-		</div>
+							</Link>
+						</li>
+					</ul>
+					<h2 className="notebook-heading">{loginPage.account.title}</h2>
+					<p className="notebook-body">
+						{loginPage.account.before}
+						<span className="notebook-marked">{loginPage.account.marked}</span>
+						{loginPage.account.after}
+					</p>
+					<div className="notebook-note notebook-closing">
+						<Handwriting text={learningPage.closingNote} ink="going-on" />
+					</div>
+				</>
+			}
+		/>
 	);
 }

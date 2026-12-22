@@ -48,4 +48,4 @@ address that redirects. Full list: [01-ROUTE_MAP.md](./01-ROUTE_MAP.md).
 - Never promise content that is not there. When no course is open, the page says so.
 - Understand the problem before proposing a tool.
 - Use research without making the language needlessly academic.
-- Keep the public pages quiet, responsive and editorial, in the light and the night atmosphere.
+- Keep the public pages quiet, responsive and editorial, and light by default; night is the reader's choice.

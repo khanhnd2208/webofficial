@@ -11,19 +11,19 @@ vi.mock('@/components/motion/MotionProvider', () => ({
 
 describe('PublicEditorialShell', () => {
 	beforeEach(() => {
-		window.sessionStorage.clear();
+		window.localStorage.clear();
 		delete document.documentElement.dataset.coverAtmosphere;
 		window.history.replaceState({}, '', '/khoa-hoc');
 	});
 
 	afterEach(() => {
-		window.sessionStorage.clear();
+		window.localStorage.clear();
 		delete document.documentElement.dataset.coverAtmosphere;
 		window.history.replaceState({}, '', '/');
 	});
 
 	it('renders children, archival colophon, and switches Dawn/Night with explicit tooltip', () => {
-		window.sessionStorage.setItem(COVER_ATMOSPHERE_STORAGE_KEY, 'dawn');
+		window.localStorage.setItem(COVER_ATMOSPHERE_STORAGE_KEY, 'dawn');
 
 		render(
 			<PublicEditorialShell pageNumber="tr. 02" testId="courses-page">
@@ -45,7 +45,7 @@ describe('PublicEditorialShell', () => {
 
 		expect(shell).toHaveAttribute('data-atmosphere', 'night');
 		expect(document.documentElement.dataset.coverAtmosphere).toBe('night');
-		expect(window.sessionStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
+		expect(window.localStorage.getItem(COVER_ATMOSPHERE_STORAGE_KEY)).toBe('night');
 		expect(toggle).toHaveAttribute('aria-pressed', 'true');
 		expect(toggle).toHaveAttribute('aria-label', 'Chuyển sang giao diện sáng');
 		expect(toggle).toHaveAttribute('title', 'Chuyển sang giao diện sáng (Đón nắng sớm)');

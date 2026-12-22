@@ -56,7 +56,7 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 
 | Path | Purpose |
 |------|---------|
-| `/dang-nhap` | Sign in (Google) |
+| `/dang-nhap` | Sign in (Google), set as a page of the notebook. `?from=` is where to go next; **Quay lại** leads to the nearest page a guest can read |
 | `/tai-khoan` | Account |
 | `/admin/learn-courses` | Every self-paced course: create one, open Studio, see its status. The old `/khoa-hoc?xem=quan-ly` leads an admin here |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |

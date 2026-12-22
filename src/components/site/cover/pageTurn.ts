@@ -1,7 +1,7 @@
 /** Turns one sheet of the cover notebook over the spine. Pure DOM and WebGL: React never sees it. */
 import { CHAPTERS, type Chapter } from './notebookAddress';
 import { cssUrl, loadBitmap, printInk } from './inkPrint';
-import { DAY_LIGHT, NIGHT_LIGHT } from './notebookLight';
+import { DAY_LIGHT } from './notebookLight';
 import { PaperRenderer, type Box, type Stage, type Weather } from './paperRenderer';
 import { PaperSheet, SEGMENTS, type Point } from './paperSheet';
 import { handAt, PointerHand } from './turningHand';
@@ -56,10 +56,6 @@ const boxWithin = (el: Element, scene: DOMRect): Box => {
 	return { left: left - scene.left, top: top - scene.top, width, height };
 };
 
-function shows(paper: Element) {
-	return Number(getComputedStyle(paper).opacity) > 0.5;
-}
-
 function crop(style: CSSStyleDeclaration, box: Box, picture: ImageBitmap): Box {
 	if (!style.backgroundSize.startsWith('auto')) return { left: 0, top: 0, width: 1, height: 1 };
 	// `auto 100%`: full height, placed sideways by the percentage in background-position.
@@ -108,9 +104,8 @@ export class Press {
 }
 
 function pictureUrls(scene: HTMLElement) {
-	const desk = [...scene.querySelectorAll('.notebook-desk')].reverse().find(shows);
 	const [paper, bars, leaves] = [
-		desk,
+		scene.querySelector('.notebook-desk'),
 		scene.querySelector('.notebook-bars'),
 		scene.querySelector('.notebook-leaves'),
 	].map((el) => el && cssUrl(getComputedStyle(el).backgroundImage));
@@ -119,13 +114,12 @@ function pictureUrls(scene: HTMLElement) {
 
 async function readStage(scene: HTMLElement, sheet: Sheet, press: Press): Promise<Stage | null> {
 	const pane = scene.querySelector<HTMLElement>('.notebook-light');
-	const desk = [...scene.querySelectorAll('.notebook-desk')].reverse().find(shows);
+	const desk = scene.querySelector('.notebook-desk');
 	const bars = pane?.querySelector('.notebook-bars');
 	const urls = pictureUrls(scene);
 	const right = scene.querySelector('.notebook-page-right');
 	if (!right || !pane || !desk || !bars || !urls) return null;
 
-	const night = document.documentElement.dataset.coverAtmosphere === 'night';
 	const at = scene.getBoundingClientRect();
 	const page = boxWithin(right, at);
 	const frame = boxWithin(scene.parentElement ?? scene, at);
@@ -152,7 +146,7 @@ async function readStage(scene: HTMLElement, sheet: Sheet, press: Press): Promis
 		paper,
 		front,
 		back,
-		light: night ? NIGHT_LIGHT : DAY_LIGHT,
+		light: DAY_LIGHT,
 		pane: {
 			box: paneBox,
 			crop: crop(getComputedStyle(bars), paneBox, window_),

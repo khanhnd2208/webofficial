@@ -28,17 +28,9 @@ const scale = (c: [number, number, number], k: number): [number, number, number]
 /** Low morning sun from the upper left. The sun fills 0.53°, plus a little haze from the pane. */
 export const DAY_LIGHT: LightRig = {
 	toward: toward(214, 38),
-	direct: scale([1, 0.955, 0.86], 0.72),
-	ambient: scale([0.93, 0.965, 1], 0.36),
+	direct: scale([1, 0.955, 0.87], 0.7),
+	ambient: scale([0.95, 0.965, 0.98], 0.4),
 	size: 0.022,
-};
-
-/** A desk lamp at the upper right: a shade of about 8 cm, 60 cm away. */
-export const NIGHT_LIGHT: LightRig = {
-	toward: toward(312, 46),
-	direct: scale([1, 0.79, 0.54], 0.9),
-	ambient: scale([0.44, 0.5, 0.64], 0.27),
-	size: 0.13,
 };
 
 /** How far a point's shadow travels across the paper for each unit it is raised. */

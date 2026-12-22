@@ -5,7 +5,6 @@ import { useEffect, type RefObject } from 'react';
 import { Branch, branchTransform } from './windowWeather';
 
 const between = (low: number, high: number) => low + Math.random() * (high - low);
-const isDay = () => document.documentElement.dataset.coverAtmosphere !== 'night';
 
 /**
  * Wind in the leaves and, now and then, a cloud across the sun. Nothing runs between gusts: the
@@ -53,7 +52,7 @@ export function useWindowWeather(ref: RefObject<HTMLElement | null>, enabled: bo
 			const wait = (ms: number) => {
 				const timer = window.setTimeout(() => {
 					timers.delete(timer);
-					if (isDay() && !document.hidden) run();
+					if (!document.hidden) run();
 					wait(between(low, high));
 				}, ms);
 				timers.add(timer);
