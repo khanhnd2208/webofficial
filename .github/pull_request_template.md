@@ -8,7 +8,6 @@
 
 - [ ] Classroom
 - [ ] Portfolio
-- [ ] Tools
 - [ ] Shared code (runs every end-to-end spec)
 
 ## Checklist
