@@ -3,7 +3,7 @@ import { expect, type Page, test } from '@playwright/test';
 import { addAdminSession, addStudentSession } from './helpers/adminSession';
 
 /** Long page whose login chip stays fixed, so it can be pressed mid-page. */
-const PAGE = '/ve-toi?ref=e2e';
+const PAGE = '/chinh-sach/bao-mat?ref=e2e';
 
 /** Keep OAuth assertions deterministic without depending on Google's discovery network. */
 async function stubGoogle(page: Page) {
