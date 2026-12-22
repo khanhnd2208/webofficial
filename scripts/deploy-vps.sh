@@ -359,32 +359,6 @@ expect_redirect_location() {
 	' "$expected" "$path"
 }
 
-expect_guest_store_api() {
-	local base_url="$1"
-	local body
-	body="$(curl --silent --show-error --max-time 10 "${base_url}/api/vocab-sets/store?limit=5")"
-	printf '%s' "$body" | node -e '
-		let input = "";
-		process.stdin.on("data", (chunk) => { input += chunk; });
-		process.stdin.on("end", () => {
-			let payload;
-			try { payload = JSON.parse(input); } catch {
-				process.stderr.write("Guest store API did not return JSON\n");
-				process.exit(1);
-			}
-			const items = payload?.data?.items;
-			if (payload?.ok !== true || !Array.isArray(items)) {
-				process.stderr.write("Guest store API missing ok/items envelope\n");
-				process.exit(1);
-			}
-			if (items.some((item) => item?.alreadyOwned !== false)) {
-				process.stderr.write("Guest store API must mark every item alreadyOwned=false\n");
-				process.exit(1);
-			}
-		});
-	'
-}
-
 expect_store_post_unauthorized() {
 	local base_url="$1"
 	local actual
@@ -403,7 +377,6 @@ assert_shared_smoke() {
 	local api_body
 
 	expect_http_status "$base_url" '/vocabulary/store' 404
-	expect_guest_store_api "$base_url"
 	expect_store_post_unauthorized "$base_url"
 	expect_http_status "$base_url" '/lop/no-such-class-ever' 404
 	expect_redirect_location "$base_url" '/admin/teaching?tab=cp' '/my-space/teaching?tab=cp'
@@ -435,11 +408,15 @@ assert_candidate_smoke() {
 	assert_shared_smoke "$1"
 	# Learners still use the published My Space catalogue; keep that URL live.
 	expect_http_status "$1" '/my-space/active-recall' 200
+	# Vocabulary and posts are paused: their APIs answer admins only.
+	expect_http_status "$1" '/api/vocab-sets/store?limit=5' 401
+	expect_http_status "$1" '/api/posts' 401
 }
 
 assert_rollback_smoke() {
 	# Previous release may still serve /my-space/active-recall as 200.
 	# Do not require the new redirect or automatic rollback will be disabled.
+	# The same holds for the paused APIs, which older releases served to guests.
 	assert_shared_smoke "$1"
 }
 

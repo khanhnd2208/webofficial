@@ -119,7 +119,9 @@ The script performs these steps in order:
    content is not reseeding during deploy; production decks stay as stored.
 7. Starts the candidate on port 4001 and verifies readiness, liveness, Google
    Auth provider metadata, Active Recall availability, admin API protection,
-   and the intended Test/Knowledge 404 locks.
+   the intended Test/Knowledge 404 locks, and that the paused vocabulary and
+   posts APIs answer guests with 401. Pausing or reopening a module changes this
+   list: update `assert_candidate_smoke` in the same pull request.
 8. Atomically replaces the `current` symlink, then uses the release's PM2
    ecosystem config to reload or start `nextjs-app` on port 4000. On the first
    cutover it detects the legacy npm command/cwd and deliberately replaces that
@@ -203,7 +205,8 @@ matters during the first release-based rollout because today's legacy build may
 still expose unfinished Test/Knowledge routes. If that previous build is not a
 safe rollback target, a failed promotion stops and saves the PM2 process state
 instead of reopening those routes; the site then fails closed until an operator
-repairs or completes the release.
+repairs or completes the release. The 401 check on the paused APIs applies to the
+new release only, so an older release that still served them can be restored.
 
 Database migrations are not automatically reversed. Automatic DB restore could
 discard legitimate writes made after the backup. For additive/backward-compatible
