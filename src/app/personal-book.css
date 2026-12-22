@@ -56,157 +56,7 @@
 	line-height: 1.2;
 	letter-spacing: -0.035em;
 }
-.book-cover {
-	min-height: 100svh;
-	background: var(--paper);
-	display: flex;
-	flex-direction: column;
-}
-.cover-meta {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-	align-items: center;
-	gap: 12px;
-	min-height: 64px;
-	padding: 0 40px;
-	border-bottom: 1px solid var(--hairline);
-	font-size: 0.8125rem;
-	color: var(--ink-secondary);
-}
-.cover-composition {
-	flex: 1;
-	width: min(1160px, 100%);
-	margin: auto;
-	display: grid;
-	grid-template-columns: 44% 56%;
-	align-items: center;
-	padding: 36px 32px 64px;
-}
-.cover-copy {
-	position: relative;
-	z-index: 2;
-}
-.cover-author {
-	margin-bottom: 32px;
-	letter-spacing: 0.04em;
-}
-.cover-title {
-	font-size: clamp(5rem, 8.7vw, 8rem);
-	font-weight: 600;
-	line-height: 1.1;
-	letter-spacing: -0.055em;
-	max-width: 5ch;
-}
-.cover-pos {
-	font-family: var(--font-serif-display), serif;
-	font-style: italic;
-	color: var(--bronze);
-	font-size: 1.5rem;
-	margin-top: 12px;
-}
-.cover-narrative {
-	font-family: var(--font-serif-display), serif;
-	font-size: clamp(1.2rem, 2vw, 1.55rem);
-	margin-top: 32px;
-	line-height: 1.65;
-}
-.cover-cta {
-	margin-top: 32px;
-}
-.cover-art {
-	position: relative;
-	z-index: 0;
-	margin-left: -155px;
-	height: min(76svh, 780px);
-	min-height: 520px;
-	box-shadow: var(--shadow-lg);
-}
-.cover-desktop-art {
-	width: 100%;
-	height: 100%;
-	animation: book-arrive 850ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.cover-mobile-art {
-	display: none;
-}
 
-/* A quiet opening sequence, with the copy always above the overlapping artwork.
-   Animate the art frame separately from the image's pointer parallax. */
-@keyframes cover-enter {
-	from {
-		opacity: 0.01;
-		transform: translateY(12px);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-@keyframes cover-art-enter {
-	from {
-		opacity: 0.01;
-		transform: translateY(6px) scale(1.025);
-	}
-	to {
-		opacity: 1;
-		transform: none;
-	}
-}
-.book-cover
-	:where(.cover-meta, .cover-author, .cover-title, .cover-pos, .cover-narrative p, .cover-cta) {
-	animation: cover-enter 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.book-cover .cover-meta {
-	animation-duration: 650ms;
-}
-.book-cover .cover-author {
-	animation-delay: 80ms;
-}
-.book-cover .cover-title {
-	animation-delay: 160ms;
-}
-.book-cover .cover-pos {
-	animation-delay: 300ms;
-}
-.book-cover .cover-narrative p {
-	animation-delay: 420ms;
-}
-.book-cover .cover-narrative p + p {
-	animation-delay: 540ms;
-}
-.book-cover .cover-cta {
-	animation-delay: 680ms;
-	transition:
-		color var(--ui-duration-control) var(--ui-ease),
-		border-color var(--ui-duration-control) var(--ui-ease);
-}
-.book-cover .cover-art {
-	animation: cover-art-enter 1400ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
-}
-.cover-cursor-line {
-	white-space: nowrap;
-}
-.cover-cursor-line .intro-ink-cursor {
-	min-width: 1.5px;
-	margin-left: 0.18em;
-	pointer-events: none;
-}
-@media (hover: hover) and (pointer: fine) {
-	.book-cover .book-responsive-art {
-		transition: transform var(--ui-duration-page) var(--ui-ease);
-	}
-}
-.book-cover .cover-cta:focus-visible span {
-	transform: translateX(3px);
-}
-@keyframes book-arrive {
-	from {
-		transform: translateY(8px);
-	}
-	to {
-		transform: translateY(0);
-	}
-}
 .book-toc-page {
 	min-height: 100svh;
 	display: flex;
@@ -467,32 +317,6 @@
 	stroke-linecap: round;
 	stroke-linejoin: round;
 }
-.book-project-cover .cover-fine {
-	stroke: #aaa08d;
-	stroke-width: 0.75;
-}
-.book-cover-thesis {
-	font-family: var(--font-serif-display);
-	font-size: 1.5rem;
-	line-height: 1.25;
-	letter-spacing: -0.02em;
-}
-.book-cover-steps {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 4px 14px;
-	font-size: 0.8125rem;
-	color: var(--ink-secondary);
-}
-.cover-ai {
-	background: #e6e9e0;
-}
-.cover-moonie {
-	background: #efe4d8;
-}
-.cover-research {
-	background: #e5e8e9;
-}
 .book-project-cover figcaption {
 	margin-top: auto;
 }
@@ -561,56 +385,6 @@
 	min-height: 44px;
 }
 @media (max-width: 1023px) {
-	.cover-composition {
-		grid-template-columns: 1fr;
-		justify-items: center;
-		padding: 20px 24px 48px;
-		gap: 32px;
-	}
-	.cover-meta {
-		padding: 0 16px;
-	}
-	.cover-art {
-		grid-row: 1;
-		margin: 0;
-		/* Never so tall that the call to action falls below a short screen. */
-		width: min(65vw, var(--cover-art-max, 280px), calc((100svh - 446px) * 0.8));
-		height: auto;
-		min-width: 136px;
-		min-height: 0;
-		aspect-ratio: 4/5;
-		box-shadow: none;
-		mix-blend-mode: multiply;
-	}
-	.cover-desktop-art {
-		display: none;
-	}
-	.cover-mobile-art {
-		display: block;
-		object-fit: cover;
-		object-position: center 20%;
-	}
-	.cover-copy {
-		text-align: center;
-	}
-	.cover-author {
-		margin-bottom: 12px;
-	}
-	.cover-title {
-		font-size: clamp(2.5rem, 8vw, 4rem);
-		max-width: none;
-	}
-	.cover-pos {
-		margin-top: 10px;
-		font-size: 1.25rem;
-	}
-	.cover-narrative {
-		margin-top: 20px;
-		font-size: 1.25rem;
-	}
-	.cover-cta {
-		margin-top: 24px;
-	}
 	.book-project-scroller {
 		display: block;
 		overflow: visible;
@@ -723,13 +497,6 @@
 	}
 }
 
-/* The cover's utilities follow the same quiet, readable editorial scale. */
-.cover-meta :is(a, button) {
-	font-size: 0.8125rem;
-	min-height: 44px;
-	letter-spacing: 0.03em;
-	color: var(--ink-secondary);
-}
 .personal-book .editorial-label {
 	color: var(--bronze);
 }
@@ -740,21 +507,6 @@
 }
 .book-project-link > div:first-child > p {
 	font-size: 0.8125rem;
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-	.cover-art {
-		margin-left: -110px;
-	}
-}
-@media (min-width: 640px) and (max-width: 1023px) {
-	.cover-art {
-		--cover-art-max: 360px;
-	}
-}
-
-.cover-art > div {
-	position: absolute;
-	inset: 0;
 }
 .book-responsive-art {
 	object-fit: cover;
@@ -1678,8 +1430,7 @@ html[data-cover-atmosphere='night']:has(
 		[data-testid='about-page'],
 		[data-editorial-surface='true']
 	)
-	header[data-testid='site-header'],
-html:has([data-testid='intro-home']) header[data-testid='site-header'] {
+	header[data-testid='site-header'] {
 	--canvas: #0e1925;
 	--paper: #101d2b;
 	--surface: #142334;
@@ -1694,6 +1445,24 @@ html:has([data-testid='intro-home']) header[data-testid='site-header'] {
 	--bronze: #e4ba7c;
 	--accent: #e4ba7c;
 	color: #f4e8cd;
+}
+
+/* On the cover the header lies on the walnut desk, day and night. */
+html:has([data-testid='intro-home']) header[data-testid='site-header'] {
+	--canvas: #2a180d;
+	--paper: #38220f;
+	--surface: #321d10;
+	--surface-elevated: #3b2415;
+	--surface-hover: #472d1b;
+	--ink: #f6ead2;
+	--ink-secondary: #dcc9a8;
+	--foreground: #f6ead2;
+	--muted: #dcc9a8;
+	--hairline: rgba(240, 218, 180, 0.2);
+	--border: rgba(240, 218, 180, 0.2);
+	--bronze: #e4ba7c;
+	--accent: #e4ba7c;
+	color: #f6ead2;
 }
 
 html[data-cover-atmosphere='night']:has([data-testid='about-page'], [data-editorial-surface='true'])

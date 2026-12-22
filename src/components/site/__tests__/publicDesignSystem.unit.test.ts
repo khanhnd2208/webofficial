@@ -121,8 +121,7 @@ describe('public design system guard', () => {
 	it('avoids infinite background CSS loops on book surfaces (WCAG 2.2.2)', () => {
 		const ambientSheets = [
 			'src/app/ve-toi/about.module.css',
-			'src/components/site/cover/folio.css',
-			'src/components/site/cover/living-cover.css',
+			'src/components/site/cover/notebook.css',
 		];
 		const infiniteHits = ambientSheets.filter((rel) =>
 			/\binfinite\b/.test(readFileSync(join(process.cwd(), rel), 'utf8')),

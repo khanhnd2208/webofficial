@@ -35,6 +35,19 @@ export default function HomePage() {
 	return (
 		<>
 			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
+			{/* The day scene is the largest paint; the night one follows from the stylesheet. */}
+			<link
+				rel="preload"
+				as="image"
+				href="/brand/notebook/page-phone-day.webp"
+				media="(max-width: 639px)"
+			/>
+			<link
+				rel="preload"
+				as="image"
+				href="/brand/notebook/spread-day.webp"
+				media="(min-width: 1001px)"
+			/>
 			<StructuredData
 				data={[
 					{

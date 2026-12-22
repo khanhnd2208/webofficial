@@ -1,8 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
-	DESKTOP_CONSTELLATION,
-	MOBILE_CONSTELLATION,
 	parseAtmosphereParam,
 	resolveTimeAtmosphere,
 	runAtmosphereViewTransition,
@@ -29,15 +27,6 @@ describe('coverAtmosphere helpers', () => {
 		expect(parseAtmosphereParam('dark')).toBeNull();
 		expect(parseAtmosphereParam(null)).toBeNull();
 		expect(parseAtmosphereParam(undefined)).toBeNull();
-	});
-
-	it('keeps constellation coordinates inside normalized 0..1000 artwork bounds', () => {
-		for (const pt of [...DESKTOP_CONSTELLATION, ...MOBILE_CONSTELLATION]) {
-			expect(pt.x).toBeGreaterThanOrEqual(0);
-			expect(pt.x).toBeLessThanOrEqual(1000);
-			expect(pt.y).toBeGreaterThanOrEqual(0);
-			expect(pt.y).toBeLessThanOrEqual(1000);
-		}
 	});
 
 	it('cancels an in-flight View Transition cleanly on rapid toggles without stale cleanup', async () => {
