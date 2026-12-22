@@ -67,8 +67,12 @@ export default async function CoursesPage({
 			<Shell>
 				<LearningHubHeader
 					active="courses"
-					title="Một điều mới bắt đầu từ đây."
-					lead="Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu."
+					title={previews.length ? 'Một điều mới bắt đầu từ đây.' : 'Khóa học tự học'}
+					lead={
+						previews.length
+							? 'Xem chương trình trước, chọn điều bạn muốn học. Bạn chỉ cần đăng nhập khi bắt đầu.'
+							: undefined
+					}
 				/>
 				<DiscoverCourseList courses={previews} />
 			</Shell>

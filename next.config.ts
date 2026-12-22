@@ -89,9 +89,9 @@ const nextConfig: NextConfig = {
 				permanent: true,
 			},
 
-			// Blog is retired; old links land on Mục lục.
-			{ source: '/blog', destination: '/muc-luc', permanent: true },
-			{ source: '/blog/:path*', destination: '/muc-luc', permanent: true },
+			// Blog is retired; old links land on the cover.
+			{ source: '/blog', destination: '/', permanent: true },
+			{ source: '/blog/:path*', destination: '/', permanent: true },
 
 			// Auth & account renames
 			{ source: '/login', destination: '/dang-nhap', permanent: true },
@@ -151,7 +151,7 @@ const nextConfig: NextConfig = {
 			},
 			{ source: '/admin/teaching', destination: '/my-space/teaching', permanent: false },
 
-			// The My Space hub repeated Mục lục's doors. Temporary while the merge settles.
+			// The My Space hub repeated the cover's two doors. Temporary while the merge settles.
 			{ source: '/my-space', destination: '/', permanent: false },
 
 			// Temporary admin workspace consolidations (non-permanent until stable)

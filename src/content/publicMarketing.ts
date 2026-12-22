@@ -51,7 +51,7 @@ export const contactChannels = [
 ] as const;
 
 /**
- * Entry cover at `/` — opens into the mục lục gate.
+ * Entry cover at `/`, with the two doors Về tôi and Học tập.
  * Keep copy short; the page is a single composition, not a marketing dump.
  */
 export const introPage = {
@@ -64,7 +64,7 @@ export const introPage = {
 	lines: ['Chưa xong.', 'Và có lẽ, đó mới là điều hay.'] as const,
 	/** One plain-language line so a first-time visitor knows what this site holds within 5 seconds. */
 	orientation:
-		'Khóa học tự học về quản trị & AI, trang lớp học cho sinh viên, và vài dòng về công việc giảng dạy của tôi.',
+		'Trang lớp học và tài liệu ôn tập cho sinh viên, khóa học tự học khi có khóa đang mở, và vài dòng về công việc giảng dạy của tôi.',
 	desktopImage: {
 		src: '/brand/learning-as-becoming-desktop.jpg',
 		alt: 'Minh họa người đứng trên vách đá nhìn ra hành trình phía trước',
