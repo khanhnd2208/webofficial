@@ -45,7 +45,6 @@ export interface UserListItem {
 	role: UserRole;
 	image?: string;
 	createdAt: string | null;
-	vocabSetCount: number;
 	currentStreak: number;
 	longestStreak: number;
 	lastActive: string | null;
@@ -126,20 +125,10 @@ export async function getAdminUserList({
 	}
 
 	const userIds = rawUsers.map((u) => u._id as mongoose.Types.ObjectId);
-	const userIdStrings = userIds.map((id) => id.toString());
 
-	const [vocabCounts, streaks] = await Promise.all([
-		prisma.vocabSet.groupBy({
-			by: ['ownerId'],
-			where: { ownerId: { in: userIdStrings } },
-			_count: { id: true },
-		}),
-		LoginStreak.find({ userId: { $in: userIds } })
-			.select('userId currentStreak longestStreak lastLoginDate updatedAt')
-			.lean(),
-	]);
-
-	const vocabMap = new Map(vocabCounts.map((v) => [v.ownerId, v._count.id]));
+	const streaks = await LoginStreak.find({ userId: { $in: userIds } })
+		.select('userId currentStreak longestStreak lastLoginDate updatedAt')
+		.lean();
 	const streakMap = new Map(streaks.map((s) => [s.userId.toString(), s]));
 
 	const users: UserListItem[] = rawUsers.map((u) => {
@@ -156,7 +145,6 @@ export async function getAdminUserList({
 			role: (rawRole === 'admin' ? 'admin' : 'student') as UserRole,
 			image: u.image,
 			createdAt: toISO(u.createdAt, oid),
-			vocabSetCount: vocabMap.get(uid) ?? 0,
 			currentStreak: streak?.currentStreak ?? 0,
 			longestStreak: streak?.longestStreak ?? 0,
 			lastActive,

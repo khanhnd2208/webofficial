@@ -47,12 +47,8 @@ export const CONTACT_CTA: NavLink = {
 /** Prefixes that keep the page's own chrome and skip the route entrance animation. */
 const INTERNAL_CHROME_PREFIXES = [
 	'/admin',
-	'/m/',
-	'/messages',
-	'/vocabulary',
 	'/tai-khoan',
 	'/dang-nhap',
-	'/my-space/my-class',
 	'/my-space/teaching',
 	'/my-space/courses',
 	'/khoa-hoc',
@@ -69,12 +65,9 @@ export function isInternalChromePath(pathname: string): boolean {
  */
 const SIGN_IN_REQUIRED_PREFIXES = [
 	'/admin',
-	'/messages',
 	'/tai-khoan',
-	'/vocabulary',
 	'/my-space/teaching',
 	'/my-space/courses',
-	'/my-space/my-class',
 	'/khoa-hoc',
 ] as const;
 
@@ -95,11 +88,6 @@ export function isSignInRequiredPath(location: string): boolean {
 	const pathname = location.split(/[?#]/)[0] || routes.home;
 	if (pathname === routes.learnCourses) return false;
 	return SIGN_IN_REQUIRED_PREFIXES.some((prefix) => matchesPrefix(pathname, prefix));
-}
-
-/** Quiz play surface — owns its own back chrome. */
-function isMySpaceQuizPlayPath(pathname: string): boolean {
-	return /^\/my-space\/tests\/[^/]+\/play\/?$/.test(pathname);
 }
 
 /** Public teaching class pages, including the Lớp học tab itself. */
@@ -148,16 +136,12 @@ export function getSiteTrail(pathname: string): SiteCrumb[] {
 	if (path === routes.activeRecall || path.startsWith(`${routes.activeRecall}/`)) {
 		return [{ label: 'Ôn tập' }];
 	}
-	if (isMySpaceQuizPlayPath(path)) return [];
-	if (path === routes.mySpaceTests || path.startsWith(`${routes.mySpaceTests}/`)) {
-		return [{ label: 'Bài kiểm tra' }];
-	}
 	return [];
 }
 
 /**
  * Sticky public header. On the cover it floats over the artwork.
- * Absent on teaching, admin, course readers, game rooms, quiz play and the UNRELEASED event pages.
+ * Absent on teaching, admin, course readers and the UNRELEASED event pages.
  */
 export function isSiteHeaderPath(pathname: string): boolean {
 	const path = barePath(pathname);
@@ -167,15 +151,10 @@ export function isSiteHeaderPath(pathname: string): boolean {
 	// A deck is a one-screen study tool with its own back button; the index keeps the header.
 	if (path.startsWith(`${routes.activeRecall}/`)) return false;
 	if (path.startsWith('/admin')) return false;
-	if (path.startsWith('/my-space/my-class')) return false;
 	if (path.startsWith('/my-space/teaching')) return false;
 	if (path.startsWith('/my-space/courses')) return false;
 	// The catalog alias rewrites to the public discovery page; only readers hide this header.
 	if (path.startsWith(`${routes.learnCourses}/`)) return false;
-	if (isMySpaceQuizPlayPath(path)) return false;
-	if (path.startsWith('/messages')) return false;
-	if (path.startsWith('/vocabulary')) return false;
-	if (path.startsWith('/m/')) return false;
 	if (path.startsWith('/progress')) return false;
 	// UNRELEASED pages wear the workshop's own brand and top bar.
 	if (path === routes.unreleased || path.startsWith(routes.unreleasedGift)) return false;

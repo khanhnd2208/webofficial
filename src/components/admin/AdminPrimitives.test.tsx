@@ -5,7 +5,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminDrawer } from './AdminDrawer';
 import { AdminFilterBar } from './AdminFilterBar';
 import { AdminBadge, AdminKpiStrip, AdminStat } from './AdminPrimitives';
-import { AdminTabs } from './AdminTabs';
 
 vi.mock('next/navigation', () => ({
 	useRouter: () => ({ push: vi.fn() }),
@@ -36,35 +35,6 @@ describe('Admin v2 shared primitives', () => {
 
 		await user.keyboard('{Escape}');
 		expect(onClose).toHaveBeenCalledTimes(1);
-	});
-
-	it('renders interactive and link AdminTabs with counts', async () => {
-		const onSelect = vi.fn();
-		const user = userEvent.setup();
-
-		render(
-			<>
-				<AdminTabs
-					ariaLabel="Chuyển góc nhìn"
-					activeId="all"
-					onSelect={onSelect}
-					tabs={[
-						{ id: 'all', label: 'Tất cả', count: 12 },
-						{ id: 'new', label: 'Mới', count: 3 },
-					]}
-				/>
-				<AdminTabs
-					ariaLabel="Chuyển trang"
-					activeId="posts"
-					tabs={[{ id: 'posts', label: 'Bài viết', href: '/admin/posts' }]}
-				/>
-			</>,
-		);
-
-		const newTab = screen.getByRole('tab', { name: /Mới/ });
-		await user.click(newTab);
-		expect(onSelect).toHaveBeenCalledWith('new');
-		expect(screen.getByRole('link', { name: 'Bài viết' })).toHaveAttribute('aria-current', 'page');
 	});
 
 	it('renders AdminFilterBar search with clear button and action slots', async () => {

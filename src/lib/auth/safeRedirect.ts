@@ -54,9 +54,6 @@ function applyLegacyAliases(path: string): string {
 	if (pathname === '/admin/teaching' || pathname.startsWith('/admin/teaching/')) {
 		return `/my-space/teaching${pathname.slice('/admin/teaching'.length)}${search}`;
 	}
-	if (pathname === '/messages' || pathname.startsWith('/messages/')) {
-		return `/admin/tools/messages${pathname.slice('/messages'.length)}${search}`;
-	}
 	if (pathname === '/profile' || pathname.startsWith('/profile/')) {
 		return `/tai-khoan${search}`;
 	}
@@ -144,7 +141,6 @@ export function destinationLabel(from: string): string | null {
 	if (pathname.startsWith('/my-space/board-game')) return 'Fun';
 	if (pathname.startsWith('/lop/')) return 'trang lớp';
 	if (pathname.startsWith('/admin')) return 'khu quản trị';
-	if (pathname.startsWith('/ghi-chep') || pathname.startsWith('/bai-viet')) return 'ghi chép';
 	if (pathname.startsWith('/tai-khoan')) return 'tài khoản';
 	if (pathname.startsWith('/my-space')) return 'Không gian của tôi';
 	return 'trang bạn vừa mở';

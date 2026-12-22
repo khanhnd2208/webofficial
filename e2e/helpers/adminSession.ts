@@ -58,23 +58,23 @@ async function addSession(
 
 export async function addAdminSession(context: BrowserContext) {
 	await addSession(context, 'admin', {
-		sub: 'my-class-e2e-admin',
-		name: 'My Class E2E Admin',
+		sub: 'e2e-admin',
+		name: 'E2E Admin',
 	});
 }
 
 export async function addStudentSession(context: BrowserContext) {
 	await addSession(context, 'student', {
-		sub: 'vocab-store-e2e-student',
-		name: 'Vocab Store E2E Student',
+		sub: 'e2e-student',
+		name: 'E2E Student',
 	});
 }
 
 /** API client with an admin session, independent of a page that may already be closed. */
 export async function createAdminRequest(): Promise<APIRequestContext> {
 	const cookies = await sessionCookieValues('admin', {
-		sub: 'my-class-e2e-admin',
-		name: 'My Class E2E Admin',
+		sub: 'e2e-admin',
+		name: 'E2E Admin',
 	});
 	return request.newContext({
 		baseURL: BASE_URL,

@@ -22,8 +22,7 @@ async function runIsolated(
 }
 
 /**
- * Profile sync and cohort membership must never fail the Auth.js callback.
- * Both operations are idempotent.
+ * Profile sync must never fail the Auth.js callback. It is idempotent.
  */
 export async function runSignInSideEffects(user: SignInIdentity): Promise<void> {
 	const correlationId = newAuthCorrelationId();
@@ -36,11 +35,5 @@ export async function runSignInSideEffects(user: SignInIdentity): Promise<void> 
 			name: user.name ?? '',
 			image: user.image ?? undefined,
 		});
-	});
-
-	await runIsolated('membership.reconcile', 'auth.side_effect', correlationId, async () => {
-		const { reconcilePendingMemberships } =
-			await import('@/features/my-class/services/cohortService');
-		await reconcilePendingMemberships(user.id, user.email);
 	});
 }

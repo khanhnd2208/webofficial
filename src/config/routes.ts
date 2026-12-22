@@ -28,38 +28,6 @@ export const routes = {
 	activeRecallDeck: (slug: string) => `/my-space/active-recall/${slug}` as const,
 	activeRecallDeckTest: (slug: string) =>
 		`/my-space/active-recall/${encodeURIComponent(slug)}?mode=test` as const,
-	mySpaceTests: '/my-space/tests',
-	mySpaceTest: (slug: string) => `/my-space/tests/${slug}` as const,
-	mySpaceTestPlay: (slug: string) => `/my-space/tests/${slug}/play` as const,
-	myClass: '/my-space/my-class',
-	myClassCourse: (courseSlug: string) => `/my-space/my-class/${courseSlug}` as const,
-	myClassModule: (courseSlug: string, lessonSlug: string, moduleSlug: string) =>
-		`/my-space/my-class/${courseSlug}/modules/${lessonSlug}/${moduleSlug}` as const,
-	myClassCourseEdit: (courseSlug: string) => `/my-space/my-class/${courseSlug}?edit=1` as const,
-	myClassLesson: (courseSlug: string, lessonSlug: string) =>
-		`/my-space/my-class/${courseSlug}?lesson=${encodeURIComponent(lessonSlug)}` as const,
-	myClassUnit: (
-		courseSlug: string,
-		lessonSlug: string,
-		unitSlug: string,
-		options?: { sectionSlug?: string | null; level?: string | null },
-	) => {
-		const path = `/my-space/my-class/${courseSlug}/${lessonSlug}/${unitSlug}`;
-		const params = new URLSearchParams();
-		if (options?.sectionSlug) params.set('s', options.sectionSlug);
-		if (options?.level) params.set('level', options.level);
-		const query = params.toString();
-		return `${path}${query ? `?${query}` : ''}` as const;
-	},
-	myClassReview: (courseSlug: string) => `/my-space/my-class/${courseSlug}/review` as const,
-	myClassKnowledge: (courseSlug: string, kuSlug: string) =>
-		`/my-space/my-class/${courseSlug}/knowledge/${kuSlug}` as const,
-	myClassVocabIndex: (courseSlug: string) => `/my-space/my-class/${courseSlug}/vocab` as const,
-	myClassVocab: (courseSlug: string, setId: string) =>
-		`/my-space/my-class/${courseSlug}/vocab/${setId}` as const,
-	myClassTest: (courseSlug: string, testSlug: string) =>
-		`/my-space/my-class/${courseSlug}/tests/${testSlug}` as const,
-	myClassProgress: '/my-space/my-class/progress',
 	/**
 	 * Self-paced courses. `/khoa-hoc` is the one course address: the catalog for guests and, signed
 	 * in, the same page with progress. `/khoa-hoc/*` readers are served by the `/my-space/courses/*`
@@ -114,11 +82,6 @@ export const routes = {
 	unreleasedGiftThanks: '/unreleasedgift/thank-you',
 	/** FMT 2026 booth: PIN-gated prize draw on the event laptop. */
 	fmt2026: '/fmt2026',
-	notes: '/ghi-chep',
-	note: (slug: string) => `/ghi-chep/${slug}` as const,
-
-	// ─── Journal / Writing (legacy /bai-viet redirects to /ghi-chep) ───────────
-	posts: '/bai-viet',
 
 	// ─── Policies (utility, not primary nav) ──────────────────────────────────
 	policyPrivacy: '/chinh-sach/bao-mat',
@@ -129,7 +92,6 @@ export const routes = {
 	// ─── Auth & account ───────────────────────────────────────────────────────
 	login: '/dang-nhap',
 	account: '/tai-khoan',
-	messagePublic: (slug: string) => `/m/${slug}` as const,
 
 	// ─── Learning (learner surfaces; not marketing chrome) ────────────────────
 	teachingPublicClass: (slug: string) => `/lop/${slug}` as const,
@@ -148,26 +110,15 @@ export const routes = {
 		`/lop/${classSlug}/test-yourself${deckSlug ? `?deck=${encodeURIComponent(deckSlug)}` : ''}` as const,
 	teachingPublicCaseStudy: (classSlug: string, caseId?: string) =>
 		`/lop/${classSlug}/case-study${caseId ? `/${encodeURIComponent(caseId)}` : ''}` as const,
-	vocabStore: '/vocabulary/store',
 
 	// ─── Admin ────────────────────────────────────────────────────────────────
 	admin: {
 		home: '/admin',
 		archive: '/admin/archive',
-		posts: '/admin/posts',
-		postCreate: '/admin/posts/create',
-		postEdit: (id: string) => `/admin/posts/${id}/edit` as const,
 		inquiries: '/admin/inquiries',
-		tools: '/admin/tools',
-		vocabulary: '/admin/tools/vocabulary',
-		luckyCard: '/admin/tools/lucky-card',
 		activeRecall: '/admin/tools/active-recall',
 		activeRecallNew: '/admin/tools/active-recall/new',
 		activeRecallEdit: (id: string) => `/admin/tools/active-recall/${id}` as const,
-		messages: '/admin/tools/messages',
-		messagesNew: '/admin/tools/messages/create',
-		messageEdit: (slug: string) => `/admin/tools/messages/${slug}` as const,
-		myspaceTests: '/admin/myspace-tests',
 		learnAnalytics: '/admin/learn-analytics',
 		recallAnalytics: '/admin/recall-analytics',
 		unreleasedQuiz: '/admin/unreleased-quiz',
@@ -175,41 +126,6 @@ export const routes = {
 		unreleasedGift: '/admin/unreleased-gift',
 		unreleasedGiftExport: '/api/admin/unreleased-gift/export',
 		fmt2026: '/admin/fmt2026',
-		myspaceTestNew: '/admin/myspace-tests/new',
-		myspaceTestEdit: (id: string) => `/admin/myspace-tests/${id}` as const,
-		myspaceTestAnalytics: '/admin/myspace-tests/analytics',
-		myspaceQuestions: '/admin/myspace-tests/questions',
-		myspaceQuestionsImport: '/admin/myspace-tests/import',
-		myspaceSubjects: '/admin/myspace-tests/subjects',
-		myClass: '/admin/my-class',
-		myClassCourses: '/admin/my-class/courses',
-		myClassCourseNew: '/admin/my-class/courses/new',
-		myClassCourse: (id: string) => `/admin/my-class/courses/${id}` as const,
-		myClassCourseOverview: (id: string) => `/admin/my-class/courses/${id}/overview` as const,
-		myClassCourseContent: (id: string) => `/admin/my-class/courses/${id}/content` as const,
-		myClassCourseVocabulary: (id: string) => `/admin/my-class/courses/${id}/vocabulary` as const,
-		myClassCoursePractice: (id: string) => `/admin/my-class/courses/${id}/practice` as const,
-		myClassCourseStudents: (id: string) => `/admin/my-class/courses/${id}/students` as const,
-		myClassCourseResults: (id: string) => `/admin/my-class/courses/${id}/results` as const,
-		myClassCourseSettings: (id: string) => `/admin/my-class/courses/${id}/settings` as const,
-		myClassKnowledge: '/admin/my-class/knowledge',
-		myClassKnowledgeNew: '/admin/my-class/knowledge/new',
-		myClassKnowledgeEdit: (id: string) => `/admin/my-class/knowledge/${id}` as const,
-		myClassTests: '/admin/my-class/tests',
-		myClassTestNew: '/admin/my-class/tests/new',
-		myClassTestEdit: (id: string) => `/admin/my-class/tests/${id}` as const,
-		myClassVocabulary: '/admin/my-class/vocabulary',
-		myClassVocabularyNew: '/admin/my-class/vocabulary/new',
-		myClassVocabularyEdit: (id: string) => `/admin/my-class/vocabulary/${id}` as const,
-		myClassBank: '/admin/my-class/bank',
-		myClassQuestions: '/admin/my-class/questions',
-		myClassQuestionNew: '/admin/my-class/questions/new',
-		myClassQuestionEdit: (id: string) => `/admin/my-class/questions/${id}` as const,
-		myClassCohorts: '/admin/my-class/cohorts',
-		myClassCohortNew: '/admin/my-class/cohorts/new',
-		myClassCohortEdit: (id: string) => `/admin/my-class/cohorts/${id}` as const,
-		myClassImport: '/admin/my-class/import',
-		myClassPerformance: '/admin/my-class/performance',
 		/** Old Teaching hub; next.config redirects it to routes.mySpaceTeaching. */
 		teaching: '/admin/teaching',
 		users: '/admin/users',

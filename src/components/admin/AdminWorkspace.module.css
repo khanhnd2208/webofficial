@@ -319,102 +319,6 @@
 	gap: 4px;
 }
 
-/* ── Unified Underline & Segmented Tabs (AdminTabs & AdminLocalNav) ────── */
-.localNavWrap {
-	border-bottom: 1px solid var(--border);
-	background: var(--surface);
-}
-
-.localNavInner {
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	overflow-x: auto;
-	padding: 0 16px;
-	scrollbar-width: none;
-}
-
-.localNavInner::-webkit-scrollbar {
-	display: none;
-}
-
-.tabsBar {
-	display: flex;
-	align-items: center;
-	gap: 2px;
-	overflow-x: auto;
-	border-bottom: 1px solid var(--border);
-	scrollbar-width: none;
-}
-
-.tabsBar::-webkit-scrollbar {
-	display: none;
-}
-
-.tabItem {
-	position: relative;
-	display: inline-flex;
-	align-items: center;
-	gap: 7px;
-	min-height: 40px;
-	padding: 8px 12px;
-	border: 0;
-	background: transparent;
-	color: var(--foreground-secondary);
-	font-size: 13.5px;
-	line-height: 20px;
-	font-weight: 500;
-	white-space: nowrap;
-	text-decoration: none;
-	cursor: pointer;
-	transition: color var(--ui-duration-hover);
-}
-
-@media (pointer: coarse) {
-	.tabItem {
-		min-height: 44px;
-	}
-}
-
-.tabItem:hover {
-	color: var(--foreground);
-}
-
-.tabItem[aria-selected='true'],
-.tabItem[aria-current='page'] {
-	color: var(--accent);
-	font-weight: 600;
-}
-
-.tabItem[aria-selected='true']::after,
-.tabItem[aria-current='page']::after {
-	content: '';
-	position: absolute;
-	left: 8px;
-	right: 8px;
-	bottom: 0;
-	height: 2px;
-	border-radius: 2px 2px 0 0;
-	background: var(--accent);
-}
-
-.tabCount {
-	padding: 0 6px;
-	border-radius: 999px;
-	background: var(--background-secondary);
-	color: var(--muted);
-	font-size: 12px;
-	line-height: 18px;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-
-.tabItem[aria-selected='true'] .tabCount,
-.tabItem[aria-current='page'] .tabCount {
-	background: var(--accent-subtle);
-	color: var(--accent);
-}
-
 /* ── Unified Side Peek Drawer (Notion / Linear style) ──────────────────── */
 .peekLayer {
 	position: fixed;
@@ -627,9 +531,6 @@
 	}
 	.kpiStrip[data-cols='5'] {
 		grid-template-columns: repeat(5, minmax(0, 1fr));
-	}
-	.localNavInner {
-		padding: 0 28px;
 	}
 }
 

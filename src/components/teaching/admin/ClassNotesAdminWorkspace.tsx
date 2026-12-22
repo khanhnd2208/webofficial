@@ -26,7 +26,7 @@ import { McIcon } from '@/components/workspace/ui';
 import type { TeachingClassNoteRecord } from '@/features/teaching/types';
 import { teachingApi } from './api';
 import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
-import { uploadMyClassImage } from '@/lib/admin/uploadImage';
+import { uploadAdminImage } from '@/lib/admin/uploadImage';
 
 const TiptapEditor = dynamic(() => import('@/components/forms/TiptapEditor'), { ssr: false });
 
@@ -477,7 +477,7 @@ export function ClassNotesAdminWorkspace({
 											dirtyRef.current = true;
 											setSaveState('idle');
 										}}
-										onImageUpload={uploadMyClassImage}
+										onImageUpload={uploadAdminImage}
 										onImageUploadError={() => setSaveState('error')}
 										placeholder="Bắt đầu viết nội dung note…"
 									/>

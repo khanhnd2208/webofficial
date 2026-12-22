@@ -18,9 +18,7 @@ vi.mock('next/cache', () => ({
 
 describe('adminDashboardService', () => {
 	beforeEach(async () => {
-		const Post = (await import('@/models/Post')).default;
 		const User = (await import('@/models/User')).default;
-		await Post.deleteMany({});
 		await User.deleteMany({});
 	});
 

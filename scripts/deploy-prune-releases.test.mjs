@@ -311,7 +311,6 @@ test('a prebuilt release is used only when its baked-in public values match prod
 	)?.[0];
 	assert.ok(fn);
 	const dir = release('candidate', 0);
-	const locks = 'PUBLIC_TESTS_ENABLED=false\nPUBLIC_KNOWLEDGE_ENABLED=false\n';
 	const check = (production, built) => {
 		writeFileSync(join(dir, '.env.local'), production);
 		writeFileSync(join(dir, '.next/BUILD_ENV'), built);
@@ -322,12 +321,12 @@ test('a prebuilt release is used only when its baked-in public values match prod
 		});
 	};
 	const id = 'NEXT_PUBLIC_UMAMI_WEBSITE_ID';
-	assert.equal(check(`SECRET=x\n${id}="abc"\n${locks}`, `${id}=abc\n${locks}`).status, 0);
-	const missing = check(`${id}=abc\n${locks}`, locks);
+	assert.equal(check(`SECRET=x\n${id}="abc"\n`, `${id}=abc\n`).status, 0);
+	const missing = check(`${id}=abc\n`, '');
 	assert.equal(missing.status, 1);
 	assert.match(missing.stderr, /NEXT_PUBLIC_UMAMI_WEBSITE_ID/);
 	assert.doesNotMatch(missing.stderr, /abc/);
-	assert.equal(check(`${id}=abc\nPUBLIC_TESTS_ENABLED=true\n`, `${id}=abc\n${locks}`).status, 1);
+	assert.equal(check(`${id}=abc\n`, `${id}=other\n`).status, 1);
 });
 
 test('the deploy backs up databases unless Prisma reports nothing to migrate', () => {

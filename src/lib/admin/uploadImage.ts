@@ -1,6 +1,6 @@
 import { adminFetch } from '@/lib/admin/client';
 
-export async function uploadMyClassImage(file: File): Promise<string> {
+export async function uploadAdminImage(file: File): Promise<string> {
 	const form = new FormData();
 	form.append('file', file);
 	const payload = await adminFetch<{ url: string }>('/api/uploads', { method: 'POST', body: form });

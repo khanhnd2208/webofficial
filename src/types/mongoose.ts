@@ -6,10 +6,10 @@
  *
  * Usage:
  *   import type { LeanDoc } from '@/types/mongoose';
- *   import type { IPost } from '@/models/Post';
+ *   import type { IUser } from '@/models/User';
  *
- *   const post = await Post.findById(id).lean() as LeanDoc<IPost> | null;
- *   // post._id is string, post.createdAt is string, etc.
+ *   const user = await User.findById(id).lean() as LeanDoc<IUser> | null;
+ *   // user._id is string, user.createdAt is string, etc.
  */
 
 /**

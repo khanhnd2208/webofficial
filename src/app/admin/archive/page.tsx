@@ -24,16 +24,10 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 		moduleIds: ['fmt2026', 'unreleased-quiz', 'unreleased-gift'],
 	},
 	{
-		id: 'content-learning',
-		title: 'Nội dung & Hệ thống học tập cũ',
-		description: 'Bài viết, My Class, bài kiểm tra My Space và kho từ vựng.',
-		moduleIds: ['posts', 'my-class', 'myspace-tests', 'vocabulary'],
-	},
-	{
 		id: 'tools-system',
-		title: 'Công cụ & Hệ thống',
-		description: 'Lời nhắn riêng, Lucky Card, thư viện tệp và cài đặt.',
-		moduleIds: ['messages', 'lucky-card', 'media', 'settings', 'tools-hub'],
+		title: 'Hệ thống',
+		description: 'Thư viện tệp và cài đặt.',
+		moduleIds: ['media', 'settings'],
 	},
 ];
 

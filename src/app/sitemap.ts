@@ -1,12 +1,11 @@
 import type { MetadataRoute } from 'next';
 
-import { isArchivedPublicPath } from '@/config/moduleRegistry';
 import { routes } from '@/config/routes';
 import { absoluteUrl } from '@/config/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
 	const now = new Date();
-	const entries: MetadataRoute.Sitemap = [
+	return [
 		{ url: absoluteUrl(routes.home), lastModified: now, changeFrequency: 'weekly', priority: 1 },
 		{
 			url: absoluteUrl(routes.learnCourses),
@@ -21,9 +20,4 @@ export default function sitemap(): MetadataRoute.Sitemap {
 			priority: 0.8,
 		},
 	];
-
-	return entries.filter((entry) => {
-		const path = new URL(entry.url).pathname;
-		return !isArchivedPublicPath(path);
-	});
 }

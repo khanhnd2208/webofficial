@@ -25,10 +25,6 @@ test.describe('Focused operating mode', () => {
 		expect(xml).toContain('/ve-toi');
 		expect(xml).not.toMatch(/<loc>[^<]*\/my-space<\/loc>/);
 		expect(xml).not.toContain('/my-space/active-recall');
-		expect(xml).not.toContain('/ghi-chep');
-		expect(xml).not.toContain('/my-space/tests');
-		expect(xml).not.toContain('/my-space/my-class');
-		expect(xml).not.toContain('/vocabulary');
 	});
 
 	test('admin reaches Teaching from the account menu; the cover stays the same', async ({
@@ -74,8 +70,6 @@ test.describe('Focused operating mode', () => {
 			'href',
 			'/my-space/teaching',
 		);
-		await expect(nav.getByRole('link', { name: 'My Class' })).toHaveCount(0);
-		await expect(nav.getByRole('link', { name: 'Bài viết' })).toHaveCount(0);
 		await expect(nav.getByRole('link', { name: 'Người dùng' })).toHaveAttribute(
 			'href',
 			'/admin/users',
@@ -108,7 +102,7 @@ test.describe('Focused operating mode', () => {
 		await expect(page.getByRole('heading', { name: 'Hộp thư liên hệ' })).toBeVisible();
 	});
 
-	test('opening a paused module from the archive keeps the archive warning', async ({
+	test('opening a finished event from the archive keeps the archive warning', async ({
 		page,
 		context,
 	}) => {
@@ -116,8 +110,8 @@ test.describe('Focused operating mode', () => {
 		await page.goto('/admin/archive');
 		await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-variant', 'archive');
 		await expect(page.getByTestId('archive-banner')).toBeVisible();
-		await page.getByRole('link', { name: 'My Class' }).first().click();
-		await expect(page).toHaveURL(/\/admin\/my-class/);
+		await page.getByRole('link', { name: 'Quầy quà FMT 2026' }).first().click();
+		await expect(page).toHaveURL(/\/admin\/fmt2026/);
 		await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-variant', 'archive');
 		await expect(page.getByTestId('archive-banner')).toBeVisible();
 		await expect(page.getByTestId('archive-back-to-admin')).toBeVisible();
@@ -126,18 +120,18 @@ test.describe('Focused operating mode', () => {
 		await expect(page.getByTestId('admin-shell')).toHaveAttribute('data-variant', 'main');
 	});
 
-	test('direct URLs to old admin modules still work inside the archive shell', async ({
+	test('the archive lists no removed module, and their old admin URLs are gone', async ({
 		page,
 		context,
 	}) => {
 		await addAdminSession(context);
-		await page.goto('/admin/posts');
-		await expect(page.getByTestId('archive-banner')).toBeVisible();
-		await expect(page.getByRole('heading', { name: /Bài viết|Quản lý bài viết/i })).toBeVisible();
-		await expect(
-			page
-				.getByRole('navigation', { name: 'Kho lưu trữ' })
-				.getByRole('link', { name: 'Trang công khai' }),
-		).toHaveCount(0);
+		await page.goto('/admin/archive');
+		for (const name of ['My Class', 'Từ vựng', 'Bài viết / Ghi chép', 'Lucky Card', 'Lời nhắn']) {
+			await expect(page.getByRole('link', { name, exact: true })).toHaveCount(0);
+		}
+		for (const path of ['/admin/my-class', '/admin/posts', '/admin/tools/messages']) {
+			const response = await page.goto(path);
+			expect(response?.status(), path).toBe(404);
+		}
 	});
 });

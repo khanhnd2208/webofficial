@@ -18,7 +18,6 @@ PM2_APP_NAME="${PM2_APP_NAME:-nextjs-app}"
 LIVE_PORT="${LIVE_PORT:-4000}"
 CANDIDATE_PORT="${CANDIDATE_PORT:-4001}"
 DB_BACKUP_COMMAND="${DB_BACKUP_COMMAND:-/opt/scripts/backup-databases.sh}"
-EXPECT_PUBLIC_LEARNING_LOCKS="${EXPECT_PUBLIC_LEARNING_LOCKS:-true}"
 DEPLOY_KEEP_RELEASES="${DEPLOY_KEEP_RELEASES:-4}"
 DEPLOY_MIN_FREE_GB="${DEPLOY_MIN_FREE_GB:-8}"
 CHECK_MAX_DISK_USED_PERCENT="${CHECK_MAX_DISK_USED_PERCENT:-80}"
@@ -49,7 +48,7 @@ Usage: scripts/deploy-vps.sh [--check|--dry-run|--help]
 Optional environment variables:
   VPS_HOST, VPS_PORT, VPS_DIR, DEPLOY_KEY, DEPLOY_RELEASE_ID, PUBLIC_URL,
   PM2_APP_NAME, LIVE_PORT, CANDIDATE_PORT, DB_BACKUP_COMMAND,
-  EXPECT_PUBLIC_LEARNING_LOCKS, DEPLOY_KEEP_RELEASES, DEPLOY_MIN_FREE_GB,
+  DEPLOY_KEEP_RELEASES, DEPLOY_MIN_FREE_GB,
   CHECK_MAX_DISK_USED_PERCENT, CI_TYPECHECKED_SHA, PREBUILT_NEXT_ARCHIVE
 EOF
 }
@@ -75,7 +74,6 @@ esac
 [[ "$PUBLIC_URL" =~ ^https://[A-Za-z0-9.-]+(:[0-9]+)?$ ]] || die "PUBLIC_URL must be an HTTPS origin without a path"
 [[ "$PM2_APP_NAME" =~ ^[A-Za-z0-9._-]+$ ]] || die "Unsafe PM2_APP_NAME"
 [[ "$DB_BACKUP_COMMAND" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "DB_BACKUP_COMMAND must be an absolute executable path"
-[[ "$EXPECT_PUBLIC_LEARNING_LOCKS" == "true" || "$EXPECT_PUBLIC_LEARNING_LOCKS" == "false" ]] || die "EXPECT_PUBLIC_LEARNING_LOCKS must be true or false"
 [[ "$DEPLOY_KEEP_RELEASES" =~ ^[1-9][0-9]*$ ]] || die "DEPLOY_KEEP_RELEASES must be a positive integer"
 [[ "$DEPLOY_MIN_FREE_GB" =~ ^[0-9]+$ ]] || die "DEPLOY_MIN_FREE_GB must be a whole number"
 [[ "$CHECK_MAX_DISK_USED_PERCENT" =~ ^[0-9]+$ ]] || die "CHECK_MAX_DISK_USED_PERCENT must be a whole number"
@@ -264,7 +262,7 @@ rsync -avz --delete --delete-delay --itemize-changes --no-owner --no-group \
 	"$LOCAL_EXPORT_DIR/" "$VPS_HOST:$REMOTE_RELEASE_DIR/"
 
 log "Building, migrating, validating, and promoting release"
-run_ssh "flock -n '$VPS_DIR/.deploy.lock' bash -s -- '$VPS_DIR' '$DEPLOY_RELEASE_ID' '$SOURCE_SHA' '$PM2_APP_NAME' '$LIVE_PORT' '$CANDIDATE_PORT' '$PUBLIC_URL' '$DB_BACKUP_COMMAND' '$EXPECT_PUBLIC_LEARNING_LOCKS' '$SKIP_BUILD_TYPECHECK' '$PREBUILT_NEXT'" <<'REMOTE_DEPLOY'
+run_ssh "flock -n '$VPS_DIR/.deploy.lock' bash -s -- '$VPS_DIR' '$DEPLOY_RELEASE_ID' '$SOURCE_SHA' '$PM2_APP_NAME' '$LIVE_PORT' '$CANDIDATE_PORT' '$PUBLIC_URL' '$DB_BACKUP_COMMAND' '$SKIP_BUILD_TYPECHECK' '$PREBUILT_NEXT'" <<'REMOTE_DEPLOY'
 set -Eeuo pipefail
 if [[ "$(id -u)" -eq 0 ]]; then
 	echo "Connect as the deploy user, not root: PM2 and the app files belong to deploy." >&2
@@ -279,9 +277,8 @@ LIVE_PORT="$5"
 CANDIDATE_PORT="$6"
 PUBLIC_URL="$7"
 BACKUP_COMMAND="$8"
-EXPECT_LOCKS="$9"
-SKIP_BUILD_TYPECHECK="${10:-false}"
-PREBUILT_NEXT="${11:-false}"
+SKIP_BUILD_TYPECHECK="${9:-false}"
+PREBUILT_NEXT="${10:-false}"
 
 RELEASE_DIR="$DEPLOY_ROOT/releases/$RELEASE_ID"
 CURRENT_LINK="$DEPLOY_ROOT/current"
@@ -359,64 +356,38 @@ expect_redirect_location() {
 	' "$expected" "$path"
 }
 
-expect_store_post_unauthorized() {
-	local base_url="$1"
-	local actual
-	actual="$(curl --silent --show-error --max-time 10 -o /dev/null -w '%{http_code}' \
-		-X POST "${base_url}/api/vocab-sets/store" \
-		-H 'Content-Type: application/json' \
-		-d '{"vocabSetId":"smoke-unauthenticated"}')"
-	if [[ "$actual" != "401" ]]; then
-		echo "Unexpected HTTP status for POST /api/vocab-sets/store: expected 401, got $actual" >&2
-		return 1
-	fi
-}
-
+# Runs on the new release and on the one it replaces, so every line must hold for both.
 assert_shared_smoke() {
 	local base_url="$1"
-	local api_body
+	local removed_path
 
-	expect_http_status "$base_url" '/vocabulary/store' 404
-	expect_store_post_unauthorized "$base_url"
 	expect_http_status "$base_url" '/lop/no-such-class-ever' 404
 	expect_redirect_location "$base_url" '/admin/teaching?tab=cp' '/my-space/teaching?tab=cp'
 	expect_redirect_location "$base_url" '/my-space/teaching?tab=cp' '/dang-nhap?from=%2Fmy-space%2Fteaching%3Ftab%3Dcp'
-	expect_redirect_location "$base_url" '/messages' '/admin/tools/messages'
 	expect_http_status "$base_url" '/api/admin/active-recall' 401
-	if [[ "$EXPECT_LOCKS" != "true" ]]; then
-		return 0
-	fi
 
-	for locked_page in /my-space/tests /my-space/my-class /vocabulary /vocabulary/store; do
-		expect_http_status "$base_url" "$locked_page" 404
-	done
-	for locked_api in /api/myspace-tests /api/my-class; do
-		expect_http_status "$base_url" "$locked_api" 404
-		api_body="$(curl --silent --show-error --max-time 10 "${base_url}${locked_api}")"
-		printf '%s' "$api_body" | node -e '
-			let input = "";
-			process.stdin.on("data", (chunk) => { input += chunk; });
-			process.stdin.on("end", () => {
-				const payload = JSON.parse(input);
-				if (payload.code !== "FEATURE_NOT_AVAILABLE") process.exit(1);
-			});
-		'
+	for removed_path in \
+		/my-space/tests /my-space/my-class /vocabulary /vocabulary/store \
+		/api/myspace-tests /api/my-class; do
+		expect_http_status "$base_url" "$removed_path" 404
 	done
 }
 
 assert_candidate_smoke() {
+	local removed_path
+
 	assert_shared_smoke "$1"
 	# Learners still use the published My Space catalogue; keep that URL live.
 	expect_http_status "$1" '/my-space/active-recall' 200
-	# Vocabulary and posts are paused: their APIs answer admins only.
-	expect_http_status "$1" '/api/vocab-sets/store?limit=5' 401
-	expect_http_status "$1" '/api/posts' 401
+	# Removed modules. Releases from before the removal answer 401 or a redirect here.
+	for removed_path in /messages /api/posts /api/vocab-sets/store; do
+		expect_http_status "$1" "$removed_path" 404
+	done
 }
 
 assert_rollback_smoke() {
-	# Previous release may still serve /my-space/active-recall as 200.
-	# Do not require the new redirect or automatic rollback will be disabled.
-	# The same holds for the paused APIs, which older releases served to guests.
+	# The previous release may differ from the new one in ways that are fine to
+	# return to. Require only the shared checks, or automatic rollback is disabled.
 	assert_shared_smoke "$1"
 }
 
@@ -502,8 +473,8 @@ on_exit() {
 				echo "CRITICAL: automatic code rollback did not become ready." >&2
 			fi
 		else
-			echo "CRITICAL: previous release failed the required application/lock smoke." >&2
-			echo "Stopping the live PM2 process instead of reopening unfinished public features." >&2
+			echo "CRITICAL: previous release failed the required application smoke." >&2
+			echo "Stopping the live PM2 process instead of restoring a release that is not known to work." >&2
 			pm2 stop "$APP_NAME" >/dev/null 2>&1 || true
 			pm2 save --force >/dev/null 2>&1 || true
 		fi
@@ -571,14 +542,6 @@ fi
 if ! grep -Eq '^[[:space:]]*TEACHING_GROUP_BOARD_ENABLED=(true|false)[[:space:]]*$' "$RELEASE_DIR/.env.local"; then
 	echo "TEACHING_GROUP_BOARD_ENABLED must be explicitly true or false" >&2
 	exit 1
-fi
-if [[ "$EXPECT_LOCKS" == "true" ]]; then
-	for feature_flag in PUBLIC_TESTS_ENABLED PUBLIC_KNOWLEDGE_ENABLED; do
-		if ! grep -Eq "^[[:space:]]*${feature_flag}=false[[:space:]]*$" "$RELEASE_DIR/.env.local"; then
-			echo "$feature_flag must be explicitly false while public learning locks are expected" >&2
-			exit 1
-		fi
-	done
 fi
 
 cat >"$RELEASE_DIR/.deploy-metadata" <<METADATA
@@ -671,8 +634,8 @@ install_production_dependencies() {
 }
 
 # A prebuilt release carries the values Next.js inlined at build time in
-# .next/BUILD_ENV. Every NEXT_PUBLIC_* key on either side and the public
-# learning locks must match production, or the VPS builds the release itself.
+# .next/BUILD_ENV. Every NEXT_PUBLIC_* key on either side must match
+# production, or the VPS builds the release itself.
 prebuilt_env_matches() {
 	node - "$RELEASE_DIR/.env.local" "$RELEASE_DIR/.next/BUILD_ENV" <<'NODE_BUILD_ENV_CHECK'
 const fs = require('fs');
@@ -684,8 +647,6 @@ const built = parse(fs.readFileSync(buildEnvPath));
 const keys = new Set(
 	[...Object.keys(runtime), ...Object.keys(built)].filter((key) => key.startsWith('NEXT_PUBLIC_')),
 );
-keys.add('PUBLIC_TESTS_ENABLED');
-keys.add('PUBLIC_KNOWLEDGE_ENABLED');
 const differing = [...keys].filter((key) => (runtime[key] ?? '').trim() !== (built[key] ?? '').trim());
 if (differing.length > 0) {
 	console.error(`The CI build differs from production .env.local in: ${differing.sort().join(', ')}`);
@@ -734,11 +695,11 @@ if [[ "$USE_PREBUILT" -ne 1 ]]; then
 		install_locked_dependencies
 	fi
 fi
-node - "$RELEASE_DIR/.env.local" "$PUBLIC_URL" "$EXPECT_LOCKS" <<'NODE_ENV_CHECK'
+node - "$RELEASE_DIR/.env.local" "$PUBLIC_URL" <<'NODE_ENV_CHECK'
 const fs = require('fs');
 const { parse } = require('dotenv');
 
-const [envPath, publicUrl, expectLocks] = process.argv.slice(2);
+const [envPath, publicUrl] = process.argv.slice(2);
 const env = parse(fs.readFileSync(envPath));
 const required = [
 	'MONGODB_URI',
@@ -760,11 +721,6 @@ const authUrl = env.AUTH_URL ?? env.NEXTAUTH_URL;
 if (authUrl !== publicUrl) throw new Error(`AUTH_URL/NEXTAUTH_URL must equal ${publicUrl}`);
 if (!['true', 'false'].includes(env.TEACHING_GROUP_BOARD_ENABLED)) {
 	throw new Error('TEACHING_GROUP_BOARD_ENABLED must be explicitly true or false');
-}
-if (expectLocks === 'true') {
-	for (const flag of ['PUBLIC_TESTS_ENABLED', 'PUBLIC_KNOWLEDGE_ENABLED']) {
-		if (env[flag] !== 'false') throw new Error(`${flag} must be explicitly false`);
-	}
 }
 NODE_ENV_CHECK
 

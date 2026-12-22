@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 import AdminSidebar from '@/app/admin/AdminSidebar';
 import { AdminCommandPalette } from '@/components/admin/AdminCommandPalette';
-import { AdminLocalNav } from '@/components/admin/AdminLocalNav';
 import { AdminTopBar } from '@/components/admin/AdminTopBar';
 import { ArchiveBanner } from '@/components/admin/ArchiveBanner';
 import { resolveAdminRoute } from '@/config/adminNavigation';
@@ -100,9 +99,6 @@ export default function AdminShell({
 			<div className="admin-content min-w-0 flex-1 overflow-auto" data-width={meta.width}>
 				<AdminTopBar newInquiries={newInquiries} onOpenPalette={openPalette} />
 				{archived ? <ArchiveBanner /> : null}
-				{meta.localNav?.length ? (
-					<AdminLocalNav items={meta.localNav} action={meta.localNavAction} />
-				) : null}
 				<main className="min-w-0">{children}</main>
 			</div>
 			{paletteOpen ? (

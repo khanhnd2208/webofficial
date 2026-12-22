@@ -1,9 +1,8 @@
 /**
  * Operating-mode registry — classifies product modules as active or archived.
  *
- * Navigation, admin shells, sitemap, and public-surface locks all read from
- * this file. Restoring a module later is a status change here plus tests,
- * not a source move.
+ * Admin navigation and the archive shell read from this file. A module that is
+ * no longer used at all is deleted, not listed here (docs/archive/src-archived.md).
  */
 
 import type { McIconName } from '@/components/workspace/ui/McIcon';
@@ -22,7 +21,6 @@ export type OperatingModule = {
 	archiveGroup: string;
 	adminHref: string;
 	adminPrefixes: readonly string[];
-	publicPrefixes: readonly string[];
 	/** Sidebar group for active modules; modules without one stay out of the main menu. */
 	navGroup?: AdminNavGroupName;
 	/** Sidebar entry when it differs from the module label or admin URL. */
@@ -44,7 +42,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.inquiries,
 		adminPrefixes: [routes.admin.inquiries],
 		navGroup: 'Website',
-		publicPrefixes: [],
 	},
 	{
 		id: 'users',
@@ -55,7 +52,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'Users',
 		adminHref: routes.admin.users,
 		adminPrefixes: [routes.admin.users],
-		publicPrefixes: [],
 		navGroup: 'Website',
 	},
 	{
@@ -67,7 +63,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'Teaching',
 		adminHref: routes.admin.teaching,
 		adminPrefixes: [routes.admin.teaching, routes.admin.activeRecall],
-		publicPrefixes: ['/lop', routes.activeRecall, routes.publicCourseRecallRoot],
 		navGroup: 'Giảng dạy',
 		// Teaching keeps its own workspace; the menu leads there and says so.
 		nav: { label: 'Lớp & môn học', href: routes.mySpaceTeaching, leavesAdmin: true },
@@ -81,7 +76,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'My Space',
 		adminHref: routes.myCoursesManage,
 		adminPrefixes: [],
-		publicPrefixes: [],
 		navGroup: 'Giảng dạy',
 		// Courses are managed in their own workspace; the menu leads there and says so.
 		nav: { leavesAdmin: true },
@@ -96,7 +90,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.fmt2026,
 		adminPrefixes: [routes.admin.fmt2026],
 		// The event is over (FMT2026_IS_CLOSED); its public page stays up with a closing note.
-		publicPrefixes: [],
 	},
 	{
 		id: 'unreleased-quiz',
@@ -108,7 +101,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.unreleasedQuiz,
 		adminPrefixes: [routes.admin.unreleasedQuiz],
 		// The event is over (UNRELEASED_IS_CLOSED); its public page stays up with a closing note.
-		publicPrefixes: [],
 	},
 	{
 		id: 'unreleased-gift',
@@ -120,7 +112,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.unreleasedGift,
 		adminPrefixes: [routes.admin.unreleasedGift],
 		// The event is over (UNRELEASED_IS_CLOSED); its public page stays up with a closing note.
-		publicPrefixes: [],
 	},
 	{
 		id: 'learning-analytics',
@@ -132,7 +123,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		adminHref: routes.admin.learnAnalytics,
 		adminPrefixes: [routes.admin.learnAnalytics],
 		navGroup: 'Giảng dạy',
-		publicPrefixes: ['/my-space/courses', '/khoa-hoc'],
 	},
 	{
 		id: 'recall-analytics',
@@ -143,78 +133,7 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'Teaching',
 		adminHref: routes.admin.recallAnalytics,
 		adminPrefixes: [routes.admin.recallAnalytics],
-		publicPrefixes: [],
 		navGroup: 'Giảng dạy',
-	},
-	{
-		id: 'posts',
-		status: 'archived',
-		label: 'Bài viết / Ghi chép',
-		description: 'Soạn và xuất bản bài viết, ghi chép công khai',
-		icon: 'assignment',
-		archiveGroup: 'Bài viết / Ghi chép',
-		adminHref: routes.admin.posts,
-		adminPrefixes: [routes.admin.posts, routes.admin.postCreate],
-		publicPrefixes: [routes.notes, routes.posts],
-	},
-	{
-		id: 'my-class',
-		status: 'archived',
-		label: 'My Class',
-		description: 'Studio nội dung, kiểm tra và từ vựng theo khóa',
-		icon: 'school',
-		archiveGroup: 'My Class',
-		adminHref: routes.admin.myClass,
-		adminPrefixes: [routes.admin.myClass],
-		publicPrefixes: [routes.myClass, '/api/my-class'],
-	},
-	{
-		id: 'myspace-tests',
-		status: 'archived',
-		label: 'Bài kiểm tra My Space',
-		description: 'Đề kiểm tra công khai trong My Space',
-		icon: 'quiz',
-		archiveGroup: 'My Space Tests',
-		adminHref: routes.admin.myspaceTests,
-		adminPrefixes: [
-			routes.admin.myspaceTests,
-			routes.admin.myspaceQuestions,
-			routes.admin.myspaceSubjects,
-		],
-		publicPrefixes: [routes.mySpaceTests, '/api/myspace-tests'],
-	},
-	{
-		id: 'vocabulary',
-		status: 'archived',
-		label: 'Từ vựng',
-		description: 'Kho từ vựng và cửa hàng bộ từ',
-		icon: 'menu_book',
-		archiveGroup: 'Vocabulary',
-		adminHref: routes.admin.vocabulary,
-		adminPrefixes: [routes.admin.vocabulary],
-		publicPrefixes: ['/vocabulary'],
-	},
-	{
-		id: 'lucky-card',
-		status: 'archived',
-		label: 'Lucky Card',
-		description: 'Bộ thẻ may mắn',
-		icon: 'campaign',
-		archiveGroup: 'Lucky Card',
-		adminHref: routes.admin.luckyCard,
-		adminPrefixes: [routes.admin.luckyCard],
-		publicPrefixes: [],
-	},
-	{
-		id: 'messages',
-		status: 'archived',
-		label: 'Lời nhắn',
-		description: 'Lời nhắn riêng qua đường dẫn /m/[slug]',
-		icon: 'assignment',
-		archiveGroup: 'Messages',
-		adminHref: routes.admin.messages,
-		adminPrefixes: [routes.admin.messages],
-		publicPrefixes: [],
 	},
 	{
 		id: 'media',
@@ -225,7 +144,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'Media',
 		adminHref: routes.admin.media,
 		adminPrefixes: [routes.admin.media],
-		publicPrefixes: [],
 	},
 	{
 		id: 'settings',
@@ -236,18 +154,6 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		archiveGroup: 'Settings',
 		adminHref: routes.admin.settings,
 		adminPrefixes: [routes.admin.settings],
-		publicPrefixes: [],
-	},
-	{
-		id: 'tools-hub',
-		status: 'archived',
-		label: 'Công cụ (hub cũ)',
-		description: 'Trang tập hợp công cụ quản trị cũ',
-		icon: 'dashboard',
-		archiveGroup: 'Settings',
-		adminHref: routes.admin.tools,
-		adminPrefixes: [routes.admin.tools],
-		publicPrefixes: [],
 	},
 ] as const;
 
@@ -257,32 +163,12 @@ export function matchesPathPrefix(pathname: string, candidate: string): boolean 
 	return pathname === candidate || pathname.startsWith(`${candidate}/`);
 }
 
-function rankedPrefixes(
-	kind: 'admin' | 'public',
-): Array<{ area: OperatingModule; prefix: string }> {
-	const ranked: Array<{ area: OperatingModule; prefix: string }> = [];
-	for (const area of OPERATING_MODULES) {
-		const prefixes = kind === 'admin' ? area.adminPrefixes : area.publicPrefixes;
-		for (const item of prefixes) {
-			ranked.push({ area, prefix: item });
-		}
-	}
-	ranked.sort((a, b) => b.prefix.length - a.prefix.length);
-	return ranked;
-}
-
-const ADMIN_PREFIXES = rankedPrefixes('admin');
-const PUBLIC_PREFIXES = rankedPrefixes('public');
+const ADMIN_PREFIXES = OPERATING_MODULES.flatMap((area) =>
+	area.adminPrefixes.map((prefix) => ({ area, prefix })),
+).sort((a, b) => b.prefix.length - a.prefix.length);
 
 export function resolveModuleByAdminPath(pathname: string): OperatingModule | null {
 	for (const entry of ADMIN_PREFIXES) {
-		if (matchesPathPrefix(pathname, entry.prefix)) return entry.area;
-	}
-	return null;
-}
-
-export function resolveModuleByPublicPath(pathname: string): OperatingModule | null {
-	for (const entry of PUBLIC_PREFIXES) {
 		if (matchesPathPrefix(pathname, entry.prefix)) return entry.area;
 	}
 	return null;
@@ -327,15 +213,6 @@ export function isArchivedAdminPath(pathname: string): boolean {
 	}
 	if (isMainAdminPath(pathname)) return false;
 	return true;
-}
-
-export function isArchivedPublicPath(pathname: string): boolean {
-	const area = resolveModuleByPublicPath(pathname);
-	return area?.status === 'archived';
-}
-
-export function getArchivedPublicPrefixes(): string[] {
-	return getArchivedModules().flatMap((area) => [...area.publicPrefixes]);
 }
 
 export function getActiveAdminNavGroups(): Array<{
