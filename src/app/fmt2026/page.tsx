@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 
+import NotFoundPanel from '@/components/site/NotFoundPanel';
+import { FMT2026_CLOSED_MESSAGE, FMT2026_IS_CLOSED } from '@/features/fmt2026/availability';
+
 import styles from './stage.module.css';
 
 export const metadata: Metadata = {
@@ -9,6 +12,13 @@ export const metadata: Metadata = {
 };
 
 export default function Fmt2026Page() {
+	if (FMT2026_IS_CLOSED) {
+		return (
+			<NotFoundPanel eyebrow="FMT 2026" title={FMT2026_CLOSED_MESSAGE}>
+				Cảm ơn bạn đã ghé chơi. Hẹn gặp lại ở sự kiện lần sau!
+			</NotFoundPanel>
+		);
+	}
 	return (
 		<iframe
 			className={styles.stage}

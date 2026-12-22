@@ -17,9 +17,9 @@ describe('operating module registry', () => {
 	it('keeps Teaching active while its menu entry leads out of Admin', () => {
 		expect(getActiveModules().map((module) => module.id)).toEqual([
 			'inquiries',
+			'users',
 			'teaching',
 			'learn-courses',
-			'fmt2026',
 			'learning-analytics',
 			'recall-analytics',
 		]);
@@ -41,7 +41,7 @@ describe('operating module registry', () => {
 				'vocabulary',
 				'lucky-card',
 				'messages',
-				'users',
+				'fmt2026',
 				'media',
 				'settings',
 				'tools-hub',
@@ -63,7 +63,6 @@ describe('operating module registry', () => {
 				'Vocabulary',
 				'Lucky Card',
 				'Messages',
-				'Users',
 				'Media',
 				'Settings',
 			]),
@@ -93,7 +92,8 @@ describe('operating module registry', () => {
 		expect(isArchivedAdminPath(routes.admin.posts)).toBe(true);
 		expect(isArchivedAdminPath(routes.admin.myClass)).toBe(true);
 		expect(isArchivedAdminPath(`${routes.admin.myClass}/courses`)).toBe(true);
-		expect(isArchivedAdminPath(routes.admin.users)).toBe(true);
+		expect(isArchivedAdminPath(routes.admin.users)).toBe(false);
+		expect(isArchivedAdminPath(routes.admin.fmt2026)).toBe(true);
 		expect(isArchivedAdminPath(routes.admin.tools)).toBe(true);
 		expect(isArchivedAdminPath(routes.admin.vocabulary)).toBe(true);
 		expect(isArchivedAdminPath('/admin/unknown-legacy')).toBe(true);

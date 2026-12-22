@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 
+import { assertBoothOpen } from '@/features/fmt2026/availability';
 import { boothSetupSchema, unlockSchema } from '@/features/fmt2026/schemas';
 import { isSetupTokenValid } from '@/features/fmt2026/services/boothUnlock';
 import {
@@ -19,6 +20,7 @@ function hasSetupAccess(request: NextRequest, pinVersion: number) {
 }
 
 export const GET = withErrorHandling(async (request: NextRequest) => {
+	assertBoothOpen();
 	const { pinHash, pinVersion } = await getPinState();
 	const mode = !pinHash
 		? (await isAdmin(request))
@@ -33,6 +35,7 @@ export const GET = withErrorHandling(async (request: NextRequest) => {
 });
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
+	assertBoothOpen();
 	const { pinHash, pinVersion } = await getPinState();
 	if (!pinHash || !hasSetupAccess(request, pinVersion)) {
 		throw new AppError('Nhập mã PIN để thiết lập quầy.', 401, 'LOCKED');
@@ -43,6 +46,7 @@ export const POST = withErrorHandling(async (request: NextRequest) => {
 });
 
 export const PUT = withAdmin(async (request) => {
+	assertBoothOpen();
 	const { pin } = parseSchema(unlockSchema, await request.json());
 	await configureBoothPin(pin);
 	return apiSuccess({ configured: true });

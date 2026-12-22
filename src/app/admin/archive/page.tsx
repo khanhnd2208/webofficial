@@ -20,8 +20,8 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 	{
 		id: 'events',
 		title: 'Sự kiện & Khảo sát',
-		description: 'Dữ liệu quiz và phản hồi sau các workshop đã kết thúc.',
-		moduleIds: ['unreleased-quiz', 'unreleased-gift'],
+		description: 'Dữ liệu quiz, phản hồi và quầy quà của các sự kiện đã kết thúc.',
+		moduleIds: ['fmt2026', 'unreleased-quiz', 'unreleased-gift'],
 	},
 	{
 		id: 'content-learning',
@@ -32,8 +32,8 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 	{
 		id: 'tools-system',
 		title: 'Công cụ & Hệ thống',
-		description: 'Người dùng, lời nhắn riêng, Lucky Card, thư viện tệp và cài đặt.',
-		moduleIds: ['users', 'messages', 'lucky-card', 'media', 'settings', 'tools-hub'],
+		description: 'Lời nhắn riêng, Lucky Card, thư viện tệp và cài đặt.',
+		moduleIds: ['messages', 'lucky-card', 'media', 'settings', 'tools-hub'],
 	},
 ];
 

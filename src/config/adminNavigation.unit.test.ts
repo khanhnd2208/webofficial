@@ -16,7 +16,7 @@ describe('admin navigation', () => {
 		expect(ADMIN_NAV_GROUPS.map((group) => group.group)).toEqual(['Website', 'Giảng dạy']);
 		expect(hrefs).toEqual([
 			routes.admin.inquiries,
-			routes.admin.fmt2026,
+			routes.admin.users,
 			routes.mySpaceTeaching,
 			routes.myCoursesManage,
 			routes.admin.learnAnalytics,
@@ -24,7 +24,7 @@ describe('admin navigation', () => {
 		]);
 		expect(labels).toEqual([
 			'Hộp thư liên hệ',
-			'Quầy quà FMT 2026',
+			'Người dùng',
 			'Lớp & môn học',
 			'Khóa học tự học',
 			'Thống kê khóa học',
@@ -34,7 +34,7 @@ describe('admin navigation', () => {
 		expect(hrefs).not.toContain(routes.admin.unreleasedGift);
 		expect(hrefs).not.toContain(routes.admin.myClass);
 		expect(hrefs).not.toContain(routes.admin.posts);
-		expect(hrefs).not.toContain(routes.admin.users);
+		expect(hrefs).not.toContain(routes.admin.fmt2026);
 		expect(hrefs).not.toContain(routes.admin.teaching);
 		const outside = ADMIN_NAV_GROUPS.flatMap((group) => group.items).filter(
 			(item) => !item.href.startsWith('/admin'),
@@ -56,6 +56,8 @@ describe('admin navigation', () => {
 		expect(hrefs).not.toContain(routes.admin.activeRecall);
 		expect(hrefs).toContain(routes.admin.unreleasedQuiz);
 		expect(hrefs).toContain(routes.admin.unreleasedGift);
+		expect(hrefs).toContain(routes.admin.fmt2026);
+		expect(hrefs).not.toContain(routes.admin.users);
 	});
 
 	it('switches nav groups by operating shell', () => {

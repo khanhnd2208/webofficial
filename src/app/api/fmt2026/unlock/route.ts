@@ -1,5 +1,6 @@
 import { type NextRequest } from 'next/server';
 
+import { assertBoothOpen } from '@/features/fmt2026/availability';
 import {
 	BOOTH_COOKIE,
 	BOOTH_UNLOCK_TTL_MS,
@@ -17,6 +18,7 @@ import { parseSchema } from '@/lib/validation/parse';
 const ATTEMPTS_PER_WINDOW = 20;
 
 export const POST = withErrorHandling(async (request: NextRequest) => {
+	assertBoothOpen();
 	const { pin, setup } = parseSchema(unlockSchema, await request.json());
 	await assertScopedRateLimit(request, 'fmt2026-unlock', ATTEMPTS_PER_WINDOW);
 	const { pinHash, pinVersion } = await getPinState();
