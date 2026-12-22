@@ -20,7 +20,6 @@ classroom:
   - src/app/api/admin/teaching/**
   - src/app/api/admin/active-recall/**
   - src/app/api/active-recall/**
-  - src/app/admin/teaching/**
   - src/app/admin/recall-analytics/**
   - src/app/admin/tools/active-recall/**
   - content/active-recall/**
@@ -71,6 +70,7 @@ portfolio:
   - src/app/api/admin/learn/**
   - src/app/admin/inquiries/**
   - src/app/admin/learn-analytics/**
+  - src/app/admin/learn-courses/**
   - src/content/**
   - src/app/learn.css
   - src/app/personal-book.css
@@ -122,10 +122,7 @@ shared:
   - src/app/admin/error.tsx
   - src/app/admin/loading.tsx
   - src/app/admin/AdminSidebar.tsx
-  - src/app/admin/AdminComingSoon.tsx
   - src/app/admin/archive/**
-  - src/app/admin/media/**
-  - src/app/admin/settings/**
   - src/app/admin/users/**
   - src/app/api/auth/**
   - src/app/api/health/**

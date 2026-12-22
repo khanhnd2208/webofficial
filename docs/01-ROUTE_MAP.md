@@ -11,7 +11,7 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 | `/` | Cover and main entry, with the two doors **Về tôi** and **Học tập** |
 | `/ve-toi` | About and contact. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/chinh-sach/[slug]` | Required policies |
-| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. With no open course it says so and leads to `/lop` and the message form. `?xem=quan-ly` is the admin's course management view |
+| `/khoa-hoc` | Self-paced course catalog; signed in, the same page with progress. With no open course it says so and leads to `/lop` and the message form. |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
 | `/my-space/active-recall`, `/my-space/active-recall/[slug]` | Active Recall decks outside any course |
 | `/fmt2026`, `/unreleased`, `/unreleasedgift` | Finished events: a closing note, and their public APIs answer 410 |
@@ -58,8 +58,9 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 |------|---------|
 | `/dang-nhap` | Sign in (Google) |
 | `/tai-khoan` | Account |
+| `/admin/learn-courses` | Every self-paced course: create one, open Studio, see its status. The old `/khoa-hoc?xem=quan-ly` leads an admin here |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events and unfinished screens under `/admin/archive` |
+| `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, users, teaching, courses, statistics), finished events under `/admin/archive` |
 | `/api/*` | Backend APIs |
 
 These pages do not render the public navigation or footer, and most are disallowed in

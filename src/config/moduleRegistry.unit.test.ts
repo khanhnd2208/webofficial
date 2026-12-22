@@ -22,19 +22,18 @@ describe('operating module registry', () => {
 		]);
 		expect(resolveModuleByAdminPath(routes.admin.inquiries)?.id).toBe('inquiries');
 		expect(resolveModuleByAdminPath(`${routes.admin.inquiries}/abc`)?.id).toBe('inquiries');
-		expect(resolveModuleByAdminPath(routes.admin.teaching)?.nav).toMatchObject({
-			href: routes.mySpaceTeaching,
-			leavesAdmin: true,
+		const teaching = getActiveModules().find((module) => module.id === 'teaching');
+		expect(teaching).toMatchObject({
+			adminHref: routes.mySpaceTeaching,
+			nav: { leavesAdmin: true },
 		});
 	});
 
-	it('archives finished events and the placeholders still waiting for a decision', () => {
+	it('archives the finished events', () => {
 		expect(getArchivedModules().map((module) => module.id)).toEqual([
 			'fmt2026',
 			'unreleased-quiz',
 			'unreleased-gift',
-			'media',
-			'settings',
 		]);
 	});
 
@@ -42,8 +41,6 @@ describe('operating module registry', () => {
 		expect(getArchivedModulesByGroup().map((entry) => entry.group)).toEqual([
 			'FMT 2026',
 			'UNRELEASED',
-			'Media',
-			'Settings',
 		]);
 	});
 

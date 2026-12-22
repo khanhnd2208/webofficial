@@ -32,10 +32,10 @@ describe('LearnCourseAdminList', () => {
 	it('filters by status and ignores accents in the query', () => {
 		render(<LearnCourseAdminList courses={courses} />);
 		expect(screen.getByText('Khóa một')).toBeInTheDocument();
-		fireEvent.click(screen.getByRole('tab', { name: /Lưu trữ/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Lưu trữ/ }));
 		expect(screen.getByText('Đã cất')).toBeInTheDocument();
 		expect(screen.queryByText('Khóa một')).not.toBeInTheDocument();
-		fireEvent.click(screen.getByRole('tab', { name: /Tất cả/ }));
+		fireEvent.click(screen.getByRole('button', { name: /Tất cả/ }));
 		fireEvent.change(screen.getByRole('textbox', { name: 'Tìm khóa học' }), {
 			target: { value: 'khoa' },
 		});
