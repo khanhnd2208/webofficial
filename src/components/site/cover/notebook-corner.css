@@ -1,0 +1,81 @@
+/* A corner lifts before a page is turned: when the hand comes to its edge, or to a line that leads
+ * past it. The square is folded along its diagonal; the outer half shows the next page. */
+.notebook-curl {
+	position: absolute;
+	top: calc((var(--page-top) + 1) * var(--u));
+	width: calc(92 * var(--u));
+	height: calc(116 * var(--u));
+	pointer-events: none;
+	background: linear-gradient(
+		to bottom left,
+		#f4e7ca 0 24%,
+		#cdb98f 44%,
+		#a58f66 49.6%,
+		#8d7751 50%,
+		#fdf5de 50.6% 58%,
+		#efe0bd 72%,
+		#dcc99f 100%
+	);
+	filter: drop-shadow(0 calc(5 * var(--u)) calc(5 * var(--u)) rgba(62, 42, 18, 0.34));
+	transform: scale(0);
+	transition: transform 260ms var(--ui-ease);
+}
+
+.notebook-curl-right {
+	left: calc((var(--spine) + 1040 - 92) * var(--u));
+	border-radius: 0 0 0 34% / 0 0 0 26%;
+	transform-origin: 100% 0;
+}
+
+.notebook-curl-left {
+	left: calc((var(--spine) - 1040) * var(--u));
+	transform-origin: 0 0;
+}
+
+/* The same fold, mirrored. */
+.notebook-curl-left {
+	border-radius: 0 0 34% 0 / 0 0 26% 0;
+	background: linear-gradient(
+		to bottom right,
+		#f4e7ca 0 24%,
+		#cdb98f 44%,
+		#a58f66 49.6%,
+		#8d7751 50%,
+		#fdf5de 50.6% 58%,
+		#efe0bd 72%,
+		#dcc99f 100%
+	);
+}
+
+.notebook-scene:has(
+		.notebook-grip-right:hover,
+		.notebook-door:is(:hover, :focus-visible),
+		.notebook-figure:hover,
+		.notebook-foot-next a:is(:hover, :focus-visible)
+	)
+	.notebook-curl-right,
+.notebook-scene:has(.notebook-grip-left:hover, .notebook-foot-back a:is(:hover, :focus-visible))
+	.notebook-curl-left {
+	transform: scale(1);
+}
+
+/* The page itself is in the air now. */
+.notebook-scene:has(.notebook-leaf > canvas) .notebook-curl {
+	display: none;
+}
+
+@media (max-width: 1000px) {
+	.notebook-curl {
+		display: none;
+	}
+}
+
+@media (hover: none), (max-width: 1000px) {
+	.notebook-grip {
+		display: none;
+	}
+}
+
+.notebook-leaf > canvas {
+	position: absolute;
+}
