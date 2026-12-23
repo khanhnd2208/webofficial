@@ -8,6 +8,7 @@ import { McIcon } from '@/components/workspace/ui';
 import { absoluteUrl } from '@/config/site';
 import type { TeachingAttendanceBoardConfig } from '@/features/teaching/types';
 
+import { useTeachingReadOnly } from '../TeachingAccess';
 import { teachingApi } from './api';
 import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
 
@@ -20,6 +21,7 @@ export function AttendanceBoardPanel({
 	publicPath?: string | null;
 	onSaved?: (updated: TeachingAttendanceBoardConfig) => void;
 }) {
+	const readOnly = useTeachingReadOnly();
 	const [config, setConfig] = useState(initial);
 	const [rules, setRules] = useState(initial.classRules);
 	const [busy, setBusy] = useState(false);
@@ -100,6 +102,7 @@ export function AttendanceBoardPanel({
 						</div>
 					</div>
 					<StudioButton
+						hidden={readOnly}
 						variant={config.attendanceVisible ? 'secondary' : 'primary'}
 						disabled={busy}
 						onClick={() => void save({ shared: !config.attendanceVisible })}
@@ -110,7 +113,10 @@ export function AttendanceBoardPanel({
 
 				<div className="flex min-w-0 flex-wrap items-center gap-2 border-t border-mc-rule pt-3">
 					<code className="flex min-h-10 min-w-0 max-w-full flex-1 items-center overflow-x-auto rounded-[var(--mc-r-sm)] border border-mc-rule bg-surface-sunken px-3 py-1.5 text-xs text-ink">
-						{shareUrl ?? 'Bấm Chia sẻ cho sinh viên để tạo đường dẫn công khai.'}
+						{shareUrl ??
+							(readOnly
+								? 'Lớp này chưa có đường dẫn công khai.'
+								: 'Bấm Chia sẻ cho sinh viên để tạo đường dẫn công khai.')}
 					</code>
 					<StudioButton variant="secondary" disabled={!shareUrl} onClick={() => void copyLink()}>
 						<McIcon name={copied ? 'check' : 'content_copy'} size={15} />
@@ -139,6 +145,7 @@ export function AttendanceBoardPanel({
 						</p>
 					</div>
 					<StudioButton
+						hidden={readOnly}
 						variant="secondary"
 						disabled={busy}
 						onClick={() =>
@@ -152,7 +159,7 @@ export function AttendanceBoardPanel({
 					</StudioButton>
 				</div>
 
-				{!config.attendanceVisible ? (
+				{!config.attendanceVisible && !readOnly ? (
 					<div className="mc-banner" data-tone="warning">
 						Lưu ý: khi chia sẻ, bất kỳ ai có đường dẫn đều xem được điểm danh, CP và nhóm của lớp
 						(mã sinh viên hiển thị dạng che bớt).
@@ -180,6 +187,7 @@ export function AttendanceBoardPanel({
 						</p>
 					</div>
 					<StudioButton
+						hidden={readOnly}
 						size="sm"
 						disabled={busy || !rulesDirty}
 						onClick={() => void save({ shared: config.attendanceVisible, classRules: rules })}
@@ -190,10 +198,13 @@ export function AttendanceBoardPanel({
 				<StudioField label="Nội quy lớp">
 					<StudioTextarea
 						value={rules}
+						readOnly={readOnly}
 						onChange={(event) => setRules(event.target.value)}
 						rows={5}
 						maxLength={2000}
-						placeholder="Nhập nội quy lớp, mỗi nội dung một dòng…"
+						placeholder={
+							readOnly ? 'Lớp này chưa có nội quy.' : 'Nhập nội quy lớp, mỗi nội dung một dòng…'
+						}
 					/>
 				</StudioField>
 			</section>

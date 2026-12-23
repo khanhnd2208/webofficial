@@ -4,12 +4,12 @@ import { useMemo, useState } from 'react';
 
 import type { PublicClassNote } from '@/features/teaching/types';
 
-export function ClassNotesWorkspace({ notes }: { notes: PublicClassNote[] }) {
+export function ClassNotesWorkspace({ notes, emptyText = 'Chưa có ghi chú lớp nào được xuất bản.' }: { notes: Pick<PublicClassNote, "id" | "title" | "html">[]; emptyText?: string }) {
 	const [selectedId, setSelectedId] = useState(notes[0]?.id ?? null);
 	const selected = useMemo(() => notes.find((note) => note.id === selectedId) ?? notes[0] ?? null, [notes, selectedId]);
 
 	if (!notes.length) {
-		return <div className="mc-surface flex min-h-64 items-center justify-center px-6 py-12 text-center text-sm text-ink-secondary">Chưa có ghi chú lớp nào được xuất bản.</div>;
+		return <div className="mc-surface flex min-h-64 items-center justify-center px-6 py-12 text-center text-sm text-ink-secondary">{emptyText}</div>;
 	}
 
 	return (

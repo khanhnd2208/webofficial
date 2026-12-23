@@ -6,6 +6,7 @@ import { vietnamTodayIso } from '../domain/recallArena';
 import * as repo from '../repositories/teachingRepository';
 import type { RecallArenaTurnInput } from '../schemas';
 import type { RecallArenaTurnRecord } from '../types';
+import { classArchived } from './accessService';
 import { notFound } from './classService';
 import { awardRecallArenaCpInTransaction, recallArenaTransaction } from './recallArenaService';
 
@@ -86,6 +87,12 @@ export async function recordRecallArenaTurn(
 ): Promise<RecallArenaTurnRecord> {
 	await requireCourse(courseId);
 	return recallArenaTransaction(async (tx) => {
+		if (teacherUserId !== undefined && input.enrollmentId) {
+			const archived = await tx.teachingEnrollment.count({
+				where: { id: input.enrollmentId, class: { courseId, teacherUserId, status: 'ARCHIVED' } },
+			});
+			if (archived) classArchived();
+		}
 		const where = { clientId: input.clientId };
 		const existing = await tx.teachingArenaTurn.findUnique({
 			where,

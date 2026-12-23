@@ -275,6 +275,45 @@ describe('lecturer access to the teaching API', () => {
 		expect(row.student.familyName).toBe('Nguyễn');
 	});
 
+	it('only reads an archived class, while the admin can still correct it', async () => {
+		const history = 'courses/[courseId]/recall-arena/turns';
+		const turn = {
+			clientId: `${key}-archived`,
+			playedAt: Date.parse('2026-11-05T02:00:00.000Z'),
+			result: 'skip',
+			enrollmentId: mine.enrollmentId,
+		};
+		const gift = 'PATCH enrollments/[enrollmentId]/gift';
+		const setStatus = (status: 'ACTIVE' | 'ARCHIVED') =>
+			prisma.teachingClass.update({ where: { id: mine.classId }, data: { status } });
+		await setStatus('ARCHIVED');
+		try {
+			signIn('lecturer', ME);
+			for (const name of OPEN_TO_LECTURERS) {
+				const body = name.endsWith(history) ? turn : undefined;
+				const response = await call(name, mine, body, '?date=2026-11-05');
+				if (name.startsWith('GET')) {
+					expect(response.status, name).toBe(200);
+				} else {
+					expect(response.status, name).toBe(409);
+					expect(await response.json(), name).toMatchObject({ code: 'CLASS_ARCHIVED' });
+				}
+			}
+			// Someone else's archived class still does not show that it exists.
+			await prisma.teachingClass.update({
+				where: { id: theirs.classId },
+				data: { status: 'ARCHIVED' },
+			});
+			expect((await call(gift, theirs, { delta: 1 })).status).toBe(404);
+			signIn('admin', 'admin');
+			expect((await call(gift, mine, { delta: 1 })).status).toBe(200);
+		} finally {
+			await setStatus('ACTIVE');
+		}
+		signIn('lecturer', ME);
+		expect((await call(gift, mine, { delta: 1 })).status).toBe(200);
+	});
+
 	it('lists only the classes and courses assigned to the lecturer', async () => {
 		expect((await listTeachingClasses(ME)).map((row) => row.id)).toEqual([mine.classId]);
 		const courses = await listTeachingCourses(ME);

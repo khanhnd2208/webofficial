@@ -15,6 +15,11 @@ export function teacherScope(viewer: TeachingViewer): string | undefined {
 	return viewer.isAdmin ? undefined : viewer.userId;
 }
 
+/** A lecturer reads an archived class but changes nothing in it. An admin can still correct it. */
+export function isReadOnlyClass(viewer: TeachingViewer, status: 'ACTIVE' | 'ARCHIVED'): boolean {
+	return !viewer.isAdmin && status === 'ARCHIVED';
+}
+
 const PRIVATE_STUDENT_FIELDS = new Set(['dateOfBirth', 'phone', 'email']);
 
 /** Blanks birth dates, phones and emails anywhere in the data. Only admins may see them. */
