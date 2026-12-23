@@ -13,16 +13,20 @@ import {
 import { teachingApi, AdminApiError } from '@/components/teaching/admin/api';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { routes } from '@/config/routes';
+import type { ClassLecturerOption } from '@/components/teaching/admin/SettingsForm';
 import type { TeachingClassRecord, TeachingCourseListItem } from '@/features/teaching/types';
 
 export function NewTeachingClassWorkspace({
 	courses = [],
 	initialCourseId = '',
 	termSuggestions = [],
+	lecturers = [],
 }: {
 	courses?: TeachingCourseListItem[];
 	initialCourseId?: string;
 	termSuggestions?: string[];
+	/** Accounts with the lecturer role. */
+	lecturers?: ClassLecturerOption[];
 }) {
 	const router = useRouter();
 	const activeCourses = courses.filter((course) => course.status === 'ACTIVE');
@@ -37,6 +41,7 @@ export function NewTeachingClassWorkspace({
 		courseId: lockedCourse?.id ?? '',
 		groupNo: '',
 		term: '',
+		teacherUserId: '',
 	});
 
 	async function createClass() {
@@ -54,6 +59,12 @@ export function NewTeachingClassWorkspace({
 					courseId: form.courseId,
 					groupNo: form.groupNo,
 					term: form.term,
+					...(form.teacherUserId
+						? {
+								teacherUserId: form.teacherUserId,
+								lecturerName: lecturers.find((item) => item.id === form.teacherUserId)?.name,
+							}
+						: {}),
 				}),
 			});
 			router.push(routes.mySpaceTeachingClassTab(created.id, 'students'));
@@ -161,6 +172,30 @@ export function NewTeachingClassWorkspace({
 							<option key={term} value={term} />
 						))}
 					</datalist>
+					<StudioField
+						label="Giáo viên phụ trách"
+						error={fieldErrors.teacherUserId}
+						hint={
+							lecturers.length
+								? 'Người này điểm danh, chấm điểm và chạy game của lớp. Đổi lại được ở phần Thiết lập.'
+								: 'Chưa có giáo viên nào. Cấp quyền Giáo viên ở trang Người dùng, rồi giao lớp ở phần Thiết lập.'
+						}
+					>
+						<StudioSelect
+							value={form.teacherUserId}
+							disabled={lecturers.length === 0}
+							onChange={(event) =>
+								setForm((current) => ({ ...current, teacherUserId: event.target.value }))
+							}
+						>
+							<option value="">Chỉ admin</option>
+							{lecturers.map((item) => (
+								<option key={item.id} value={item.id}>
+									{item.name} · {item.email}
+								</option>
+							))}
+						</StudioSelect>
+					</StudioField>
 					<div className="flex justify-end">
 						<StudioButton disabled={busy} onClick={() => void createClass()}>
 							{busy ? 'Đang tạo…' : 'Tạo lớp trống'}

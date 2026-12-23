@@ -5,6 +5,8 @@ export interface PublicBoardNavOptions {
 	groupBoardEnabled: boolean;
 	notesEnabled: boolean;
 	recallEnabled: boolean;
+	/** Off when the lecturer hid attendance and scores. */
+	scoresVisible?: boolean;
 }
 
 export interface PublicBoardRoute {
@@ -27,7 +29,9 @@ export function resolvePublicBoardRoute(
 		case 'attendance':
 		case 'cp':
 		case 'summary':
-			return { section: 'gradebook', view: tab, openLearning: false };
+			return options.scoresVisible === false
+				? DEFAULT_ROUTE
+				: { section: 'gradebook', view: tab, openLearning: false };
 		case 'groups':
 			return options.groupBoardEnabled
 				? { section: 'groups', view: 'attendance', openLearning: false }
@@ -59,7 +63,8 @@ export function toPublicTabParam(
 }
 
 export function getPublicNavSections(options: PublicBoardNavOptions): PublicSection[] {
-	const sections: PublicSection[] = ['me', 'gradebook'];
+	const sections: PublicSection[] = ['me'];
+	if (options.scoresVisible !== false) sections.push('gradebook');
 	if (options.groupBoardEnabled) sections.push('groups');
 	if (options.recallEnabled) sections.push('recall');
 	if (options.notesEnabled) sections.push('notes');

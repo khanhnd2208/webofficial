@@ -921,6 +921,8 @@ model TeachingCourse {
   /// A null bound is open-ended; both null means never closed.
   recallClosedFrom  DateTime?
   recallClosedUntil DateTime?
+  /// Set when the course is over: learners get a goodbye, letters stay readable.
+  endedAt           DateTime?
 
   classes    TeachingClass[]
   decks      ActiveRecallDeck[]
@@ -1122,6 +1124,10 @@ model TeachingClass {
   publicAnnouncement               String              @default("")
   attendanceVisible                Boolean             @default(false)
   classRules                       String              @default("")
+  /// Mongo user id of the lecturer who runs this class; null means admin only.
+  teacherUserId                    String?
+  /// Attendance, CP and totals on the class page.
+  scoresVisible                    Boolean             @default(true)
   createdAt                        DateTime            @default(now())
   updatedAt                        DateTime            @updatedAt
 
@@ -1140,6 +1146,7 @@ model TeachingClass {
   @@index([courseId, status, updatedAt])
   @@index([status, updatedAt])
   @@index([attendanceVisible, updatedAt])
+  @@index([teacherUserId, status])
 }
 
 model TeachingClassPublicLink {

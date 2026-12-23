@@ -3,6 +3,7 @@ import { routes } from '@/config/routes';
 import { getTeachingCourse } from '@/features/teaching';
 import { AppError } from '@/lib/appError';
 import { notFound, redirect } from 'next/navigation';
+import { getTeachingAdmin } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,6 +12,7 @@ export default async function NewCourseRecallPage({
 }: {
 	params: Promise<{ courseId: string }>;
 }) {
+	if (!(await getTeachingAdmin())) return null;
 	const { courseId } = await params;
 	let course: Awaited<ReturnType<typeof getTeachingCourse>>;
 	try {

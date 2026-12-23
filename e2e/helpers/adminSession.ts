@@ -10,7 +10,7 @@ const COOKIE_NAME = 'authjs.session-token';
 const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000';
 
 async function sessionCookieValues(
-	role: 'admin' | 'student',
+	role: 'admin' | 'lecturer' | 'student',
 	token: { sub: string; name: string },
 ) {
 	const secret = process.env.AUTH_SECRET;
@@ -21,7 +21,11 @@ async function sessionCookieValues(
 		maxAge: 60 * 60,
 		token: {
 			sub: token.sub,
-			email: process.env.ADMIN_EMAIL ?? 'khanhnd2208@gmail.com',
+			// Every session rechecks its role, and an admin's email always comes back as admin.
+			email:
+				role === 'admin'
+					? (process.env.ADMIN_EMAIL ?? 'khanhnd2208@gmail.com')
+					: `${token.sub}@example.com`,
 			name: token.name,
 			role,
 		},
@@ -33,7 +37,7 @@ async function sessionCookieValues(
 
 async function addSession(
 	context: BrowserContext,
-	role: 'admin' | 'student',
+	role: 'admin' | 'lecturer' | 'student',
 	token: { sub: string; name: string },
 ) {
 	const cookies = await sessionCookieValues(role, token);

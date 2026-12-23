@@ -458,6 +458,7 @@ export async function setupTeachingClassFromRoster(input: {
 							credits: input.class.credits ?? null,
 							lecturerName: input.class.lecturerName ?? '',
 							lecturerCode: input.class.lecturerCode ?? '',
+							teacherUserId: input.class.teacherUserId ?? null,
 							totalWeeks,
 						},
 					});

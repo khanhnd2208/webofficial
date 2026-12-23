@@ -9,6 +9,7 @@ import { Sheet } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
 
 import { teachingSoftNavProps, useTeachingWorkspacePending } from './TeachingWorkspacePending';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 type ManagementItem = {
 	value: 'students' | 'setup' | 'share';
@@ -42,6 +43,7 @@ export function TeachingManagementMenu({
 	publicPath?: string | null;
 }) {
 	const [mobileOpen, setMobileOpen] = useState(false);
+	const isAdmin = useTeachingAdmin();
 	const pending = useTeachingWorkspacePending();
 	const hrefFor = (value: ManagementItem['value']) =>
 		routes.mySpaceTeachingClassTab(classId, value);
@@ -52,7 +54,7 @@ export function TeachingManagementMenu({
 			: 'teaching-management-item min-h-11';
 		return (
 			<>
-				{ITEMS.map((item) => {
+				{ITEMS.filter((item) => isAdmin || item.value !== 'setup').map((item) => {
 					const href = hrefFor(item.value);
 					const softProps = teachingSoftNavProps(href, pending?.navigate);
 					return (

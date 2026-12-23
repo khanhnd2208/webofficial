@@ -9,7 +9,12 @@ import SiteHeader from '@/components/site/SiteHeader';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { SurfaceTheme } from '@/components/ui/SurfaceTheme';
 import { StudentClassBoard } from '@/components/teaching/public/StudentClassBoard';
-import { getClassIdBySlug, getPublicClassBoard } from '@/features/teaching';
+import {
+	getClassIdBySlug,
+	getPublicClassBoard,
+	teacherScope,
+	teachingViewer,
+} from '@/features/teaching';
 import { isTeachingGroupBoardEnabled } from '@/features/teaching/groupBoardAvailability';
 import { auth } from '@/lib/auth';
 import { routes } from '@/config/routes';
@@ -42,18 +47,14 @@ export default async function PublicClassPage({ params, searchParams }: PublicCl
 	const groupBoardEnabled = isTeachingGroupBoardEnabled();
 	if (tab === 'groups' && !groupBoardEnabled) redirect(routes.teachingPublicClass(slug));
 	const session = await auth();
-	const canEdit = session?.user?.role === 'admin';
+	const viewer = session?.user ? teachingViewer(session.user) : null;
 
 	const board = await getBoard(slug);
 	if (!board) notFound();
 	const ended =
 		board.recallClosure?.closed && board.recallClosure.ended ? board.recallClosure : null;
 
-	let classId: string | null = null;
-
-	if (canEdit) {
-		classId = await getClassIdBySlug(slug);
-	}
+	const classId = viewer ? await getClassIdBySlug(slug, teacherScope(viewer)) : null;
 
 	return (
 		<>

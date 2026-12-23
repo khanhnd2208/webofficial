@@ -19,8 +19,9 @@ const classInclude = {
 	},
 } satisfies Prisma.TeachingClassInclude;
 
-export async function listClasses() {
+export async function listClasses(teacherUserId?: string) {
 	return prisma.teachingClass.findMany({
+		where: { teacherUserId },
 		orderBy: [{ updatedAt: 'desc' }],
 		include: {
 			...classInclude,
@@ -330,9 +331,12 @@ export async function getAttendanceBoardBySlug(slug: string) {
 	);
 }
 
-export async function getClassIdBySlug(slug: string): Promise<string | null> {
+export async function getClassIdBySlug(
+	slug: string,
+	teacherUserId?: string,
+): Promise<string | null> {
 	const row = await prisma.teachingClass.findFirst({
-		where: { publicSlug: slug },
+		where: { publicSlug: slug, teacherUserId },
 		select: { id: true },
 	});
 	return row?.id ?? null;
@@ -344,6 +348,7 @@ export function updateShareState(
 		publicSlug: string | null;
 		publicTitle: string;
 		publicSummary: string;
+		scoresVisible: boolean;
 		attendanceVisible: boolean;
 		classRules?: string;
 	},
@@ -356,6 +361,7 @@ export function updateShareState(
 				publicTitle: data.publicTitle,
 				publicSummary: data.publicSummary,
 				attendanceVisible: data.attendanceVisible,
+				scoresVisible: data.scoresVisible,
 				classRules: data.classRules,
 			},
 		});
@@ -370,9 +376,9 @@ export function countActiveClasses() {
 	return prisma.teachingClass.count({ where: { status: 'ACTIVE' } });
 }
 
-export function listActiveClassSwitchRows() {
+export function listActiveClassSwitchRows(teacherUserId?: string) {
 	return prisma.teachingClass.findMany({
-		where: { status: 'ACTIVE', course: { status: 'ACTIVE' } },
+		where: { status: 'ACTIVE', course: { status: 'ACTIVE' }, teacherUserId },
 		orderBy: [{ updatedAt: 'desc' }],
 		select: {
 			id: true,

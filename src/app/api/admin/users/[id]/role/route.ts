@@ -1,16 +1,14 @@
 import { NextRequest } from 'next/server';
 import { withAdmin, apiSuccess, apiError } from '@/lib/apiUtils';
 import { setUserRole } from '@/services/userManagementService';
-import type { UserRole } from '@/types/user';
-
-const VALID_ROLES: UserRole[] = ['student', 'admin'];
+import { USER_ROLES, type UserRole } from '@/types/user';
 
 export const PATCH = withAdmin(async (req: NextRequest, user, context) => {
 	const { id } = await context!.params;
 	const body = (await req.json()) as { role?: string };
 	const role = body.role as UserRole;
 
-	if (!VALID_ROLES.includes(role)) {
+	if (!USER_ROLES.includes(role)) {
 		return apiError('Invalid role', 400);
 	}
 

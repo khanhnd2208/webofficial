@@ -46,6 +46,8 @@ const classRow: TeachingClass = {
 	publicAnnouncement: '',
 	attendanceVisible: false,
 	classRules: '',
+	teacherUserId: null,
+	scoresVisible: true,
 	createdAt: now,
 	updatedAt: now,
 };

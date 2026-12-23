@@ -36,7 +36,8 @@ export function StudentHome({
 	recallCount: number;
 	onSelectMe: (enrollmentId: string) => void;
 	onClearMe: () => void;
-	onOpenGradebook: () => void;
+	/** Missing when the lecturer hid attendance and scores. */
+	onOpenGradebook?: () => void;
 	onOpenGroups: () => void;
 	onOpenRecall: () => void;
 	onOpenLearning: () => void;
@@ -101,14 +102,14 @@ export function StudentHome({
 								</section>
 							) : null}
 
-							<StudentStatusCard
+							{onOpenGradebook ? (<StudentStatusCard
 								student={me}
 								sessions={board.sessions}
 								totalWeeks={board.policy.totalWeeks}
 								attendanceMaxPoints={board.policy.attendanceMaxPoints}
 								cpMaxPoints={board.policy.cpMaxPoints}
 								onOpenGradebook={onOpenGradebook}
-							/>
+							/>) : null}
 
 							{learningChoice || recallCount > 0 ? (
 								<section className="teaching-public-section" aria-labelledby="study-card-title">

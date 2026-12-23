@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TeachingRosterStudent, TeachingTutorialRecord } from '@/features/teaching/types';
 
+import { TeachingAccessProvider } from '@/components/teaching/TeachingAccess';
 import { teachingApi } from './api';
 import { RosterWorkspace } from './RosterWorkspace';
 
@@ -56,6 +57,19 @@ describe('RosterWorkspace', () => {
 
 		expect(screen.getByRole('dialog', { name: 'Sửa thông tin · 2406090045' })).toBeInTheDocument();
 		expect(screen.queryByLabelText('Họ lót 2406090045')).not.toBeInTheDocument();
+	});
+
+	it('shows a lecturer the roster with only the learning style editable', () => {
+		render(
+			<TeachingAccessProvider isAdmin={false}>
+				<RosterWorkspace classId="c1" tutorials={tutorials} students={[student]} />
+			</TeachingAccessProvider>,
+		);
+		expect(screen.getAllByLabelText('Phong cách học của 2406090045')[0]).toBeEnabled();
+		expect(screen.queryByText('Bổ sung sinh viên')).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: 'Sửa' })).not.toBeInTheDocument();
+		expect(screen.queryByText('Ngày sinh')).not.toBeInTheDocument();
+		expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument();
 	});
 
 	it.each([

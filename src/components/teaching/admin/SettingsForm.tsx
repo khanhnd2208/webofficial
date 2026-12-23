@@ -15,7 +15,20 @@ import { McIcon } from '@/components/workspace/ui';
 import { teachingApi } from '@/components/teaching/admin/api';
 import type { TeachingClassRecord } from '@/features/teaching/types';
 
-export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRecord }) {
+export interface ClassLecturerOption {
+	id: string;
+	name: string;
+	email: string;
+}
+
+export function SettingsForm({
+	teachingClass,
+	lecturers = [],
+}: {
+	teachingClass: TeachingClassRecord;
+	/** Accounts with the lecturer role. */
+	lecturers?: ClassLecturerOption[];
+}) {
 	const router = useRouter();
 	const { confirm, dialog } = useAdminConfirm();
 	const [form, setForm] = useState(teachingClass);
@@ -27,6 +40,7 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 	const [message, setMessage] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [savedSnapshot, setSavedSnapshot] = useState(JSON.stringify(teachingClass));
+	const [savedTeacherId, setSavedTeacherId] = useState(teachingClass.teacherUserId);
 	const [busy, setBusy] = useState(false);
 	const isDirty = JSON.stringify(form) !== savedSnapshot;
 	const leaveDialog = useTeachingLeaveGuard({ dirty: () => isDirty || busy, save: () => save() });
@@ -55,10 +69,13 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 					giftDeductionPoints: form.giftDeductionPoints,
 					absenceThresholdPercent: form.absenceThresholdPercent,
 					lateGraceMinutes: form.lateGraceMinutes,
+					// Sent only when changed, so other settings still save if that account lost the role.
+					...(form.teacherUserId === savedTeacherId ? {} : { teacherUserId: form.teacherUserId }),
 				}),
 			});
 			setMessage('Đã lưu thiết lập');
 			setSavedSnapshot(JSON.stringify(form));
+			setSavedTeacherId(form.teacherUserId);
 			router.refresh();
 			return true;
 		} catch (err) {
@@ -105,7 +122,37 @@ export function SettingsForm({ teachingClass }: { teachingClass: TeachingClassRe
 						onChange={(event) => setForm({ ...form, term: event.target.value })}
 					/>
 				</StudioField>
-				<StudioField label="Giảng viên">
+				<StudioField
+					label="Giáo viên phụ trách"
+					hint="Người này điểm danh, chấm điểm và chạy game của lớp. Cấp quyền Giáo viên ở trang Người dùng trước."
+				>
+					<StudioSelect
+						value={form.teacherUserId ?? ''}
+						onChange={(event) => {
+							const teacher = lecturers.find((item) => item.id === event.target.value);
+							setForm({
+								...form,
+								teacherUserId: event.target.value || null,
+								// Students must not keep reading the previous lecturer's name.
+								lecturerName: teacher?.name ?? form.lecturerName,
+							});
+						}}
+					>
+						<option value="">Chỉ admin</option>
+						{form.teacherUserId && !lecturers.some((item) => item.id === form.teacherUserId) ? (
+							<option value={form.teacherUserId}>Tài khoản không còn quyền giáo viên</option>
+						) : null}
+						{lecturers.map((item) => (
+							<option key={item.id} value={item.id}>
+								{item.name} · {item.email}
+							</option>
+						))}
+					</StudioSelect>
+				</StudioField>
+				<StudioField
+					label="Tên giảng viên (sinh viên thấy)"
+					hint="Tự điền theo giáo viên phụ trách, sửa lại được."
+				>
 					<StudioInput
 						value={form.lecturerName}
 						onChange={(event) => setForm({ ...form, lecturerName: event.target.value })}

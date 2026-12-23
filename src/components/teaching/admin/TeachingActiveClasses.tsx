@@ -56,7 +56,14 @@ const QUICK_TABS = [
 	{ id: 'students', label: 'Sinh viên' },
 ] as const;
 
-export function TeachingActiveClasses({ courses }: { courses: TeachingCourseListItem[] }) {
+export function TeachingActiveClasses({
+	courses,
+	teacherNames = {},
+}: {
+	courses: TeachingCourseListItem[];
+	/** Lecturer names by account id, for an admin who looks after everyone's classes. */
+	teacherNames?: Record<string, string>;
+}) {
 	const classes = useMemo(() => collectActiveClasses(courses), [courses]);
 	const [courseFilter, setCourseFilter] = useState<string>('all');
 
@@ -121,11 +128,11 @@ export function TeachingActiveClasses({ courses }: { courses: TeachingCourseList
 						))}
 					</div>
 				) : courseFilters.length > 6 ? (
-					<label className="inline-flex items-center gap-2 text-xs text-ink-secondary">
+					<label className="inline-flex min-w-0 max-w-full items-center gap-2 text-xs text-ink-secondary">
 						<span className="sr-only">Lọc lớp theo môn</span>
 						<select
 							aria-label="Lọc lớp theo môn"
-							className="mc-input"
+							className="mc-input min-w-0 max-w-full"
 							value={courseFilter}
 							onChange={(event) => setCourseFilter(event.target.value)}
 						>
@@ -182,6 +189,11 @@ export function TeachingActiveClasses({ courses }: { courses: TeachingCourseList
 									<p className="mt-0.5 truncate text-xs text-ink-secondary" title={row.term}>
 										{row.term}
 									</p>
+									{row.teacherUserId && teacherNames[row.teacherUserId] ? (
+										<p className="mt-0.5 truncate text-xs text-ink-secondary">
+											Giáo viên: {teacherNames[row.teacherUserId]}
+										</p>
+									) : null}
 									<div className="mt-3 space-y-1.5">
 										<div className="flex items-center justify-between gap-2 text-xs text-ink-secondary">
 											<span className="tabular-nums">

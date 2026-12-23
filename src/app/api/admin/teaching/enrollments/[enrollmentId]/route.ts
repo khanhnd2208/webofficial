@@ -1,4 +1,5 @@
 import {
+	lecturerUpdateEnrollmentSchema,
 	parseWithAppError,
 	updateEnrollment,
 	updateEnrollmentSchema,
@@ -6,16 +7,20 @@ import {
 } from '@/features/teaching';
 import { apiSuccess, withAdmin } from '@/lib/apiUtils';
 import type { NextRequest } from 'next/server';
+import { withEnrollmentAccess } from '@/features/teaching/apiAccess';
 
 async function enrollmentId(context?: { params: Promise<{ enrollmentId: string }> }) {
 	return String((await context!.params).enrollmentId);
 }
 
-export const PATCH = withAdmin(async (request: NextRequest, _user, context) =>
+export const PATCH = withEnrollmentAccess(async (request: NextRequest, user, context) =>
 	apiSuccess(
 		await updateEnrollment(
 			await enrollmentId(context),
-			parseWithAppError(updateEnrollmentSchema, await request.json()),
+			parseWithAppError(
+				user.role === 'admin' ? updateEnrollmentSchema : lecturerUpdateEnrollmentSchema,
+				await request.json(),
+			),
 		),
 	),
 );

@@ -34,11 +34,12 @@ describe('Active Recall closing schedule with PostgreSQL', () => {
 		await prisma.teachingCourse.deleteMany({ where: { id: { in: courses.splice(0) } } });
 	});
 
-	async function fixture(codePrefix = 'closure') {
+	async function fixture(endedAt: Date | null = null) {
 		const key = randomUUID();
 		const course = await prisma.teachingCourse.create({
 			data: {
-				courseCode: `${codePrefix}-${key}`,
+				courseCode: `closure-${key}`,
+				endedAt,
 				courseName: 'Closure fixture',
 				caseStudyEnabled: true,
 			},
@@ -138,7 +139,7 @@ describe('Active Recall closing schedule with PostgreSQL', () => {
 	});
 
 	it('says goodbye for an ended course but keeps its letters readable', async () => {
-		const fx = await fixture('61MGT2ITM');
+		const fx = await fixture(new Date());
 		const slug = fx.teachingClass.publicSlug!;
 		const goodbye = { closed: true, reopensAt: null, ended: true };
 		expect(await visibility(fx)).toEqual([...Array(11).fill(false), true, true]);

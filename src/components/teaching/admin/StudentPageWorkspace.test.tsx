@@ -54,6 +54,7 @@ describe('saved student page settings', () => {
 				board={{
 					class: sharedClass,
 					attendanceVisible: true,
+					scoresVisible: true,
 					classRules: 'Nội quy đã lưu',
 					publicPath: '/lop/saved-class',
 				}}

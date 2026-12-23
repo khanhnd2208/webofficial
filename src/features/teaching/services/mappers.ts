@@ -65,6 +65,8 @@ export function mapClass(row: TeachingClass): TeachingClassRecord {
 		publicAnnouncement: row.publicAnnouncement,
 		attendanceVisible: row.attendanceVisible,
 		classRules: row.classRules,
+		teacherUserId: row.teacherUserId,
+		scoresVisible: row.scoresVisible,
 		createdAt: row.createdAt.toISOString(),
 		updatedAt: row.updatedAt.toISOString(),
 	};

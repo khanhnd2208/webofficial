@@ -54,8 +54,10 @@ export interface AdminActiveClass {
  */
 export async function listActiveClasses(
 	limit = 8,
+	/** Limits the list to one lecturer's classes. */
+	teacherUserId?: string,
 ): Promise<{ items: AdminActiveClass[]; total: number }> {
-	const where = { status: 'ACTIVE', course: { status: 'ACTIVE' } } as const;
+	const where = { status: 'ACTIVE', course: { status: 'ACTIVE' }, teacherUserId } as const;
 	const [rows, total] = await Promise.all([
 		prisma.teachingClass.findMany({
 			where,

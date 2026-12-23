@@ -314,6 +314,16 @@ describe('StudentClassBoard', () => {
 		expect(screen.queryByText('Nội dung tuần 1')).not.toBeInTheDocument();
 	});
 
+	it('has no gradebook at all when the lecturer hides the scores', () => {
+		window.history.replaceState({}, '', '/lop/hrm-101?tab=attendance');
+		render(<StudentClassBoard board={{ ...board(), scoresVisible: false }} initialTab="attendance" />);
+		expect(screen.queryByText('Bảng điểm')).not.toBeInTheDocument();
+		expect(screen.queryByText('Xem bảng cả lớp →')).not.toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: /Nguyễn An/ }));
+		expect(screen.queryByText('Bảng điểm')).not.toBeInTheDocument();
+		expect(screen.queryByRole('table')).not.toBeInTheDocument();
+	});
+
 	it('hides the group board and falls back to Của tôi when disabled', () => {
 		render(<StudentClassBoard board={board()} initialTab="groups" />);
 		expect(screen.queryByRole('tab', { name: 'Nhóm' })).not.toBeInTheDocument();
