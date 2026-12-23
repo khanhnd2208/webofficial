@@ -1,7 +1,16 @@
 'use client';
 
 import { AnimatePresence } from 'framer-motion';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useRef,
+	useState,
+	useTransition,
+	type CSSProperties,
+} from 'react';
 
 import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { useMotionTier } from '@/components/motion';
@@ -15,11 +24,13 @@ import {
 } from '@/features/teaching/domain/recallArena';
 import type { RecallArenaData } from '@/features/teaching/types';
 
+import { ArenaActionBar } from './ArenaActionBar';
 import { ArenaCaught } from './ArenaCaught';
 import { lookToward, useArenaFx } from './ArenaEffects';
 import { ArenaMonster, type MonsterMood } from './ArenaFigures';
-import { CAPTURE_MS, captureRoute, captureTimeline, type CaptureFrame } from './arenaCapture';
+import type { CaptureFrame } from './arenaCapture';
 import { ArenaFloor, type ArenaAttackCue } from './ArenaFloor';
+import { ArenaHelp } from './ArenaHelp';
 import { ArenaHistory } from './ArenaHistory';
 import { ArenaSetup } from './ArenaSetup';
 import { ArenaSummary } from './ArenaSummary';
@@ -29,6 +40,7 @@ import { arenaBossFor } from './arenaBosses';
 import {
 	ARENA_MAX_HP,
 	answeredArenaIds,
+	arenaCardFate,
 	arenaClassLabel,
 	arenaResults,
 	arenaRoster,
@@ -55,6 +67,7 @@ import {
 } from './arenaGame';
 import { playArenaSound } from './arenaSound';
 import { useArenaHeroes } from './useArenaHeroes';
+import { useArenaHunt } from './useArenaHunt';
 import { useArenaKeyboard } from './useArenaKeyboard';
 import { useArenaQuestions } from './useArenaQuestions';
 import { useArenaTurnLog } from './useArenaTurnLog';
@@ -96,6 +109,7 @@ export function RecallArena({
 	const [started, setStarted] = useState(false);
 	const [historyOpen, setHistoryOpen] = useState(false);
 	const [summaryOpen, setSummaryOpen] = useState(false);
+	const [helpOpen, setHelpOpen] = useState(false);
 	/** Said once in the setup after a phiên ends, so the lecturer knows it took. */
 	const [endedNote, setEndedNote] = useState<string | null>(null);
 	const [phase, setPhase] = useState<Phase>('idle');
@@ -111,6 +125,8 @@ export function RecallArena({
 	/** After a missed answer: the student, if any, answering the same question instead. */
 	const [assist, setAssist] = useState<{
 		volunteer: { enrollmentId: string; turnId: string; at: number } | null;
+		/** The missed answer in the history, whose question can still be kept or retired. */
+		missedId: string;
 		/** The missed answer's Gift: confirmed, waiting to be saved, or none (a guest). */
 		gift: 'saved' | 'pending' | null;
 	} | null>(null);
@@ -125,7 +141,7 @@ export function RecallArena({
 	const timers = useRef<number[]>([]);
 	const monsterRef = useRef<HTMLDivElement>(null);
 	const hpRef = useRef<HTMLDivElement>(null);
-	const { worldRef, suck, layer, shake, flash, pop, sparks, fireworks, grab, hold, release } = fx;
+	const { worldRef, suck, layer, shake, flash, pop, sparks, fireworks, release } = fx;
 	const boss = arenaBossFor(progress.round, config.bossId);
 	const bossSize = useArenaBossSize();
 	const { confirm, dialog: confirmDialog } = useAdminConfirm();
@@ -205,6 +221,21 @@ export function RecallArena({
 		return () => window.clearTimeout(timer);
 	}, [toast]);
 
+	// Attendance is taken on another tab: read it again on request and on return.
+	const router = useRouter();
+	const [refreshing, startRefresh] = useTransition();
+	const refresh = useCallback(() => startRefresh(() => router.refresh()), [router]);
+	useEffect(() => {
+		if (!setupOpen) return;
+		const onReturn = () => {
+			if (document.visibilityState === 'visible') refresh();
+		};
+		document.addEventListener('visibilitychange', onReturn);
+		return () => document.removeEventListener('visibilitychange', onReturn);
+	}, [setupOpen, refresh]);
+
+	const hunt = useArenaHunt({ fx, monsterRef, setCamera, setLook, setMood });
+
 	const later = useCallback((ms: number, run: () => void) => {
 		timers.current.push(window.setTimeout(run, ms));
 	}, []);
@@ -234,21 +265,17 @@ export function RecallArena({
 		},
 	});
 
-	const startHunt = useCallback(() => {
+	/** Call a random student, or the one the lecturer named. */
+	function startHunt(chosenId?: string) {
 		if (phase !== 'idle' || !progressLoaded) return;
 		const eligibleIds = callable.map((player) => player.enrollmentId);
 		// Students the rule or the roster let in since the last draw join the order at random.
 		const waiting = admitToBag(progress.bag, eligibleIds);
-		const draw = drawFromBag(waiting, eligibleIds, progress.lastPicked);
-		if (!draw.picked) {
-			setToast({
-				tone: 'error',
-				text: inGroup.length
-					? 'Mọi bạn trong nhóm đang gọi đã trả lời. Bấm “Kết thúc” để xem tổng kết.'
-					: 'Không có sinh viên nào trong trận ở nhóm đang chọn.',
-			});
-			return;
-		}
+		const draw =
+			chosenId && eligibleIds.includes(chosenId)
+				? { picked: chosenId, bag: waiting.filter((id) => id !== chosenId) }
+				: drawFromBag(waiting, eligibleIds, progress.lastPicked);
+		if (!draw.picked) return;
 		const picked = draw.picked;
 		const cardId = drawCard(questions.availableIds, questions.hidden);
 		setProgress((previous) => ({
@@ -270,62 +297,9 @@ export function RecallArena({
 			setMood('idle');
 			playArenaSound('reveal');
 		};
-		if (reducedMotion) {
-			open();
-			return;
-		}
-		// Let the floor freeze its walking positions before measuring any shots.
-		later(60, () => {
-			const frames = captureRoute(worldRef.current, picked);
-			let elapsed = 0;
-			frames.forEach((frame, index) => {
-				const focus = () => {
-					setCamera(frame);
-					setLook(lookToward(monsterRef.current, frame.lookId));
-					playArenaSound('hunt', index);
-				};
-				if (elapsed) later(elapsed, focus);
-				else focus();
-				elapsed += elapsed ? CAPTURE_MS.pan : CAPTURE_MS.entry;
-			});
-			const timeline = captureTimeline(frames.length);
-			later(timeline.scanEnd, () => {
-				setLook(lookToward(monsterRef.current, picked));
-				setMood('inhale');
-				playArenaSound('target');
-			});
-			later(timeline.reach, () => {
-				grab(picked, monsterRef.current, frames.at(-1)?.scale ?? 1);
-				playArenaSound('suck');
-			});
-			later(timeline.contact, () => {
-				setMood('chomp');
-				shake('hard');
-				flash('white');
-				playArenaSound('chomp');
-			});
-			later(timeline.retreat, () => {
-				hold();
-				setCamera(null);
-			});
-			later(timeline.open, open);
-		});
-	}, [
-		phase,
-		callable,
-		inGroup,
-		progress,
-		questions.availableIds,
-		questions.hidden,
-		progressLoaded,
-		reducedMotion,
-		later,
-		worldRef,
-		grab,
-		hold,
-		shake,
-		flash,
-	]);
+		if (reducedMotion) open();
+		else hunt.play(picked, open);
+	}
 
 	function makeEntry(
 		result: ArenaResult,
@@ -499,6 +473,7 @@ export function RecallArena({
 		if (!pass && inRoom.length > 1) {
 			setAssist({
 				volunteer: null,
+				missedId: entry.id,
 				gift: entry.pendingGrade ? 'pending' : grade ? 'saved' : null,
 			});
 			setToast(null);
@@ -637,15 +612,19 @@ export function RecallArena({
 		if (!started && phase === 'idle') bossIntro(progress.round);
 	}
 
+	/** Everyone the call rule allows has answered: the summary is the next step. */
+	const finished = inGroup.length > 0 && callable.length === 0;
 	useArenaKeyboard({
 		setupOpen,
 		onCloseSetup: started ? closeSetup : undefined,
-		paused: summaryOpen,
+		paused: summaryOpen || helpOpen,
 		historyOpen,
 		onCloseHistory: () => setHistoryOpen(false),
 		phase,
-		onHunt: startHunt,
-		onNewBoss: newBoss,
+		onHunt: () => startHunt(),
+		onSkipHunt: hunt.skip,
+		onVictory: finished ? () => setSummaryOpen(true) : newBoss,
+		onHelp: () => setHelpOpen(true),
 	});
 
 	const failedPlayer = current ? (playersById.get(current.enrollmentId) ?? null) : null;
@@ -660,26 +639,31 @@ export function RecallArena({
 		: null;
 	const streak = passStreak(progress.history);
 	const classLabel = arenaClassLabel(data, config.classIds);
+	const missedTurn = assist
+		? (progress.history.find((entry) => entry.id === assist.missedId) ?? null)
+		: null;
+	const missedFate = missedTurn ? arenaCardFate(missedTurn) : null;
 	const enraged = progress.hp <= LOW_HP && phase !== 'victory';
 
 	return (
 		<div className={styles.arena} data-phase={phase}>
 			<div className={styles.world} ref={worldRef}>
 				<ArenaTopBar
-					classLabel={`${data.course.courseCode} · ${classLabel}`}
+					classLabel={`${data.course.courseCode} · ${config.classIds.length ? `Lớp ${classLabel}` : classLabel}${hosts.length ? ` · Tuần ${hosts[0]!.weekNumber}` : ''}`}
 					classHref={routes.mySpaceTeachingCourse(courseId)}
 					hp={progress.hp}
 					round={progress.round}
 					bossName={boss.name}
 					low={enraged}
 					hpRef={hpRef}
-					settingsLabel={`${hosts.length ? `Tuần ${hosts[0]!.weekNumber}` : 'Chưa chọn lớp'} · ${inRoom.length} bạn · ${questions.cards.length ? `${questions.availableIds.length}/${questions.cards.length} câu còn lại` : 'câu riêng'}`}
 					settingsDisabled={phase === 'hunting' || phase === 'caught' || phase === 'attacking'}
 					onSettings={() => setSetupOpen(true)}
+					onHelp={() => setHelpOpen(true)}
 					calledCount={answered.size}
+					calledTotal={answered.size + callable.length}
 					historyOpen={historyOpen}
 					onToggleHistory={() => setHistoryOpen((open) => !open)}
-					allAnswered={inGroup.length > 0 && callable.length === 0}
+					allAnswered={finished}
 					onEnd={() => setSummaryOpen(true)}
 					onExit={answered.size ? () => setSummaryOpen(true) : undefined}
 				/>
@@ -714,22 +698,22 @@ export function RecallArena({
 						attackCue={attackCue}
 						heroOf={heroOf}
 					/>
-					<div className={styles.actionBar}>
-						<button
-							type="button"
-							className={styles.catchButton}
-							data-ready={canHunt || undefined}
-							disabled={!canHunt}
-							onClick={startHunt}
-						>
-							{phase === 'hunting'
-								? 'Đang tìm…'
-								: inGroup.length && !callable.length
-									? 'Đã gọi hết'
-									: 'Bắt!'}
-							<kbd>Space</kbd>
-						</button>
-					</div>
+					<ArenaActionBar
+						phase={phase}
+						canHunt={canHunt}
+						callable={callable}
+						groupSize={inGroup.length}
+						questionsLabel={
+							questions.cards.length
+								? `${questions.availableIds.length}/${questions.cards.length} câu còn lại`
+								: 'Bạn tự đặt câu hỏi'
+						}
+						onHunt={() => startHunt()}
+						onSkipHunt={hunt.skip}
+						onCall={startHunt}
+						onSummary={() => setSummaryOpen(true)}
+						onSettings={() => setSetupOpen(true)}
+					/>
 					{historyOpen ? (
 						<ArenaHistory
 							entries={progress.history}
@@ -786,6 +770,8 @@ export function RecallArena({
 										onPick: pickVolunteer,
 										onRepick: () => pickVolunteer(null),
 										onEnd: endAssist,
+										keep: missedFate && missedFate === 'keep',
+										onKeep: (keep) => questions.setFate(assist.missedId, keep ? 'keep' : 'hide'),
 									}
 								: null
 						}
@@ -795,6 +781,7 @@ export function RecallArena({
 					<ArenaVictory
 						round={progress.round}
 						bossName={boss.name}
+						finished={finished}
 						onNewBoss={newBoss}
 						onSummary={() => setSummaryOpen(true)}
 					/>
@@ -824,7 +811,9 @@ export function RecallArena({
 					openingCpId={openingCpId}
 					onChange={setConfig}
 					onOpenCp={openCp}
-					onReload={() => window.location.reload()}
+					refreshing={refreshing}
+					onRefresh={refresh}
+					onHelp={() => setHelpOpen(true)}
 					onDone={closeSetup}
 					onClose={started ? closeSetup : undefined}
 					exitHref={routes.mySpaceTeachingCourse(courseId)}
@@ -839,10 +828,12 @@ export function RecallArena({
 					names={names}
 					classHref={routes.mySpaceTeachingCourse(courseId)}
 					phien={phienLabel(progress)}
+					finished={finished}
 					onContinue={() => setSummaryOpen(false)}
 					onEndPhien={() => void endPhien()}
 				/>
 			) : null}
+			{helpOpen ? <ArenaHelp onClose={() => setHelpOpen(false)} /> : null}
 			{confirmDialog}
 		</div>
 	);

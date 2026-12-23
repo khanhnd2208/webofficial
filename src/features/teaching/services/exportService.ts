@@ -25,6 +25,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export async function exportGradebookXlsx(
 	classId: string,
+	{ includeDateOfBirth }: { includeDateOfBirth: boolean },
 ): Promise<{ filename: string; buffer: Buffer }> {
 	const gradebook = await getGradebook(classId);
 	const weeks = Array.from({ length: gradebook.class.totalWeeks }, (_, index) => index + 1);
@@ -35,7 +36,7 @@ export async function exportGradebookXlsx(
 		'Given name',
 		'Home class',
 		'Major',
-		'Date of birth',
+		...(includeDateOfBirth ? ['Date of birth'] : []),
 		...weeks.map((week) => `W${week}`),
 		'Absences',
 		'CP tích lũy trước Gift',
@@ -64,7 +65,7 @@ export async function exportGradebookXlsx(
 			student.givenName,
 			student.homeClassCode,
 			student.majorName,
-			student.dateOfBirth ?? '',
+			...(includeDateOfBirth ? [student.dateOfBirth ?? ''] : []),
 			...weekValues,
 			student.cp.unexcusedAbsences,
 			student.cp.participationTotal,

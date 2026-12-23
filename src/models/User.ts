@@ -1,6 +1,6 @@
 import mongoose, { Schema, type Model } from 'mongoose';
 
-import type { UserRole } from '@/types/user';
+import { USER_ROLES, type UserRole } from '@/types/user';
 
 export interface IUser {
 	name: string;
@@ -22,7 +22,7 @@ const UserSchema = new Schema<IUser>(
 			trim: true,
 			match: /^\S+@\S+\.\S+$/,
 		},
-		role: { type: String, enum: ['student', 'admin'], default: 'student', required: true },
+		role: { type: String, enum: USER_ROLES, default: 'student', required: true },
 		image: { type: String },
 	},
 	{ timestamps: true },

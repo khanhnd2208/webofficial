@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-	endedCourseWhere,
 	isRecallClosed,
 	recallClosure,
 	recallClosureScheduleSchema,
@@ -50,21 +49,21 @@ describe('recallClosure', () => {
 
 	it('says goodbye for an ended course, with or without a schedule', () => {
 		const open = { recallClosedFrom: null, recallClosedUntil: null };
-		expect(recallClosure({ ...open, courseCode: '61MGT2ITM' }, now)).toEqual({
+		expect(recallClosure({ ...open, endedAt: at('2026-12-01T00:00:00.000Z') }, now)).toEqual({
 			closed: true,
 			reopensAt: null,
 			ended: true,
 		});
-		expect(recallClosure({ ...open, courseCode: 'hrm101' }, now)).toMatchObject({ ended: true });
-		expect(recallClosure({ ...open, courseCode: '61MGT2MKT' }, now)).toEqual({ closed: false });
+		const closed = { ...open, recallClosedUntil: at('2026-12-09T00:00:00.000Z') };
+		expect(recallClosure({ ...closed, endedAt: now }, now)).toMatchObject({ ended: true });
+		expect(recallClosure({ ...open, endedAt: null }, now)).toEqual({ closed: false });
 	});
 });
 
 describe('course filters', () => {
 	it('keeps ended courses out of learner reads but lets their letters through', () => {
-		const ended = endedCourseWhere();
-		expect(recallOpenCourseWhere(now).AND).toContainEqual({ NOT: ended });
-		expect(recallLettersCourseWhere(now).OR).toContainEqual(ended);
+		expect(recallOpenCourseWhere(now).AND).toContainEqual({ endedAt: null });
+		expect(recallLettersCourseWhere(now).OR).toContainEqual({ endedAt: { not: null } });
 	});
 });
 

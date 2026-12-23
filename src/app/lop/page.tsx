@@ -9,6 +9,7 @@ import SpotIllustration from '@/components/site/SpotIllustration';
 import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
 import { routes } from '@/config/routes';
 import { formatTeachingTerm } from '@/features/teaching/domain/formatTerm';
+import { teacherScope, teachingViewer } from '@/features/teaching/domain/viewer';
 import { auth } from '@/lib/auth';
 import { listActiveClasses, type AdminActiveClass } from '@/services/adminDashboardService';
 
@@ -101,8 +102,8 @@ export default async function ClassesPage() {
 	const session = await auth();
 	// A guest's classes are on the Học tập page of the notebook.
 	if (!session?.user) redirect(routes.learnCourses);
-	const isAdmin = session.user.role === 'admin';
-	const teaching = isAdmin ? await listActiveClasses(20) : null;
+	const viewer = teachingViewer(session.user);
+	const teaching = viewer ? await listActiveClasses(20, teacherScope(viewer)) : null;
 
 	return (
 		<>

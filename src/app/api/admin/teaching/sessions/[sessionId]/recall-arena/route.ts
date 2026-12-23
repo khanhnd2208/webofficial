@@ -1,9 +1,10 @@
 import { awardRecallArenaCp, parseWithAppError, recallArenaAwardSchema } from '@/features/teaching';
-import { apiSuccess, withAdmin } from '@/lib/apiUtils';
+import { apiSuccess } from '@/lib/apiUtils';
 import type { NextRequest } from 'next/server';
+import { withSessionAccess } from '@/features/teaching/apiAccess';
 
 /** A correct answer in the recall arena: raise this week's CP, never lower it. */
-export const POST = withAdmin(async (request: NextRequest, user, context) =>
+export const POST = withSessionAccess(async (request: NextRequest, user, context) =>
 	apiSuccess(
 		await awardRecallArenaCp(
 			String((await context!.params).sessionId),

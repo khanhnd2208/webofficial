@@ -11,6 +11,8 @@ export type {
 } from './domain/rosterImport';
 export * from './domain/cp';
 export * from './domain/privacy';
+export * from './domain/viewer';
+export * from './services/accessService';
 export * from './services/classService';
 export * from './services/tutorialService';
 export * from './services/enrollmentService';

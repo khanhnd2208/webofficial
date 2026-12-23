@@ -48,7 +48,9 @@ export async function recallRequest<T>(request: NextRequest, schema: ZodType<T>,
 		throw new AppError('Dữ liệu không hợp lệ', 400);
 	}
 	const input = parseSchema(schema, body);
-	if ((await getApiUser(request))?.role === 'admin') return { excluded: true as const, input };
+	// Admins and lecturers are not learners, so their visits stay out of the statistics.
+	const role = (await getApiUser(request))?.role;
+	if (role === 'admin' || role === 'lecturer') return { excluded: true as const, input };
 	await assertScopedRateLimit(
 		request,
 		begin ? 'recall-begin' : 'recall-heartbeat',

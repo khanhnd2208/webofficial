@@ -1,28 +1,29 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { AdminDrawer } from '@/components/admin/AdminDrawer';
 import pageStyles from '@/components/admin/AdminPages.module.css';
 import { AdminBadge } from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
+import { routes } from '@/config/routes';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserDetail, UserListItem } from '@/services/userManagementService';
-import type { UserRole } from '@/types/user';
+import { USER_ROLE_LABEL, USER_ROLES, type UserRole } from '@/types/user';
 import { formatDateTime, formatDistanceToNow } from '@/utils/formatDate';
 
 interface Props {
-	userId: string;
 	userSummary: UserListItem;
 	onClose: () => void;
-	onRoleChange: (id: string, role: UserRole) => void;
+	onRoleChange: (user: UserListItem, role: UserRole) => Promise<boolean>;
 }
 
-export default function UserDetailPanel({ userId, userSummary, onClose, onRoleChange }: Props) {
+export default function UserDetailPanel({ userSummary, onClose, onRoleChange }: Props) {
+	const userId = userSummary.id;
 	const [detail, setDetail] = useState<UserDetail | null>(null);
 	const [loading, setLoading] = useState(true);
 	const [roleChanging, setRoleChanging] = useState(false);
-	const [currentRole, setCurrentRole] = useState<UserRole>(userSummary.role);
 
 	useEffect(() => {
 		// eslint-disable-next-line react-hooks/set-state-in-effect
@@ -39,8 +40,7 @@ export default function UserDetailPanel({ userId, userSummary, onClose, onRoleCh
 	async function handleRoleChange(e: React.ChangeEvent<HTMLSelectElement>) {
 		const newRole = e.target.value as UserRole;
 		setRoleChanging(true);
-		await onRoleChange(userId, newRole);
-		setCurrentRole(newRole);
+		await onRoleChange(userSummary, newRole);
 		setRoleChanging(false);
 	}
 
@@ -80,18 +80,47 @@ export default function UserDetailPanel({ userId, userSummary, onClose, onRoleCh
 				</div>
 				<select
 					aria-label="Vai trò người dùng"
-					value={currentRole}
+					value={userSummary.role}
 					onChange={handleRoleChange}
 					disabled={roleChanging}
 					className={pageStyles.inlineSelect}
 				>
-					{(['student', 'admin'] as UserRole[]).map((r) => (
+					{USER_ROLES.map((r) => (
 						<option key={r} value={r}>
-							{r === 'admin' ? 'Admin' : 'Người dùng'}
+							{USER_ROLE_LABEL[r]}
 						</option>
 					))}
 				</select>
 			</div>
+
+			{userSummary.role === 'lecturer' ? (
+				<section aria-label="Lớp phụ trách">
+					<h3 className="text-xs font-semibold text-muted">Lớp phụ trách</h3>
+					{userSummary.teachingClasses.length ? (
+						<ul className="mt-2 divide-y divide-border border-y border-border text-sm">
+							{userSummary.teachingClasses.map((item) => (
+								<li key={item.id}>
+									<Link
+										href={routes.mySpaceTeachingClassTab(item.id, 'setup')}
+										className="flex min-h-11 items-center justify-between gap-3 font-medium text-foreground hover:text-accent"
+									>
+										<span>{item.label}</span>
+										{item.archived ? <AdminBadge>Lưu trữ</AdminBadge> : null}
+									</Link>
+								</li>
+							))}
+						</ul>
+					) : (
+						<p className="mt-2 text-sm text-muted">
+							Chưa có lớp nào. Mở một lớp ở{' '}
+							<Link href={routes.mySpaceTeaching} className="font-medium text-accent">
+								Lớp & môn học
+							</Link>
+							, vào Quản lý, chọn Thiết lập để giao.
+						</p>
+					)}
+				</section>
+			) : null}
 
 			{loading ? (
 				<div className="space-y-2.5">

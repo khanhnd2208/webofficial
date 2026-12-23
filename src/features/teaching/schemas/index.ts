@@ -57,6 +57,8 @@ export const createTeachingClassSchema = z
 		lecturerName: trimmed(120).optional(),
 		lecturerCode: trimmed(40).optional(),
 		totalWeeks: z.number().int().min(1).max(20).optional(),
+		/** Mongo user id of the lecturer in charge; left out, the class stays with the admin. */
+		teacherUserId: z.string().min(1).nullable().optional(),
 	})
 	.superRefine((value, ctx) => {
 		if (value.courseId) return;
@@ -73,6 +75,7 @@ export const updateTeachingCourseSchema = z
 		courseCode: trimmed(40).min(1).optional(),
 		courseName: trimmed(200).min(1).optional(),
 		status: teachingCourseStatusSchema.optional(),
+		ended: z.boolean().optional(),
 	})
 	.strict()
 	.refine((value) => Object.keys(value).length > 0, 'Provide at least one field');
@@ -116,6 +119,8 @@ export const updateTeachingClassSchema = z
 		absenceThresholdPercent: z.number().int().min(0).max(100).optional(),
 		exceedingAbsenceZeroesAttendance: z.boolean().optional(),
 		lateGraceMinutes: z.number().int().min(0).max(180).optional(),
+		/** Mongo user id of the lecturer in charge; null hands the class back to the admin. */
+		teacherUserId: z.string().min(1).nullable().optional(),
 		status: teachingClassStatusSchema.optional(),
 	})
 	.strict();
@@ -195,6 +200,11 @@ export const updateEnrollmentSchema = z.object({
 	/** Lecturer only. Null clears the choice, so the student can choose again. */
 	learningExperience: z.enum(['CHALLENGE', 'SUPPORT']).nullable().optional(),
 });
+
+/** What a lecturer may change on a student; the rest of the record is the admin's. */
+export const lecturerUpdateEnrollmentSchema = updateEnrollmentSchema
+	.pick({ note: true, learningExperience: true })
+	.strict();
 
 export const updateSessionSchema = z
 	.object({
@@ -382,6 +392,7 @@ export const updateTeachingPublicPageSchema = z.object({
 export const shareTeachingClassSchema = z
 	.object({
 		shared: z.boolean(),
+		scoresVisible: z.boolean().optional(),
 		classRules: trimmed(2000).optional(),
 	})
 	.strict();

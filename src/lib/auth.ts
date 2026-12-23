@@ -168,7 +168,7 @@ const nextAuth = NextAuth({
 					});
 				}
 			} else if (trigger === 'update' || needsRoleRecheck(token)) {
-				// Sessions renew for a year; a demoted admin must not keep admin until sign-out.
+				// Sessions renew for a year; a role given or taken back must not wait for sign-out.
 				applyStoredRole(token, await lookupStoredRole(token.sub));
 			}
 			if (!token.role) token.role = 'student';

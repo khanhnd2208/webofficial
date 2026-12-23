@@ -23,7 +23,7 @@ The application uses a hybrid data strategy:
 | Auth.js users/accounts, profiles, inquiries, streaks                                          | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
 | Self-paced courses, lessons, sections, progress, study sessions                               | PostgreSQL | `src/features/learn`                                                |
 | Removed modules (My Class, My Space tests, vocabulary)                                         | PostgreSQL | None; tables stay in `prisma/schema.prisma`, no code reads them     |
-| Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; courses listed in `src/config/endedCourses.ts` are filtered the same way for good, except their letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
+| Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; a course the admin ended, `TeachingCourse.endedAt`, is filtered the same way for good, except its letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
 
 User IDs in PostgreSQL are strings that reference the MongoDB Auth.js user ID;
 there is no cross-database foreign key.
@@ -82,7 +82,7 @@ needed. This avoids an unnecessary internal HTTP request.
 Client Component
   → `fetch('/api/...')`
   → route handler in `src/app/api/**`
-  → `withErrorHandling` / `withAuth` / `withAdmin`
+  → `withErrorHandling` / `withAuth` / `withAdmin` (teaching: `withClassAccess` and its siblings)
   → schema validation and service/repository
   → `{ ok: true, data }` or `{ ok: false, error }`
 ```
@@ -98,6 +98,22 @@ workspace is protected in `src/app/my-space/teaching/layout.tsx`; API protection
 independent and uses `src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. `src/proxy.ts` (Next 16's
 name for middleware) hands the requested path to the layouts; it does not check roles.
 
+Besides the layout, every page under `/my-space/teaching` calls `getTeachingViewer()` or `getTeachingAdmin()`
+(`src/app/my-space/teaching/viewer.ts`) before it reads anything; `pageGuards.unit.test.ts` fails
+when a page does not.
+
+Lecturers (`role: 'lecturer'`) reach a class through `TeachingClass.teacherUserId`, the MongoDB user
+id. `src/features/teaching/apiAccess.ts` wraps the routes they may call: it checks that the class,
+session, enrollment or course in the URL is theirs (404 otherwise) and blanks birth date, phone and
+email in the response. Every other teaching route stays `withAdmin`.
+`lecturerAccess.integration.test.ts` calls every handler as a lecturer, so a new route is admin only
+until it is added to the list there.
+
+`teacherUserId` has no foreign key, because users live in MongoDB. `userManagementService.ts` keeps the
+two sides in step: a class can only be given to an account that is a lecturer now
+(`assertLecturerAccount`), and changing a lecturer to another role clears `teacherUserId` on their
+classes (`setUserRole`).
+
 ### Active, archived and removed modules
 
 `src/config/moduleRegistry.ts` marks every product module `active` or `archived`. Active modules
@@ -111,9 +127,12 @@ a class (attendance, marks, the recall game) stays in `/my-space/teaching`, outs
 lecturers without the admin role can be let in there. The admin menu links to it and marks the link
 as leaving Admin.
 
-The admin role is read from the MongoDB `users` collection during sign-in and
+The role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
 database role is the source used by normal authorization checks.
+Every session checks that role again after five minutes (`src/lib/auth/roleFreshness.ts`), so a role
+given or taken in `/admin/users` reaches people who are already signed in. Someone who opens the
+teaching area right after becoming a lecturer gets it at once (`TeachingRoleGranted`).
 
 ## 4. Database clients and boundaries
 

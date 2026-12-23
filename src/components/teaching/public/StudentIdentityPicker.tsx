@@ -14,7 +14,8 @@ export function StudentIdentityPicker({
 }: {
 	students: PublicAttendanceBoardStudent[];
 	onSelect: (enrollmentId: string) => void;
-	onOpenGradebook: () => void;
+	/** Missing when the lecturer hid attendance and scores. */
+	onOpenGradebook?: () => void;
 }) {
 	const [query, setQuery] = useState('');
 
@@ -30,8 +31,10 @@ export function StudentIdentityPicker({
 					Bạn là ai trong lớp?
 				</h2>
 				<p className="mt-1 text-sm text-ink-secondary">
-					Chọn tên của bạn để xem chuyên cần, điểm CP và nhóm của mình. Lựa chọn chỉ lưu
-					trên thiết bị này.
+					{onOpenGradebook
+? 'Chọn tên của bạn để xem chuyên cần, điểm CP và nhóm của mình.'
+: 'Chọn tên của bạn để xem phần dành cho mình.'}{' '}
+Lựa chọn chỉ lưu trên thiết bị này.
 				</p>
 
 				<label className="mt-4 block">
@@ -79,6 +82,7 @@ export function StudentIdentityPicker({
 				</ul>
 			)}
 
+{onOpenGradebook ? (
 			<div className="flex flex-wrap items-center justify-between gap-2 pt-2 text-sm text-ink-secondary">
 				<span>Chỉ muốn xem cả lớp?</span>
 				<button
@@ -89,6 +93,7 @@ export function StudentIdentityPicker({
 					Xem bảng cả lớp →
 				</button>
 			</div>
+) : null}
 		</section>
 	);
 }

@@ -25,7 +25,7 @@ export function ArenaCpStatus({
 	}
 	return (
 		<span className={setup.cpRow}>
-			<span className={styles.setupHint} data-tone="bad">
+			<span className={styles.setupHint} data-tone="warn">
 				CP tuần {session.weekNumber} {isCpFinalized(session) ? 'đã chốt' : 'đang khóa'}
 			</span>
 			<button

@@ -44,6 +44,8 @@ export interface TeachingCourseRecord {
 	status: TeachingCourseStatus;
 	createdAt: string;
 	updatedAt: string;
+	/** Set when the course is over for learners. */
+	endedAt?: string | null;
 }
 
 export interface TeachingCourseListItem extends TeachingCourseRecord {
@@ -101,6 +103,9 @@ export interface TeachingClassRecord {
 	publicAnnouncement: string;
 	attendanceVisible: boolean;
 	classRules: string;
+	/** Lecturer in charge; null means only the admin runs the class. */
+	teacherUserId?: string | null;
+	scoresVisible?: boolean;
 	createdAt: string;
 	updatedAt: string;
 }
@@ -325,6 +330,7 @@ export interface PublicClassNote {
 export interface TeachingAttendanceBoardConfig {
 	class: TeachingClassRecord;
 	attendanceVisible: boolean;
+	scoresVisible: boolean;
 	classRules: string;
 	publicPath: string | null;
 }
@@ -384,6 +390,8 @@ export interface PublicRecallDeckListItem {
 }
 
 export interface PublicClassBoard {
+	/** False when the lecturer hid attendance, CP and totals; the marks are then left out. */
+	scoresVisible?: boolean;
 	slug: string;
 	title: string;
 	summary: string;

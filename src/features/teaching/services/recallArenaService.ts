@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { AppError } from '@/lib/appError';
-import { compareRecallDeckTitles } from '@/features/active-recall/deckOrder';
+import { compareRecallDecksInCourse } from '@/features/active-recall/deckOrder';
 import { compareNaturalText } from '@/lib/naturalSort';
 
 import { keepHigherCp, pickDefaultArenaSession, vietnamTodayIso } from '../domain/recallArena';
@@ -15,14 +15,18 @@ const ACTIVE_ARENA_DECKS = { not: 'ARCHIVED' } as const;
 /**
  * Everything the course arena needs in one load: every active class with its
  * roster, attendance and CP, and every lesson deck of the course that has
- * cards. Archived decks and empty decks are left out.
+ * cards. Archived decks and empty decks are left out. With a lecturer's id, only
+ * the classes they run take part.
  */
-export async function getRecallArena(courseId: string): Promise<RecallArenaData> {
+export async function getRecallArena(
+	courseId: string,
+	teacherUserId?: string,
+): Promise<RecallArenaData> {
 	const course = await repo.getCourse(courseId);
 	if (!course) notFound('Course');
 	const [classRows, deckRows] = await Promise.all([
 		repo.prisma.teachingClass.findMany({
-			where: { courseId, status: 'ACTIVE' },
+			where: { courseId, status: 'ACTIVE', teacherUserId },
 			select: { id: true },
 		}),
 		repo.prisma.activeRecallDeck.findMany({
@@ -39,12 +43,7 @@ export async function getRecallArena(courseId: string): Promise<RecallArenaData>
 		}),
 	]);
 	const classIds = classRows.map((row) => row.id);
-	const decks = deckRows
-		.filter((deck) => deck._count.cards > 0)
-		.sort(
-			(left, right) =>
-				left.position - right.position || compareRecallDeckTitles(left.title, right.title),
-		);
+	const decks = deckRows.filter((deck) => deck._count.cards > 0).sort(compareRecallDecksInCourse);
 	const [gradebooks, groups, links, cards] = await Promise.all([
 		Promise.all(classIds.map((id) => getGradebook(id))),
 		repo.prisma.teachingEnrollment.findMany({

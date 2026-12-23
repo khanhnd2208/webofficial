@@ -17,6 +17,12 @@ import { arenaErrorMessage } from './arenaTurnLog';
  */
 export function useArenaSessions(data: RecallArenaData, onError: (message: string) => void) {
 	const [sessions, setSessions] = useState(() => data.classes.flatMap((item) => item.sessions));
+	// A refresh of attendance brings the current locks too.
+	const [loaded, setLoaded] = useState(data);
+	if (loaded !== data) {
+		setLoaded(data);
+		setSessions(data.classes.flatMap((item) => item.sessions));
+	}
 	const [openingCpId, setOpeningCpId] = useState<string | null>(null);
 
 	async function openCp(sessionId: string) {

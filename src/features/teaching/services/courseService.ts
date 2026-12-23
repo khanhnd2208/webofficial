@@ -24,6 +24,7 @@ function mapCourse(row: {
 	status: TeachingCourseStatus;
 	createdAt: Date;
 	updatedAt: Date;
+	endedAt?: Date | null;
 }): TeachingCourseRecord {
 	return {
 		id: row.id,
@@ -32,6 +33,7 @@ function mapCourse(row: {
 		status: row.status,
 		createdAt: row.createdAt.toISOString(),
 		updatedAt: row.updatedAt.toISOString(),
+		endedAt: row.endedAt?.toISOString() ?? null,
 	};
 }
 
@@ -42,17 +44,32 @@ export async function assertCourseIsActive(id: string) {
 	return course;
 }
 
-export async function listTeachingCourses(): Promise<TeachingCourseListItem[]> {
-	const [courses, classes] = await Promise.all([repo.listCourses(), listTeachingClasses()]);
+/**
+ * Every course for an admin. With a lecturer's id: only courses where they run a class, and
+ * the class and tutorial counts cover their classes alone.
+ */
+export async function listTeachingCourses(
+	teacherUserId?: string,
+): Promise<TeachingCourseListItem[]> {
+	const [allCourses, classes] = await Promise.all([
+		repo.listCourses(),
+		listTeachingClasses(teacherUserId),
+	]);
 	const classesByCourse = new Map<string, typeof classes>();
 	for (const teachingClass of classes) {
 		const current = classesByCourse.get(teachingClass.courseId) ?? [];
 		current.push(teachingClass);
 		classesByCourse.set(teachingClass.courseId, current);
 	}
+	const scoped = teacherUserId !== undefined;
+	const courses = scoped
+		? allCourses.filter((course) => classesByCourse.has(course.id))
+		: allCourses;
 	return courses.map((course) => {
 		const courseClasses = classesByCourse.get(course.id) ?? [];
-		const activeClassCount = course.classes.filter((item) => item.status === 'ACTIVE').length;
+		const activeClassCount = (scoped ? courseClasses : course.classes).filter(
+			(item) => item.status === 'ACTIVE',
+		).length;
 		const deckCount = course._count.decks;
 		const publishedDeckCount = course.decks.filter((item) => item.status === 'PUBLISHED').length;
 		const activeDeckCount = course.decks.filter((item) => item.status !== 'ARCHIVED').length;
@@ -66,9 +83,11 @@ export async function listTeachingCourses(): Promise<TeachingCourseListItem[]> {
 		});
 		return {
 			...mapCourse(course),
-			classCount: course._count.classes,
+			classCount: scoped ? courseClasses.length : course._count.classes,
 			activeClassCount,
-			tutorialCount: course.classes.reduce((sum, item) => sum + item._count.tutorials, 0),
+			tutorialCount: scoped
+				? courseClasses.reduce((sum, item) => sum + item.tutorialCount, 0)
+				: course.classes.reduce((sum, item) => sum + item._count.tutorials, 0),
 			deckCount,
 			publishedDeckCount,
 			activeDeckCount,
@@ -92,8 +111,11 @@ export async function getTeachingCourse(id: string): Promise<TeachingCourseRecor
 	return mapCourse(row);
 }
 
-export async function getTeachingCourseWorkspace(id: string) {
-	const [course, courses] = await Promise.all([getTeachingCourse(id), listTeachingCourses()]);
+export async function getTeachingCourseWorkspace(id: string, teacherUserId?: string) {
+	const [course, courses] = await Promise.all([
+		getTeachingCourse(id),
+		listTeachingCourses(teacherUserId),
+	]);
 	const item = courses.find((entry) => entry.id === id);
 	if (!item) throw new AppError('Không tìm thấy môn học', 404, 'NOT_FOUND');
 	return { ...item, ...course };
@@ -116,6 +138,8 @@ export async function updateTeachingCourse(id: string, input: UpdateTeachingCour
 	const courseCode = normalizeCourseCode(input.courseCode?.trim() || existing.courseCode);
 	const courseName = input.courseName?.trim() || existing.courseName;
 	const status = input.status ?? existing.status;
+	const endedAt =
+		input.ended === undefined ? undefined : input.ended ? (existing.endedAt ?? new Date()) : null;
 	const updated = await withUniqueConflict('Mã học phần này đã tồn tại', () =>
 		repo.prisma.$transaction(async (tx) => {
 			const locked = await tx.$queryRaw<Array<{ id: string; status: string }>>`
@@ -140,7 +164,7 @@ export async function updateTeachingCourse(id: string, input: UpdateTeachingCour
 			}
 			const result = await tx.teachingCourse.update({
 				where: { id },
-				data: { courseCode, courseName, status },
+				data: { courseCode, courseName, status, endedAt },
 			});
 			if (courseCode !== existing.courseCode || courseName !== existing.courseName) {
 				await tx.teachingClass.updateMany({

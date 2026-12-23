@@ -1,10 +1,12 @@
 import { ImportWorkspace } from '@/components/teaching/admin/ImportWorkspace';
 import { TeachingAppHeader } from '@/components/teaching/admin/TeachingAppHeader';
 import { routes } from '@/config/routes';
+import { getTeachingAdmin } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
-export default function MySpaceTeachingImportPage() {
+export default async function MySpaceTeachingImportPage() {
+	if (!(await getTeachingAdmin())) return null;
 	return (
 		<div className="mx-auto max-w-6xl py-3 sm:py-5">
 			<TeachingAppHeader

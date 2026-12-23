@@ -129,7 +129,7 @@ function logApiFailure(
 // ─── Auth Wrapper Types ────────────────────────────────────────────────────────
 
 /** Handler that receives the authenticated user. */
-type AuthenticatedHandler = (
+export type AuthenticatedHandler = (
 	request: NextRequest,
 	user: ApiUser,
 	context?: RouteContext,
@@ -148,7 +148,7 @@ type ResponseHandler = (request: NextRequest, context?: RouteContext) => Promise
 type RouteContext = { params: Promise<any> };
 
 /** Both standalone callers and Next.js route context are supported. */
-type WrappedHandler<T extends Response = NextResponse> = {
+export type WrappedHandler<T extends Response = NextResponse> = {
 	(request: NextRequest): Promise<T>;
 	(request: NextRequest, context: RouteContext): Promise<T>;
 };
@@ -184,14 +184,7 @@ export function withAuth(handler: AuthenticatedHandler): WrappedHandler {
 	};
 }
 
-/**
- * Wraps a route handler with admin-only authentication + error handling.
- *
- * - Checks for a valid session AND admin role.
- * - Returns 401 if unauthenticated, 403 if not admin.
- * - Catches errors and returns a standardized error response.
- */
-export function withAdmin(handler: AuthenticatedHandler): WrappedHandler {
+function withRole(roles: readonly string[], handler: AuthenticatedHandler): WrappedHandler {
 	return async (request: NextRequest, context?: RouteContext): Promise<NextResponse> => {
 		const requestId = getRequestId(request);
 		const startedAt = Date.now();
@@ -200,7 +193,7 @@ export function withAdmin(handler: AuthenticatedHandler): WrappedHandler {
 			if (!user) {
 				return withRequestId(apiError('Unauthorized', 401), requestId);
 			}
-			if (user.role !== 'admin') {
+			if (!roles.includes(user.role)) {
 				return withRequestId(apiError('Forbidden', 403), requestId);
 			}
 			return withRequestId(await handler(request, user, context), requestId);
@@ -210,6 +203,25 @@ export function withAdmin(handler: AuthenticatedHandler): WrappedHandler {
 			return withRequestId(response, requestId);
 		}
 	};
+}
+
+/**
+ * Wraps a route handler with admin-only authentication + error handling.
+ *
+ * - Checks for a valid session AND admin role.
+ * - Returns 401 if unauthenticated, 403 if not admin.
+ * - Catches errors and returns a standardized error response.
+ */
+export function withAdmin(handler: AuthenticatedHandler): WrappedHandler {
+	return withRole(['admin'], handler);
+}
+
+/**
+ * Admins and lecturers. This checks the role only: teaching routes use the wrappers in
+ * `@/features/teaching/apiAccess`, which also check that the lecturer runs that class.
+ */
+export function withLecturer(handler: AuthenticatedHandler): WrappedHandler {
+	return withRole(['admin', 'lecturer'], handler);
 }
 
 /**

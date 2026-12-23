@@ -3,6 +3,7 @@ import Google from 'next-auth/providers/google';
 
 import { resolveAuthJsRedirect } from '@/lib/auth/safeRedirect';
 import { SESSION_MAX_AGE_SECONDS } from '@/lib/auth/sessionLifetime';
+import { normalizeUserRole } from '@/types/user';
 
 /**
  * Edge-safe Auth.js config — NO Node.js-only imports (no MongoDB, no mongoose).
@@ -79,18 +80,16 @@ export const authConfig: NextAuthConfig = {
 		// The full server-side auth.ts overrides this to also fetch from DB.
 		async jwt({ token, user }) {
 			if (user) {
-				const userRole = (user as { role?: string }).role;
-				// 'teacher' was a legacy role; normalize to 'student'.
-				token.role = userRole === 'admin' ? 'admin' : 'student';
-			} else if (!token.role || String(token.role) === 'teacher') {
-				token.role = 'student';
+				token.role = normalizeUserRole((user as { role?: string }).role);
+			} else {
+				token.role = normalizeUserRole(token.role);
 			}
 			return token;
 		},
 		async session({ session, token }) {
 			if (session.user) {
 				(session.user as unknown as Record<string, unknown>).id = token.sub;
-				session.user.role = (token.role === 'admin' ? 'admin' : 'student') as 'admin' | 'student';
+				session.user.role = normalizeUserRole(token.role);
 			}
 			return session;
 		},
