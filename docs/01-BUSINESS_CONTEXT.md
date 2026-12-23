@@ -39,12 +39,15 @@ databases (`docs/archive/src-archived.md`).
 
 Class pages and Active Recall need no sign-in: whoever has the link can open them. The role
 model is `student | lecturer | admin`; legacy `teacher` values are normalized to `student`. The
-admin grants roles in `/admin/users`; the person signs out and in again to get a new role.
+admin grants roles in `/admin/users`. The person signs in once first so that the account exists; a new
+role works the next time they open a page of their area, or within five minutes, without signing out.
 
 ### What a lecturer can do
 
-The admin picks **Giáo viên phụ trách** in a class's **Thiết lập** tab. That lecturer then runs the
-class; other classes, also of the same course, answer 404 to them.
+The admin picks **Giáo viên phụ trách** when creating a class or later in its **Thiết lập** tab. That
+lecturer then runs the class; other classes, also of the same course, answer 404 to them.
+`/admin/users` lists the classes of each lecturer. Taking the role away gives those classes back to
+the admin; attendance and marks stay.
 
 | Task | Admin | Lecturer, own classes |
 | --- | --- | --- |

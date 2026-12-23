@@ -507,6 +507,15 @@ npm run test:coverage # with coverage report
 
 ---
 
+## Changelog — Giáo viên cùng dùng hệ thống (2026-12-23)
+
+- Ba vai trò: admin, giáo viên, sinh viên. Admin cấp quyền ở **Người dùng** và chọn giáo viên phụ trách khi tạo lớp hoặc trong **Thiết lập**. Giáo viên chỉ thấy lớp của mình.
+- Cấp hoặc bỏ quyền có hiệu lực trong 5 phút, không cần đăng xuất. Bỏ quyền giáo viên thì các lớp về lại admin.
+- Đổi giáo viên phụ trách thì giáo viên cũ không còn thấy lịch sử gọi tên của lớp đó.
+- Cấp hoặc bỏ quyền admin, bỏ quyền giáo viên đang có lớp: trang **Người dùng** hỏi lại trước khi đổi.
+
+---
+
 ## Changelog — Tái cấu trúc, đợt 2: gỡ phần đã ngưng (2026-12-22)
 
 - Gỡ code của My Class, bài kiểm tra My Space, từ vựng, bài viết, lời nhắn và Lucky Card. Trang và API của chúng trả 404. Dữ liệu và bảng database giữ nguyên, không có migration.

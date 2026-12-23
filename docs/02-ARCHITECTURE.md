@@ -109,6 +109,11 @@ email in the response. Every other teaching route stays `withAdmin`.
 `lecturerAccess.integration.test.ts` calls every handler as a lecturer, so a new route is admin only
 until it is added to the list there.
 
+`teacherUserId` has no foreign key, because users live in MongoDB. `userManagementService.ts` keeps the
+two sides in step: a class can only be given to an account that is a lecturer now
+(`assertLecturerAccount`), and changing a lecturer to another role clears `teacherUserId` on their
+classes (`setUserRole`).
+
 ### Active, archived and removed modules
 
 `src/config/moduleRegistry.ts` marks every product module `active` or `archived`. Active modules
@@ -125,6 +130,9 @@ as leaving Admin.
 The role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
 database role is the source used by normal authorization checks.
+Every session checks that role again after five minutes (`src/lib/auth/roleFreshness.ts`), so a role
+given or taken in `/admin/users` reaches people who are already signed in. Someone who opens the
+teaching area right after becoming a lecturer gets it at once (`TeachingRoleGranted`).
 
 ## 4. Database clients and boundaries
 
