@@ -4,6 +4,7 @@ import ActiveRecallEditor from '@/components/active-recall/ActiveRecallEditor';
 import { getAdminRecallDeck } from '@/features/active-recall';
 import { getTeachingCourse } from '@/features/teaching';
 import { AppError } from '@/lib/appError';
+import { getTeachingAdmin } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,6 +13,7 @@ export default async function EditCourseRecallPage({
 }: {
 	params: Promise<{ courseId: string; deckId: string }>;
 }) {
+	if (!(await getTeachingAdmin())) return null;
 	const { courseId, deckId } = await params;
 	let course: Awaited<ReturnType<typeof getTeachingCourse>>;
 	try {

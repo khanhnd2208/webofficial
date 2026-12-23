@@ -62,6 +62,28 @@ describe('NewTeachingClassWorkspace', () => {
 		);
 	});
 
+	it('hands the new class to the chosen lecturer', async () => {
+		apiMock.mockResolvedValueOnce({ id: 'class-1' });
+		render(
+			<NewTeachingClassWorkspace
+				initialCourseId="course-1"
+				courses={[course]}
+				lecturers={[{ id: 'gv-1', name: 'Cô Lan', email: 'lan@example.com' }]}
+			/>,
+		);
+		fireEvent.change(screen.getByPlaceholderText('39-01'), { target: { value: '39-01' } });
+		fireEvent.change(screen.getByPlaceholderText('HỌC KỲ 1 - NĂM HỌC 2026 - 2027'), {
+			target: { value: 'HK1' },
+		});
+		fireEvent.change(screen.getByLabelText(/Giáo viên phụ trách/), { target: { value: 'gv-1' } });
+		fireEvent.click(screen.getByRole('button', { name: 'Tạo lớp trống' }));
+		await waitFor(() => expect(apiMock).toHaveBeenCalledTimes(1));
+		expect(JSON.parse(apiMock.mock.calls[0]![1]!.body as string)).toMatchObject({
+			teacherUserId: 'gv-1',
+			lecturerName: 'Cô Lan',
+		});
+	});
+
 	it('requires a course, class code and term before submitting', () => {
 		render(<NewTeachingClassWorkspace courses={[course]} />);
 		fireEvent.click(screen.getByRole('button', { name: 'Tạo lớp trống' }));

@@ -35,12 +35,14 @@ function mapBoardConfig(
 	row: {
 		publicSlug: string | null;
 		attendanceVisible: boolean;
+		scoresVisible: boolean;
 		classRules: string;
 	} & Parameters<typeof mapClass>[0],
 ): TeachingAttendanceBoardConfig {
 	return {
 		class: mapClass(row),
 		attendanceVisible: row.attendanceVisible,
+		scoresVisible: row.scoresVisible,
 		classRules: row.classRules,
 		publicPath: boardPath(row.publicSlug),
 	};
@@ -81,14 +83,19 @@ export async function shareTeachingClass(classId: string, input: ShareTeachingCl
 				existing.publicSummary ||
 				`${existing.courseCode} · Nhóm ${existing.groupNo} · ${existing.term}`,
 			attendanceVisible: shared,
+			scoresVisible: input.scoresVisible ?? existing.scoresVisible,
 			classRules: input.classRules ?? existing.classRules,
 		}),
 	);
 	return mapBoardConfig(updated);
 }
 
-export async function getClassIdBySlug(slug: string): Promise<string | null> {
-	return repo.getClassIdBySlug(slug);
+/** With a lecturer's id, only when they run the class. */
+export async function getClassIdBySlug(
+	slug: string,
+	teacherUserId?: string,
+): Promise<string | null> {
+	return repo.getClassIdBySlug(slug, teacherUserId);
 }
 
 export async function getPublicClassBoard(slug: string): Promise<PublicClassBoard | null> {
@@ -102,10 +109,13 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 		if (enrollment.tutorialClassId && enrollment.status === 'ACTIVE') {
 			counts.set(enrollment.tutorialClassId, (counts.get(enrollment.tutorialClassId) ?? 0) + 1);
 		}
-		const tutorialSessions = sessionsForEnrollment(
-			sessions.filter((session) => session.tutorialClassId === enrollment.tutorialClassId),
-			enrollment.enrolledFromWeek,
-		);
+		// Hidden scores never leave the server: the student is mapped as if nothing was recorded.
+		const tutorialSessions = row.scoresVisible
+			? sessionsForEnrollment(
+					sessions.filter((session) => session.tutorialClassId === enrollment.tutorialClassId),
+					enrollment.enrolledFromWeek,
+				)
+			: [];
 		const marks: PublicAttendanceBoardStudent['marks'] = {};
 		const participation: PublicAttendanceBoardStudent['participation'] = {};
 		const attendanceBySession = new Map(
@@ -150,7 +160,7 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 				tutorialSessions
 					.filter(isParticipationCounted)
 					.map((session) => participation[session.id]?.points ?? 0),
-				enrollment.giftCount,
+				row.scoresVisible ? enrollment.giftCount : 0,
 			),
 		};
 	});
@@ -163,6 +173,7 @@ export async function getPublicClassBoard(slug: string): Promise<PublicClassBoar
 	]);
 
 	return {
+		scoresVisible: row.scoresVisible,
 		slug: row.publicSlug,
 		title: row.publicTitle || row.courseName,
 		courseId: row.courseId,

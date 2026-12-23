@@ -19,6 +19,7 @@ import { routes } from '@/config/routes';
 import { formatDependencySummary } from '@/features/teaching/domain/adminLifecycle';
 import { compareTeachingClasses } from '@/features/teaching/domain/displayOrder';
 import type { TeachingClassListItem, TeachingClassStatus } from '@/features/teaching/types';
+import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
 
 type StatusFilter = 'all' | 'active' | 'archived';
 
@@ -40,12 +41,16 @@ export function TeachingClassCards({
 	classes,
 	newClassHref = routes.mySpaceTeachingNew,
 	termSuggestions = [],
+	teacherNames = {},
 }: {
 	classes: TeachingClassListItem[];
+	/** Lecturer names by account id, for an admin who looks after everyone's classes. */
+	teacherNames?: Record<string, string>;
 	newClassHref?: string;
 	termSuggestions?: string[];
 }) {
 	const router = useRouter();
+	const isAdmin = useTeachingAdmin();
 	const { confirm, dialog } = useAdminConfirm();
 	const [query, setQuery] = useState('');
 	const [statusFilter, setStatusFilter] = useState<StatusFilter>('active');
@@ -161,16 +166,20 @@ export function TeachingClassCards({
 			>
 				<p className="text-base font-semibold text-ink">Chưa có lớp học</p>
 				<p className="mc-meta mx-auto mt-2 max-w-md text-sm text-ink-secondary">
-					Tạo lớp rỗng rồi thêm sinh viên bằng Excel hoặc nhập thủ công.
+					{isAdmin
+						? 'Tạo lớp rỗng rồi thêm sinh viên bằng Excel hoặc nhập thủ công.'
+						: 'Admin chưa giao lớp nào của môn này cho bạn.'}
 				</p>
-				<div className="mt-6">
-					<Link
-						href={newClassHref}
-						className="inline-flex min-h-11 items-center justify-center rounded-[var(--mc-r-sm)] bg-ink px-4 text-xs font-semibold text-paper"
-					>
-						Tạo lớp đầu tiên
-					</Link>
-				</div>
+				{isAdmin ? (
+					<div className="mt-6">
+						<Link
+							href={newClassHref}
+							className="inline-flex min-h-11 items-center justify-center rounded-[var(--mc-r-sm)] bg-ink px-4 text-xs font-semibold text-paper"
+						>
+							Tạo lớp đầu tiên
+						</Link>
+					</div>
+				) : null}
 			</div>
 		);
 	}
@@ -270,6 +279,11 @@ export function TeachingClassCards({
 										Lớp {classCode}
 									</p>
 									<p className="mt-1.5 text-sm font-medium text-ink">{row.term}</p>
+									{row.teacherUserId && teacherNames[row.teacherUserId] ? (
+										<p className="mt-0.5 text-xs text-ink-secondary">
+											Giáo viên: {teacherNames[row.teacherUserId]}
+										</p>
+									) : null}
 									<div className="mt-3 flex flex-wrap items-center gap-1.5">
 										<span
 											className="teaching-status text-xs"
@@ -339,33 +353,35 @@ export function TeachingClassCards({
 										</Link>
 									) : null}
 								</div>
-								<div className="absolute right-2 top-2">
-									<TeachingQuickMenu
-										label={`Thao tác lớp ${classCode}`}
-										disabled={busy}
-										items={[
-											{ id: 'edit', label: 'Sửa', onSelect: () => openEdit(row) },
-											isArchived
-												? {
-														id: 'restore',
-														label: 'Khôi phục',
-														onSelect: () => void setStatus(row, 'ACTIVE'),
-													}
-												: {
-														id: 'archive',
-														label: 'Lưu trữ',
-														onSelect: () => void setStatus(row, 'ARCHIVED'),
-													},
-											{
-												id: 'delete',
-												label: 'Xóa vĩnh viễn',
-												tone: 'danger',
-												disabled: !row.canDelete,
-												onSelect: () => void deleteClass(row),
-											},
-										]}
-									/>
-								</div>
+								{isAdmin ? (
+									<div className="absolute right-2 top-2">
+										<TeachingQuickMenu
+											label={`Thao tác lớp ${classCode}`}
+											disabled={busy}
+											items={[
+												{ id: 'edit', label: 'Sửa', onSelect: () => openEdit(row) },
+												isArchived
+													? {
+															id: 'restore',
+															label: 'Khôi phục',
+															onSelect: () => void setStatus(row, 'ACTIVE'),
+														}
+													: {
+															id: 'archive',
+															label: 'Lưu trữ',
+															onSelect: () => void setStatus(row, 'ARCHIVED'),
+														},
+												{
+													id: 'delete',
+													label: 'Xóa vĩnh viễn',
+													tone: 'danger',
+													disabled: !row.canDelete,
+													onSelect: () => void deleteClass(row),
+												},
+											]}
+										/>
+									</div>
+								) : null}
 							</article>
 						);
 					})}

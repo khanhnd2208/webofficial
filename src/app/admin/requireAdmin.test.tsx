@@ -28,7 +28,18 @@ describe('requireAdmin', () => {
 	it('shows the no-access screen to an account without the role', async () => {
 		auth.mockResolvedValue({ user: { role: 'student' } });
 		render((await requireAdmin())!);
-		expect(screen.getByText('Tài khoản này chưa mở được khu quản trị')).toBeInTheDocument();
+		expect(screen.getByText('Khu quản trị chỉ dành cho admin')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Về trang chủ' })).toHaveAttribute('href', '/');
+	});
+
+	it('points a lecturer to their own classes and names the account in use', async () => {
+		auth.mockResolvedValue({ user: { role: 'lecturer', email: 'lan@example.com' } });
+		render((await requireAdmin())!);
+		expect(screen.getByText('lan@example.com')).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Lớp của tôi' })).toHaveAttribute(
+			'href',
+			'/my-space/teaching',
+		);
 	});
 
 	it('lets an admin through', async () => {

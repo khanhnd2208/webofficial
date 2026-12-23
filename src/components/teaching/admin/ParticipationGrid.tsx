@@ -21,12 +21,12 @@ import { useGridNotePopover } from './useGridNotePopover';
 import { isGridArrowKey, moveGridFocus } from './gridKeyboard';
 import {
 	currentWeekNumber,
-	formatDob,
 	sessionDateLabel,
 	studentInitials,
 	weekColumns,
 } from './attendanceLabels';
 import { scrollGridWeekIntoView, syncGridScrollState, type GridScrollMode } from './gridScroll';
+import { StudentExtraCells, StudentExtraHeads } from './StudentExtraColumns';
 
 export interface ParticipationGridProps {
 	students: BoardGridStudent[];
@@ -310,28 +310,7 @@ export function ParticipationGrid({
 									Sinh viên
 								</th>
 							) : null}
-							{showExtraColumns ? (
-								<>
-									<th
-										title="Mã lớp hành chính"
-										className={`mc-grid-freeze-left mc-grid-home ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-									>
-										Mã lớp
-									</th>
-									<th
-										title="Ngành học của sinh viên"
-										className={`mc-grid-freeze-left mc-grid-major ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-									>
-										Ngành
-									</th>
-									<th
-										title="Ngày sinh của sinh viên"
-										className={`mc-grid-freeze-left mc-grid-dob ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-									>
-										Ngày sinh
-									</th>
-								</>
-							) : null}
+							{showExtraColumns ? <StudentExtraHeads desktopOnly={publicCompact} /> : null}
 							{weeks.map(({ weekNumber, session }) => {
 								const isOpen = Boolean(session?.participationOpen);
 								const isFinalized = Boolean(session?.participationTakenAt) && !isOpen;
@@ -520,23 +499,7 @@ export function ParticipationGrid({
 										</td>
 									) : null}
 									{showExtraColumns ? (
-										<>
-											<td
-												className={`mc-grid-freeze-left mc-grid-home ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-											>
-												{student.homeClassCode}
-											</td>
-											<td
-												className={`mc-grid-freeze-left mc-grid-major ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-											>
-												{student.majorName}
-											</td>
-											<td
-												className={`mc-grid-freeze-left mc-grid-dob mc-num ${publicCompact ? 'mc-grid-desktop-only' : ''}`}
-											>
-												{formatDob(student.dateOfBirth ?? null)}
-											</td>
-										</>
+										<StudentExtraCells student={student} desktopOnly={publicCompact} />
 									) : null}
 									{weeks.map(({ weekNumber, session }, weekIndex) => {
 										if (!session || weekNumber < student.enrolledFromWeek) {

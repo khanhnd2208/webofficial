@@ -1,8 +1,8 @@
-import { notFound, redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 
 import { routes } from '@/config/routes';
-import { getRecallArenaCourseId } from '@/features/teaching';
-import { AppError } from '@/lib/appError';
+import { assertClassAccess, getRecallArenaCourseId } from '@/features/teaching';
+import { getTeachingViewer, orNotFound } from '@/app/my-space/teaching/viewer';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,13 +12,10 @@ export default async function MySpaceTeachingClassArenaRedirect({
 }: {
 	params: Promise<{ classId: string }>;
 }) {
+	const viewer = await getTeachingViewer();
+	if (!viewer) return null;
 	const { classId } = await params;
-	let courseId: string;
-	try {
-		courseId = await getRecallArenaCourseId(classId);
-	} catch (error) {
-		if (error instanceof AppError && error.status === 404) notFound();
-		throw error;
-	}
+	await orNotFound(assertClassAccess(viewer, classId));
+	const courseId = await orNotFound(getRecallArenaCourseId(classId));
 	redirect(routes.mySpaceTeachingArena(courseId, classId));
 }

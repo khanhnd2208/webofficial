@@ -36,6 +36,7 @@ function boardClass(overrides: Record<string, unknown> = {}) {
 		publicDescription: 'Course description',
 		publicAnnouncement: 'Welcome to class',
 		attendanceVisible: true,
+		scoresVisible: true,
 		classRules: 'Bring student card',
 		createdAt: new Date('2026-08-18T00:00:00.000Z'),
 		updatedAt: new Date('2026-08-18T01:00:00.000Z'),
@@ -209,6 +210,19 @@ describe('getPublicClassBoard', () => {
 		expect(result?.students[0]).not.toHaveProperty('note');
 		expect(result?.recallDecks).toEqual([]);
 		expect(result?.caseStudyCount).toBe(0);
+	});
+
+	it('leaves every mark out when the lecturer hides the scores', async () => {
+		vi.mocked(repo.getAttendanceBoardBySlug).mockResolvedValue(
+			boardClass({ scoresVisible: false }) as never,
+		);
+		const result = await getPublicClassBoard('hrm-fall-2026');
+		expect(result?.scoresVisible).toBe(false);
+		expect(result?.students).toHaveLength(1);
+		expect(result?.students[0]?.marks).toEqual({});
+		expect(result?.students[0]?.participation).toEqual({});
+		expect(result?.students[0]?.cp).toMatchObject({ participationTotal: 0, giftDeduction: 0 });
+		expect(JSON.stringify(result)).not.toContain('"PRESENT"');
 	});
 
 	it('keeps sessions beyond totalWeeks out of the public board and score', async () => {

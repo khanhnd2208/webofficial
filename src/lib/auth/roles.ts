@@ -1,4 +1,6 @@
-export type AppRole = 'admin' | 'student';
+import { normalizeUserRole, type UserRole } from '@/types/user';
+
+export type AppRole = UserRole;
 
 function adminAllowlist(): string[] {
 	const extras = process.env.ADMIN_EMAIL;
@@ -25,12 +27,12 @@ export function roleForNewUser(email: string | null | undefined): AppRole {
 /**
  * One-time reconcile for an existing account on sign-in.
  * Allowlisted emails are upgraded to admin. Other emails are never granted admin here
- * (fail-closed). Manually promoted admins keep admin.
+ * (fail-closed). Roles an admin granted (admin, lecturer) are kept.
  */
 export function reconciledRole(
 	email: string | null | undefined,
 	persistedRole: string | null | undefined,
 ): AppRole {
 	if (isAdminAllowlistedEmail(email)) return 'admin';
-	return persistedRole === 'admin' ? 'admin' : 'student';
+	return normalizeUserRole(persistedRole);
 }

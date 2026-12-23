@@ -112,6 +112,11 @@ export const USER_MENU_LINKS: NavLink[] = [
 	{ href: routes.account, label: 'Tài khoản' },
 ];
 
+/** Workspace of a lecturer: the classes an admin assigned to them. */
+export const LECTURER_MENU_LINKS: NavLink[] = [
+	{ href: routes.mySpaceTeaching, label: 'Lớp của tôi' },
+];
+
 /** Workspaces only an admin can open; listed above USER_MENU_LINKS in the account menu. */
 export const ADMIN_MENU_LINKS: NavLink[] = [
 	{ href: routes.mySpaceTeaching, label: 'Lớp & môn học' },

@@ -2,15 +2,26 @@ import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { AppError } from '@/lib/appError';
 
-/** Reads, capacity checks and writes must share a serializable snapshot. */
+const MAX_ATTEMPTS = 5;
+
+/**
+ * Reads, capacity checks and writes must share a serializable snapshot.
+ *
+ * PostgreSQL also cancels such a transaction when another class is saved at the same moment, so it
+ * runs again on fresh data before anyone is told the list changed. `work` must only write through `tx`.
+ */
 export async function groupTransaction<T>(work: (tx: Prisma.TransactionClient) => Promise<T>) {
-	try {
-		return await prisma.$transaction(work, { isolationLevel: 'Serializable' });
-	} catch (error) {
-		if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2034') {
-			throw new AppError('Danh sách vừa thay đổi. Hãy tải lại rồi thử lại.', 409, 'STALE_BOARD');
+	for (let attempt = 1; ; attempt += 1) {
+		try {
+			return await prisma.$transaction(work, { isolationLevel: 'Serializable' });
+		} catch (error) {
+			if ((error as { code?: string } | null)?.code !== 'P2034') throw error;
+			if (attempt >= MAX_ATTEMPTS) {
+				throw new AppError('Danh sách vừa thay đổi. Hãy tải lại rồi thử lại.', 409, 'STALE_BOARD');
+			}
+			// Random, so that two writers do not meet again on the next try.
+			await new Promise((resolve) => setTimeout(resolve, Math.random() * 25 * attempt));
 		}
-		throw error;
 	}
 }
 

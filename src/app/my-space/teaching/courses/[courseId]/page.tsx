@@ -1,9 +1,8 @@
-import { notFound } from 'next/navigation';
-
 import { TeachingCourseWorkspace } from '@/components/teaching/admin/TeachingCourseWorkspace';
 import { getAdminRecallClosure, listAdminRecallDecksForCourse } from '@/features/active-recall';
-import { getTeachingCourseWorkspace } from '@/features/teaching';
-import { AppError } from '@/lib/appError';
+import { getTeachingCourseWorkspace, teacherScope } from '@/features/teaching';
+import { getTeachingViewer, orNotFound } from '@/app/my-space/teaching/viewer';
+import { getLecturerNames } from '@/services/userManagementService';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,18 +13,25 @@ export default async function TeachingCoursePage({
 	params: Promise<{ courseId: string }>;
 	searchParams?: Promise<{ tab?: string }>;
 }) {
+	const viewer = await getTeachingViewer();
+	if (!viewer) return null;
 	const { courseId } = await params;
-	const tab = (await searchParams)?.tab === 'recall' ? 'recall' : 'classes';
-	let course: Awaited<ReturnType<typeof getTeachingCourseWorkspace>>;
-	try {
-		course = await getTeachingCourseWorkspace(courseId);
-	} catch (error) {
-		if (error instanceof AppError && error.status === 404) notFound();
-		throw error;
-	}
-	const [decks, closure] = await Promise.all([
-		listAdminRecallDecksForCourse(courseId),
+	const wantsRecall = (await searchParams)?.tab === 'recall';
+	// Cards belong to the admin; a lecturer turns decks on and off inside each class.
+	const tab = wantsRecall && viewer.isAdmin ? 'recall' : 'classes';
+	const course = await orNotFound(getTeachingCourseWorkspace(courseId, teacherScope(viewer)));
+	const [decks, closure, teacherNames] = await Promise.all([
+		viewer.isAdmin ? listAdminRecallDecksForCourse(courseId) : [],
 		getAdminRecallClosure(courseId),
+		viewer.isAdmin ? getLecturerNames() : undefined,
 	]);
-	return <TeachingCourseWorkspace course={course} decks={decks} tab={tab} closure={closure} />;
+	return (
+		<TeachingCourseWorkspace
+			course={course}
+			decks={decks}
+			tab={tab}
+			closure={closure}
+			teacherNames={teacherNames}
+		/>
+	);
 }
