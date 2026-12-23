@@ -5,11 +5,14 @@ import styles from './arena.module.css';
 export function ArenaVictory({
 	round,
 	bossName,
+	finished,
 	onNewBoss,
 	onSummary,
 }: {
 	round: number;
 	bossName: string;
+	/** Everyone has answered: the summary comes next, not another boss. */
+	finished: boolean;
 	onNewBoss: () => void;
 	onSummary: () => void;
 }) {
@@ -33,11 +36,19 @@ export function ArenaVictory({
 			<h2>Cả lớp đã hạ gục Boss {round}!</h2>
 			<p className={styles.victorySub}>{bossName} đã bị đánh bại</p>
 			<span className={styles.victoryActions}>
-				<button type="button" className={styles.startButton} onClick={onNewBoss}>
-					Gọi Boss mới <kbd>Space</kbd>
+				<button
+					type="button"
+					className={styles.startButton}
+					onClick={finished ? onSummary : onNewBoss}
+				>
+					{finished ? 'Xem tổng kết' : 'Gọi Boss mới'} <kbd>Space</kbd>
 				</button>
-				<button type="button" className={styles.textButton} onClick={onSummary}>
-					Xem tổng kết
+				<button
+					type="button"
+					className={styles.textButton}
+					onClick={finished ? onNewBoss : onSummary}
+				>
+					{finished ? 'Gọi Boss mới' : 'Xem tổng kết'}
 				</button>
 			</span>
 		</m.div>

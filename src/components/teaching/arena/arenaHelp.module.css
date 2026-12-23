@@ -1,0 +1,124 @@
+/* "Cách chơi": the four steps of a turn, then keys and rules side by side. */
+.panel {
+	grid-template-rows: auto minmax(0, 1fr);
+	width: min(60rem, 100%);
+	overflow: hidden;
+}
+
+.panel h2:focus-visible {
+	outline: none;
+}
+
+.body {
+	display: grid;
+	gap: 1.4rem;
+	min-height: 0;
+	padding: 0.4rem 1.3rem 1.5rem;
+	overflow: auto;
+}
+
+.steps {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 0.7rem;
+	margin: 0;
+	padding: 0;
+	counter-reset: step;
+	list-style: none;
+}
+
+.steps li {
+	display: grid;
+	align-content: start;
+	gap: 0.3rem;
+	padding: 0.9rem 1rem 1rem;
+	border: 1px solid var(--arena-line);
+	border-radius: 0.8rem;
+	background: rgb(255 255 255 / 4%);
+	counter-increment: step;
+}
+
+.steps li::before {
+	color: var(--arena-accent);
+	font-size: 1.5rem;
+	font-weight: 900;
+	line-height: 1;
+	content: counter(step);
+}
+
+.steps strong {
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.steps span,
+.keys dd,
+.rules {
+	color: var(--arena-ink-2);
+	font-size: 0.9rem;
+	line-height: 1.5;
+}
+
+.columns {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.6rem;
+}
+
+.columns h3 {
+	margin: 0 0 0.6rem;
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.keys {
+	display: grid;
+	gap: 0.45rem;
+	margin: 0;
+}
+
+.keys > div {
+	display: grid;
+	grid-template-columns: 5.6rem minmax(0, 1fr);
+	align-items: baseline;
+	gap: 0.6rem;
+}
+
+.keys dt {
+	display: flex;
+	gap: 0.25rem;
+}
+
+.keys dd {
+	margin: 0;
+}
+
+.keys kbd {
+	min-width: 1.6rem;
+	margin: 0;
+	padding: 0.1rem 0.4rem;
+	border-color: var(--arena-line);
+	background: rgb(255 255 255 / 8%);
+	font-size: 0.8rem;
+	font-weight: 700;
+	text-align: center;
+	opacity: 1;
+}
+
+.rules {
+	display: grid;
+	gap: 0.45rem;
+	margin: 0;
+	padding-left: 1.1rem;
+	list-style: disc;
+}
+
+@media (max-width: 48rem) {
+	.steps {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

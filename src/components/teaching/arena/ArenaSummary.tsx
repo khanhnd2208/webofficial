@@ -62,6 +62,7 @@ export function ArenaSummary({
 	classHref,
 	sync,
 	phien,
+	finished,
 	onContinue,
 	onEndPhien,
 }: {
@@ -75,6 +76,8 @@ export function ArenaSummary({
 	sync: ArenaSummarySync;
 	/** The open phiên in words: when it began and how many turns. */
 	phien: string;
+	/** Nobody is left to call: ending the phiên is the next step. */
+	finished: boolean;
 	onContinue: () => void;
 	/** Asks to confirm, then closes the phiên for good. */
 	onEndPhien: () => void;
@@ -165,8 +168,10 @@ export function ArenaSummary({
 						</span>
 					) : (
 						<span>
-							Đã lưu hết lên hệ thống. CP và Gift được ghi ngay khi chấm từng bạn. Rời trang hay tải
-							lại vẫn giữ nguyên phiên này cho tới khi bạn bấm “Kết thúc phiên”.
+							Đã lưu hết lên hệ thống.{' '}
+							{finished
+								? 'Mọi bạn cần gọi đã trả lời, bạn có thể kết thúc phiên.'
+								: 'Bạn có thể nghỉ giữa chừng: phiên này vẫn mở cho tới khi bạn kết thúc.'}
 						</span>
 					)}
 				</p>
@@ -222,20 +227,6 @@ export function ArenaSummary({
 						{copied ? 'Đã chép' : 'Chép báo cáo'}
 					</button>
 					<span className={summary.actions}>
-						<button
-							type="button"
-							className={summary.endButton}
-							onClick={onEndPhien}
-							disabled={unsaved > 0}
-							title={
-								unsaved
-									? 'Đợi lưu xong mọi lượt rồi mới kết thúc phiên'
-									: 'Đóng hẳn phiên này; lần sau là phiên mới'
-							}
-						>
-							<McIcon name="flag" size={16} />
-							Kết thúc phiên
-						</button>
 						<Link
 							href={classHref}
 							className={`${styles.textButton} ${summary.link}`}
@@ -245,11 +236,24 @@ export function ArenaSummary({
 						</Link>
 						<button
 							type="button"
-							className={styles.startButton}
+							className={finished ? styles.startButton : summary.endButton}
+							onClick={onEndPhien}
+							disabled={unsaved > 0}
+							title={
+								unsaved
+									? 'Đợi lưu xong mọi lượt rồi mới kết thúc phiên'
+									: 'Đóng hẳn phiên này; lần sau là phiên mới'
+							}
+						>
+							Kết thúc phiên
+						</button>
+						<button
+							type="button"
+							className={finished ? summary.backButton : styles.startButton}
 							onClick={onContinue}
 							data-dialog-initial-focus
 						>
-							Tiếp tục chơi
+							{finished ? 'Quay lại trận' : 'Tiếp tục chơi'}
 						</button>
 					</span>
 				</footer>

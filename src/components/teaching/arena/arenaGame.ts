@@ -424,13 +424,56 @@ export function toggleClass(config: ArenaConfig, data: RecallArenaData, classId:
 	if (config.classIds.includes(classId)) {
 		const sessionByClass = { ...config.sessionByClass };
 		delete sessionByClass[classId];
-		return { ...config, classIds: config.classIds.filter((id) => id !== classId), sessionByClass };
+		return {
+			...removeClassGuests(config, data, classId),
+			classIds: config.classIds.filter((id) => id !== classId),
+			sessionByClass,
+		};
 	}
 	return {
 		...config,
 		classIds: [...config.classIds, classId],
 		sessionByClass: { ...config.sessionByClass, ...defaultSessions(data, [classId]) },
 	};
+}
+
+/** Every student who belongs to a session, whatever their attendance. */
+export function enrolledAt(
+	players: readonly RecallArenaPlayer[],
+	session: Pick<TeachingSessionRecord, 'classId' | 'tutorialClassId' | 'weekNumber'>,
+) {
+	return players.filter(
+		(player) =>
+			player.classId === session.classId &&
+			player.tutorialClassId === session.tutorialClassId &&
+			player.enrolledFromWeek <= session.weekNumber,
+	);
+}
+
+/** Let a whole class play before (or without) taking attendance. */
+export function addWholeClass(
+	config: ArenaConfig,
+	data: Pick<RecallArenaData, 'players'>,
+	session: TeachingSessionRecord,
+): ArenaConfig {
+	const ids = new Set(enrolledAt(data.players, session).map((player) => player.enrollmentId));
+	return {
+		...config,
+		guestIds: [...new Set([...config.guestIds, ...ids])],
+		excludedIds: config.excludedIds.filter((id) => !ids.has(id)),
+	};
+}
+
+/** Take a class's hand-added students out again. */
+export function removeClassGuests(
+	config: ArenaConfig,
+	data: Pick<RecallArenaData, 'players'>,
+	classId: string,
+): ArenaConfig {
+	const ids = new Set(
+		data.players.filter((player) => player.classId === classId).map((item) => item.enrollmentId),
+	);
+	return { ...config, guestIds: config.guestIds.filter((id) => !ids.has(id)) };
 }
 
 /** The chosen session of each ticked class, in class order; classes without one are skipped. */

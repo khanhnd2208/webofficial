@@ -1,103 +1,180 @@
-/* Course arena setup: four steps (classes, players, lessons, cast) in one panel.
-   Colours come from the --arena-* tokens set on the arena root. */
+/* Course arena setup: four tabs in one panel. The first holds everything a
+   lesson needs, the other three are optional. The footer always says what the
+   game will do. Colours come from the --arena-* tokens set on the arena root. */
 
 .panel {
 	grid-template-rows: auto auto minmax(0, 1fr) auto;
-	width: min(44rem, 100%);
-	height: min(46rem, 100%);
+	width: min(66rem, 100%);
+	height: min(50rem, 100%);
 	overflow: hidden;
+}
+
+.head {
+	display: flex;
+	align-items: center;
+	gap: 0.8rem;
+	padding: 0.8rem 1rem 0.7rem 1.1rem;
+}
+
+.headBoss {
+	display: grid;
+	width: 3.6rem;
+	height: 3.3rem;
+	flex: none;
+	place-items: center;
+}
+
+/* The boss stands still here: the panel is for reading. */
+.headBoss > div {
+	width: 3.6rem !important;
+	animation: none;
+	filter: none;
 }
 
 .title {
 	display: grid;
-	gap: 0.15rem;
+	flex: 1;
+	gap: 0.1rem;
 	min-width: 0;
 }
 
-.steps {
-	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: 0.4rem;
-	margin: 0 1.3rem;
-	padding-bottom: 0.8rem;
-	border-bottom: 1px solid var(--arena-line);
-}
-
-.step {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	min-height: 3.1rem;
-	padding: 0.35rem 0.5rem;
-	border: 1px solid var(--arena-line);
-	border-radius: 0.7rem;
-	background: rgb(255 255 255 / 4%);
-	color: var(--arena-ink-2);
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-}
-
-.step:hover {
-	background: rgb(255 255 255 / 9%);
-}
-
-.step[aria-current='step'] {
-	border-color: var(--arena-accent);
-	background: rgb(251 191 36 / 12%);
-	color: var(--arena-ink);
-}
-
-.stepNo {
-	display: grid;
-	width: 1.6rem;
-	height: 1.6rem;
-	flex: none;
-	place-items: center;
-	border-radius: 999px;
-	background: rgb(255 255 255 / 10%);
-	font-size: 0.85rem;
+.title h2 {
+	margin: 0;
+	font-size: 1.3rem;
 	font-weight: 800;
+	line-height: 1.25;
 }
 
-.step[aria-current='step'] .stepNo {
-	background: var(--arena-accent);
-	color: #1e1033;
+/* It only takes the focus so that Enter does not land on a button. */
+.panel .title h2:focus-visible {
+	outline: none;
+	box-shadow: none;
 }
 
-.stepText {
-	display: grid;
-	min-width: 0;
-	font-size: 0.88rem;
-	font-weight: 700;
-}
-
-.stepSummary {
+.title span {
 	overflow: hidden;
-	color: var(--arena-muted);
-	font-size: 0.78rem;
-	font-weight: 600;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
+.helpButton,
+.quietButton {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.4rem;
+	border: 0;
+	background: none;
+	color: var(--arena-ink-2);
+	font: inherit;
+	font-size: 0.88rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.helpButton {
+	min-height: 2.5rem;
+	padding: 0 0.8rem;
+	border-radius: 999px;
+}
+
+.quietButton {
+	min-height: 2rem;
+	padding: 0 0.5rem;
+	border-radius: 0.5rem;
+}
+
+.helpButton:hover,
+.quietButton:hover:not(:disabled) {
+	background: rgb(255 255 255 / 9%);
+	color: var(--arena-ink);
+}
+
+.tabs {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	padding: 0 1.1rem;
+	border-bottom: 1px solid var(--arena-line);
+}
+
+.tabs button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	min-width: 0;
+	min-height: 2.9rem;
+	padding: 0 0.6rem;
+	border: 0;
+	border-bottom: 3px solid transparent;
+	background: none;
+	color: var(--arena-ink-2);
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.tabs button:hover {
+	background: rgb(255 255 255 / 5%);
+	color: var(--arena-ink);
+}
+
+.tabs button[aria-selected='true'] {
+	border-bottom-color: var(--arena-accent);
+	color: var(--arena-accent);
+}
+
+.tabs button:focus-visible {
+	outline-offset: -3px;
+}
+
+.tabs svg {
+	flex: none;
+}
+
+.tabNote {
+	overflow: hidden;
+	color: var(--arena-muted);
+	font-size: 0.82rem;
+	font-weight: 600;
+	text-overflow: ellipsis;
+}
+
 .body {
 	min-height: 0;
-	padding: 0.9rem 1.3rem;
+	padding: 1.1rem;
 	overflow: auto;
-	animation: setup-step 180ms ease-out;
+	scrollbar-color: rgb(196 181 253 / 40%) transparent;
+	scrollbar-width: thin;
+	animation: setup-step 160ms ease-out;
 }
 
 @keyframes setup-step {
 	from {
 		opacity: 0;
-		transform: translateY(0.4rem);
 	}
+}
+
+.match {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 1.6rem;
+}
+
+.column {
+	display: grid;
+	align-content: start;
+	gap: 1.5rem;
+	min-width: 0;
 }
 
 .section {
 	display: grid;
-	gap: 0.75rem;
+	gap: 0.6rem;
+	min-width: 0;
 }
 
 .sectionHead {
@@ -105,12 +182,25 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
-	gap: 0.6rem;
+	gap: 0.3rem 0.6rem;
+	min-height: 2rem;
 }
 
-.total {
-	font-size: 1rem;
+.sectionTitle {
+	margin: 0;
+	color: var(--arena-ink);
+	font-size: 1.02rem;
 	font-weight: 800;
+}
+
+.section p {
+	margin: 0;
+}
+
+.rowActions {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 }
 
 .list,
@@ -144,7 +234,8 @@
 }
 
 .classHead input,
-.playerHead input {
+.playerHead input,
+.lesson input {
 	width: 1.1rem;
 	height: 1.1rem;
 	flex: none;
@@ -152,8 +243,11 @@
 }
 
 .className {
-	display: grid;
+	display: flex;
 	flex: 1;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.6rem;
 	min-width: 0;
 	font-weight: 800;
 }
@@ -170,7 +264,7 @@
 .classBody {
 	display: grid;
 	gap: 0.45rem;
-	padding: 0 0.8rem 0.75rem 2.6rem;
+	padding: 0 0.8rem 0.8rem 2.6rem;
 }
 
 .classMeta {
@@ -179,6 +273,15 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.4rem 0.8rem;
+}
+
+/* Nobody present yet: what is missing and the two ways on. */
+.classEmpty {
+	display: grid;
+	gap: 0.55rem;
+	color: var(--arena-ink-2);
+	font-size: 0.9rem;
+	line-height: 1.45;
 }
 
 .inline {
@@ -225,12 +328,19 @@
 	gap: 0.5rem;
 }
 
-.search {
+.addBox {
 	display: grid;
-	gap: 0.4rem;
-	padding: 0.75rem;
-	border: 1px dashed var(--arena-line);
+	gap: 0.55rem;
+	padding: 0.85rem;
+	border: 1px solid var(--arena-line);
 	border-radius: 0.75rem;
+	background: rgb(255 255 255 / 4%);
+}
+
+.empty {
+	padding: 1.6rem 1rem;
+	color: var(--arena-ink-2);
+	text-align: center;
 }
 
 .searchLabel {
@@ -251,12 +361,6 @@
 
 .manualFields select {
 	flex: 1 1 9rem;
-}
-
-.manualActions {
-	display: flex;
-	gap: 0.75rem;
-	justify-content: flex-end;
 }
 
 .result {
@@ -280,6 +384,16 @@
 	background: rgb(255 255 255 / 11%);
 }
 
+.addTag {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: 0.2rem;
+	color: var(--arena-accent);
+	font-size: 0.85rem;
+	font-weight: 800;
+}
+
 .playerGroup {
 	display: grid;
 	gap: 0.35rem;
@@ -289,29 +403,30 @@
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	margin: 0.3rem 0 0;
+	margin: 0;
 	color: var(--arena-ink-2);
-	font-size: 0.85rem;
+	font-size: 0.92rem;
 	font-weight: 800;
-	letter-spacing: 0.02em;
-	text-transform: uppercase;
 }
 
 .playerList {
-	grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
 	gap: 0.3rem;
-}
-
-.manualPlayerList {
-	grid-template-columns: 1fr;
 }
 
 .player {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
 	gap: 0.2rem;
 	padding: 0.35rem 0.5rem;
 	border-radius: 0.5rem;
 	background: rgb(255 255 255 / 4%);
+}
+
+.player[data-off] .playerName {
+	color: var(--arena-muted);
+	font-weight: 500;
 }
 
 .playerHead {
@@ -347,40 +462,108 @@
 
 .lessonList {
 	display: grid;
-	gap: 0.1rem;
+	gap: 0.35rem;
 }
 
-.draft {
-	color: var(--arena-muted);
-	font-size: 0.78rem;
-	font-weight: 700;
-}
-
-.footActions {
-	display: inline-flex;
+.lesson {
+	display: flex;
 	align-items: center;
-	gap: 0.5rem;
-}
-
-/* "Tiếp" walks the steps; the gold button always starts the game. */
-.nextButton {
-	min-height: 2.75rem;
-	padding: 0 1.2rem;
+	gap: 0.7rem;
+	min-height: 2.7rem;
+	padding: 0.4rem 0.8rem;
 	border: 1px solid var(--arena-line);
-	border-radius: 999px;
-	background: rgb(255 255 255 / 8%);
-	color: var(--arena-ink);
-	font: inherit;
-	font-size: 1rem;
-	font-weight: 800;
+	border-radius: 0.7rem;
+	background: rgb(255 255 255 / 3%);
 	cursor: pointer;
 }
 
-.nextButton:hover {
-	background: rgb(255 255 255 / 15%);
+.lesson:hover,
+.rule:hover {
+	background: rgb(255 255 255 / 7%);
 }
 
-/* Cast step: a looping stage, the hero grid and the boss picker. */
+.lesson[data-checked] {
+	border-color: rgb(251 191 36 / 55%);
+	background: rgb(251 191 36 / 7%);
+}
+
+.lessonText {
+	display: flex;
+	flex: 1;
+	align-items: baseline;
+	gap: 0.6rem;
+	min-width: 0;
+	font-size: 0.94rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.lessonLabel {
+	flex: none;
+	min-width: 2.6rem;
+	color: var(--arena-ink-2);
+	font-size: 0.85rem;
+}
+
+.lessonCount,
+.draft {
+	flex: none;
+	color: var(--arena-muted);
+	font-size: 0.82rem;
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+/* Footer: what will happen, then the one button. */
+.foot {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 0.85rem 1.1rem;
+	border-top: 1px solid var(--arena-line);
+	background: rgb(8 4 18 / 30%);
+}
+
+.foot > button {
+	flex: none;
+	min-height: 3rem;
+	padding: 0 2.2rem;
+	white-space: nowrap;
+}
+
+.ready {
+	display: grid;
+	gap: 0.1rem;
+	min-width: 0;
+}
+
+.readyLine {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.98rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+
+.readyLine svg {
+	flex: none;
+	color: var(--arena-ok);
+}
+
+.ready[data-tone='bad'] .readyLine svg,
+.readyNote {
+	color: var(--arena-accent);
+}
+
+.readyNote {
+	padding-left: 1.65rem;
+	font-size: 0.85rem;
+}
+
+/* Hero and boss tabs: a looping stage over the hero grid or the boss picker. */
 .castStage {
 	/* Stays in view while the lecturer scrolls the hero and boss lists. */
 	position: sticky;
@@ -450,52 +633,9 @@
 	z-index: 1;
 }
 
-/* Heroes and boss are two short lists, one at a time, under the stage. */
-.castTabs {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 0.3rem;
-	padding: 0.3rem;
-	border-radius: 0.9rem;
-	background: rgb(255 255 255 / 6%);
-}
-
-.castTabs button {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: center;
-	gap: 0.1rem 0.5rem;
-	min-height: 2.75rem;
-	padding: 0.3rem 0.6rem;
-	border: 0;
-	border-radius: 0.65rem;
-	background: none;
-	color: var(--arena-ink-2);
-	font: inherit;
-	font-size: 1rem;
-	font-weight: 800;
-	cursor: pointer;
-}
-
-.castTabs button:hover {
-	color: var(--arena-ink);
-}
-
-.castTabs button[aria-selected='true'] {
-	background: var(--arena-accent);
-	color: #1e1033;
-}
-
-.castTabNote {
-	font-size: 0.85rem;
-	font-weight: 600;
-	opacity: 0.8;
-}
-
 .castGrid {
 	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
 	gap: 0.45rem;
 	margin: 0;
 	padding: 0;
@@ -615,50 +755,7 @@
 	}
 }
 
-@media (max-width: 40rem) {
-	.castGrid {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-
-	.panel {
-		height: 100%;
-	}
-
-	.steps {
-		margin: 0 0.9rem;
-	}
-
-	.step {
-		justify-content: center;
-		min-height: 2.6rem;
-		padding: 0.3rem;
-	}
-
-	.stepNo,
-	.stepSummary {
-		display: none;
-	}
-
-	.stepText {
-		font-size: 0.78rem;
-		line-height: 1.2;
-		text-align: center;
-	}
-
-	.body {
-		padding: 0.8rem 0.9rem;
-	}
-
-	.classBody {
-		padding-left: 0.8rem;
-	}
-
-	.footActions {
-		margin-left: auto;
-	}
-}
-
-/* Step 3: call rule */
+/* Call rule */
 .rules {
 	display: grid;
 	gap: 0.5rem;
@@ -668,7 +765,7 @@
 }
 
 .rules legend {
-	margin-bottom: 0.5rem;
+	margin-bottom: 0.6rem;
 	padding: 0;
 }
 
@@ -677,7 +774,7 @@
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: center;
 	gap: 0.75rem;
-	padding: 0.7rem 0.85rem;
+	padding: 0.5rem 0.85rem;
 	border: 1px solid var(--arena-line);
 	border-radius: 0.7rem;
 	background: rgb(255 255 255 / 3%);
@@ -710,15 +807,6 @@
 	white-space: nowrap;
 }
 
-.ruleNotes {
-	display: grid;
-	gap: 0.3rem;
-	margin: 0;
-	padding-left: 1.1rem;
-	color: var(--arena-muted);
-	font-size: 0.85rem;
-}
-
 /* An unfinished phiên from before: say so before the lecturer enters. */
 .phienBanner {
 	display: flex;
@@ -747,4 +835,71 @@
 
 .phienBanner[data-tone='ended'] > svg {
 	color: var(--arena-ok);
+}
+
+@media (max-width: 52rem) {
+	.match {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 40rem) {
+	.panel {
+		height: 100%;
+	}
+
+	.head {
+		gap: 0.5rem;
+		padding: 0.6rem 0.5rem 0.5rem 0.9rem;
+	}
+
+	.headBoss,
+	.helpButton span,
+	.tabs svg,
+	.tabNote {
+		display: none;
+	}
+
+	.title h2 {
+		font-size: 1.12rem;
+	}
+
+	.helpButton {
+		width: 2.75rem;
+		min-height: 2.75rem;
+		justify-content: center;
+		padding: 0;
+	}
+
+	.tabs {
+		padding: 0 0.4rem;
+	}
+
+	.tabs button {
+		padding: 0 0.2rem;
+		font-size: 0.88rem;
+	}
+
+	.body {
+		padding: 0.9rem;
+	}
+
+	.classBody {
+		padding-left: 0.8rem;
+	}
+
+	.castGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.foot {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.6rem;
+		padding: 0.7rem 0.9rem max(0.8rem, env(safe-area-inset-bottom));
+	}
+
+	.readyLine {
+		font-size: 0.9rem;
+	}
 }

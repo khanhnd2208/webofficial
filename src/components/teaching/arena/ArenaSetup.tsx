@@ -3,44 +3,41 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
-import { McIcon } from '@/components/workspace/ui';
-import { LEARNING_EXPERIENCE_SHORT_NAME } from '@/features/teaching/domain/learningExperience';
+import { McIcon, type McIconName } from '@/components/workspace/ui';
 import type {
 	RecallArenaData,
 	RecallArenaPlayer,
 	TeachingSessionRecord,
 } from '@/features/teaching/types';
 
+import { ArenaMonster } from './ArenaFigures';
 import { ArenaSetupCast } from './ArenaSetupCast';
 import { ArenaSetupClasses } from './ArenaSetupClasses';
 import { ArenaSetupLessons } from './ArenaSetupLessons';
 import { ArenaSetupPlayers } from './ArenaSetupPlayers';
 import { ArenaSetupRules } from './ArenaSetupRules';
-import { arenaCast } from './arenaCharacters';
+import { ARENA_BOSSES, arenaBossFor } from './arenaBosses';
+import { ARENA_CHARACTERS, arenaCast } from './arenaCharacters';
 import { callablePlayers, type ArenaConfig } from './arenaGame';
 import styles from './arena.module.css';
 import setup from './arenaSetup.module.css';
 import { useArenaDialogFocus } from './useArenaDialogFocus';
 
-export type ArenaSetupStep = 'classes' | 'players' | 'rules' | 'lessons' | 'cast';
+export type ArenaSetupTab = 'match' | 'players' | 'heroes' | 'boss';
 
-const RULE_SUMMARY = { ALL: 'Cả lớp', ...LEARNING_EXPERIENCE_SHORT_NAME } as const;
-
-const STEPS: Array<{ id: ArenaSetupStep; label: string }> = [
-	{ id: 'classes', label: 'Lớp học' },
-	{ id: 'players', label: 'Người chơi' },
-	{ id: 'rules', label: 'Luật gọi' },
-	{ id: 'lessons', label: 'Bài học' },
-	{ id: 'cast', label: 'Nhân vật' },
+const TABS: Array<{ id: ArenaSetupTab; label: string; icon: McIconName }> = [
+	{ id: 'match', label: 'Trận đấu', icon: 'bolt' },
+	{ id: 'players', label: 'Người chơi', icon: 'groups' },
+	{ id: 'heroes', label: 'Nhân vật', icon: 'person' },
+	{ id: 'boss', label: 'Boss', icon: 'shield' },
 ];
 
 /**
- * Lecturer-only settings, in the order a lesson starts: which classes are in
- * the room, who plays (including make-up students from other classes), which
- * lessons the questions come from, and the heroes and boss on screen. Every
- * step has a sensible default, so "Vào trận" works from any of them; once
- * playing, any step opens directly. Group names appear only here, never on
- * the game screen.
+ * Lecturer-only settings. The first tab holds everything a lesson needs (the
+ * classes in the room, who is called, which lessons are asked) on one screen
+ * with sensible defaults, so the usual start is a glance and "Vào trận". The
+ * other tabs are optional. The footer always says what the game will do and
+ * what is missing. Group names appear only here, never on the game screen.
  */
 export function ArenaSetup({
 	data,
@@ -53,11 +50,12 @@ export function ArenaSetup({
 	openPhien = null,
 	endedPhien = null,
 	onReviewPhien,
-	initialStep = 'classes',
 	openingCpId,
+	refreshing,
 	onChange,
 	onOpenCp,
-	onReload,
+	onRefresh,
+	onHelp,
 	onDone,
 	onClose,
 	exitHref,
@@ -78,17 +76,19 @@ export function ArenaSetup({
 	endedPhien?: string | null;
 	/** Shows the open phiên's summary, where it can be ended. */
 	onReviewPhien?: () => void;
-	initialStep?: ArenaSetupStep;
 	openingCpId: string | null;
+	/** Attendance is being read again from the server. */
+	refreshing: boolean;
 	onChange: (next: ArenaConfig) => void;
 	onOpenCp: (sessionId: string) => void;
-	onReload: () => void;
+	onRefresh: () => void;
+	onHelp: () => void;
 	onDone: () => void;
 	onClose?: () => void;
 	/** Where "Thoát" goes before the game has started. */
 	exitHref: string;
 }) {
-	const [step, setStep] = useState<ArenaSetupStep>(initialStep);
+	const [tab, setTab] = useState<ArenaSetupTab>('match');
 	// Escape stays with RecallArena, which only closes setup once a game has started.
 	const dialogRef = useArenaDialogFocus();
 	const inGroup = callablePlayers(roster, config.filter);
@@ -97,20 +97,24 @@ export function ArenaSetup({
 	const blocked =
 		started || callable.length > 0
 			? null
-			: inGroup.length
-				? 'Mọi bạn trong nhóm đang gọi đã trả lời. Đổi luật gọi hoặc kết thúc phiên.'
-				: 'Chưa có ai để gọi. Thêm người chơi hoặc đổi luật gọi.';
-	const chosenDecks = data.decks.filter((deck) => config.deckIds.includes(deck.deckId));
-	const cardTotal = chosenDecks.reduce((sum, deck) => sum + deck.cardCount, 0);
-	const summary: Record<ArenaSetupStep, string> = {
-		classes: config.classIds.length ? `${config.classIds.length} lớp` : 'Chưa chọn',
-		players: `${roster.length} bạn`,
-		rules: RULE_SUMMARY[config.filter],
-		lessons: chosenDecks.length ? `${chosenDecks.length} bài · ${cardTotal} câu` : 'Chưa chọn bài',
-		cast: `${arenaCast(config.heroIds).length} nhân vật`,
+			: !config.classIds.length && !roster.length
+				? 'Chọn lớp đang ngồi trong phòng để bắt đầu.'
+				: inGroup.length
+					? 'Mọi bạn trong nhóm đang gọi đã trả lời. Đổi luật gọi hoặc kết thúc phiên.'
+					: 'Chưa có ai để gọi. Thêm người chơi hoặc đổi luật gọi.';
+	const cardTotal = data.decks
+		.filter((deck) => config.deckIds.includes(deck.deckId))
+		.reduce((sum, deck) => sum + deck.cardCount, 0);
+	const lockedWeeks = [
+		...new Set(hosts.filter((item) => !item.participationOpen).map((item) => item.weekNumber)),
+	];
+	const boss = arenaBossFor(1, config.bossId);
+	const notes: Record<ArenaSetupTab, string> = {
+		match: '',
+		players: String(roster.length),
+		heroes: `${arenaCast(config.heroIds).length}/${ARENA_CHARACTERS.length}`,
+		boss: ARENA_BOSSES.some((item) => item.id === config.bossId) ? boss.name : 'Lần lượt',
 	};
-	const index = STEPS.findIndex((item) => item.id === step);
-	const last = index === STEPS.length - 1;
 
 	return (
 		<div className={styles.setupBackdrop} onClick={onClose}>
@@ -123,13 +127,23 @@ export function ArenaSetup({
 				aria-labelledby="arena-setup-title"
 				onClick={(event) => event.stopPropagation()}
 			>
-				<header className={styles.setupHead}>
+				<header className={setup.head}>
+					<span className={setup.headBoss} aria-hidden="true">
+						<ArenaMonster mood="idle" size={64} boss={boss} decorative />
+					</span>
 					<div className={setup.title}>
-						<h2 id="arena-setup-title">Thiết lập kiểm tra bài cũ</h2>
+						{/* Focus lands on the title: opening the setup must not aim Enter at "Thoát". */}
+						<h2 id="arena-setup-title" tabIndex={-1} data-dialog-initial-focus>
+							Thiết lập kiểm tra bài cũ
+						</h2>
 						<span className={styles.setupHint}>
 							{data.course.courseCode} · {data.course.courseName}
 						</span>
 					</div>
+					<button type="button" className={setup.helpButton} onClick={onHelp} title="Cách chơi (?)">
+						<McIcon name="help" size={18} />
+						<span>Cách chơi</span>
+					</button>
 					{onClose ? (
 						<button
 							type="button"
@@ -152,62 +166,84 @@ export function ArenaSetup({
 					)}
 				</header>
 
-				<nav className={setup.steps} aria-label="Các bước thiết lập">
-					{STEPS.map((item, position) => (
+				<div className={setup.tabs} role="tablist" aria-label="Thiết lập">
+					{TABS.map((item) => (
 						<button
 							key={item.id}
 							type="button"
-							className={setup.step}
-							aria-current={item.id === step ? 'step' : undefined}
-							onClick={() => setStep(item.id)}
+							role="tab"
+							id={`arena-setup-tab-${item.id}`}
+							aria-selected={item.id === tab}
+							aria-controls="arena-setup-panel"
+							onClick={() => setTab(item.id)}
 						>
-							<span className={setup.stepNo}>{position + 1}</span>
-							<span className={setup.stepText}>
-								<span>{item.label}</span>
-								<span className={setup.stepSummary}>{summary[item.id]}</span>
-							</span>
+							<McIcon name={item.icon} size={18} />
+							<span>{item.label}</span>
+							{notes[item.id] ? <span className={setup.tabNote}>{notes[item.id]}</span> : null}
 						</button>
 					))}
-				</nav>
+				</div>
 
-				<div key={step} className={setup.body}>
-					{openPhien && !started ? (
-						<p className={setup.phienBanner} role="status">
-							<McIcon name="flag" size={18} />
-							<span>
-								<strong>Đang mở: {openPhien}.</strong> Vào trận để chơi tiếp phiên này. Muốn bắt đầu
-								lại từ đầu thì kết thúc phiên trước.{' '}
-								{onReviewPhien ? (
-									<button type="button" className={styles.linkButton} onClick={onReviewPhien}>
-										Xem tổng kết và kết thúc phiên
-									</button>
-								) : null}
-							</span>
-						</p>
-					) : endedPhien && !started ? (
-						<p className={setup.phienBanner} data-tone="ended" role="status">
-							<McIcon name="check_circle" size={18} />
-							<span>
-								<strong>{endedPhien}</strong> Bấm “Vào trận” để mở phiên mới.
-							</span>
-						</p>
+				<div
+					key={tab}
+					id="arena-setup-panel"
+					role="tabpanel"
+					aria-labelledby={`arena-setup-tab-${tab}`}
+					className={setup.body}
+				>
+					{tab === 'match' ? (
+						<>
+							{openPhien && !started ? (
+								<p className={setup.phienBanner} role="status">
+									<McIcon name="flag" size={18} />
+									<span>
+										<strong>Đang mở: {openPhien}.</strong> Bấm “Tiếp tục phiên” để chơi tiếp, hoặc
+										kết thúc phiên cũ để bắt đầu lại từ đầu.{' '}
+										{onReviewPhien ? (
+											<button type="button" className={styles.linkButton} onClick={onReviewPhien}>
+												Xem tổng kết và kết thúc phiên
+											</button>
+										) : null}
+									</span>
+								</p>
+							) : endedPhien && !started ? (
+								<p className={setup.phienBanner} data-tone="ended" role="status">
+									<McIcon name="check_circle" size={18} />
+									<span>
+										<strong>{endedPhien}</strong> Bấm “Vào trận” để mở phiên mới, hoặc{' '}
+										<Link href={exitHref} className={styles.linkButton}>
+											về trang lớp
+										</Link>
+										.
+									</span>
+								</p>
+							) : null}
+							<div className={setup.match}>
+								<div className={setup.column}>
+									<ArenaSetupClasses
+										data={data}
+										config={config}
+										sessions={sessions}
+										openingCpId={openingCpId}
+										refreshing={refreshing}
+										onChange={onChange}
+										onOpenCp={onOpenCp}
+										onRefresh={onRefresh}
+									/>
+									<ArenaSetupRules
+										config={config}
+										roster={roster}
+										answered={answered}
+										onChange={onChange}
+									/>
+								</div>
+								<div className={setup.column}>
+									<ArenaSetupLessons data={data} config={config} onChange={onChange} />
+								</div>
+							</div>
+						</>
 					) : null}
-					{blocked ? (
-						<p className={styles.setupHint} data-tone="bad" role="status">
-							{blocked}
-						</p>
-					) : null}
-					{step === 'classes' ? (
-						<ArenaSetupClasses
-							data={data}
-							config={config}
-							sessions={sessions}
-							openingCpId={openingCpId}
-							onChange={onChange}
-							onOpenCp={onOpenCp}
-						/>
-					) : null}
-					{step === 'players' ? (
+					{tab === 'players' ? (
 						<ArenaSetupPlayers
 							data={data}
 							config={config}
@@ -219,58 +255,42 @@ export function ArenaSetup({
 							onOpenCp={onOpenCp}
 						/>
 					) : null}
-					{step === 'rules' ? (
-						<ArenaSetupRules
-							config={config}
-							roster={roster}
-							answered={answered}
-							onChange={onChange}
-						/>
+					{tab === 'heroes' || tab === 'boss' ? (
+						<ArenaSetupCast view={tab} config={config} onChange={onChange} />
 					) : null}
-					{step === 'lessons' ? (
-						<ArenaSetupLessons data={data} config={config} onChange={onChange} />
-					) : null}
-					{step === 'cast' ? <ArenaSetupCast config={config} onChange={onChange} /> : null}
 				</div>
 
-				<footer className={styles.setupFoot}>
+				<footer className={setup.foot}>
+					<div className={setup.ready} role="status" data-tone={blocked ? 'bad' : 'ok'}>
+						{blocked ? (
+							<span className={setup.readyLine}>
+								<McIcon name="warning" size={18} />
+								{blocked}
+							</span>
+						) : (
+							<>
+								<span className={setup.readyLine}>
+									<McIcon name="check_circle" size={18} />
+									{callable.length} bạn có thể được gọi ·{' '}
+									{cardTotal ? `${cardTotal} câu hỏi` : 'câu hỏi của bạn'}
+								</span>
+								{lockedWeeks.length ? (
+									<span className={setup.readyNote}>
+										CP tuần {lockedWeeks.join(', ')} chưa mở, nên chưa cộng được điểm.
+									</span>
+								) : null}
+							</>
+						)}
+					</div>
 					<button
 						type="button"
-						className={styles.linkButton}
-						onClick={onReload}
-						title="Lấy lại điểm danh mới nhất. Lịch sử gọi vẫn giữ."
+						className={styles.startButton}
+						disabled={Boolean(blocked)}
+						title={blocked ?? undefined}
+						onClick={onDone}
 					>
-						Tải lại điểm danh
+						{started ? 'Xong' : openPhien ? 'Tiếp tục phiên' : 'Vào trận'}
 					</button>
-					<span className={setup.footActions}>
-						{!started && index > 0 ? (
-							<button
-								type="button"
-								className={styles.textButton}
-								onClick={() => setStep(STEPS[index - 1]!.id)}
-							>
-								Quay lại
-							</button>
-						) : null}
-						{!started && !last ? (
-							<button
-								type="button"
-								className={setup.nextButton}
-								onClick={() => setStep(STEPS[index + 1]!.id)}
-							>
-								Tiếp
-							</button>
-						) : null}
-						<button
-							type="button"
-							className={styles.startButton}
-							disabled={Boolean(blocked)}
-							title={blocked ?? undefined}
-							onClick={onDone}
-						>
-							{started ? 'Xong' : openPhien ? 'Tiếp tục phiên' : 'Vào trận'}
-						</button>
-					</span>
 				</footer>
 			</section>
 		</div>

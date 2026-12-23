@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from 'react';
 
+import { McIcon } from '@/components/workspace/ui';
 import { arenaCpSession, presentAt, type ArenaGroup } from '@/features/teaching/domain/recallArena';
 import { LEARNING_EXPERIENCE_SHORT_NAME } from '@/features/teaching/domain/learningExperience';
 import type {
@@ -25,9 +26,10 @@ const GROUP_TAG = LEARNING_EXPERIENCE_SHORT_NAME;
 const SEARCH_LIMIT = 8;
 
 /**
- * Step 2: who plays. Everyone marked in the room starts ticked; the lecturer
- * can untick a student, or search the whole course to add a make-up student
- * from another class. A guest's CP still goes to their own class.
+ * Who plays. Everyone marked in the room starts ticked. One search box finds
+ * a student in the list, or in another class of the course to add as a
+ * make-up student, whose CP still goes to their own class. Guests who are
+ * not in the course are typed in behind two buttons.
  */
 export function ArenaSetupPlayers({
 	data,
@@ -52,7 +54,7 @@ export function ArenaSetupPlayers({
 	const [bulkNames, setBulkNames] = useState('');
 	const [bulkGroup, setBulkGroup] = useState<ArenaGroup>('CHALLENGE');
 	const [bulkStatus, setBulkStatus] = useState('');
-	const [bulkOpen, setBulkOpen] = useState(false);
+	const [adding, setAdding] = useState<'one' | 'list' | null>(null);
 	const [manualName, setManualName] = useState('');
 	const [manualGroup, setManualGroup] = useState<ArenaGroup>('CHALLENGE');
 	const [editingId, setEditingId] = useState<string | null>(null);
@@ -67,16 +69,21 @@ export function ArenaSetupPlayers({
 
 	// Everyone the lecturer can tick here: the room, plus guests, grouped by class.
 	const listed = data.players.filter((player) => inRoom(player) || guests.has(player.enrollmentId));
+	const searching = Boolean(query.trim());
 	const byClass = data.classes
 		.map((item) => ({
 			item,
-			players: listed.filter((player) => player.classId === item.id),
+			players: listed.filter(
+				(player) =>
+					player.classId === item.id && (!searching || matchesPlayerSearch(player, query)),
+			),
 		}))
 		.filter((group) => group.players.length > 0);
 
-	const results = query.trim()
+	const listedIds = new Set(listed.map((player) => player.enrollmentId));
+	const results = searching
 		? data.players
-				.filter((player) => !inGame.has(player.enrollmentId))
+				.filter((player) => !listedIds.has(player.enrollmentId))
 				.filter((player) => matchesPlayerSearch(player, query))
 				.slice(0, SEARCH_LIMIT)
 		: [];
@@ -123,8 +130,14 @@ export function ArenaSetupPlayers({
 				)
 			: [...config.manualPlayers, newManualPlayer(name, manualGroup)];
 		onChange({ ...config, manualPlayers });
+		closeManual();
+	}
+
+	function closeManual() {
 		setManualName('');
 		setManualGroup('CHALLENGE');
+		// The form stays open for the next guest; an edit is done after one.
+		if (editingId) setAdding(null);
 		setEditingId(null);
 	}
 
@@ -134,11 +147,13 @@ export function ArenaSetupPlayers({
 		setManualName(player.name);
 		setManualGroup(player.group);
 		setEditingId(id);
+		setAdding('one');
 	}
 
 	function toggle(player: RecallArenaPlayer) {
 		const id = player.enrollmentId;
-		if (guests.has(id) && !inRoom(player)) {
+		// A make-up student leaves the list; a student of a class in the room stays, unticked.
+		if (guests.has(id) && !inRoom(player) && !config.classIds.includes(player.classId)) {
 			onChange({ ...config, guestIds: config.guestIds.filter((item) => item !== id) });
 			return;
 		}
@@ -148,6 +163,13 @@ export function ArenaSetupPlayers({
 				? config.excludedIds.filter((item) => item !== id)
 				: [...config.excludedIds, id],
 		});
+	}
+
+	/** Tick or untick a whole class at once, to pick a few students quickly. */
+	function setAll(players: readonly RecallArenaPlayer[], ticked: boolean) {
+		const ids = new Set(players.map((player) => player.enrollmentId));
+		const others = config.excludedIds.filter((id) => !ids.has(id));
+		onChange({ ...config, excludedIds: ticked ? others : [...others, ...ids] });
 	}
 
 	function guestNote(player: RecallArenaPlayer) {
@@ -162,7 +184,8 @@ export function ArenaSetupPlayers({
 		return (
 			<span className={setup.guestNote}>
 				<span className={styles.setupHint}>
-					Học bù · CP ghi vào lớp {classCode.get(player.classId)}, tuần {target.weekNumber}
+					{config.classIds.includes(player.classId) ? 'Chưa điểm danh' : 'Học bù'} · CP ghi vào lớp{' '}
+					{classCode.get(player.classId)}, tuần {target.weekNumber}
 				</span>
 				{target.participationOpen ? null : (
 					<ArenaCpStatus session={target} opening={openingCpId === target.id} onOpen={onOpenCp} />
@@ -174,106 +197,71 @@ export function ArenaSetupPlayers({
 	return (
 		<div className={setup.section}>
 			<div className={setup.sectionHead}>
-				<span className={setup.total}>{roster.length} bạn trong trận</span>
-			</div>
-
-			<div className={setup.search}>
-				<label className={setup.searchLabel} htmlFor="arena-player-search">
-					Thêm bạn học bù từ lớp khác
-				</label>
-				<input
-					id="arena-player-search"
-					type="search"
-					className={setup.searchInput}
-					placeholder="Tìm theo tên hoặc mã sinh viên"
-					autoComplete="off"
-					value={query}
-					onChange={(event) => setQuery(event.target.value)}
-				/>
-				{query.trim() ? (
-					results.length ? (
-						<ul className={setup.results} aria-label="Kết quả tìm sinh viên">
-							{results.map((player) => (
-								<li key={player.enrollmentId}>
-									<button type="button" className={setup.result} onClick={() => add(player)}>
-										<span>
-											{fullName(player)}
-											<span className={styles.setupHint}>
-												{' '}
-												· Lớp {classCode.get(player.classId)} · {player.studentCode}
-											</span>
-										</span>
-										<span className={styles.smallButton}>Thêm</span>
-									</button>
-								</li>
-							))}
-						</ul>
-					) : (
-						<p className={styles.setupHint}>Không tìm thấy sinh viên nào khác trong môn.</p>
-					)
-				) : null}
-			</div>
-
-			<form className={setup.search} onSubmit={saveManual}>
-				<label className={setup.searchLabel} htmlFor="arena-manual-name">
-					{editingId ? 'Sửa người ngoài danh sách' : 'Thêm người không có trong danh sách'}
-				</label>
-				<p className={styles.setupHint}>Khách tham gia ở chế độ chơi thử.</p>
-				<div className={setup.manualFields}>
-					<input
-						id="arena-manual-name"
-						className={setup.searchInput}
-						placeholder="Họ và tên"
-						value={manualName}
-						onChange={(event) => setManualName(event.target.value)}
-						maxLength={80}
-						required
-					/>
-					<select
-						className={setup.select}
-						aria-label="Nhóm của người ngoài danh sách"
-						value={manualGroup}
-						onChange={(event) => setManualGroup(event.target.value as ArenaGroup)}
+				<h3 className={setup.sectionTitle}>{roster.length} bạn trong trận</h3>
+				<span className={setup.rowActions}>
+					<button
+						type="button"
+						className={styles.smallButton}
+						aria-expanded={adding === 'one'}
+						onClick={() => setAdding(adding === 'one' ? null : 'one')}
 					>
-						<option value="CHALLENGE">{GROUP_TAG.CHALLENGE}</option>
-						<option value="SUPPORT">{GROUP_TAG.SUPPORT}</option>
-					</select>
-					<button type="submit" className={styles.smallButton} disabled={!manualName.trim()}>
-						{editingId ? 'Lưu sửa' : 'Thêm vào trận'}
+						<McIcon name="add" size={16} />
+						Thêm khách
 					</button>
-					{editingId ? (
-						<button
-							type="button"
-							className={styles.textButton}
-							onClick={() => {
-								setEditingId(null);
-								setManualName('');
-								setManualGroup('CHALLENGE');
-							}}
-						>
-							Hủy
-						</button>
-					) : null}
-				</div>
-			</form>
+					<button
+						type="button"
+						className={styles.smallButton}
+						aria-expanded={adding === 'list'}
+						onClick={() => setAdding(adding === 'list' ? null : 'list')}
+					>
+						Dán danh sách tên
+					</button>
+				</span>
+			</div>
 
-			<button
-				type="button"
-				className={styles.smallButton}
-				aria-expanded={bulkOpen}
-				onClick={() => setBulkOpen((open) => !open)}
-			>
-				Dán danh sách tên
-			</button>
-			{bulkOpen ? (
-				<form className={setup.search} onSubmit={importNames}>
+			{adding === 'one' ? (
+				<form className={setup.addBox} onSubmit={saveManual}>
+					<label className={setup.searchLabel} htmlFor="arena-manual-name">
+						{editingId ? 'Sửa khách' : 'Thêm người không có trong danh sách'}
+					</label>
+					<div className={setup.manualFields}>
+						<input
+							id="arena-manual-name"
+							className={setup.searchInput}
+							placeholder="Họ và tên"
+							autoComplete="off"
+							value={manualName}
+							onChange={(event) => setManualName(event.target.value)}
+							maxLength={80}
+							required
+						/>
+						<select
+							className={setup.select}
+							aria-label="Nhóm của người ngoài danh sách"
+							value={manualGroup}
+							onChange={(event) => setManualGroup(event.target.value as ArenaGroup)}
+						>
+							<option value="CHALLENGE">{GROUP_TAG.CHALLENGE}</option>
+							<option value="SUPPORT">{GROUP_TAG.SUPPORT}</option>
+						</select>
+						<button type="submit" className={styles.smallButton} disabled={!manualName.trim()}>
+							{editingId ? 'Lưu sửa' : 'Thêm vào trận'}
+						</button>
+						{editingId ? (
+							<button type="button" className={styles.textButton} onClick={closeManual}>
+								Hủy
+							</button>
+						) : null}
+					</div>
+					<p className={styles.setupHint}>Khách chơi thử, không ghi CP hay Gift.</p>
+				</form>
+			) : null}
+
+			{adding === 'list' ? (
+				<form className={setup.addBox} onSubmit={importNames}>
 					<label className={setup.searchLabel} htmlFor="arena-bulk-names">
 						Danh sách họ và tên
 					</label>
-					<p id="arena-bulk-help" className={styles.setupHint}>
-						Mỗi dòng một tên. Có thể dùng dấu phẩy, chấm phẩy, dấu | hoặc tab. Tên khớp duy nhất với
-						danh sách môn được gắn với hồ sơ sinh viên.
-					</p>
 					<textarea
 						id="arena-bulk-names"
 						className={`${setup.searchInput} ${setup.bulkInput}`}
@@ -285,6 +273,10 @@ export function ArenaSetupPlayers({
 							setBulkStatus('');
 						}}
 					/>
+					<p id="arena-bulk-help" className={styles.setupHint}>
+						Mỗi dòng một tên. Tên trùng với một bạn trong môn sẽ được gắn với bạn đó; tên lạ vào
+						trận như khách chơi thử.
+					</p>
 					<div className={setup.manualFields}>
 						<label className={setup.inline}>
 							<span className={setup.inlineLabel}>Nhóm cho khách</span>
@@ -309,20 +301,55 @@ export function ArenaSetupPlayers({
 				</form>
 			) : null}
 
-			{config.manualPlayers.length > 0 ? (
+			<input
+				id="arena-player-search"
+				type="search"
+				className={setup.searchInput}
+				aria-label="Tìm trong trận hoặc thêm bạn học bù từ lớp khác"
+				placeholder="Tìm tên hoặc mã sinh viên, kể cả bạn học bù ở lớp khác"
+				autoComplete="off"
+				value={query}
+				onChange={(event) => setQuery(event.target.value)}
+			/>
+			{results.length ? (
+				<section className={setup.playerGroup} aria-label="Bạn chưa ở trong trận">
+					<h4 className={setup.groupTitle}>Chưa ở trong trận</h4>
+					<ul className={setup.results} aria-label="Kết quả tìm sinh viên">
+						{results.map((player) => (
+							<li key={player.enrollmentId}>
+								<button type="button" className={setup.result} onClick={() => add(player)}>
+									<span>
+										{fullName(player)}
+										<span className={styles.setupHint}>
+											{' '}
+											· Lớp {classCode.get(player.classId)} · {player.studentCode}
+										</span>
+									</span>
+									<span className={setup.addTag}>
+										<McIcon name="add" size={16} />
+										Thêm
+									</span>
+								</button>
+							</li>
+						))}
+					</ul>
+				</section>
+			) : null}
+			{searching && !results.length && !byClass.length ? (
+				<p className={styles.setupHint}>Không tìm thấy sinh viên nào trong môn.</p>
+			) : null}
+
+			{config.manualPlayers.length > 0 && !searching ? (
 				<section className={setup.playerGroup} aria-label="Người ngoài danh sách">
-					<h3 className={setup.groupTitle}>
-						Người ngoài danh sách{' '}
-						<span className={styles.count}>{config.manualPlayers.length}</span>
-					</h3>
-					<ul className={`${setup.playerList} ${setup.manualPlayerList}`}>
+					<h4 className={setup.groupTitle}>
+						Khách <span className={styles.count}>{config.manualPlayers.length}</span>
+					</h4>
+					<ul className={setup.playerList}>
 						{config.manualPlayers.map((player) => (
 							<li key={player.id} className={setup.player}>
 								<div className={setup.playerHead}>
 									<span className={setup.playerName}>{player.name}</span>
 									<span className={setup.groupTag}>{GROUP_TAG[player.group]}</span>
-								</div>
-								<div className={setup.manualActions}>
 									<button
 										type="button"
 										className={styles.linkButton}
@@ -338,11 +365,7 @@ export function ArenaSetupPlayers({
 												...config,
 												manualPlayers: config.manualPlayers.filter((item) => item.id !== player.id),
 											});
-											if (editingId === player.id) {
-												setEditingId(null);
-												setManualName('');
-												setManualGroup('CHALLENGE');
-											}
+											if (editingId === player.id) closeManual();
 										}}
 									>
 										Xóa
@@ -354,43 +377,58 @@ export function ArenaSetupPlayers({
 				</section>
 			) : null}
 
-			{byClass.length === 0 && config.manualPlayers.length === 0 ? (
-				<p className={styles.setupHint} data-tone="bad">
-					Chưa có ai trong trận. Chọn lớp ở bước 1, điểm danh, hoặc thêm sinh viên ở ô trên.
+			{listed.length === 0 && config.manualPlayers.length === 0 && !searching ? (
+				<p className={setup.empty}>
+					Chưa có ai trong trận. Chọn lớp ở tab “Trận đấu”, hoặc tìm sinh viên ở ô trên.
 				</p>
-			) : (
-				byClass.map(({ item, players }) => (
+			) : null}
+			{byClass.map(({ item, players }) => {
+				const ticked = players.filter((player) => inGame.has(player.enrollmentId)).length;
+				const all = ticked === players.length;
+				return (
 					<section key={item.id} className={setup.playerGroup} aria-label={`Lớp ${item.classCode}`}>
-						<h3 className={setup.groupTitle}>
-							Lớp {item.classCode}
-							<span className={styles.count}>
-								{players.filter((player) => inGame.has(player.enrollmentId)).length}
-							</span>
-						</h3>
+						<div className={setup.sectionHead}>
+							<h4 className={setup.groupTitle}>
+								Lớp {item.classCode}
+								<span className={styles.count}>
+									{ticked}/{players.length}
+								</span>
+							</h4>
+							{searching ? null : (
+								<button
+									type="button"
+									className={setup.quietButton}
+									onClick={() => setAll(players, !all)}
+								>
+									{all ? 'Bỏ chọn cả lớp' : 'Chọn cả lớp'}
+								</button>
+							)}
+						</div>
 						<ul className={setup.playerList}>
-							{players.map((player) => {
-								const guest = !inRoom(player);
-								return (
-									<li key={player.enrollmentId} className={setup.player}>
-										<label className={setup.playerHead}>
-											<input
-												type="checkbox"
-												checked={inGame.has(player.enrollmentId)}
-												onChange={() => toggle(player)}
-											/>
-											<span className={setup.playerName}>{fullName(player)}</span>
-											{player.group ? (
-												<span className={setup.groupTag}>{GROUP_TAG[player.group]}</span>
-											) : null}
-										</label>
-										{guest ? guestNote(player) : null}
-									</li>
-								);
-							})}
+							{players.map((player) => (
+								<li
+									key={player.enrollmentId}
+									className={setup.player}
+									data-off={!inGame.has(player.enrollmentId) || undefined}
+								>
+									<label className={setup.playerHead}>
+										<input
+											type="checkbox"
+											checked={inGame.has(player.enrollmentId)}
+											onChange={() => toggle(player)}
+										/>
+										<span className={setup.playerName}>{fullName(player)}</span>
+										{player.group ? (
+											<span className={setup.groupTag}>{GROUP_TAG[player.group]}</span>
+										) : null}
+									</label>
+									{inRoom(player) || !inGame.has(player.enrollmentId) ? null : guestNote(player)}
+								</li>
+							))}
 						</ul>
 					</section>
-				))
-			)}
+				);
+			})}
 		</div>
 	);
 }
