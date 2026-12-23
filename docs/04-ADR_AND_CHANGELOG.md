@@ -511,6 +511,7 @@ npm run test:coverage # with coverage report
 
 - Ba vai trò: admin, giáo viên, sinh viên. Admin cấp quyền ở **Người dùng** và chọn giáo viên phụ trách khi tạo lớp hoặc trong **Thiết lập**. Giáo viên chỉ thấy lớp của mình.
 - Cấp hoặc bỏ quyền có hiệu lực trong 5 phút, không cần đăng xuất. Bỏ quyền giáo viên thì các lớp về lại admin.
+- Lớp đã lưu trữ: giáo viên chỉ xem và xuất sổ điểm được, không sửa được. Admin vẫn sửa và khôi phục được.
 - Đổi giáo viên phụ trách thì giáo viên cũ không còn thấy lịch sử gọi tên của lớp đó.
 - Cấp hoặc bỏ quyền admin, bỏ quyền giáo viên đang có lớp: trang **Người dùng** hỏi lại trước khi đổi.
 

@@ -47,7 +47,8 @@ role works the next time they open a page of their area, or within five minutes,
 The admin picks **Giáo viên phụ trách** when creating a class or later in its **Thiết lập** tab. That
 lecturer then runs the class; other classes, also of the same course, answer 404 to them.
 `/admin/users` lists the classes of each lecturer. Taking the role away gives those classes back to
-the admin; attendance and marks stay.
+the admin; attendance and marks stay. An archived class is read-only for its lecturer: they still open
+every tab and export the gradebook, but only the admin can change it or restore it.
 
 | Task | Admin | Lecturer, own classes |
 | --- | --- | --- |
