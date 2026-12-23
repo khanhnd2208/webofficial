@@ -32,7 +32,7 @@ export default async function ProfilePage() {
 			<div className="flex items-start justify-between gap-6">
 				<div className="min-w-0">
 					<p className="book-kicker">Tài khoản</p>
-					<h1 className="book-title">Hồ sơ học viên</h1>
+					<h1 className="book-title">Hồ sơ của bạn</h1>
 				</div>
 				{session.user.image ? (
 					<img

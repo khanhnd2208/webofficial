@@ -1,35 +1,55 @@
 import Link from 'next/link';
 
 import { routes } from '@/config/routes';
+import type { UserRole } from '@/types/user';
 
-/** Shown to a signed-in account without admin rights instead of silently sending it elsewhere. */
+/** Shown to a signed-in account without the role a page needs, instead of silently sending it elsewhere. */
 export function AdminForbidden({
-	area = 'khu quản trị',
+	area = 'admin',
 	from,
+	email,
+	role = 'student',
 }: {
-	/** What the person tried to open, e.g. "Teaching". */
-	area?: string;
-	/** The page to come back to after switching to the admin Google account. */
+	/** `admin` is the admin area, `teaching` the classes a lecturer runs. */
+	area?: 'admin' | 'teaching';
+	/** The page to come back to after switching to another Google account. */
 	from: string;
+	email?: string | null;
+	role?: UserRole;
 }) {
 	const loginHref = `${routes.login}?from=${encodeURIComponent(from)}`;
+	const isLecturer = role === 'lecturer';
 	return (
 		<main className="flex min-h-screen flex-col items-center justify-center px-6 py-16">
-			<p className="text-xs font-bold uppercase tracking-widest text-muted">Cần quyền truy cập</p>
-			<h1 className="mt-3 text-center text-2xl font-semibold tracking-tight text-foreground">
-				Tài khoản này chưa mở được {area}
+			<h1 className="text-center text-2xl font-semibold tracking-tight text-foreground">
+				{area === 'teaching'
+					? 'Tài khoản này chưa mở được khu giảng dạy'
+					: 'Khu quản trị chỉ dành cho admin'}
 			</h1>
-			<p className="mt-3 max-w-md text-center text-sm text-foreground-secondary">
-				Tài khoản bạn đang dùng chưa có quyền ở đây. Nếu bạn là giảng viên và vừa được cấp quyền,
-				hãy đăng xuất rồi đăng nhập lại, hoặc đổi sang đúng tài khoản Google. Nếu bạn là học viên,
-				lớp của bạn mở bằng link lớp giảng viên gửi.
-			</p>
+			{email ? (
+				<p className="mt-3 text-center text-sm text-foreground-secondary">
+					Bạn đang dùng <strong className="font-semibold text-foreground">{email}</strong>
+				</p>
+			) : null}
+			{area === 'teaching' ? (
+				<ul className="mt-5 max-w-md list-disc space-y-2 pl-5 text-sm text-foreground-secondary">
+					<li>
+						Giáo viên: nhờ admin cấp quyền cho đúng email này, rồi tải lại trang. Nếu quyền nằm ở
+						email khác, hãy đổi tài khoản.
+					</li>
+					<li>Sinh viên: mở lớp bằng link giáo viên gửi, không cần quyền ở đây.</li>
+				</ul>
+			) : isLecturer ? (
+				<p className="mt-3 max-w-md text-center text-sm text-foreground-secondary">
+					Các lớp bạn phụ trách nằm ở trang Lớp của tôi.
+				</p>
+			) : null}
 			<div className="mt-8 flex flex-wrap items-center justify-center gap-3">
 				<Link
-					href={routes.home}
+					href={isLecturer ? routes.mySpaceTeaching : routes.home}
 					className="inline-flex min-h-11 items-center rounded-full bg-foreground px-5 text-sm font-semibold text-background"
 				>
-					Về trang chủ
+					{isLecturer ? 'Lớp của tôi' : 'Về trang chủ'}
 				</Link>
 				<Link
 					href={loginHref}

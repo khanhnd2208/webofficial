@@ -6,7 +6,7 @@ export const USER_ROLES = ['student', 'lecturer', 'admin'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const USER_ROLE_LABEL: Record<UserRole, string> = {
-	student: 'Người dùng',
+	student: 'Sinh viên',
 	lecturer: 'Giáo viên',
 	admin: 'Admin',
 };

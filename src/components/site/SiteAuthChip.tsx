@@ -18,6 +18,7 @@ import { signOutTo } from '@/lib/auth/signOutTo';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
 import { rememberReturnPosition } from '@/lib/auth/returnPosition';
 import { startGoogleSignIn } from '@/lib/auth/startGoogleSignIn';
+import { USER_ROLE_LABEL } from '@/types/user';
 
 const MENU_ICONS: Record<string, IconName> = {
 	[routes.mySpaceTeaching]: 'school',
@@ -62,7 +63,7 @@ function currentLocation(pathname: string): string {
 
 /**
  * The one sign-in indicator on the site. Signed out it starts Google sign-in and returns here;
- * signed in it names the account, marks admins, and opens a menu with the places an account
+ * signed in it names the account, marks admins and lecturers, and opens a menu with the places an account
  * unlocks and "Đăng xuất".
  */
 export default function SiteAuthChip({
@@ -159,9 +160,11 @@ export default function SiteAuthChip({
 	}
 
 	const isAdmin = session.user.role === 'admin';
+	const isLecturer = session.user.role === 'lecturer';
+	const roleLabel = isAdmin || isLecturer ? USER_ROLE_LABEL[session.user.role] : null;
 	const workspace = isAdmin
 		? { title: 'Không gian quản trị', links: ADMIN_MENU_LINKS }
-		: session.user.role === 'lecturer'
+		: isLecturer
 			? { title: 'Giảng dạy', links: LECTURER_MENU_LINKS }
 			: null;
 	const name = shortName(session.user.name, session.user.email);
@@ -212,7 +215,7 @@ export default function SiteAuthChip({
 				data-auth-state={isAdmin ? 'admin' : 'signed-in'}
 				aria-expanded={open}
 				aria-controls={panelId}
-				aria-label={`Tài khoản ${session.user.name ?? name}${isAdmin ? ' (admin)' : ''}`}
+				aria-label={`Tài khoản ${session.user.name ?? name}${roleLabel ? ` (${roleLabel.toLowerCase()})` : ''}`}
 				onClick={() => setOpen((value) => !value)}
 				className={`${base} gap-1.5`}
 			>
@@ -258,9 +261,9 @@ export default function SiteAuthChip({
 							<p className="min-w-0 truncate text-sm font-semibold text-ink">
 								{session.user.name ?? name}
 							</p>
-							{isAdmin ? (
+							{roleLabel ? (
 								<span className="shrink-0 rounded-full border border-hairline bg-paper px-2 py-0.5 text-caption leading-none font-medium text-ink-secondary">
-									Admin
+									{roleLabel}
 								</span>
 							) : null}
 						</div>

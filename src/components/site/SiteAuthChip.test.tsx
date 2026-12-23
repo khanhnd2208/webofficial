@@ -84,6 +84,7 @@ describe('SiteAuthChip account menu', () => {
 
 	it('gives a lecturer only their classes', () => {
 		expect(signIn('lecturer')).toEqual(['Lớp của tôi', 'Khóa học của tôi', 'Tài khoản']);
+		expect(screen.getByText('Giáo viên')).toBeInTheDocument();
 		expect(screen.queryByText('Không gian quản trị')).not.toBeInTheDocument();
 	});
 

@@ -19,5 +19,5 @@ export async function requireAdmin(): Promise<ReactElement | null> {
 
 	const from = await incomingAdminPath();
 	if (!session?.user) redirect(`${routes.login}?from=${encodeURIComponent(from)}`);
-	return <AdminForbidden from={from} />;
+	return <AdminForbidden from={from} email={session.user.email} role={session.user.role} />;
 }
