@@ -9,7 +9,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 		await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
 		for (const path of pages) {
 			await page.goto(path, { waitUntil: 'domcontentloaded' });
-			await expect(page.locator('main h1')).toBeVisible();
+			await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 			await expect
 				.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 				.toBe(true);
@@ -23,8 +23,11 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 				}
 			}
 			if (path === '/ve-toi') {
+				await expect(page.getByTestId('about-message')).toBeInViewport({ ratio: 1 });
+				// The chapter's second page faces the first, or follows it where only one fits.
+				await expect(page.getByTestId('intro-home')).toHaveAttribute('data-ready', 'true');
+				if (width <= 1000) await page.getByRole('button', { name: /Trang sau/ }).click();
 				await expect(page.getByTestId('contact-linkedin')).toBeVisible();
-				await expect(page.locator('#contact-form form')).toBeVisible();
 			}
 			if (width === 390 || width === 1440) {
 				await page.evaluate(async () => {
@@ -45,41 +48,6 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 	});
 }
 
-test.describe('illustrated page corner', () => {
-	test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
-
-	test('a short pull peeks and a longer pull turns without a synthetic click', async ({
-		page,
-		context,
-		browserName,
-	}) => {
-		test.skip(browserName !== 'chromium', 'Touch input is dispatched through CDP');
-		await page.goto('/?mode=dawn');
-		const cover = page.getByTestId('intro-home');
-		await expect(cover).toHaveAttribute('data-js', 'true');
-		const grip = page.locator('.cover-corner-grip');
-		await grip.scrollIntoViewIfNeeded();
-		const rect = (await grip.boundingBox())!;
-		const x = rect.x + rect.width - 6;
-		const y = rect.y + 6;
-		const input = await context.newCDPSession(page);
-		for (const [distance, atmosphere] of [
-			[16, 'dawn'],
-			[100, 'night'],
-		] as const) {
-			await input.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
-			await input.send('Input.dispatchTouchEvent', {
-				type: 'touchMove',
-				touchPoints: [{ x: x - distance, y: y + distance }],
-			});
-			await expect(page.locator('.cover-plate-frame')).toHaveAttribute('data-peeling', 'true');
-			await input.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-			await expect(page.locator('.cover-plate-frame')).not.toHaveAttribute('data-peeling', 'true');
-			await expect(cover).toHaveAttribute('data-atmosphere', atmosphere);
-		}
-	});
-});
-
 test('public reading and native links survive without JavaScript', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({
 		baseURL,
@@ -89,7 +57,7 @@ test('public reading and native links survive without JavaScript', async ({ brow
 	const page = await context.newPage();
 	for (const path of pages) {
 		await page.goto(path);
-		await expect(page.locator('main h1')).toBeVisible();
+		await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 		const hidden = await page.locator('main').evaluate((el) =>
 			Array.from(el.querySelectorAll('h1,h2,h3,p,a'))
 				.filter((e) => {
@@ -118,8 +86,8 @@ test('Về tôi opens from the cover with the keyboard and reduced motion', asyn
 	await page.getByTestId('cover-door-about').focus();
 	await page.keyboard.press('Enter');
 	await expect(page).toHaveURL(/\/ve-toi$/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
-	for (const band of ['Liên hệ trực tiếp', 'Có thể làm cùng nhau', 'Gửi lời nhắn']) {
+	await expect(page.getByRole('heading', { level: 1, name: 'Về tôi' })).toBeFocused();
+	for (const band of ['Liên hệ trực tiếp', 'Những việc ta có thể cùng làm']) {
 		await expect(page.getByRole('heading', { level: 2, name: band })).toBeVisible();
 	}
 	await page.getByTestId('contact-email').focus();
@@ -160,7 +128,7 @@ test('short desktop and 200-percent-equivalent reflow keep content reachable', a
 		await page.setViewportSize(viewport);
 		for (const path of pages) {
 			await page.goto(path, { waitUntil: 'domcontentloaded' });
-			await expect(page.locator('main h1')).toBeVisible();
+			await expect(page.locator('main h1').filter({ visible: true })).toBeVisible();
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 				true,
 			);

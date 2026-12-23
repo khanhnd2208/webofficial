@@ -45,7 +45,7 @@ Trang công khai, liên hệ, khóa học tự học, và các sự kiện đã 
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
 - `src/features/learn`, `inquiries`, `fmt2026`, `unreleased-quiz`, `unreleased-gift`
 - `src/components/learn`, `marketing`, `contact`
-- `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `src/app/personal-book.css`
+- `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `learn-book.css`, `personal-book.css`, `book-sheet.css`
 - API và admin tương ứng
 
 Tiến độ học của khóa học tự học nằm trong `src/features/learn` (bảng `LearnSectionProgress`). Hệ khóa học "Chương–Bài" cũ (`/hoc/khoa-hoc`, `/tai-khoan/hoc`) đã gỡ; các đường dẫn cũ chuyển 301 về `/khoa-hoc`.
@@ -56,7 +56,7 @@ Mọi khu được import những chỗ này. Danh sách đầy đủ nằm tron
 
 - `src/lib`, `config`, `models`, `services`, `types`, `utils`, `test`, `assets`
 - `src/components/ui`, `site`, `motion`, `admin`, `forms`, `workspace` (icon, nút và ô nhập của Teaching và Admin)
-- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, settings, media, website, archive)
+- shell app (`layout.tsx`, `globals.css`, `workspace-theme.css`, trang lỗi, `robots`, `sitemap`), đăng nhập, tài khoản, shell `/my-space` và shell `/admin` (users, archive)
 - API nền tảng: `auth`, `health`, `profile`, `streak`, `uploads`, `admin/users`
 - `src/proxy.ts` (Next 16 đổi tên từ `middleware.ts`), `prisma/`, `scripts/`, file cấu hình ở thư mục gốc
 
@@ -70,7 +70,7 @@ Code dùng chung đúng ra không nên phụ thuộc vào một khu cụ thể. 
 | ---------------------------------------------------------------------------------- | -------------------------------------------- |
 | `src/lib/apiUtils.ts`                                                              | `features/teaching/groupBoardAvailability`   |
 | `src/lib/inquiryEmail.ts`, `models/Inquiry.ts`, `services/inquiryService.ts`       | `features/inquiries`                         |
-| `src/components/site/PublicMinimalChrome.tsx`                                      | `components/contact/QuickContactPanel`       |
+| `src/components/site/SiteHeader.tsx`, `IntroLanding.tsx`                           | `components/contact/QuickContactPanel`       |
 
 Hướng sửa thường gặp: chuyển phần được dùng chung xuống `src/components/ui` hoặc `src/lib`.
 

@@ -17,7 +17,7 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
 		await expect(page.getByTestId('site-header-nav-learning')).toHaveAttribute('href', '/khoa-hoc');
 		await expect(page.getByTestId('site-header-contact')).toBeVisible();
-		await expect(page.getByTestId('cover-orientation')).toBeVisible();
+		await expect(page.getByText('Trang lớp của bạn và các khóa học tự học').first()).toBeVisible();
 		await expect(page.getByText('Giảng viên Quản trị').locator('visible=true')).toBeVisible();
 		await expect(page.getByTestId('gate-home')).toHaveCount(0);
 		await expect(page.locator('header nav[aria-label="Chính"]')).toHaveCount(0);
@@ -87,7 +87,7 @@ test.describe('Public pages smoke', () => {
 	test('the old introduction lands on Về tôi, with every channel', async ({ page }) => {
 		await page.goto('/gioi-thieu');
 		await expect(page).toHaveURL(/\/ve-toi$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1, name: 'Về tôi' })).toBeVisible();
 		await expect(page.getByTestId('contact-email')).toHaveAttribute(
 			'href',
 			'mailto:khanhnd2208@gmail.com',
@@ -118,8 +118,10 @@ test.describe('Public pages smoke', () => {
 		await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
 	});
 
-	test('contact page offers a quiet single message flow', async ({ page }) => {
+	test('Về tôi offers a quiet single message flow', async ({ page }) => {
 		await page.goto('/ve-toi');
+		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
+		await page.getByTestId('about-message').click();
 		await expect(page.getByRole('heading', { level: 2, name: 'Gửi lời nhắn' })).toBeVisible();
 		const typeSelect = page.getByLabel('Chủ đề');
 		await expect(typeSelect).toBeVisible();
@@ -131,8 +133,6 @@ test.describe('Public pages smoke', () => {
 		await expect(page.getByLabel('Email')).toBeVisible();
 		await expect(page.getByLabel('Lời nhắn', { exact: true })).toBeVisible();
 		await expect(page.getByLabel(/Thời gian dự kiến/)).toHaveCount(0);
-		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
-		await expect(page.getByTestId('site-header')).toBeVisible();
 	});
 
 	test('privacy policy loads', async ({ page }) => {
@@ -153,14 +153,8 @@ test.describe('Public pages smoke', () => {
 		for (const path of ['/khoa-hoc', '/kham-pha-khoa-hoc']) {
 			await page.goto(path);
 			await expect(page).toHaveURL(/\/khoa-hoc$/);
-			// The title depends on whether a course is open; an empty catalog must say so.
-			const title = page.getByRole('heading', { level: 1 });
-			await expect(title).toHaveText(/^(Một điều mới bắt đầu từ đây\.|Khóa học tự học)$/);
-			if ((await title.textContent()) === 'Khóa học tự học') {
-				await expect(
-					page.getByRole('heading', { name: 'Hiện chưa có khóa học nào đang mở' }),
-				).toBeVisible();
-			}
+			await expect(page.getByRole('heading', { level: 1, name: 'Học tập' })).toBeVisible();
+			await expect(page.getByRole('heading', { name: /Khóa học tự học/ })).toBeVisible();
 			await expect(page).not.toHaveURL(/dang-nhap/);
 		}
 	});
@@ -213,7 +207,6 @@ test.describe('Navigation', () => {
 		await expect(page.getByLabel('Tên')).toBeVisible();
 		await expect(page.getByLabel('Email')).toBeVisible();
 		await expect(page.getByRole('textbox', { name: 'Lời nhắn' })).toBeVisible();
-		await expect(page.getByRole('link', { name: /Mở trang liên hệ đầy đủ/i })).toBeVisible();
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 	});
 
@@ -230,7 +223,7 @@ test.describe('Navigation', () => {
 		await expect(page).toHaveURL(/\/khoa-hoc$/);
 		await page.getByTestId('site-header-nav-about').click();
 		await expect(page).toHaveURL(/\/ve-toi$/);
-		await expect(page.getByRole('heading', { level: 1, name: 'Nguyễn Duy Khánh' })).toBeVisible();
+		await expect(page.getByRole('heading', { level: 1, name: 'Về tôi' })).toBeVisible();
 		await expect(page.getByTestId('site-header-contact')).toHaveCount(0);
 	});
 

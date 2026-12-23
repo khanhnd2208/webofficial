@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useEffect, useId, useRef, useState } from 'react';
 
+import { followInNotebook } from '@/components/site/cover/notebookAddress';
 import { Icon, type IconName } from '@/components/ui/Icon';
 import {
 	ADMIN_MENU_LINKS,
@@ -20,7 +21,6 @@ import { startGoogleSignIn } from '@/lib/auth/startGoogleSignIn';
 
 const MENU_ICONS: Record<string, IconName> = {
 	[routes.mySpaceTeaching]: 'school',
-	[routes.myCoursesManage]: 'library_books',
 	[routes.admin.home]: 'dashboard',
 	[routes.myCourses]: 'book',
 	[routes.account]: 'person',
@@ -179,6 +179,11 @@ export default function SiteAuthChip({
 			<li key={item.href}>
 				<Link
 					href={item.href}
+					onClick={(event) => {
+						followInNotebook(event);
+						// Already at that spread, the address does not change and nothing else closes the menu.
+						setOpen(false);
+					}}
 					aria-current={active ? 'page' : undefined}
 					className={`flex min-h-11 items-center gap-2.5 px-3.5 text-sm transition-colors duration-(--dur-1) ease-(--ease-out) hover:bg-paper focus-visible:bg-paper focus-visible:outline-none ${
 						active ? 'bg-paper/70 font-semibold text-ink' : 'text-ink'
@@ -246,7 +251,7 @@ export default function SiteAuthChip({
 					id={panelId}
 					aria-label="Tài khoản"
 					role="group"
-					className="absolute top-full right-0 z-[60] mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
+					className="site-menu absolute top-full right-0 z-[60] mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-md border border-hairline bg-canvas text-left text-subhead tracking-normal text-ink normal-case shadow-lg"
 				>
 					<div className="border-b border-hairline px-3.5 py-3">
 						<div className="flex items-center gap-2">

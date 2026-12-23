@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 
 import { StructuredData } from '@/components/marketing';
-import IntroLanding from '@/components/site/IntroLanding';
-import { COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT } from '@/components/site/cover/coverAtmosphere';
+import NotebookPage from '@/components/marketing/NotebookPage';
 import { SITE_NAME, SITE_ORIGIN, absoluteUrl } from '@/config/site';
 import { corePositioning, introPage } from '@/content/publicMarketing';
+
+/** The Học tập spread lists the open courses; a new one shows within five minutes. */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
 	title: { absolute: `${SITE_NAME} — ${introPage.headline}` },
@@ -34,7 +36,6 @@ export const metadata: Metadata = {
 export default function HomePage() {
 	return (
 		<>
-			<script dangerouslySetInnerHTML={{ __html: COVER_ATMOSPHERE_BOOTSTRAP_SCRIPT }} />
 			<StructuredData
 				data={[
 					{
@@ -55,7 +56,7 @@ export default function HomePage() {
 					},
 				]}
 			/>
-			<IntroLanding />
+			<NotebookPage />
 		</>
 	);
 }

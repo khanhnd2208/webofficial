@@ -86,7 +86,7 @@ Admin writes the course in Learn Studio (`/khoa-hoc/[slug]/studio`) and publishe
 ### Contact
 
 ```text
-Visitor submits the form on `/ve-toi`
+Visitor submits the message sheet, from the notebook or the site header
   → `/api/inquiries` validates and rate-limits
   → the inquiry is stored in MongoDB
   → optional Resend delivery notifies the configured inbox

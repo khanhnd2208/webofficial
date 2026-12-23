@@ -1,12 +1,12 @@
-import { redirect } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { AdminBadge } from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
-import { auth } from '@/lib/auth';
 import { getAdminUserList } from '@/services/userManagementService';
 import type { UserRole } from '@/types/user';
+
+import { requireAdmin } from '../requireAdmin';
 
 import UsersTable from './UsersTable';
 
@@ -25,8 +25,8 @@ interface PageProps {
 }
 
 export default async function AdminUsersPage({ searchParams }: PageProps) {
-	const session = await auth();
-	if (session?.user?.role !== 'admin') redirect('/');
+	const denied = await requireAdmin();
+	if (denied) return denied;
 
 	const sp = await searchParams;
 	const page = Math.max(1, parseInt(sp.page ?? '1', 10));

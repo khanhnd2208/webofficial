@@ -276,7 +276,7 @@ export function StudentClassBoard({
 				) : null}
 			</header>
 
-			<div className="teaching-public-nav sticky top-[calc(var(--site-header-height)+env(safe-area-inset-top))] z-30 border-b border-mc-rule bg-canvas/95 backdrop-blur-sm">
+			<div className="teaching-public-nav sticky top-[calc(var(--site-header-height)+env(safe-area-inset-top))] z-30 book-leaf border-b border-mc-rule">
 				<nav
 					ref={tabBarRef}
 					onKeyDown={handleTabKeyDown}

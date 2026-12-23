@@ -32,6 +32,17 @@ export function RememberClassVisit({ slug, title, code }: Omit<RecentClass, 'vis
 	return null;
 }
 
+/** Class pages opened before on this device; null until the browser has been checked. */
+export function useRecentClasses(): RecentClass[] | null {
+	const [classes, setClasses] = useState<RecentClass[] | null>(null);
+	useEffect(() => {
+		// Storage only exists in the browser, so the list appears after hydration.
+		// eslint-disable-next-line react-hooks/set-state-in-effect
+		setClasses(load());
+	}, []);
+	return classes;
+}
+
 /**
  * "Lớp bạn đã mở": class pages opened before on this device, as a list. Shows `empty` once the
  * browser has been checked and there are none.
@@ -43,12 +54,7 @@ export default function RecentClasses({
 	className?: string;
 	empty?: ReactNode;
 }) {
-	const [classes, setClasses] = useState<RecentClass[] | null>(null);
-	useEffect(() => {
-		// Storage only exists in the browser, so the list appears after hydration.
-		// eslint-disable-next-line react-hooks/set-state-in-effect
-		setClasses(load());
-	}, []);
+	const classes = useRecentClasses();
 	if (classes === null) return null;
 	if (!classes.length) return <>{empty}</>;
 	return (
@@ -57,25 +63,16 @@ export default function RecentClasses({
 			className={className}
 			data-testid="recent-classes"
 		>
-			<h2 id="recent-classes-title" className="editorial-label">
+			<h2 id="recent-classes-title" className="book-heading">
 				Lớp bạn đã mở
 			</h2>
-			<ul className="mt-3 border-t border-hairline">
+			<ul className="mt-2">
 				{classes.map((entry) => (
-					<li key={entry.slug} className="border-b border-hairline">
-						<Link
-							href={routes.teachingPublicClass(entry.slug)}
-							className="group flex min-h-14 items-center gap-4 py-3 text-ink transition-colors duration-(--dur-1) ease-(--ease-out) hover:text-accent focus-visible:text-accent focus-visible:outline-none"
-						>
-							<span className="w-24 shrink-0 text-footnote tabular-nums text-ink-secondary">
-								{entry.code}
-							</span>
-							<span className="min-w-0 flex-1 truncate font-display text-title-3">
-								{entry.title}
-							</span>
-							<span aria-hidden="true" className="text-ink-secondary group-hover:text-accent">
-								→
-							</span>
+					<li key={entry.slug}>
+						<Link href={routes.teachingPublicClass(entry.slug)} className="book-row">
+							<span className="book-row-label">{entry.title}</span>
+							<span className="book-row-leader" aria-hidden="true" />
+							<span className="book-row-end">{entry.code}</span>
 						</Link>
 					</li>
 				))}

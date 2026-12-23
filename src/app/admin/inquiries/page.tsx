@@ -25,6 +25,8 @@ import {
 } from '@/features/inquiries/constants';
 import { countInquiriesByStatus, listInquiries } from '@/services/inquiryService';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 export default async function AdminInquiriesPage({
@@ -32,6 +34,9 @@ export default async function AdminInquiriesPage({
 }: {
 	searchParams?: Promise<InquiryQuery>;
 }) {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const sp = (await searchParams) ?? {};
 	const normalized = new URLSearchParams(inquiryQuery(sp).slice(1));
 	const requestedPage = Number(normalized.get('page') ?? 1);

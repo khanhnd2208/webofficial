@@ -7,6 +7,8 @@ import styles from '@/components/admin/AdminStudio.module.css';
 import { Icon } from '@/components/ui/Icon';
 import { getArchivedModules, type OperatingModule } from '@/config/moduleRegistry';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 type ArchiveCategory = {
@@ -23,15 +25,12 @@ const CATEGORIES: readonly ArchiveCategory[] = [
 		description: 'Dữ liệu quiz, phản hồi và quầy quà của các sự kiện đã kết thúc.',
 		moduleIds: ['fmt2026', 'unreleased-quiz', 'unreleased-gift'],
 	},
-	{
-		id: 'tools-system',
-		title: 'Hệ thống',
-		description: 'Thư viện tệp và cài đặt.',
-		moduleIds: ['media', 'settings'],
-	},
 ];
 
-export default function AdminArchivePage() {
+export default async function AdminArchivePage() {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const modules = getArchivedModules();
 	const byId = new Map<string, OperatingModule>(modules.map((m) => [m.id, m]));
 	const assigned = new Set<string>();

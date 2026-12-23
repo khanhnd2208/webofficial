@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useMemo, useSyncExternalStore } from 'react';
 
 import { parseDeckHeading } from '@/features/active-recall/deckHeading';
+import BookSheet from '@/components/site/BookSheet';
 import { Icon } from '@/components/ui/Icon';
 
 import type { PublicRecallLetter } from '@/features/active-recall/letters/types';
@@ -117,15 +118,15 @@ export default function RecallCourseIndex({
 		.sort((left, right) => (right.stats?.studiedAt ?? 0) - (left.stats?.studiedAt ?? 0))[0];
 
 	return (
-		<main className={styles.page}>
+		<BookSheet className={styles.page}>
 			<div className={styles.inner}>
 				<header className={styles.head}>
 					<div className={styles.kickerRow}>
-						<p className={styles.kicker}>{kicker}</p>
+						<p className="book-kicker">{kicker}</p>
 						<RecallLetters letters={letters} />
 					</div>
-					<h1 className={styles.title}>{title}</h1>
-					<p className={styles.lead}>
+					<h1 className="book-title">{title}</h1>
+					<p className="book-lead">
 						Đọc câu hỏi, tự trả lời trong đầu, rồi lật thẻ và tự chấm. Thẻ nào chưa nhớ sẽ được ôn
 						lại.
 					</p>
@@ -316,6 +317,6 @@ export default function RecallCourseIndex({
 				) : null}
 				<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
 			</div>
-		</main>
+		</BookSheet>
 	);
 }

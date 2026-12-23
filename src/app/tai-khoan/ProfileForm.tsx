@@ -22,9 +22,6 @@ function toDateInputValue(iso: string | null): string {
 	return date.toISOString().slice(0, 10);
 }
 
-const fieldClass =
-	'w-full min-h-11 rounded-sm border border-hairline bg-canvas px-3 py-2.5 text-base text-ink sm:text-subhead outline-none transition-colors duration-(--dur-1) ease-(--ease-out) focus:border-ink disabled:text-ink-secondary';
-
 export default function ProfileForm({ initialProfile }: ProfileFormProps) {
 	const [form, setForm] = useState<ProfileFormState>({
 		dateOfBirth: toDateInputValue(initialProfile.dateOfBirth),
@@ -83,103 +80,104 @@ export default function ProfileForm({ initialProfile }: ProfileFormProps) {
 	}
 
 	return (
-		<form
-			onSubmit={onSubmit}
-			className="space-y-6 rounded-lg border border-hairline bg-paper p-5 sm:p-8"
-		>
-			<div className="grid gap-4 sm:grid-cols-2">
-				<div>
-					<label className="mb-1.5 block eyebrow">Họ tên (Google)</label>
-					<input type="text" value={initialProfile.name} disabled className={fieldClass} />
-				</div>
-				<div>
-					<label className="mb-1.5 block eyebrow">Email</label>
-					<input type="email" value={initialProfile.email} disabled className={fieldClass} />
-				</div>
-			</div>
-
-			<div className="grid gap-4 sm:grid-cols-3">
-				<div>
-					<label htmlFor="dob" className="mb-1.5 block eyebrow">
-						Ngày sinh
-					</label>
-					<input
-						id="dob"
-						type="date"
-						value={form.dateOfBirth}
-						onChange={(e) => setForm((prev) => ({ ...prev, dateOfBirth: e.target.value }))}
-						className={fieldClass}
-					/>
-				</div>
-				<div>
-					<label htmlFor="university" className="mb-1.5 block eyebrow">
-						Trường đại học
-					</label>
-					<input
-						id="university"
-						type="text"
-						maxLength={120}
-						placeholder="Ví dụ: Đại học Bách Khoa Hà Nội"
-						value={form.university}
-						onChange={(e) => setForm((prev) => ({ ...prev, university: e.target.value }))}
-						className={fieldClass}
-					/>
-				</div>
-				<div>
-					<label htmlFor="major" className="mb-1.5 block eyebrow">
-						Chuyên ngành
-					</label>
-					<input
-						id="major"
-						type="text"
-						maxLength={120}
-						placeholder="Ví dụ: Công nghệ thông tin"
-						value={form.major}
-						onChange={(e) => setForm((prev) => ({ ...prev, major: e.target.value }))}
-						className={fieldClass}
-					/>
-				</div>
-			</div>
-
+		<form onSubmit={onSubmit} className="mt-9 grid gap-x-12 gap-y-7 sm:grid-cols-2">
 			<div>
-				<div className="mb-1.5 flex items-center justify-between">
-					<label htmlFor="bio" className="block eyebrow">
-						Bio
+				<label htmlFor="name" className="book-label">
+					Họ tên
+				</label>
+				<input id="name" type="text" value={initialProfile.name} disabled className="book-field" />
+			</div>
+			<div>
+				<label htmlFor="email" className="book-label">
+					Email
+				</label>
+				<input
+					id="email"
+					type="email"
+					value={initialProfile.email}
+					disabled
+					className="book-field"
+				/>
+			</div>
+			<div>
+				<label htmlFor="university" className="book-label">
+					Trường đại học
+				</label>
+				<input
+					id="university"
+					type="text"
+					maxLength={120}
+					placeholder="Ví dụ: Đại học Hà Nội"
+					value={form.university}
+					onChange={(e) => setForm((prev) => ({ ...prev, university: e.target.value }))}
+					className="book-field"
+				/>
+			</div>
+			<div>
+				<label htmlFor="major" className="book-label">
+					Chuyên ngành
+				</label>
+				<input
+					id="major"
+					type="text"
+					maxLength={120}
+					placeholder="Ví dụ: Quản trị kinh doanh"
+					value={form.major}
+					onChange={(e) => setForm((prev) => ({ ...prev, major: e.target.value }))}
+					className="book-field"
+				/>
+			</div>
+			<div>
+				<label htmlFor="dob" className="book-label">
+					Ngày sinh
+				</label>
+				<input
+					id="dob"
+					type="date"
+					value={form.dateOfBirth}
+					onChange={(e) => setForm((prev) => ({ ...prev, dateOfBirth: e.target.value }))}
+					className="book-field"
+				/>
+			</div>
+
+			<div className="sm:col-span-2">
+				<div className="flex items-baseline justify-between gap-4">
+					<label htmlFor="bio" className="book-label">
+						Giới thiệu
 					</label>
-					<span className="text-footnote tabular-nums text-ink-secondary">{bioCount}/600</span>
+					<span className="book-hint tabular-nums">{bioCount}/600</span>
 				</div>
 				<textarea
 					id="bio"
 					rows={5}
 					maxLength={600}
-					placeholder="Giới thiệu ngắn về bạn..."
+					placeholder="Bạn là ai, đang học hay làm gì?"
 					value={form.bio}
 					onChange={(e) => setForm((prev) => ({ ...prev, bio: e.target.value }))}
-					className={`${fieldClass} min-h-[8rem]`}
+					className="book-field"
 				/>
 			</div>
 
-			<div className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-5">
-				<div className="text-xs text-ink-secondary">
-					{updatedAt
-						? `Cập nhật lần cuối: ${new Date(updatedAt).toLocaleString('vi-VN')}`
-						: 'Bạn chưa cập nhật hồ sơ lần nào.'}
-				</div>
-				<button
-					type="submit"
-					disabled={isSaving}
-					className="inline-flex min-h-11 items-center rounded-sm bg-ink px-5 text-caption font-semibold uppercase tracking-[0.08em] text-paper transition duration-(--dur-1) ease-(--ease-out) hover:bg-ink/90 disabled:cursor-not-allowed disabled:opacity-60"
-				>
+			<div className="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
+				<button type="submit" disabled={isSaving} className="book-button">
 					{isSaving ? 'Đang lưu…' : 'Lưu hồ sơ'}
 				</button>
+				{error ? (
+					<p role="alert" className="text-base text-error">
+						{error}
+					</p>
+				) : (
+					<p
+						role="status"
+						className={`text-base ${success ? 'text-success' : 'text-ink-secondary'}`}
+					>
+						{success ??
+							(updatedAt
+								? `Cập nhật lần cuối ngày ${new Date(updatedAt).toLocaleDateString('vi-VN')}`
+								: 'Bạn chưa cập nhật hồ sơ lần nào.')}
+					</p>
+				)}
 			</div>
-
-			{error ? (
-				<p role="alert" className="text-sm text-error">
-					{error}
-				</p>
-			) : null}
-			{success ? <p className="text-sm text-success">{success}</p> : null}
 		</form>
 	);
 }

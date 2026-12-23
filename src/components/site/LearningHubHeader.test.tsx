@@ -8,7 +8,7 @@ describe('LearningHubHeader', () => {
 		render(<LearningHubHeader active="classes" title="Lớp học của bạn" />);
 		const courses = screen.getByRole('link', { name: 'Khóa học' });
 		const classes = screen.getByRole('link', { name: 'Lớp học' });
-		expect(courses).toHaveAttribute('href', '/khoa-hoc');
+		expect(courses).toHaveAttribute('href', '/khoa-hoc?xem=tat-ca');
 		expect(courses).not.toHaveAttribute('aria-current');
 		expect(classes).toHaveAttribute('href', '/lop');
 		expect(classes).toHaveAttribute('aria-current', 'page');

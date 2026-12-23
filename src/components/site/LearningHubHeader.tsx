@@ -6,7 +6,7 @@ import { routes } from '@/config/routes';
 export type LearningHubTab = 'courses' | 'classes';
 
 const TABS: Array<{ id: LearningHubTab; label: string; href: string }> = [
-	{ id: 'courses', label: 'Khóa học', href: routes.learnCourses },
+	{ id: 'courses', label: 'Khóa học', href: routes.allCourses },
 	{ id: 'classes', label: 'Lớp học', href: routes.classes },
 ];
 
@@ -28,14 +28,9 @@ export default function LearningHubHeader({
 }) {
 	return (
 		<header data-testid="learning-hub-header">
-			<p className="mb-3 inline-flex items-center gap-2 text-footnote font-semibold tracking-wide text-accent">
-				<span aria-hidden="true">✦</span>
-				<span>Học tập</span>
-			</p>
-			<h1 className="max-w-3xl font-display text-title-1 leading-tight tracking-tight">{title}</h1>
-			{lead ? (
-				<p className="mt-3 max-w-2xl text-body leading-relaxed text-ink-secondary">{lead}</p>
-			) : null}
+			<p className="book-kicker">Chương 2 · Học tập</p>
+			<h1 className="book-title">{title}</h1>
+			{lead ? <p className="book-lead">{lead}</p> : null}
 			<div className="mt-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-hairline">
 				<nav aria-label="Học tập" className="-mb-px flex gap-6">
 					{TABS.map((tab) => {
@@ -46,7 +41,7 @@ export default function LearningHubHeader({
 								href={tab.href}
 								aria-current={current ? 'page' : undefined}
 								data-testid={`learning-tab-${tab.id}`}
-								className={`inline-flex min-h-11 items-center border-b-2 text-subhead font-medium transition-colors duration-(--dur-1) ease-(--ease-out) ${
+								className={`inline-flex min-h-11 items-center border-b-2 text-body font-medium transition-colors duration-(--dur-1) ease-(--ease-out) ${
 									current
 										? 'border-accent text-ink'
 										: 'border-transparent text-ink-secondary hover:text-ink'

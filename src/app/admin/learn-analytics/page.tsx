@@ -1,6 +1,3 @@
-import { redirect } from 'next/navigation';
-
-import { AdminForbidden } from '@/components/admin/AdminForbidden';
 import { AdminEmptyState, AdminPageHeader } from '@/components/admin/AdminPageHeader';
 import { AdminLink } from '@/components/admin/AdminPrimitives';
 import adminStyles from '@/components/admin/AdminStudio.module.css';
@@ -11,8 +8,9 @@ import {
 	getLearnStudyReport,
 	parseLearnAnalyticsRange,
 } from '@/features/learn';
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+
+import { requireAdmin } from '../requireAdmin';
 
 import { LearnCourseSection } from './LearnCourseSection';
 import { LearnFilterBar } from './LearnFilterBar';
@@ -36,10 +34,8 @@ type Props = {
 };
 
 export default async function LearnAnalyticsPage({ searchParams }: Props) {
-	const session = await auth();
-	if (!session?.user)
-		redirect(`${routes.login}?from=${encodeURIComponent(routes.admin.learnAnalytics)}`);
-	if (session.user.role !== 'admin') return <AdminForbidden from={routes.admin.learnAnalytics} />;
+	const denied = await requireAdmin();
+	if (denied) return denied;
 
 	const query = await searchParams;
 	const courses = await prisma.learnCourse.findMany({

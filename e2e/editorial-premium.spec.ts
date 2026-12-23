@@ -47,17 +47,19 @@ test.describe('Editorial premium public experience', () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.goto('/dich-vu');
 		await expect(page).toHaveURL(/\/ve-toi$/);
-		const collaboration = page.locator('#dich-vu');
-		await expect(collaboration.locator('dt')).toHaveText([
-			'Đào tạo quản trị',
-			'Ứng dụng AI vào công việc',
-			'Học tập và tiếng Anh',
-		]);
-		await expect(collaboration.locator('details, button')).toHaveCount(0);
+		// On a phone they are on the second page of the chapter.
+		await page.getByRole('button', { name: /Trang sau/ }).click();
+		await expect(
+			page.getByRole('heading', { name: 'Những việc ta có thể cùng làm' }),
+		).toBeVisible();
+		for (const topic of ['Đào tạo quản trị', 'Ứng dụng AI vào công việc', 'Học tập và tiếng Anh']) {
+			await expect(page.getByRole('button', { name: topic })).toBeVisible();
+		}
 	});
 
 	test('contact form starts empty for guests and exposes clear fields', async ({ page }) => {
 		await page.goto('/ve-toi');
+		await page.getByTestId('about-message').click();
 		await expect(page.getByRole('heading', { level: 2, name: 'Gửi lời nhắn' })).toBeVisible();
 		await expect(page.getByLabel('Tên')).toHaveValue('');
 		await expect(page.getByLabel('Email')).toHaveValue('');
@@ -67,19 +69,18 @@ test.describe('Editorial premium public experience', () => {
 		await expect(page.getByText(/Đang kiểm tra thông tin tài khoản/i)).toHaveCount(0);
 	});
 
-	test('Về tôi exposes hero CTA, collaboration topic links, companion door, and synced atmosphere', async ({
-		page,
-	}) => {
+	test('Về tôi writes about a topic without leaving the book', async ({ page }) => {
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto('/ve-toi?mode=dawn');
-		await expect(page.getByTestId('about-hero-message-cta')).toBeInViewport();
-		await expect(page.getByTestId('about-companion-courses')).toHaveAttribute('href', '/khoa-hoc');
+		await page.goto('/ve-toi');
+		const book = page.getByTestId('intro-home');
+		await expect(page.getByTestId('about-message')).toBeInViewport();
 
-		await page.getByTestId('collab-cta-applied-ai').click();
-		await expect(page).toHaveURL(/\/ve-toi\?type=ai#contact-form$/);
+		await page.getByTestId('about-topic-applied-ai').click();
 		await expect(page.getByLabel('Chủ đề')).toHaveValue('ai');
+		await expect(book).toHaveAttribute('data-chapter', 'about');
+		await page.keyboard.press('Escape');
 
-		await page.getByTestId('about-atmosphere-toggle').click();
-		await expect(page.getByTestId('about-page')).toHaveAttribute('data-atmosphere', 'night');
+		await page.getByRole('link', { name: /Học tập →/ }).click();
+		await expect(book).toHaveAttribute('data-chapter', 'learning');
 	});
 });

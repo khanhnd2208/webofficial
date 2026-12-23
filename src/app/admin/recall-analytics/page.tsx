@@ -7,6 +7,8 @@ import { getRecallReport } from '@/features/active-recall/analytics/report';
 import { recallReportFilters } from '@/features/active-recall/analytics/time';
 import { AppError } from '@/lib/appError';
 
+import { requireAdmin } from '../requireAdmin';
+
 export const dynamic = 'force-dynamic';
 
 export default async function AdminRecallAnalyticsPage({
@@ -14,6 +16,9 @@ export default async function AdminRecallAnalyticsPage({
 }: {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+	const denied = await requireAdmin();
+	if (denied) return denied;
+
 	const params = await searchParams;
 	let report;
 	let message = '';

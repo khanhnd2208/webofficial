@@ -68,8 +68,9 @@ describe('sign-in gates', () => {
 			'/admin/inquiries',
 			'/tai-khoan/hoc',
 			'/my-space/teaching/123?tab=cp',
-			'/my-space/courses/itm',
+			'/my-space/courses/itm?s=1',
 			'/khoa-hoc/hrm?s=1',
+			'/khoa-hoc/hrm/studio',
 		]) {
 			expect(isSignInRequiredPath(path), path).toBe(true);
 		}
@@ -79,6 +80,8 @@ describe('sign-in gates', () => {
 			'/hoc/khoa-hoc/quan-tri',
 			'/my-space',
 			'/khoa-hoc',
+			'/khoa-hoc/hrm',
+			'/khoa-hoc/hrm#bai-2',
 			'/kham-pha-khoa-hoc',
 			'/my-space/board-game/test?game=spy-fall',
 		]) {
@@ -86,8 +89,10 @@ describe('sign-in gates', () => {
 		}
 	});
 
-	it('signs out onto the cover only when the page would demand sign-in again', () => {
-		expect(afterSignOutPath('/khoa-hoc/itm#bai-2')).toBe(routes.home);
+	it('leads a signed-out visitor to the nearest page they can read', () => {
+		expect(afterSignOutPath('/khoa-hoc/itm#bai-2')).toBe('/khoa-hoc/itm#bai-2');
+		expect(afterSignOutPath('/khoa-hoc/itm?s=1#ghi-chu')).toBe('/khoa-hoc/itm');
+		expect(afterSignOutPath('/tai-khoan')).toBe(routes.home);
 		expect(afterSignOutPath('/gioi-thieu#dich-vu')).toBe('/gioi-thieu#dich-vu');
 	});
 });

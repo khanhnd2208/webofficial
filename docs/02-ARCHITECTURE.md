@@ -91,8 +91,10 @@ Client Component
 
 `src/lib/auth.config.ts` is the shared Auth.js configuration and defines the
 JWT/session shape and custom Vietnamese sign-in page. `src/lib/auth.ts` adds the
-MongoDB adapter and server-side callbacks. Page protection is in
-`src/app/admin/layout.tsx` and `src/app/my-space/teaching/layout.tsx`; API protection is
+MongoDB adapter and server-side callbacks. Every page under `src/app/admin` starts with
+`requireAdmin()` (`src/app/admin/requireAdmin.tsx`), because a layout does not decide whether its
+page runs; `pageGuards.unit.test.ts` next to it checks this for new pages too. The teaching
+workspace is protected in `src/app/my-space/teaching/layout.tsx`; API protection is
 independent and uses `src/lib/apiUtils.ts` plus `src/lib/apiAuth.ts`. `src/proxy.ts` (Next 16's
 name for middleware) hands the requested path to the layouts; it does not check roles.
 
@@ -114,6 +116,11 @@ fill the admin sidebar; archived ones move to `/admin/archive`. A finished event
 with a closing note and answers 410 from its public APIs (`src/features/fmt2026/availability.ts`).
 A module nobody uses is deleted instead: its URLs answer 404, its data stays, and
 `docs/archive/src-archived.md` names the last commit that has the code.
+
+`/admin` holds what only the admin does: messages, users, self-paced courses and statistics. Running
+a class (attendance, marks, the recall game) stays in `/my-space/teaching`, outside Admin, so that
+lecturers without the admin role can be let in there. The admin menu links to it and marks the link
+as leaving Admin.
 
 The role is read from the MongoDB `users` collection during sign-in and
 stored in the JWT. The configured admin email is a first-sign-in fallback; the
@@ -152,7 +159,8 @@ Run migrations with `npm run db:migrate` locally or
   `.mc` product theme (`workspace-theme.css`, about 10 KB gzipped). The theme
   stays global on purpose: `/admin`, `/lop`, `/my-space`, and
   shared form components use it, so per-layout imports would save little and
-  risk unstyled screens. `learn.css` is route-scoped to `/my-space/courses`.
+  risk unstyled screens. `learn.css` and `learn-book.css` are
+  route-scoped to `/my-space/courses` and `/khoa-hoc`.
 
 ## 6. Testing harness
 

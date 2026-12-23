@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
 import LearningHubHeader from '@/components/site/LearningHubHeader';
 import PublicEditorialShell from '@/components/site/PublicEditorialShell';
@@ -39,8 +40,8 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 			data-testid="teaching-classes"
 		>
 			<div className="flex flex-wrap items-baseline justify-between gap-3">
-				<h2 id="teaching-classes-title" className="editorial-label">
-					Lớp đang dạy · {total}
+				<h2 id="teaching-classes-title" className="book-heading">
+					Lớp đang dạy ({total})
 				</h2>
 				<Link href={routes.mySpaceTeaching} className="editorial-text-link">
 					<span>Mở không gian giảng dạy</span>
@@ -96,10 +97,12 @@ function TeachingClasses({ classes, total }: { classes: AdminActiveClass[]; tota
 	);
 }
 
-/** Học tập, tab Lớp học. Class pages stay unlisted; this only shows the ones opened here. */
+/** Học tập, tab Lớp học, for people who are signed in. Class pages stay unlisted; this only shows the ones opened here. */
 export default async function ClassesPage() {
 	const session = await auth();
-	const viewer = session?.user ? teachingViewer(session.user) : null;
+	// A guest's classes are on the Học tập page of the notebook.
+	if (!session?.user) redirect(routes.learnCourses);
+	const viewer = teachingViewer(session.user);
 	const teaching = viewer ? await listActiveClasses(20, teacherScope(viewer)) : null;
 
 	return (

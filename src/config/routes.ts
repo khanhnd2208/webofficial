@@ -29,15 +29,15 @@ export const routes = {
 	activeRecallDeckTest: (slug: string) =>
 		`/my-space/active-recall/${encodeURIComponent(slug)}?mode=test` as const,
 	/**
-	 * Self-paced courses. `/khoa-hoc` is the one course address: the catalog for guests and, signed
-	 * in, the same page with progress. `/khoa-hoc/*` readers are served by the `/my-space/courses/*`
+	 * Self-paced courses. `/khoa-hoc` is the one course address: the Học tập spread of the notebook,
+	 * with the learner's progress when signed in. `/khoa-hoc/*` readers are served by the `/my-space/courses/*`
 	 * pages (see LEARN_COURSE_ALIASES), so shared links keep working.
 	 */
 	learnCourses: '/khoa-hoc',
-	/** The signed-in course list; the same page as learnCourses. */
+	/** A learner's own courses: the same spread as learnCourses, with progress. */
 	myCourses: '/khoa-hoc',
-	/** The admin's course management view of the course list. */
-	myCoursesManage: '/khoa-hoc?xem=quan-ly',
+	/** Signed in: every course with covers, search and filters, for more than the spread can list. */
+	allCourses: '/khoa-hoc?xem=tat-ca',
 	/** Học tập, tab Lớp học: class pages opened on this device (and, for admins, active classes). */
 	classes: '/lop',
 	learnCourse: (slug: string, sectionId?: string | null) =>
@@ -119,6 +119,8 @@ export const routes = {
 		activeRecall: '/admin/tools/active-recall',
 		activeRecallNew: '/admin/tools/active-recall/new',
 		activeRecallEdit: (id: string) => `/admin/tools/active-recall/${id}` as const,
+		/** Every self-paced course. `/admin/courses` stays a permanent redirect, so browsers may cache it. */
+		learnCourses: '/admin/learn-courses',
 		learnAnalytics: '/admin/learn-analytics',
 		recallAnalytics: '/admin/recall-analytics',
 		unreleasedQuiz: '/admin/unreleased-quiz',
@@ -126,11 +128,7 @@ export const routes = {
 		unreleasedGift: '/admin/unreleased-gift',
 		unreleasedGiftExport: '/api/admin/unreleased-gift/export',
 		fmt2026: '/admin/fmt2026',
-		/** Old Teaching hub; next.config redirects it to routes.mySpaceTeaching. */
-		teaching: '/admin/teaching',
 		users: '/admin/users',
-		media: '/admin/media',
-		settings: '/admin/settings',
 	},
 } as const;
 
@@ -187,6 +185,6 @@ export const PUBLIC_REDIRECTS: ReadonlyArray<{
 	{ source: '/kham-pha-khoa-hoc', destination: routes.learnCourses, permanent: true },
 	// The signed-in course list moved to /khoa-hoc. Redirect here, before the sign-in layout, so a
 	// signed-out visitor with an old link reaches the public page instead of the login form.
-	// `?xem=quan-ly` carries over.
+	// `?xem=quan-ly` carries over, and that page sends an admin on to the course list in /admin.
 	{ source: '/my-space/courses', destination: routes.learnCourses, permanent: false },
 ];

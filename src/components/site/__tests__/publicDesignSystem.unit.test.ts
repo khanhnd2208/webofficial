@@ -18,7 +18,6 @@ const ROOTS = [
 	'src/app/tai-khoan',
 	'src/app/chinh-sach',
 	'src/app/khoa-hoc/page.tsx',
-	'src/app/khoa-hoc/loading.tsx',
 	'src/app/lop/page.tsx',
 	'src/app/lop/[slug]/page.tsx',
 	'src/app/lop/[slug]/error.tsx',
@@ -36,7 +35,6 @@ const ROOTS = [
 	'src/components/contact',
 	'src/components/learn/CourseCard.tsx',
 	'src/components/learn/CourseResume.tsx',
-	'src/components/learn/DiscoverCourseList.tsx',
 	'src/components/learn/LearnCatalogBrowser.tsx',
 ];
 
@@ -119,11 +117,7 @@ describe('public design system guard', () => {
 	});
 
 	it('avoids infinite background CSS loops on book surfaces (WCAG 2.2.2)', () => {
-		const ambientSheets = [
-			'src/app/ve-toi/about.module.css',
-			'src/components/site/cover/folio.css',
-			'src/components/site/cover/living-cover.css',
-		];
+		const ambientSheets = ['src/components/site/cover/notebook.css'];
 		const infiniteHits = ambientSheets.filter((rel) =>
 			/\binfinite\b/.test(readFileSync(join(process.cwd(), rel), 'utf8')),
 		);

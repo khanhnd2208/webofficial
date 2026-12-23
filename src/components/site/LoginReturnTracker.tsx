@@ -49,7 +49,8 @@ function scrollBackTo(y: number) {
 /**
  * One rule for every "Đăng nhập" link on the site: after signing in, the person lands on the page
  * (query and #section included) and scroll position where they pressed it. Links keep their
- * server-rendered `from` as a fallback; this replaces it with the live location on click.
+ * server-rendered `from` as a fallback; this replaces it with the live location on click, unless
+ * the link is marked `data-login-to`.
  */
 export default function LoginReturnTracker() {
 	const router = useRouter();
@@ -71,7 +72,8 @@ export default function LoginReturnTracker() {
 		function onClick(event: MouseEvent) {
 			if (event.defaultPrevented || window.location.pathname === routes.login) return;
 			const anchor = loginAnchor(event.target);
-			if (!anchor) return;
+			// `data-login-to`: the link itself says where to go next, such as a course's first lesson.
+			if (!anchor || anchor.dataset.loginTo !== undefined) return;
 
 			const { pathname: path, search, hash } = window.location;
 			const href = loginHrefFrom(routes.login, `${path}${search}${hash}`);
