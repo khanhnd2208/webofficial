@@ -6,6 +6,7 @@ import { redirect } from 'next/navigation';
 import { AdminForbidden } from '@/components/admin/AdminForbidden';
 import SiteAuthChip from '@/components/site/SiteAuthChip';
 import { TeachingAccessProvider } from '@/components/teaching/TeachingAccess';
+import { TeachingRoleGranted } from '@/components/teaching/TeachingRoleGranted';
 import { teachingViewer } from '@/features/teaching/domain/viewer';
 import { TeachingPopoverRoot } from '@/components/teaching/TeachingPopover';
 import { Icon } from '@/components/ui/Icon';
@@ -13,6 +14,7 @@ import { routes } from '@/config/routes';
 import { SITE_NAME } from '@/config/site';
 import { auth } from '@/lib/auth';
 import { incomingTeachingPath } from '@/lib/auth/incomingPath';
+import { isLecturer } from '@/services/userManagementService';
 
 export default async function MySpaceTeachingLayout({ children }: { children: ReactNode }) {
 	const session = await auth();
@@ -22,7 +24,11 @@ export default async function MySpaceTeachingLayout({ children }: { children: Re
 	}
 	const viewer = teachingViewer(session.user);
 	if (!viewer) {
-		return <AdminForbidden area="Teaching" from={from} />;
+		// The session rereads the role every few minutes; until then a new lecturer looks like a student.
+		if (session.user.id && (await isLecturer(session.user.id))) {
+			return <TeachingRoleGranted from={from} />;
+		}
+		return <AdminForbidden area="teaching" from={from} email={session.user.email} />;
 	}
 
 	return (

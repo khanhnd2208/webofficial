@@ -21,7 +21,11 @@ async function sessionCookieValues(
 		maxAge: 60 * 60,
 		token: {
 			sub: token.sub,
-			email: process.env.ADMIN_EMAIL ?? 'khanhnd2208@gmail.com',
+			// Every session rechecks its role, and an admin's email always comes back as admin.
+			email:
+				role === 'admin'
+					? (process.env.ADMIN_EMAIL ?? 'khanhnd2208@gmail.com')
+					: `${token.sub}@example.com`,
 			name: token.name,
 			role,
 		},

@@ -3,10 +3,11 @@ import type { JWT } from 'next-auth/jwt';
 import { reconciledRole } from './roles';
 
 /**
- * Sessions renew for a year, so an admin or lecturer role in the token is checked against
- * the database at least this often. A demoted account loses its access within this window.
+ * Sessions renew for a year, so the role in the token is checked against the database at least
+ * this often. A role the admin gives or takes back reaches an open session within this window;
+ * someone just made a lecturer gets it sooner on the teaching page (`TeachingRoleGranted`).
  */
-export const ADMIN_ROLE_RECHECK_SECONDS = 5 * 60;
+export const ROLE_RECHECK_SECONDS = 5 * 60;
 
 /** `found` with the stored role (possibly none), or `failed` when the database could not answer. */
 export type StoredRoleLookup = { status: 'found'; role: string | undefined } | { status: 'failed' };
@@ -15,12 +16,9 @@ function nowSeconds(): number {
 	return Math.floor(Date.now() / 1000);
 }
 
-/** Only admin and lecturer tokens carry privilege worth rechecking; a promoted student signs in again. */
 export function needsRoleRecheck(token: JWT, now: number = nowSeconds()): boolean {
-	if (token.role !== 'admin' && token.role !== 'lecturer') return false;
 	return (
-		typeof token.roleCheckedAt !== 'number' ||
-		now - token.roleCheckedAt >= ADMIN_ROLE_RECHECK_SECONDS
+		typeof token.roleCheckedAt !== 'number' || now - token.roleCheckedAt >= ROLE_RECHECK_SECONDS
 	);
 }
 
