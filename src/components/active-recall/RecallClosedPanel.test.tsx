@@ -5,6 +5,7 @@ import type { PublicRecallLetter } from '@/features/active-recall/letters/types'
 
 import RecallClosedPanel from './RecallClosedPanel';
 
+vi.mock('@/components/site/PageSiteHeader', () => ({ default: () => null }));
 vi.mock('@/components/site/HistoryBackButton', () => ({ default: () => null }));
 
 const letter: PublicRecallLetter = {

@@ -22,7 +22,7 @@ export default function NotFoundPanel({
 	primary?: { href: string; label: string };
 }) {
 	return (
-		<BookSheet>
+		<BookSheet withHeader>
 			<div className="book-short">
 				<p className="book-kicker">{eyebrow}</p>
 				<h1 className="book-title">{title}</h1>

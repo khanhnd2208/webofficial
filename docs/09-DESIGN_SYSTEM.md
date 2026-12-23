@@ -1,7 +1,7 @@
 # 09 — Design System
 
 **Status:** active — the only design source of truth. Root `DESIGN.md` only points here.
-**Last updated:** 2026-12-22
+**Last updated:** 2026-12-23
 
 Everything a visitor or student sees wears the **editorial** look. The teacher's and admin's
 work tools keep their own palettes. Accessibility and interaction contracts are shared.
@@ -40,14 +40,18 @@ document first.
 
 | Surface | Routes | Last design work |
 | --- | --- | --- |
-| Event pages | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
+| Event pages, while an event is open | `/fmt2026`, `/unreleased`, `/unreleasedgift` | 2026-11 |
+
+Once an event has closed, its links show a goodbye on a sheet of the book (`NotFoundPanel`), not the
+event's own look.
 
 The public map is one notebook with three spreads: the cover (`/`), **Về tôi** (`/ve-toi`) and
 **Học tập** (`/khoa-hoc`). Signed in, the Học tập spread shows the learner's own courses; the full
 lists behind it are Khóa học (`/khoa-hoc?xem=tat-ca`) and Lớp học (`/lop`). The sticky `SiteHeader`
 (wordmark, persistent **Về tôi** and **Học tập** links, detail trail, desktop `Gửi lời nhắn`, and
 account menu) is the only other public navigation; admin workspaces are linked from the account menu.
-The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. Over the notebook the
+The cover's doors and the header links come from the same `PRIMARY_NAV_LINKS`. The detail trail starts
+after the section the nav already underlines. Over the notebook the
 header lies on the oak desk in dark brown ink.
 
 Every public page opens in light, at any hour. The editorial pages keep a toggle to the night
@@ -60,7 +64,7 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 | Surface | Routes | Grammar |
 | --- | --- | --- |
 | **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc`, `/dang-nhap` | [The notebook](#the-notebook) |
-| **Sheet** (editorial) | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account, errors and 404 | [A sheet of the book](#a-sheet-of-the-book) |
+| **Sheet** (editorial) | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account, closed events, errors and 404 | [A sheet of the book](#a-sheet-of-the-book) |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`; the notebook's look in `learn-book.css`) | The overview is a sheet. The reader is one long page of the same paper under a wooden bar, with the learner's choice of Sáng, Ngà or Tối |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"` on a wide sheet: the book's paper, ink, leather brown and serif, 3px corners |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
@@ -116,10 +120,13 @@ page foot and the Dawn/Night toggle; `BookSheet` is the plain day-only version.
 
 - **Set it like the notebook**: `.book-kicker`, `.book-title`, `.book-lead`, `.book-heading`, rows with
   dotted leaders (`.book-row`), hairlines. Text sits on the paper; do not put it in white cards.
+- **A page that ends a visit keeps the way on**: a 404, an error, a closed event or an ended course
+  passes `withHeader` to `BookSheet`, so Về tôi, Học tập and the cover stay one tap away. Study tools
+  opened from a shared link (Active Recall, Test yourself, Case Study) have no header.
 - **A loose card means a real one**: a flashcard, a case, the question in a boss fight. It is
   `--surface-elevated` with a short shadow.
-- **What sticks while the page scrolls wears `.book-leaf`**, the same paper with its grain; a flat
-  colour shows as a lighter strip.
+- **What sticks while the page scrolls wears `.book-leaf`**, the same paper with its grain (and, on a
+  phone, its warm edges); a flat colour shows as a lighter strip.
 - **Fields are ruled lines** (`.book-field`), with the hint and error under them.
 - **Dialogs on these pages are paper too**; the colours reach them through `html:has(.book-desk)`.
 - The wood, board and grain (`desk.webp`, `board.webp`, `paper-grain.webp`) are drawn by

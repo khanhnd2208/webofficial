@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { getPolicyBySlug, getPublishedPolicies } from '@/content/policies';
@@ -14,7 +15,30 @@ function formatPolicyDate(value: string): string {
 		day: 'numeric',
 		month: 'long',
 		year: 'numeric',
+		// The server runs in UTC, where this midnight is still the day before.
+		timeZone: 'Asia/Ho_Chi_Minh',
 	});
+}
+
+/** Pages a policy names in its text, so the name is also the way there. */
+const NAMED_PAGES = [
+	{ name: 'trang Nguyên tắc dùng AI', href: routes.policyAi },
+	{ name: 'trang Gửi lời nhắn', href: routes.contact },
+] as const;
+
+function PolicyLine({ text }: { text: string }) {
+	const page = NAMED_PAGES.find((item) => text.includes(item.name));
+	if (!page) return text;
+	const [before, after] = text.split(page.name);
+	return (
+		<>
+			{before}
+			<Link href={page.href} className="underline underline-offset-4 hover:text-accent">
+				{page.name}
+			</Link>
+			{after}
+		</>
+	);
 }
 
 export function generateStaticParams() {
@@ -51,7 +75,9 @@ export default async function PolicyPage({ params }: PageProps) {
 						</h2>
 						<ul className="book-list">
 							{section.body.map((line) => (
-								<li key={line}>{line}</li>
+								<li key={line}>
+									<PolicyLine text={line} />
+								</li>
 							))}
 						</ul>
 					</section>

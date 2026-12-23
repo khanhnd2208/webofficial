@@ -82,9 +82,7 @@
 [data-surface='teaching'] .group-list-metric span {
 	color: var(--mc-ink-secondary, var(--ink-secondary));
 	font-size: var(--type-caption);
-	font-weight: 700;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
+	font-weight: 600;
 }
 [data-surface='teaching'] .group-list-metric strong {
 	color: var(--mc-ink);

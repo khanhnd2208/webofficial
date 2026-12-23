@@ -16,7 +16,7 @@ export default function PublicClassError({
 	}, [error]);
 
 	return (
-		<BookSheet>
+		<BookSheet withHeader>
 			<div className="book-short">
 				<p className="book-kicker">Lớp học</p>
 				<h1 className="book-title">Không tải được bảng lớp</h1>

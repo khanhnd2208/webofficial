@@ -18,7 +18,7 @@ export default function Error({
 	}, [error]);
 
 	return (
-		<BookSheet>
+		<BookSheet withHeader>
 			<div className="book-short">
 				<p className="book-kicker">Đã xảy ra lỗi</p>
 				<h1 className="book-title">Không tải được trang này</h1>

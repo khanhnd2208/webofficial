@@ -38,7 +38,11 @@ describe('RecallCoursePicker', () => {
 
 	it('says so when no course has a published deck', () => {
 		render(<RecallCoursePicker courses={[]} />);
-		expect(screen.getByText('Chưa có bộ thẻ nào được xuất bản.')).toBeInTheDocument();
+		expect(screen.getByText(/Hiện chưa có bộ thẻ nào đang mở/)).toBeInTheDocument();
+		expect(screen.getByRole('link', { name: 'Về trang Học tập' })).toHaveAttribute(
+			'href',
+			'/khoa-hoc',
+		);
 		expect(screen.queryByRole('list')).toBeNull();
 	});
 });
