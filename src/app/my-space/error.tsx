@@ -18,7 +18,7 @@ export default function MySpaceError({
 	}, [error]);
 
 	return (
-		<BookSheet>
+		<BookSheet withHeader>
 			<div className="book-short">
 				<p className="book-kicker">Học tập</p>
 				<h1 className="book-title">Không tải được nội dung</h1>

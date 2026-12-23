@@ -2,6 +2,8 @@ import type { Viewport } from 'next';
 import { Be_Vietnam_Pro, IBM_Plex_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { UNRELEASED_IS_CLOSED } from '@/features/unreleased-quiz/availability';
+
 const display = Space_Grotesk({
 	variable: '--font-ur-display',
 	subsets: ['latin', 'vietnamese'],
@@ -23,7 +25,7 @@ const mono = IBM_Plex_Mono({
 	display: 'swap',
 });
 
-export const viewport: Viewport = { colorScheme: 'dark' };
+export const viewport: Viewport = { colorScheme: UNRELEASED_IS_CLOSED ? 'light' : 'dark' };
 
 export default function UnreleasedGiftLayout({ children }: { children: ReactNode }) {
 	return <div className={`${display.variable} ${body.variable} ${mono.variable}`}>{children}</div>;

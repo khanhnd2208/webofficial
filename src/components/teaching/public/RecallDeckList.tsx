@@ -70,7 +70,7 @@ export function RecallDeckList({
 			</Link>
 
 			<div className="recall-board-label">
-				<h3>Thẻ ghi nhớ theo bài</h3>
+				<h2>Thẻ ghi nhớ theo bài</h2>
 				<span className="mc-num">
 					{decks.length} bài · {totalCards} thẻ
 				</span>
@@ -112,7 +112,7 @@ export function RecallDeckList({
 			{caseStudyCount > 0 ? (
 				<>
 					<div className="recall-board-label">
-						<h3>Vận dụng</h3>
+						<h2>Vận dụng</h2>
 					</div>
 					<Link href={routes.teachingPublicCaseStudy(slug)} className="recall-board-test mt-3">
 						<span className="min-w-0">

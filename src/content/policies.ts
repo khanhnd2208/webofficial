@@ -42,7 +42,7 @@ export const policies: PolicyPage[] = [
 				heading: 'Dữ liệu doanh nghiệp & AI',
 				body: [
 					'Không đưa bí mật kinh doanh hoặc dữ liệu cá nhân của bên thứ ba vào công cụ AI công cộng khi chưa có thỏa thuận rõ.',
-					'Nguyên tắc dùng AI chi tiết tại trang /chinh-sach/ai.',
+					'Cách website dùng AI được viết rõ ở trang Nguyên tắc dùng AI.',
 				],
 			},
 			{
