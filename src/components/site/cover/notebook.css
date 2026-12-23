@@ -1,5 +1,6 @@
 @import './notebook-pages.css';
 @import './notebook-corner.css';
+@import './notebook-materials.css';
 
 /* The notebook at `/`, `/ve-toi` and `/khoa-hoc`: open on a desk, one spread per address. The login
  * page (`/dang-nhap`) is a spread of the same book that stands on its own.
@@ -7,8 +8,8 @@
  * Everything is laid out in --u, one pixel of the rendered scene, so type, drawing and paper scale
  * as one object. The scene images come from scripts/brand/notebook_cover.py; the page size, spine
  * and margins below must match that script. Three layouts share the markup:
- *   spread (over 1000px)  both pages, title on the left, drawing on the right
- *   page (640 to 1000px)  the right page only, centred, the rest of the book running off-screen
+ *   spread (landscape over 1000px)  both pages, title on the left, drawing on the right
+ *   page (640 to 1000px, or portrait)  the right page only, centred, the rest of the book running off-screen
  *   phone (under 640px)   the right page only, filling the screen
  * On one page the cover's words and drawing share a sheet; a chapter's two pages follow each other.
  * There is one light, morning sun from the upper left. It does not follow the Dawn/Night choice. */
@@ -33,12 +34,12 @@ html:has(.notebook) body {
 	--spine: 1500;
 	--page-top: 300;
 	--page-h: 1220;
-	--u: max(0.45px, min(calc(100vw / 2275), calc((100svh - 74px) / 1350)));
+	--u: max(0.45px, min(calc(100vw / 2550), calc((100svh - 74px) / 1350)));
 
 	position: relative;
 	min-height: max(100svh, calc(74px + 1350 * var(--u)));
 	overflow: clip;
-	background: #ab794b;
+	background: #ab794b url('/brand/notebook/desk.webp') center / 1150px auto;
 	color: var(--print);
 	font-family: var(--serif);
 }
@@ -81,15 +82,6 @@ html:has(.notebook) body {
 	inset: 0;
 	background-image: url('/brand/notebook/spread.webp');
 	background-size: 100% 100%;
-}
-
-/* Melts the photograph's edge into the page on very wide screens. */
-.notebook-scene::after {
-	content: '';
-	position: absolute;
-	inset: -1px;
-	pointer-events: none;
-	box-shadow: inset 0 0 calc(220 * var(--u)) calc(60 * var(--u)) #ab794b;
 }
 
 .notebook-page {
@@ -227,9 +219,18 @@ html:has(.notebook) body {
 	border-radius: calc(60 * var(--u));
 }
 
-.notebook-page:has(.notebook-figure:hover) .notebook-here .notebook-ink,
-.notebook-page:has(.notebook-figure:hover) > .notebook-ink-arrow {
+.notebook-page:has(:is(.notebook-figure, .notebook-here):hover) .notebook-here .notebook-ink,
+.notebook-page:has(:is(.notebook-figure, .notebook-here):hover) > .notebook-ink-arrow {
 	background: var(--rust);
+}
+
+.notebook-here {
+	display: block;
+	width: fit-content;
+	pointer-events: auto;
+}
+.notebook-here .notebook-hand {
+	margin: 0;
 }
 
 /* The pencil lies on the drawing, and only there. */
@@ -256,7 +257,7 @@ html:has(.notebook) body {
 	inset: -6%;
 	pointer-events: none;
 	mix-blend-mode: multiply;
-	opacity: 0.2;
+	opacity: 0.16;
 }
 
 .notebook-beam,
@@ -300,12 +301,18 @@ html:has(.notebook) body {
  * way down the slope, and yaws a little because the page rises at its tip first. Once off the desk
  * it stays off, even if the page falls back. */
 .notebook-scene[data-pencil='rolled'] .notebook-pencil {
-	animation: notebook-pencil-roll 520ms cubic-bezier(0.42, 0, 1, 0.72) forwards;
+	animation: notebook-pencil-roll 610ms cubic-bezier(0.4, 0, 0.88, 0.6) forwards;
 }
 
 @keyframes notebook-pencil-roll {
+	30% {
+		transform: translate3d(calc(9 * var(--u)), calc(44 * var(--u)), 0) rotate(1deg);
+	}
+	62% {
+		transform: translate3d(calc(27 * var(--u)), calc(158 * var(--u)), 0) rotate(2.6deg);
+	}
 	to {
-		transform: translate3d(calc(64 * var(--u)), calc(440 * var(--u)), 0) rotate(5deg);
+		transform: translate3d(calc(64 * var(--u)), max(calc(440 * var(--u)), 50svh), 0) rotate(5deg);
 	}
 }
 
@@ -315,12 +322,22 @@ html:has(.notebook) body {
 	pointer-events: none;
 }
 
-/* The outer edges of the pages, where a hand would take them. An extra for the mouse: the links
- * do the same for everyone. */
+@media (width > 1000px) and (orientation: landscape) {
+	.notebook-grip[data-last] {
+		display: none;
+	}
+}
+
+/* Preserve scrolling and pinch zoom when the browser retargets a touch to nearby text. */
+.notebook[data-ready] .notebook-scene {
+	touch-action: pan-y pinch-zoom;
+}
 .notebook-grip {
 	position: absolute;
 	top: calc(var(--page-top) * var(--u));
 	width: calc(96 * var(--u));
+
+	user-select: none;
 	height: calc(var(--page-h) * var(--u));
 	cursor: grab;
 }
@@ -388,7 +405,7 @@ html:has(.notebook) body {
 }
 
 /* ── Smaller type steps up before the spread gives way to one page ───── */
-@media (min-width: 1001px) and (max-width: 1200px) {
+@media (width > 1000px) and (orientation: landscape) and (max-width: 1200px) {
 	.notebook-byline,
 	.notebook-door-hint {
 		font-size: calc(31 * var(--u));
@@ -414,13 +431,13 @@ html:has(.notebook) body {
 }
 
 /* ── One page ────────────────────────────────────────────────────────── */
-@media (max-width: 1000px) {
+@media (max-width: 1000px), (orientation: portrait) {
 	.notebook {
 		--scene-h: 2540;
 		--spine: 1250;
 		--page-top: 180;
 		--page-h: 2260;
-		--u: 0.547px;
+		--u: clamp(0.46px, calc(100svh / 2540), max(0.547px, calc(100vw / 2000)));
 		min-height: max(100svh, calc(var(--scene-h) * var(--u)));
 	}
 
@@ -433,6 +450,7 @@ html:has(.notebook) body {
 
 	.notebook-desk {
 		background-image: url('/brand/notebook/page.webp');
+		mask-image: none;
 	}
 
 	.notebook-page-left,
@@ -441,6 +459,14 @@ html:has(.notebook) body {
 		padding: calc(84 * var(--u)) calc(88 * var(--u)) 0 calc(116 * var(--u));
 	}
 
+	.notebook-grip-left {
+		left: calc(var(--spine) * var(--u));
+		width: max(44px, calc(90 * var(--u)));
+	}
+	.notebook-grip-right {
+		left: calc((var(--spine) + 968) * var(--u));
+		width: max(44px, calc(80 * var(--u)));
+	}
 	/* The drawing's page lies over the words' page: only its link takes the pointer. */
 	[data-spread='cover'] > .notebook-page-right {
 		pointer-events: none;
@@ -618,17 +644,40 @@ html:has(.notebook) body {
 @media (max-width: 639px) {
 	.notebook {
 		--scene-w: 1080;
+		--scene-h: 2338;
+		--page-top: 166;
+		--page-h: 2080;
 		--spine: -16;
 		--u: calc(100vw / 1080);
 	}
+	.notebook-grip-left {
+		left: 0;
+		width: calc(96 * var(--u));
+	}
 
+	.notebook-byline,
+	.notebook-door-hint {
+		font-size: max(12px, calc(39 * var(--u)));
+	}
+	.notebook-drawing {
+		width: calc(656 * var(--u));
+		left: calc(185 * var(--u));
+		top: calc(1190 * var(--u));
+	}
+	.notebook-here {
+		top: calc(1168 * var(--u));
+	}
+	.notebook-ink-arrow {
+		top: calc(1242 * var(--u));
+	}
+	.notebook-figure {
+		top: calc(1180 * var(--u));
+		left: calc(268 * var(--u));
+		height: calc(618 * var(--u));
+	}
 	.notebook-scene {
 		left: 0;
 		perspective-origin: 50% 30%;
-	}
-
-	.notebook-scene::after {
-		content: none;
 	}
 
 	.notebook-desk {
@@ -638,7 +687,7 @@ html:has(.notebook) body {
 	.notebook-light {
 		--pane-x: 62%;
 		--pane-size: auto 100%;
-		opacity: 0.16;
+		opacity: 0.13;
 	}
 }
 
@@ -651,7 +700,7 @@ html:has(.notebook) body {
 	}
 }
 
-@media (scripting: none) and (max-width: 1000px) {
+@media (scripting: none) and ((max-width: 1000px) or (orientation: portrait)) {
 	.notebook:not([data-chapter='cover']) {
 		min-height: calc((var(--scene-h) + var(--page-h) + 80) * var(--u));
 	}

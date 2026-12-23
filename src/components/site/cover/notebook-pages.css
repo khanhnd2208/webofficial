@@ -215,7 +215,7 @@ p.notebook-single-only {
 }
 
 /* A touch screen wide enough for the spread needs the taller rows more than the aside. */
-@media (pointer: coarse) and (min-width: 1001px) {
+@media (pointer: coarse) and (width > 1000px) and (orientation: landscape) {
 	.notebook-rows .notebook-aside {
 		display: none;
 	}
@@ -233,7 +233,7 @@ p.notebook-single-only {
 	mask: var(--strokes) 0 0 / 100% 100% no-repeat;
 	/* The pen travels, then the wet line dries lighter as it sinks into the paper. */
 	animation:
-		notebook-write var(--write) var(--pace, linear) var(--at) both,
+		notebook-write var(--write) linear var(--at) both,
 		notebook-dry 2600ms ease-out calc(var(--at) + var(--write)) backwards;
 }
 
@@ -259,41 +259,67 @@ p.notebook-single-only {
 	width: 4.835em;
 	--write: 750ms;
 	--at: 550ms;
-	--pace: linear(0, 0.476 44.4%, 0.552 56.2%, 1);
 }
 
 .notebook-ink-perhaps {
 	--strokes: url('/brand/notebook/ink-va-co-le.svg');
 	width: 11.523em;
-	/* The pen lifts between words, and rests at the comma. */
-	--write: 1900ms;
+	--write: 1960ms;
 	--at: 1450ms;
-	--pace: linear(
-		0,
-		0.095 8.2%,
-		0.125 11%,
-		0.188 16.8%,
-		0.222 19.6%,
-		0.299 26.8%,
-		0.328 38%,
-		0.406 45.2%,
-		0.439 48%,
-		0.564 59.6%,
-		0.593 62.4%,
-		0.647 67.4%,
-		0.678 70.2%,
-		0.823 83.7%,
-		0.855 86.5%,
-		1
-	);
 }
-
 .notebook-ink-here {
 	--strokes: url('/brand/notebook/ink-toi-day.svg');
 	width: 3.111em;
-	--write: 520ms;
+	--write: 540ms;
 	--at: 3550ms;
-	--pace: linear(0, 0.398 39.2%, 0.515 49.3%, 1);
+}
+.notebook-trace {
+	display: none;
+}
+
+/* The printed mask is complete even before hydration and when motion is off. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-ink='writing'] .notebook-ink:has(.notebook-trace) {
+		animation:
+			notebook-lift var(--write) step-end var(--at) backwards,
+			notebook-dry 2300ms ease-out calc(var(--at) + var(--write));
+	}
+	[data-ink='writing'] .notebook-trace {
+		display: block;
+		width: 100%;
+		height: 100%;
+		color: var(--pen-wet);
+		opacity: 0;
+		animation: notebook-tracing var(--write) step-end var(--at);
+	}
+	.notebook-trace path {
+		--beat-time: calc(var(--write) / var(--beats));
+		stroke-dasharray: 1;
+		animation: notebook-stroke var(--beat-time) ease-out
+			calc(var(--at) + var(--beat) * var(--beat-time)) backwards;
+	}
+}
+@keyframes notebook-lift {
+	from {
+		background-color: transparent;
+	}
+}
+@keyframes notebook-tracing {
+	from {
+		opacity: 1;
+	}
+}
+@keyframes notebook-stroke {
+	from {
+		stroke-dashoffset: 1;
+		opacity: 0;
+	}
+	2% {
+		opacity: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
 }
 
 .notebook-ink-few-lines {

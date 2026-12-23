@@ -1,56 +1,62 @@
-/* A corner lifts before a page is turned: when the hand comes to its edge, or to a line that leads
- * past it. The square is folded along its diagonal; the outer half shows the next page. */
+/* A curved lip of paper with the underside lit along its ridge. The top sheet
+ * tapers into the corner and shadows the leaf beneath it. */
 .notebook-curl {
 	position: absolute;
 	top: calc((var(--page-top) + 1) * var(--u));
-	width: calc(92 * var(--u));
-	height: calc(116 * var(--u));
+	width: calc(94 * var(--u));
+	height: calc(106 * var(--u));
 	pointer-events: none;
+	filter: drop-shadow(2px 4px 4px #4f39194a);
+	transform: scale(0);
+	transition: transform 300ms var(--ui-ease);
+}
+.notebook-curl::before,
+.notebook-curl::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.notebook-curl::before {
 	background: linear-gradient(
 		to bottom left,
-		#f4e7ca 0 24%,
-		#cdb98f 44%,
-		#a58f66 49.6%,
-		#8d7751 50%,
-		#fdf5de 50.6% 58%,
-		#efe0bd 72%,
-		#dcc99f 100%
+		#f2e6c8 19%,
+		#dccaa3 44%,
+		#947347 56%,
+		transparent 58%
 	);
-	filter: drop-shadow(0 calc(5 * var(--u)) calc(5 * var(--u)) rgba(62, 42, 18, 0.34));
-	transform: scale(0);
-	transition: transform 260ms var(--ui-ease);
+	border-bottom-left-radius: 33% 26%;
 }
+.notebook-curl::after {
+	border-bottom-left-radius: 31% 26%;
 
+	clip-path: polygon(0 0, 16% 22%, 36% 45%, 62% 70%, 100% 100%, 0 100%);
+	background: linear-gradient(
+		139deg,
+		#cfba91 0%,
+		#fff9e5 24%,
+		#e9d5af 47%,
+		#baa377 67%,
+		#f9eacb 91%
+	);
+}
 .notebook-curl-right {
-	left: calc((var(--spine) + 1040 - 92) * var(--u));
-	border-radius: 0 0 0 34% / 0 0 0 26%;
+	left: calc((var(--spine) + 1040 - 94) * var(--u));
 	transform-origin: 100% 0;
 }
-
 .notebook-curl-left {
 	left: calc((var(--spine) - 1040) * var(--u));
 	transform-origin: 0 0;
 }
-
-/* The same fold, mirrored. */
-.notebook-curl-left {
-	border-radius: 0 0 34% 0 / 0 0 26% 0;
-	background: linear-gradient(
-		to bottom right,
-		#f4e7ca 0 24%,
-		#cdb98f 44%,
-		#a58f66 49.6%,
-		#8d7751 50%,
-		#fdf5de 50.6% 58%,
-		#efe0bd 72%,
-		#dcc99f 100%
-	);
+.notebook-curl-left::before,
+.notebook-curl-left::after {
+	transform: scaleX(-1);
 }
 
 .notebook-scene:has(
 		.notebook-grip-right:hover,
 		.notebook-door:is(:hover, :focus-visible),
 		.notebook-figure:hover,
+		.notebook-here:is(:hover, :focus-visible),
 		.notebook-foot-next a:is(:hover, :focus-visible)
 	)
 	.notebook-curl-right,
@@ -64,14 +70,8 @@
 	display: none;
 }
 
-@media (max-width: 1000px) {
+@media (hover: none), (max-width: 1000px), (orientation: portrait) {
 	.notebook-curl {
-		display: none;
-	}
-}
-
-@media (hover: none), (max-width: 1000px) {
-	.notebook-grip {
 		display: none;
 	}
 }

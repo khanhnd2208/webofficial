@@ -2,7 +2,7 @@ import { render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { chapterAt, pageNumber } from './notebookAddress';
-import { sheetBetween, type Place } from './pageTurn';
+import { adjacentPage, sheetBetween, type Place } from './pageTurn';
 
 const place = (chapter: Place['chapter'], leaf: Place['leaf'] = 0): Place => ({ chapter, leaf });
 
@@ -70,5 +70,26 @@ describe('sheetBetween', () => {
 			back: null,
 			under: ['about-right'],
 		});
+	});
+});
+
+describe('turning a page from its edge', () => {
+	it('visits each leaf in order on one page and stops at both covers', () => {
+		const stops = [
+			place('cover'),
+			place('about'),
+			place('about', 1),
+			place('learning'),
+			place('learning', 1),
+		];
+		for (const [index, here] of stops.entries()) {
+			expect(adjacentPage(here, 1, true)).toEqual(stops[index + 1] ?? null);
+			expect(adjacentPage(here, -1, true)).toEqual(stops[index - 1] ?? null);
+		}
+	});
+	it('moves by spread after a rotation to landscape', () => {
+		expect(adjacentPage(place('about', 1), 1, false)).toEqual(place('learning'));
+		expect(adjacentPage(place('learning'), -1, false)).toEqual(place('about'));
+		expect(adjacentPage(place('learning'), 1, false)).toBeNull();
 	});
 });

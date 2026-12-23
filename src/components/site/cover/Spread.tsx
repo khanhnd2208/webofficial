@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+import PenTrace from './PenTrace';
 import { followInNotebook, pageNumber, type Chapter } from './notebookAddress';
 import type { Place } from './pageTurn';
 
@@ -38,7 +39,7 @@ export function Spread({
 	);
 }
 
-/** A line in Khánh's hand: real text for readers and search, drawn ink for the eye. */
+/** A simulated handwritten line: real text for readers and search, drawn ink for the eye. */
 export function Handwriting({
 	text,
 	ink,
@@ -51,7 +52,9 @@ export function Handwriting({
 	return (
 		<p className={`notebook-hand ${className}`}>
 			<span className="sr-only">{text}</span>
-			<span className={`notebook-ink notebook-ink-${ink}`} aria-hidden="true" />
+			<span className={`notebook-ink notebook-ink-${ink}`} aria-hidden="true">
+				<PenTrace ink={ink} />
+			</span>
 		</p>
 	);
 }

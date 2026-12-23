@@ -117,7 +117,7 @@ export default function IntroLanding({
 				data-ready={ready ? 'true' : undefined}
 				data-chapter={chapter}
 			>
-				<main ref={sceneRef} className="notebook-scene">
+				<main ref={sceneRef} className="notebook-scene" onPointerDown={onGrab}>
 					<div className="notebook-desk" aria-hidden="true" />
 					{inBook('cover') ? (
 						<Spread
@@ -135,7 +135,7 @@ export default function IntroLanding({
 									<p className="notebook-example">
 										{introPage.example.before}
 										<span className="notebook-marked">{introPage.example.marked}</span>
-										{introPage.example.after}
+										{introPage.example.after.replace('trở thành', 'trở\u00a0thành')}
 									</p>
 									<div className="notebook-note">
 										<Handwriting text={introPage.lines[0]} ink="unfinished" />
@@ -169,10 +169,18 @@ export default function IntroLanding({
 										alt={introPage.drawingAlt}
 										width={1800}
 										height={2250}
-										sizes="(max-width: 639px) 69vw, (max-width: 1000px) 405px, 42vw"
-										priority
+										sizes="(max-width: 639px) 69vw, (max-width: 1000px) 405px, (orientation: portrait) 405px, 42vw"
+										preload
 									/>
-									<Handwriting text={introPage.hereNote} ink="here" className="notebook-here" />
+									<Link
+										href={routes.contact}
+										onClick={followInNotebook}
+										className="notebook-here"
+										aria-label={introPage.figureHint}
+										data-testid="cover-caption"
+									>
+										<Handwriting text={introPage.hereNote} ink="here" />
+									</Link>
 									<span className="notebook-ink notebook-ink-arrow" aria-hidden="true" />
 									{/* "tôi đây": the figure leads to Về tôi, like the first line of the contents. */}
 									<Link
@@ -202,15 +210,14 @@ export default function IntroLanding({
 					{!reduced && position > 0 ? (
 						<div
 							className="notebook-grip notebook-grip-left"
-							onPointerDown={(event) => void onGrab(event, -1)}
 							aria-hidden="true"
 							data-testid="cover-page-edge-left"
 						/>
 					) : null}
-					{!reduced && position < CHAPTERS.length - 1 ? (
+					{!reduced && (position < CHAPTERS.length - 1 || place.leaf === 0) ? (
 						<div
 							className="notebook-grip notebook-grip-right"
-							onPointerDown={(event) => void onGrab(event, 1)}
+							data-last={position === CHAPTERS.length - 1 ? '' : undefined}
 							aria-hidden="true"
 							data-testid="cover-page-edge"
 						/>
