@@ -113,7 +113,15 @@
 }
 .book-desk .ln-overview {
 	width: 100%;
-	max-width: 48rem;
+	max-width: none;
+}
+.book-desk .ln-overview__subtitle,
+.book-desk .ln-overview__about,
+.book-desk .ln-overview__description {
+	max-width: 42rem;
+}
+.book-desk .ln-overview > .ln-block:last-child {
+	border-bottom: 0;
 }
 .book-desk .ln-overview__header {
 	border-bottom-color: var(--border-strong);
@@ -151,6 +159,17 @@
 .book-desk .ln-curriculum {
 	border-width: 1px 0;
 	border-radius: 0;
+}
+/* "Mở tất cả" sits over the list, not in an empty ruled row of its own. */
+.book-desk .ln-curriculum:has(> .ln-curriculum__tools) {
+	border-top: 0;
+}
+.book-desk .ln-curriculum__tools {
+	padding: 0 0.25rem;
+}
+.book-desk .ln-curriculum__tools .ln-link-btn {
+	min-height: 2.75rem;
+	font-size: 0.9375rem;
 }
 .book-desk :is(.ln-curriculum__tools, .ln-lesson__items) {
 	background: transparent;

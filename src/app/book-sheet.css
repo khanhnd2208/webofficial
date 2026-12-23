@@ -13,6 +13,7 @@ body {
 	--book-serif: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
 	--book-paper: #f1e4c9;
 	--book-grain: url('/brand/notebook/paper-grain.webp');
+	--book-edge: rgba(158, 112, 44, 0.075);
 }
 
 /* ── Colours ─────────────────────────────────────────────────────────── */
@@ -638,6 +639,7 @@ html[data-cover-atmosphere='night']:has(.book-desk) body {
 html[data-cover-atmosphere='night'] .book-desk,
 html[data-cover-atmosphere='night']:has(.book-desk) dialog:not([data-surface='teaching']) {
 	--book-paper: #131f2d;
+	--book-edge: rgba(4, 8, 14, 0.19);
 	--pen: #a9c2ee;
 	--leader: #7f8fa0;
 	--cloth: #2b5440;
@@ -679,6 +681,20 @@ html[data-cover-atmosphere='night'] :is(.book-link, .editorial-text-link) {
 		margin: 4px 0 0;
 		padding: calc(var(--rim-top) + 28px) calc(var(--rim-right) + 16px)
 			max(20px, env(safe-area-inset-bottom)) var(--margin-x);
+	}
+
+	/* The sheet is narrow enough here for its warm edges to reach what sticks to it. */
+	.book-leaf {
+		background:
+			linear-gradient(
+				90deg,
+				var(--book-edge),
+				transparent 56px calc(100% - 56px),
+				var(--book-edge)
+			),
+			var(--book-grain) 0 0 / 320px,
+			var(--book-paper);
+		background-blend-mode: multiply;
 	}
 
 	.book-sheet::after {

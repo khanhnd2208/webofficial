@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import BookSheet from '@/components/site/BookSheet';
+import { routes } from '@/config/routes';
 
 import styles from './RecallCourseIndex.module.css';
 
@@ -24,11 +25,17 @@ export default function RecallCoursePicker({ courses }: { courses: RecallPickerC
 				<header className={styles.head}>
 					<p className="book-kicker">Ôn tập</p>
 					<h1 className="book-title">Active Recall</h1>
-					<p className="book-lead">Chọn môn bạn muốn ôn.</p>
+					<p className="book-lead">
+						{courses.length
+							? 'Chọn môn bạn muốn ôn.'
+							: 'Hiện chưa có bộ thẻ nào đang mở. Khi có môn mới, bộ thẻ sẽ hiện ở đây.'}
+					</p>
 				</header>
 
 				{courses.length === 0 ? (
-					<p className={styles.empty}>Chưa có bộ thẻ nào được xuất bản.</p>
+					<Link href={routes.learnCourses} className="book-link mt-7">
+						Về trang Học tập
+					</Link>
 				) : (
 					<ul className="mt-4" aria-label="Chọn môn ôn tập">
 						{courses.map((course) => (
@@ -44,7 +51,9 @@ export default function RecallCoursePicker({ courses }: { courses: RecallPickerC
 						))}
 					</ul>
 				)}
-				<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
+				{courses.length ? (
+					<p className={styles.note}>Tiến độ chỉ lưu trên trình duyệt này, không cần đăng nhập.</p>
+				) : null}
 			</div>
 		</BookSheet>
 	);
