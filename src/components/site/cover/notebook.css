@@ -1,11 +1,15 @@
+@import './notebook-pages.css';
+@import './notebook-corner.css';
+@import './notebook-materials.css';
+
 /* The notebook at `/`, `/ve-toi` and `/khoa-hoc`: open on a desk, one spread per address. The login
  * page (`/dang-nhap`) is a spread of the same book that stands on its own.
  *
  * Everything is laid out in --u, one pixel of the rendered scene, so type, drawing and paper scale
  * as one object. The scene images come from scripts/brand/notebook_cover.py; the page size, spine
  * and margins below must match that script. Three layouts share the markup:
- *   spread (over 1000px)  both pages, title on the left, drawing on the right
- *   page (640 to 1000px)  the right page only, centred, the rest of the book running off-screen
+ *   spread (landscape over 1000px)  both pages, title on the left, drawing on the right
+ *   page (640 to 1000px, or portrait)  the right page only, centred, the rest of the book running off-screen
  *   phone (under 640px)   the right page only, filling the screen
  * On one page the cover's words and drawing share a sheet; a chapter's two pages follow each other.
  * There is one light, morning sun from the upper left. It does not follow the Dawn/Night choice. */
@@ -30,12 +34,12 @@ html:has(.notebook) body {
 	--spine: 1500;
 	--page-top: 300;
 	--page-h: 1220;
-	--u: max(0.45px, min(calc(100vw / 2275), calc((100svh - 74px) / 1350)));
+	--u: max(0.45px, min(calc(100vw / 2550), calc((100svh - 74px) / 1350)));
 
 	position: relative;
 	min-height: max(100svh, calc(74px + 1350 * var(--u)));
 	overflow: clip;
-	background: #ab794b;
+	background: #ab794b url('/brand/notebook/desk.webp') center / 1150px auto;
 	color: var(--print);
 	font-family: var(--serif);
 }
@@ -78,15 +82,6 @@ html:has(.notebook) body {
 	inset: 0;
 	background-image: url('/brand/notebook/spread.webp');
 	background-size: 100% 100%;
-}
-
-/* Melts the photograph's edge into the page on very wide screens. */
-.notebook-scene::after {
-	content: '';
-	position: absolute;
-	inset: -1px;
-	pointer-events: none;
-	box-shadow: inset 0 0 calc(220 * var(--u)) calc(60 * var(--u)) #ab794b;
 }
 
 .notebook-page {
@@ -161,429 +156,6 @@ html:has(.notebook) body {
 	white-space: nowrap;
 }
 
-/* ── A chapter, set like a printed book ──────────────────────────────── */
-.notebook-chapter-title {
-	margin: calc(14 * var(--u)) 0 calc(22 * var(--u)) calc(-5 * var(--u));
-	font-size: calc(118 * var(--u));
-	font-weight: 600;
-	line-height: 1.15;
-	letter-spacing: -0.03em;
-}
-
-.notebook-heading {
-	margin-top: calc(40 * var(--u));
-	font-size: calc(42 * var(--u));
-	font-weight: 600;
-	line-height: 1.35;
-}
-
-.notebook-heading:first-child {
-	margin-top: 0;
-}
-
-.notebook-section {
-	margin-right: 0.3em;
-	font-weight: 400;
-	color: var(--rust);
-}
-
-.notebook-lead {
-	font-size: calc(33 * var(--u));
-	font-style: italic;
-	line-height: 1.6;
-}
-
-.notebook-body {
-	margin-top: calc(10 * var(--u));
-	font-size: calc(33 * var(--u));
-	line-height: 1.6;
-	text-align: justify;
-	text-wrap: pretty;
-}
-
-/* A new paragraph is indented, not spaced. */
-.notebook-body + .notebook-body {
-	margin-top: 0;
-	text-indent: 1.4em;
-}
-
-.notebook-dropcap {
-	float: left;
-	margin: 0.035em 0.06em 0 -0.03em;
-	/* Three lines tall: from the top of the first line's capitals to the foot of the third. */
-	font-size: 5.75em;
-	font-weight: 600;
-	line-height: 0.78;
-	color: var(--rust);
-}
-
-.notebook-aside {
-	font-size: calc(27 * var(--u));
-	font-style: italic;
-	line-height: 1.45;
-	color: var(--print-soft);
-}
-
-.notebook-topic {
-	margin-top: calc(22 * var(--u));
-}
-
-.notebook-topic h3 {
-	font-size: calc(35 * var(--u));
-	font-weight: 600;
-	line-height: 1.4;
-}
-
-.notebook-topic .notebook-body {
-	margin-top: 0;
-}
-
-.notebook-link {
-	position: relative;
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-	transition: color var(--ui-duration-hover) var(--ui-ease);
-}
-
-.notebook-topic .notebook-link {
-	text-decoration: underline;
-	text-decoration-color: var(--leader);
-	text-decoration-thickness: calc(2 * var(--u));
-	text-underline-offset: 0.22em;
-}
-
-.notebook-link:hover,
-a.notebook-row:hover :is(.notebook-row-label, .notebook-row-end) {
-	color: var(--rust);
-}
-
-.notebook-topic .notebook-link:hover {
-	text-decoration-color: var(--rust);
-}
-
-/* Lists run like the table of contents: name, dots, what it leads to. */
-.notebook-rows {
-	margin-top: calc(8 * var(--u));
-}
-
-.notebook-row {
-	display: grid;
-	grid-template-columns: fit-content(76%) 1fr auto;
-	column-gap: calc(12 * var(--u));
-	align-content: center;
-	align-items: baseline;
-	min-height: calc(56 * var(--u));
-	font-size: calc(33 * var(--u));
-	line-height: 1.6;
-}
-
-.notebook-row-label,
-.notebook-row-end {
-	transition: color var(--ui-duration-hover) var(--ui-ease);
-}
-
-.notebook-row-end {
-	color: var(--print-soft);
-}
-
-.notebook-row-leader {
-	border-bottom: calc(3 * var(--u)) dotted var(--leader);
-	transform: translateY(calc(-4 * var(--u)));
-}
-
-.notebook-message {
-	position: relative;
-	margin-top: calc(56 * var(--u));
-}
-
-.notebook-message-link {
-	font-size: calc(46 * var(--u));
-	font-weight: 600;
-	line-height: 1.35;
-}
-
-.notebook-resume {
-	margin-top: calc(18 * var(--u));
-}
-
-.notebook-resume-title {
-	margin-left: 0.6em;
-	font-size: 0.72em;
-	font-style: italic;
-	font-weight: 400;
-}
-
-.notebook-message .notebook-ink-arrow {
-	left: calc(330 * var(--u));
-	top: calc(2 * var(--u));
-}
-
-.notebook-message .notebook-hand {
-	position: absolute;
-	left: calc(440 * var(--u));
-	top: calc(-50 * var(--u));
-	font-size: calc(58 * var(--u));
-	line-height: 1;
-	transform: rotate(-4deg);
-}
-
-.notebook-indent {
-	margin-left: 1.3em;
-}
-
-.notebook-note.notebook-closing {
-	font-size: calc(56 * var(--u));
-}
-
-.notebook-foot {
-	position: absolute;
-	inset-inline: calc(120 * var(--u)) calc(110 * var(--u));
-	bottom: calc(34 * var(--u));
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
-	align-items: center;
-	min-height: 44px;
-	font-size: calc(27 * var(--u));
-	line-height: 1.5;
-	color: var(--print-soft);
-}
-
-.notebook-foot-next {
-	text-align: right;
-}
-
-.notebook-foot :is(a, button) {
-	display: inline-flex;
-	align-items: center;
-	min-height: 44px;
-	cursor: pointer;
-	transition: color var(--ui-duration-hover) var(--ui-ease);
-}
-
-.notebook-foot :is(a, button):hover {
-	color: var(--rust);
-}
-
-.notebook-foot .notebook-single-only,
-p.notebook-single-only {
-	display: none;
-}
-
-@media (pointer: coarse) {
-	.notebook-row,
-	.notebook-link {
-		min-height: 44px;
-	}
-}
-
-/* A touch screen wide enough for the spread needs the taller rows more than the aside. */
-@media (pointer: coarse) and (min-width: 1001px) {
-	.notebook-rows .notebook-aside {
-		display: none;
-	}
-	.notebook-row,
-	.notebook-link {
-		min-height: 32px;
-	}
-}
-
-/* ── Handwriting: drawn strokes used as a mask, so the pen colour follows the light ── */
-.notebook-ink,
-.notebook-marked::after {
-	display: block;
-	background: var(--pen);
-	mask: var(--strokes) 0 0 / 100% 100% no-repeat;
-	/* The pen travels, then the wet line dries lighter as it sinks into the paper. */
-	animation:
-		notebook-write var(--write) var(--pace, linear) var(--at) both,
-		notebook-dry 2600ms ease-out calc(var(--at) + var(--write)) backwards;
-}
-
-.notebook-ink {
-	height: 1.54em;
-}
-
-/* Written while it is first read; already there on every later visit. */
-[data-ink='dry'] .notebook-ink,
-[data-ink='dry'] .notebook-marked::after,
-[data-ink='blank'] .notebook-ink,
-[data-ink='blank'] .notebook-marked::after {
-	animation: none;
-}
-
-[data-ink='blank'] .notebook-ink,
-[data-ink='blank'] .notebook-marked::after {
-	visibility: hidden;
-}
-
-.notebook-ink-unfinished {
-	--strokes: url('/brand/notebook/ink-chua-xong.svg');
-	width: 4.835em;
-	--write: 750ms;
-	--at: 550ms;
-	--pace: linear(0, 0.476 44.4%, 0.552 56.2%, 1);
-}
-
-.notebook-ink-perhaps {
-	--strokes: url('/brand/notebook/ink-va-co-le.svg');
-	width: 11.523em;
-	/* The pen lifts between words, and rests at the comma. */
-	--write: 1900ms;
-	--at: 1450ms;
-	--pace: linear(
-		0,
-		0.095 8.2%,
-		0.125 11%,
-		0.188 16.8%,
-		0.222 19.6%,
-		0.299 26.8%,
-		0.328 38%,
-		0.406 45.2%,
-		0.439 48%,
-		0.564 59.6%,
-		0.593 62.4%,
-		0.647 67.4%,
-		0.678 70.2%,
-		0.823 83.7%,
-		0.855 86.5%,
-		1
-	);
-}
-
-.notebook-ink-here {
-	--strokes: url('/brand/notebook/ink-toi-day.svg');
-	width: 3.111em;
-	--write: 520ms;
-	--at: 3550ms;
-	--pace: linear(0, 0.398 39.2%, 0.515 49.3%, 1);
-}
-
-.notebook-ink-few-lines {
-	--strokes: url('/brand/notebook/ink-vai-dong.svg');
-	width: 5.682em;
-	--write: 850ms;
-	--at: 900ms;
-}
-
-.notebook-ink-open-once {
-	--strokes: url('/brand/notebook/ink-mo-mot-lan.svg');
-	width: 5.182em;
-	--write: 750ms;
-	--at: 600ms;
-}
-
-.notebook-ink-next-time {
-	--strokes: url('/brand/notebook/ink-lan-sau.svg');
-	width: 10.218em;
-	--write: 1500ms;
-	--at: 1500ms;
-}
-
-.notebook-ink-going-on {
-	--strokes: url('/brand/notebook/ink-tiep-tuc.svg');
-	width: 14.171em;
-	--write: 2000ms;
-	--at: 1200ms;
-}
-
-.notebook-ink-arrow {
-	--strokes: url('/brand/notebook/ink-arrow.svg');
-	position: absolute;
-	left: calc(368 * var(--u));
-	top: calc(118 * var(--u));
-	width: calc(98 * var(--u));
-	height: calc(65 * var(--u));
-	--write: 300ms;
-	--at: 4200ms;
-	animation-name: notebook-write-back, notebook-dry;
-}
-
-.notebook-marked::after {
-	--strokes: url('/brand/notebook/ink-underline.svg');
-	content: '';
-	position: absolute;
-	left: -1%;
-	bottom: -0.16em;
-	width: 102%;
-	height: 0.3em;
-	--write: 320ms;
-	--at: 250ms;
-}
-
-.notebook-note {
-	margin-top: calc(36 * var(--u));
-	font-size: calc(61 * var(--u));
-	line-height: 1;
-	transform: rotate(-1.6deg);
-	transform-origin: 0 50%;
-}
-
-.notebook-here {
-	position: absolute;
-	left: calc(462 * var(--u));
-	top: calc(50 * var(--u));
-	font-size: calc(60 * var(--u));
-	line-height: 1;
-	transform: rotate(-5deg);
-}
-
-@keyframes notebook-write {
-	from {
-		clip-path: inset(-10% 100% -10% -2%);
-	}
-	to {
-		clip-path: inset(-10% -2% -10% -2%);
-	}
-}
-
-@keyframes notebook-dry {
-	from {
-		background-color: var(--pen-wet);
-	}
-}
-
-@keyframes notebook-write-back {
-	from {
-		clip-path: inset(-10% -2% -10% 100%);
-	}
-	to {
-		clip-path: inset(-10% -2% -10% -2%);
-	}
-}
-
-/* A line that leads somewhere is underlined in ink as the hand comes to it. */
-.notebook-door-label,
-.notebook-row-label {
-	position: relative;
-}
-
-:is(a.notebook-door, a.notebook-row):is(:hover, :focus-visible)
-	:is(.notebook-door-label, .notebook-row-label)::after {
-	content: '';
-	position: absolute;
-	left: -1%;
-	bottom: -0.08em;
-	width: 102%;
-	height: 0.28em;
-	background: var(--pen);
-	mask: url('/brand/notebook/ink-underline.svg') 0 0 / 100% 100% no-repeat;
-	animation: notebook-write 260ms ease-out both;
-}
-
-.notebook-row-arrow {
-	display: inline-block;
-	transition: transform var(--ui-duration-hover) var(--ui-ease);
-}
-
-a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
-	transform: translateX(calc(8 * var(--u)));
-}
-
-:is(.notebook-door, .notebook-row, .notebook-link, .notebook-foot a, .notebook-foot button):active {
-	opacity: 0.72;
-}
-
 /* ── The two doors, set as a table of contents ───────────────────────── */
 .notebook-contents {
 	position: absolute;
@@ -647,9 +219,18 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 	border-radius: calc(60 * var(--u));
 }
 
-.notebook-page:has(.notebook-figure:hover) .notebook-here .notebook-ink,
-.notebook-page:has(.notebook-figure:hover) > .notebook-ink-arrow {
+.notebook-page:has(:is(.notebook-figure, .notebook-here):hover) .notebook-here .notebook-ink,
+.notebook-page:has(:is(.notebook-figure, .notebook-here):hover) > .notebook-ink-arrow {
 	background: var(--rust);
+}
+
+.notebook-here {
+	display: block;
+	width: fit-content;
+	pointer-events: auto;
+}
+.notebook-here .notebook-hand {
+	margin: 0;
 }
 
 /* The pencil lies on the drawing, and only there. */
@@ -676,7 +257,7 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 	inset: -6%;
 	pointer-events: none;
 	mix-blend-mode: multiply;
-	opacity: 0.2;
+	opacity: 0.16;
 }
 
 .notebook-beam,
@@ -720,12 +301,18 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
  * way down the slope, and yaws a little because the page rises at its tip first. Once off the desk
  * it stays off, even if the page falls back. */
 .notebook-scene[data-pencil='rolled'] .notebook-pencil {
-	animation: notebook-pencil-roll 520ms cubic-bezier(0.42, 0, 1, 0.72) forwards;
+	animation: notebook-pencil-roll 610ms cubic-bezier(0.4, 0, 0.88, 0.6) forwards;
 }
 
 @keyframes notebook-pencil-roll {
+	30% {
+		transform: translate3d(calc(9 * var(--u)), calc(44 * var(--u)), 0) rotate(1deg);
+	}
+	62% {
+		transform: translate3d(calc(27 * var(--u)), calc(158 * var(--u)), 0) rotate(2.6deg);
+	}
 	to {
-		transform: translate3d(calc(64 * var(--u)), calc(440 * var(--u)), 0) rotate(5deg);
+		transform: translate3d(calc(64 * var(--u)), max(calc(440 * var(--u)), 50svh), 0) rotate(5deg);
 	}
 }
 
@@ -735,12 +322,22 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 	pointer-events: none;
 }
 
-/* The outer edges of the pages, where a hand would take them. An extra for the mouse: the links
- * do the same for everyone. */
+@media (width > 1000px) and (orientation: landscape) {
+	.notebook-grip[data-last] {
+		display: none;
+	}
+}
+
+/* Preserve scrolling and pinch zoom when the browser retargets a touch to nearby text. */
+.notebook[data-ready] .notebook-scene {
+	touch-action: pan-y pinch-zoom;
+}
 .notebook-grip {
 	position: absolute;
 	top: calc(var(--page-top) * var(--u));
 	width: calc(96 * var(--u));
+
+	user-select: none;
 	height: calc(var(--page-h) * var(--u));
 	cursor: grab;
 }
@@ -756,88 +353,6 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 .notebook-scene[data-held],
 .notebook-scene[data-held] .notebook-grip {
 	cursor: grabbing;
-}
-
-/* A corner lifts before a page is turned: when the hand comes to its edge, or to a line that leads
- * past it. The square is folded along its diagonal; the outer half shows the next page. */
-.notebook-curl {
-	position: absolute;
-	top: calc((var(--page-top) + 1) * var(--u));
-	width: calc(92 * var(--u));
-	height: calc(116 * var(--u));
-	pointer-events: none;
-	background: linear-gradient(
-		to bottom left,
-		#f4e7ca 0 24%,
-		#cdb98f 44%,
-		#a58f66 49.6%,
-		#8d7751 50%,
-		#fdf5de 50.6% 58%,
-		#efe0bd 72%,
-		#dcc99f 100%
-	);
-	filter: drop-shadow(0 calc(5 * var(--u)) calc(5 * var(--u)) rgba(62, 42, 18, 0.34));
-	transform: scale(0);
-	transition: transform 260ms var(--ui-ease);
-}
-
-.notebook-curl-right {
-	left: calc((var(--spine) + 1040 - 92) * var(--u));
-	border-radius: 0 0 0 34% / 0 0 0 26%;
-	transform-origin: 100% 0;
-}
-
-.notebook-curl-left {
-	left: calc((var(--spine) - 1040) * var(--u));
-	transform-origin: 0 0;
-}
-
-/* The same fold, mirrored. */
-.notebook-curl-left {
-	border-radius: 0 0 34% 0 / 0 0 26% 0;
-	background: linear-gradient(
-		to bottom right,
-		#f4e7ca 0 24%,
-		#cdb98f 44%,
-		#a58f66 49.6%,
-		#8d7751 50%,
-		#fdf5de 50.6% 58%,
-		#efe0bd 72%,
-		#dcc99f 100%
-	);
-}
-
-.notebook-scene:has(
-		.notebook-grip-right:hover,
-		.notebook-door:is(:hover, :focus-visible),
-		.notebook-figure:hover,
-		.notebook-foot-next a:is(:hover, :focus-visible)
-	)
-	.notebook-curl-right,
-.notebook-scene:has(.notebook-grip-left:hover, .notebook-foot-back a:is(:hover, :focus-visible))
-	.notebook-curl-left {
-	transform: scale(1);
-}
-
-/* The page itself is in the air now. */
-.notebook-scene:has(.notebook-leaf > canvas) .notebook-curl {
-	display: none;
-}
-
-@media (max-width: 1000px) {
-	.notebook-curl {
-		display: none;
-	}
-}
-
-@media (hover: none), (max-width: 1000px) {
-	.notebook-grip {
-		display: none;
-	}
-}
-
-.notebook-leaf > canvas {
-	position: absolute;
 }
 
 /* ── The login page ──────────────────────────────────────────────────── */
@@ -890,7 +405,7 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 }
 
 /* ── Smaller type steps up before the spread gives way to one page ───── */
-@media (min-width: 1001px) and (max-width: 1200px) {
+@media (width > 1000px) and (orientation: landscape) and (max-width: 1200px) {
 	.notebook-byline,
 	.notebook-door-hint {
 		font-size: calc(31 * var(--u));
@@ -916,13 +431,13 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 }
 
 /* ── One page ────────────────────────────────────────────────────────── */
-@media (max-width: 1000px) {
+@media (max-width: 1000px), (orientation: portrait) {
 	.notebook {
 		--scene-h: 2540;
 		--spine: 1250;
 		--page-top: 180;
 		--page-h: 2260;
-		--u: 0.547px;
+		--u: clamp(0.46px, calc(100svh / 2540), max(0.547px, calc(100vw / 2000)));
 		min-height: max(100svh, calc(var(--scene-h) * var(--u)));
 	}
 
@@ -935,6 +450,7 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 
 	.notebook-desk {
 		background-image: url('/brand/notebook/page.webp');
+		mask-image: none;
 	}
 
 	.notebook-page-left,
@@ -943,6 +459,14 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 		padding: calc(84 * var(--u)) calc(88 * var(--u)) 0 calc(116 * var(--u));
 	}
 
+	.notebook-grip-left {
+		left: calc(var(--spine) * var(--u));
+		width: max(44px, calc(90 * var(--u)));
+	}
+	.notebook-grip-right {
+		left: calc((var(--spine) + 968) * var(--u));
+		width: max(44px, calc(80 * var(--u)));
+	}
 	/* The drawing's page lies over the words' page: only its link takes the pointer. */
 	[data-spread='cover'] > .notebook-page-right {
 		pointer-events: none;
@@ -1120,17 +644,40 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 @media (max-width: 639px) {
 	.notebook {
 		--scene-w: 1080;
+		--scene-h: 2338;
+		--page-top: 166;
+		--page-h: 2080;
 		--spine: -16;
 		--u: calc(100vw / 1080);
 	}
+	.notebook-grip-left {
+		left: 0;
+		width: calc(96 * var(--u));
+	}
 
+	.notebook-byline,
+	.notebook-door-hint {
+		font-size: max(12px, calc(39 * var(--u)));
+	}
+	.notebook-drawing {
+		width: calc(656 * var(--u));
+		left: calc(185 * var(--u));
+		top: calc(1190 * var(--u));
+	}
+	.notebook-here {
+		top: calc(1168 * var(--u));
+	}
+	.notebook-ink-arrow {
+		top: calc(1242 * var(--u));
+	}
+	.notebook-figure {
+		top: calc(1180 * var(--u));
+		left: calc(268 * var(--u));
+		height: calc(618 * var(--u));
+	}
 	.notebook-scene {
 		left: 0;
 		perspective-origin: 50% 30%;
-	}
-
-	.notebook-scene::after {
-		content: none;
 	}
 
 	.notebook-desk {
@@ -1140,7 +687,7 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 	.notebook-light {
 		--pane-x: 62%;
 		--pane-size: auto 100%;
-		opacity: 0.16;
+		opacity: 0.13;
 	}
 }
 
@@ -1153,7 +700,7 @@ a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
 	}
 }
 
-@media (scripting: none) and (max-width: 1000px) {
+@media (scripting: none) and ((max-width: 1000px) or (orientation: portrait)) {
 	.notebook:not([data-chapter='cover']) {
 		min-height: calc((var(--scene-h) + var(--page-h) + 80) * var(--u));
 	}

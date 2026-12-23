@@ -6,20 +6,29 @@ import { PaperRenderer, type Box, type Stage, type Weather } from './paperRender
 import { PaperSheet, SEGMENTS, type Point } from './paperSheet';
 import { handAt, PointerHand } from './turningHand';
 
-/** Below this width the notebook shows a single page; keep in step with `notebook.css`. */
-const SINGLE_PAGE_QUERY = '(max-width: 1000px)';
+/** Narrow or portrait screens show one page; keep in step with `notebook.css`. */
+const SINGLE_PAGE_QUERY = '(max-width: 1000px), (orientation: portrait)';
 const MAX_PIXELS = 3.4e6;
 /** The sheet counts as landed when nothing of it is higher than this (metres). */
 const LANDED_M = 0.0012;
 /** Never keep a visitor waiting for paper longer than this. */
 const LONGEST_S = 2.4;
 
-const isSinglePage = () => window.matchMedia(SINGLE_PAGE_QUERY).matches;
+export const isSinglePage = () => window.matchMedia(SINGLE_PAGE_QUERY).matches;
 
 /** Where the notebook lies open. `leaf` matters only while a single page shows. */
 export interface Place {
 	chapter: Chapter;
 	leaf: 0 | 1;
+}
+
+/** The page at the other side of a turn. A cover always occupies just one stop. */
+export function adjacentPage(current: Place, edge: 1 | -1, single: boolean): Place | null {
+	if (single && current.chapter !== 'cover' && current.leaf === (edge === 1 ? 0 : 1))
+		return { chapter: current.chapter, leaf: edge === 1 ? 1 : 0 };
+	const chapter = CHAPTERS[CHAPTERS.indexOf(current.chapter) + edge];
+	if (!chapter) return null;
+	return { chapter, leaf: single && edge === -1 && chapter !== 'cover' ? 1 : 0 };
 }
 
 /** The piece of paper that has to turn, and what it uncovers. */
@@ -284,14 +293,20 @@ export class LiftedPage {
 		if (!this.pointer) return;
 		const box = this.scene.getBoundingClientRect();
 		const { page } = this.stage;
-		this.pointer.target = (clientX - box.left - page.left) / page.width;
+		const along = (clientX - box.left - page.left) / page.width;
+		// On one sheet the spine is off-screen. Map the full turn to the visible paper.
+		this.pointer.target = this.stage.back ? along : 2 * along - 1;
 	}
 
 	/** Lets go. Momentum and weight decide which way it falls. */
-	release() {
+	release(commit?: boolean) {
+		const finger = this.pointer;
 		this.pointer = null;
 		this.started = this.sheet.time;
-		this.hand = () => null;
+		if (finger && commit !== undefined) {
+			finger.target = commit ? -this.from : this.from;
+			this.hand = (time) => (time - this.started < 0.18 ? finger.at(time) : null);
+		} else this.hand = () => null;
 	}
 
 	/** Hands over to the real page underneath. */

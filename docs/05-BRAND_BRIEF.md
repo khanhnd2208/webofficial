@@ -1,7 +1,7 @@
 # Brand brief — Duy Khánh
 
 **Status:** current
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-23
 
 Who the site speaks for, how it sounds, and what a visitor should remember. Colours, type,
 spacing and components live in [09-DESIGN_SYSTEM.md](./09-DESIGN_SYSTEM.md); this file never
@@ -19,7 +19,9 @@ repeats their values.
 
 The open cloth-bound notebook on the oak desk, its window sun, the illustrated explorer and
 landscape, handwritten ink, warm paper and the serif display face belong to the identity. Do not replace them with generic sales copy or
-product-style heroes.
+product-style heroes. The cover keeps “trở thành” together in its example sentence.
+The ink is simulated, with pen strokes drawn through the letter shapes. The small “tôi đây”
+caption and the explorer both open Về tôi.
 
 ## Voice
 

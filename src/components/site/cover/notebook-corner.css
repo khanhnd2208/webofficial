@@ -1,0 +1,81 @@
+/* A curved lip of paper with the underside lit along its ridge. The top sheet
+ * tapers into the corner and shadows the leaf beneath it. */
+.notebook-curl {
+	position: absolute;
+	top: calc((var(--page-top) + 1) * var(--u));
+	width: calc(94 * var(--u));
+	height: calc(106 * var(--u));
+	pointer-events: none;
+	filter: drop-shadow(2px 4px 4px #4f39194a);
+	transform: scale(0);
+	transition: transform 300ms var(--ui-ease);
+}
+.notebook-curl::before,
+.notebook-curl::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+}
+.notebook-curl::before {
+	background: linear-gradient(
+		to bottom left,
+		#f2e6c8 19%,
+		#dccaa3 44%,
+		#947347 56%,
+		transparent 58%
+	);
+	border-bottom-left-radius: 33% 26%;
+}
+.notebook-curl::after {
+	border-bottom-left-radius: 31% 26%;
+
+	clip-path: polygon(0 0, 16% 22%, 36% 45%, 62% 70%, 100% 100%, 0 100%);
+	background: linear-gradient(
+		139deg,
+		#cfba91 0%,
+		#fff9e5 24%,
+		#e9d5af 47%,
+		#baa377 67%,
+		#f9eacb 91%
+	);
+}
+.notebook-curl-right {
+	left: calc((var(--spine) + 1040 - 94) * var(--u));
+	transform-origin: 100% 0;
+}
+.notebook-curl-left {
+	left: calc((var(--spine) - 1040) * var(--u));
+	transform-origin: 0 0;
+}
+.notebook-curl-left::before,
+.notebook-curl-left::after {
+	transform: scaleX(-1);
+}
+
+.notebook-scene:has(
+		.notebook-grip-right:hover,
+		.notebook-door:is(:hover, :focus-visible),
+		.notebook-figure:hover,
+		.notebook-here:is(:hover, :focus-visible),
+		.notebook-foot-next a:is(:hover, :focus-visible)
+	)
+	.notebook-curl-right,
+.notebook-scene:has(.notebook-grip-left:hover, .notebook-foot-back a:is(:hover, :focus-visible))
+	.notebook-curl-left {
+	transform: scale(1);
+}
+
+/* The page itself is in the air now. */
+.notebook-scene:has(.notebook-leaf > canvas) .notebook-curl {
+	display: none;
+}
+
+@media (hover: none), (max-width: 1000px), (orientation: portrait) {
+	.notebook-curl {
+		display: none;
+	}
+}
+
+.notebook-leaf > canvas {
+	position: absolute;
+}

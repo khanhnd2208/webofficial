@@ -1,0 +1,61 @@
+/* Feather the baked desk and its light into the continuous oak below. Keep ink,
+ * loose paper and the rolling pencil outside the mask. */
+@media (width > 1000px) and (orientation: landscape) {
+	.notebook-desk,
+	.notebook-light {
+		mask-image:
+			linear-gradient(to right, transparent, black 11% 89%, transparent),
+			linear-gradient(to bottom, transparent, black 12% 98%, transparent);
+		mask-composite: intersect;
+	}
+	/* A wider grain breaks up the fine horizontal fibres outside the cloth boards. */
+	.notebook-desk::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: url('/brand/notebook/desk.webp') 13% 70% / 91% 164%;
+		mask-image:
+			linear-gradient(to right, black 9%, transparent 13% 87%, black 91%),
+			linear-gradient(to bottom, black 9%, transparent 14%);
+		opacity: 0.34;
+	}
+}
+@media (width <= 1000px), (orientation: portrait) {
+	.notebook-light {
+		mask-image: linear-gradient(to bottom, transparent, black 6% 91%, transparent 95%);
+	}
+}
+
+/* Fine paper tooth, a compressed seam and the faint impression of a previous
+ * fold. The crease sits in the outer margin underneath the lifted corner. */
+.notebook-desk::after {
+	content: '';
+	position: absolute;
+	top: calc((var(--page-top) + 6) * var(--u));
+	left: calc((var(--spine) - 1032) * var(--u));
+	width: calc(2064 * var(--u));
+	height: calc((var(--page-h) - 12) * var(--u));
+	background:
+		linear-gradient(47deg, transparent 47%, #72522d4d 49%, #fffdf7 50%, transparent 53%) right top /
+			calc(96 * var(--u)) calc(106 * var(--u)) no-repeat,
+		linear-gradient(
+			to right,
+			transparent 46%,
+			#6e492818 49.6%,
+			#472b1a59 50%,
+			#fff4ce2b 50.4%,
+			transparent 54%
+		),
+		url('/brand/notebook/paper-grain.webp') center / calc(380 * var(--u));
+	mix-blend-mode: multiply;
+	opacity: 0.34;
+}
+@media (max-width: 639px) {
+	.notebook-desk::after {
+		left: 0;
+		width: calc(1020 * var(--u));
+		background-image: url('/brand/notebook/paper-grain.webp');
+		background-size: calc(380 * var(--u));
+		background-repeat: repeat;
+	}
+}

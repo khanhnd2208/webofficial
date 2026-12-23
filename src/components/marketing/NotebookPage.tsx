@@ -31,7 +31,7 @@ export default async function NotebookPage({ shelf = null }: { shelf?: LearnerSh
 				rel="preload"
 				as="image"
 				href="/brand/notebook/spread.webp"
-				media="(min-width: 1001px)"
+				media="(width > 1000px) and (orientation: landscape)"
 			/>
 			<IntroLanding courses={await openCourses()} shelf={shelf} />
 		</>

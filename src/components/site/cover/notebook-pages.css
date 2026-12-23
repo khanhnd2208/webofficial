@@ -1,0 +1,448 @@
+/* ── A chapter, set like a printed book ──────────────────────────────── */
+.notebook-chapter-title {
+	margin: calc(14 * var(--u)) 0 calc(22 * var(--u)) calc(-5 * var(--u));
+	font-size: calc(118 * var(--u));
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+}
+
+.notebook-heading {
+	margin-top: calc(40 * var(--u));
+	font-size: calc(42 * var(--u));
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.notebook-heading:first-child {
+	margin-top: 0;
+}
+
+.notebook-section {
+	margin-right: 0.3em;
+	font-weight: 400;
+	color: var(--rust);
+}
+
+.notebook-lead {
+	font-size: calc(33 * var(--u));
+	font-style: italic;
+	line-height: 1.6;
+}
+
+.notebook-body {
+	margin-top: calc(10 * var(--u));
+	font-size: calc(33 * var(--u));
+	line-height: 1.6;
+	text-align: justify;
+	text-wrap: pretty;
+}
+
+/* A new paragraph is indented, not spaced. */
+.notebook-body + .notebook-body {
+	margin-top: 0;
+	text-indent: 1.4em;
+}
+
+.notebook-dropcap {
+	float: left;
+	margin: 0.035em 0.06em 0 -0.03em;
+	/* Three lines tall: from the top of the first line's capitals to the foot of the third. */
+	font-size: 5.75em;
+	font-weight: 600;
+	line-height: 0.78;
+	color: var(--rust);
+}
+
+.notebook-aside {
+	font-size: calc(27 * var(--u));
+	font-style: italic;
+	line-height: 1.45;
+	color: var(--print-soft);
+}
+
+.notebook-topic {
+	margin-top: calc(22 * var(--u));
+}
+
+.notebook-topic h3 {
+	font-size: calc(35 * var(--u));
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.notebook-topic .notebook-body {
+	margin-top: 0;
+}
+
+.notebook-link {
+	position: relative;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	transition: color var(--ui-duration-hover) var(--ui-ease);
+}
+
+.notebook-topic .notebook-link {
+	text-decoration: underline;
+	text-decoration-color: var(--leader);
+	text-decoration-thickness: calc(2 * var(--u));
+	text-underline-offset: 0.22em;
+}
+
+.notebook-link:hover,
+a.notebook-row:hover :is(.notebook-row-label, .notebook-row-end) {
+	color: var(--rust);
+}
+
+.notebook-topic .notebook-link:hover {
+	text-decoration-color: var(--rust);
+}
+
+/* Lists run like the table of contents: name, dots, what it leads to. */
+.notebook-rows {
+	margin-top: calc(8 * var(--u));
+}
+
+.notebook-row {
+	display: grid;
+	grid-template-columns: fit-content(76%) 1fr auto;
+	column-gap: calc(12 * var(--u));
+	align-content: center;
+	align-items: baseline;
+	min-height: calc(56 * var(--u));
+	font-size: calc(33 * var(--u));
+	line-height: 1.6;
+}
+
+.notebook-row-label,
+.notebook-row-end {
+	transition: color var(--ui-duration-hover) var(--ui-ease);
+}
+
+.notebook-row-end {
+	color: var(--print-soft);
+}
+
+.notebook-row-leader {
+	border-bottom: calc(3 * var(--u)) dotted var(--leader);
+	transform: translateY(calc(-4 * var(--u)));
+}
+
+.notebook-message {
+	position: relative;
+	margin-top: calc(56 * var(--u));
+}
+
+.notebook-message-link {
+	font-size: calc(46 * var(--u));
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.notebook-resume {
+	margin-top: calc(18 * var(--u));
+}
+
+.notebook-resume-title {
+	margin-left: 0.6em;
+	font-size: 0.72em;
+	font-style: italic;
+	font-weight: 400;
+}
+
+.notebook-message .notebook-ink-arrow {
+	left: calc(330 * var(--u));
+	top: calc(2 * var(--u));
+}
+
+.notebook-message .notebook-hand {
+	position: absolute;
+	left: calc(440 * var(--u));
+	top: calc(-50 * var(--u));
+	font-size: calc(58 * var(--u));
+	line-height: 1;
+	transform: rotate(-4deg);
+}
+
+.notebook-indent {
+	margin-left: 1.3em;
+}
+
+.notebook-note.notebook-closing {
+	font-size: calc(56 * var(--u));
+}
+
+.notebook-foot {
+	position: absolute;
+	inset-inline: calc(120 * var(--u)) calc(110 * var(--u));
+	bottom: calc(34 * var(--u));
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	min-height: 44px;
+	font-size: calc(27 * var(--u));
+	line-height: 1.5;
+	color: var(--print-soft);
+}
+
+.notebook-foot-next {
+	text-align: right;
+}
+
+.notebook-foot :is(a, button) {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	cursor: pointer;
+	transition: color var(--ui-duration-hover) var(--ui-ease);
+}
+
+.notebook-foot :is(a, button):hover {
+	color: var(--rust);
+}
+
+.notebook-foot .notebook-single-only,
+p.notebook-single-only {
+	display: none;
+}
+
+@media (pointer: coarse) {
+	.notebook-row,
+	.notebook-link {
+		min-height: 44px;
+	}
+}
+
+/* A touch screen wide enough for the spread needs the taller rows more than the aside. */
+@media (pointer: coarse) and (width > 1000px) and (orientation: landscape) {
+	.notebook-rows .notebook-aside {
+		display: none;
+	}
+	.notebook-row,
+	.notebook-link {
+		min-height: 32px;
+	}
+}
+
+/* ── Handwriting: drawn strokes used as a mask, so the pen colour follows the light ── */
+.notebook-ink,
+.notebook-marked::after {
+	display: block;
+	background: var(--pen);
+	mask: var(--strokes) 0 0 / 100% 100% no-repeat;
+	/* The pen travels, then the wet line dries lighter as it sinks into the paper. */
+	animation:
+		notebook-write var(--write) linear var(--at) both,
+		notebook-dry 2600ms ease-out calc(var(--at) + var(--write)) backwards;
+}
+
+.notebook-ink {
+	height: 1.54em;
+}
+
+/* Written while it is first read; already there on every later visit. */
+[data-ink='dry'] .notebook-ink,
+[data-ink='dry'] .notebook-marked::after,
+[data-ink='blank'] .notebook-ink,
+[data-ink='blank'] .notebook-marked::after {
+	animation: none;
+}
+
+[data-ink='blank'] .notebook-ink,
+[data-ink='blank'] .notebook-marked::after {
+	visibility: hidden;
+}
+
+.notebook-ink-unfinished {
+	--strokes: url('/brand/notebook/ink-chua-xong.svg');
+	width: 4.835em;
+	--write: 750ms;
+	--at: 550ms;
+}
+
+.notebook-ink-perhaps {
+	--strokes: url('/brand/notebook/ink-va-co-le.svg');
+	width: 11.523em;
+	--write: 1960ms;
+	--at: 1450ms;
+}
+.notebook-ink-here {
+	--strokes: url('/brand/notebook/ink-toi-day.svg');
+	width: 3.111em;
+	--write: 540ms;
+	--at: 3550ms;
+}
+.notebook-trace {
+	display: none;
+}
+
+/* The printed mask is complete even before hydration and when motion is off. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	[data-ink='writing'] .notebook-ink:has(.notebook-trace) {
+		animation:
+			notebook-lift var(--write) step-end var(--at) backwards,
+			notebook-dry 2300ms ease-out calc(var(--at) + var(--write));
+	}
+	[data-ink='writing'] .notebook-trace {
+		display: block;
+		width: 100%;
+		height: 100%;
+		color: var(--pen-wet);
+		opacity: 0;
+		animation: notebook-tracing var(--write) step-end var(--at);
+	}
+	.notebook-trace path {
+		--beat-time: calc(var(--write) / var(--beats));
+		stroke-dasharray: 1;
+		animation: notebook-stroke var(--beat-time) ease-out
+			calc(var(--at) + var(--beat) * var(--beat-time)) backwards;
+	}
+}
+@keyframes notebook-lift {
+	from {
+		background-color: transparent;
+	}
+}
+@keyframes notebook-tracing {
+	from {
+		opacity: 1;
+	}
+}
+@keyframes notebook-stroke {
+	from {
+		stroke-dashoffset: 1;
+		opacity: 0;
+	}
+	2% {
+		opacity: 1;
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+
+.notebook-ink-few-lines {
+	--strokes: url('/brand/notebook/ink-vai-dong.svg');
+	width: 5.682em;
+	--write: 850ms;
+	--at: 900ms;
+}
+
+.notebook-ink-open-once {
+	--strokes: url('/brand/notebook/ink-mo-mot-lan.svg');
+	width: 5.182em;
+	--write: 750ms;
+	--at: 600ms;
+}
+
+.notebook-ink-next-time {
+	--strokes: url('/brand/notebook/ink-lan-sau.svg');
+	width: 10.218em;
+	--write: 1500ms;
+	--at: 1500ms;
+}
+
+.notebook-ink-going-on {
+	--strokes: url('/brand/notebook/ink-tiep-tuc.svg');
+	width: 14.171em;
+	--write: 2000ms;
+	--at: 1200ms;
+}
+
+.notebook-ink-arrow {
+	--strokes: url('/brand/notebook/ink-arrow.svg');
+	position: absolute;
+	left: calc(368 * var(--u));
+	top: calc(118 * var(--u));
+	width: calc(98 * var(--u));
+	height: calc(65 * var(--u));
+	--write: 300ms;
+	--at: 4200ms;
+	animation-name: notebook-write-back, notebook-dry;
+}
+
+.notebook-marked::after {
+	--strokes: url('/brand/notebook/ink-underline.svg');
+	content: '';
+	position: absolute;
+	left: -1%;
+	bottom: -0.16em;
+	width: 102%;
+	height: 0.3em;
+	--write: 320ms;
+	--at: 250ms;
+}
+
+.notebook-note {
+	margin-top: calc(36 * var(--u));
+	font-size: calc(61 * var(--u));
+	line-height: 1;
+	transform: rotate(-1.6deg);
+	transform-origin: 0 50%;
+}
+
+.notebook-here {
+	position: absolute;
+	left: calc(462 * var(--u));
+	top: calc(50 * var(--u));
+	font-size: calc(60 * var(--u));
+	line-height: 1;
+	transform: rotate(-5deg);
+}
+
+@keyframes notebook-write {
+	from {
+		clip-path: inset(-10% 100% -10% -2%);
+	}
+	to {
+		clip-path: inset(-10% -2% -10% -2%);
+	}
+}
+
+@keyframes notebook-dry {
+	from {
+		background-color: var(--pen-wet);
+	}
+}
+
+@keyframes notebook-write-back {
+	from {
+		clip-path: inset(-10% -2% -10% 100%);
+	}
+	to {
+		clip-path: inset(-10% -2% -10% -2%);
+	}
+}
+
+/* A line that leads somewhere is underlined in ink as the hand comes to it. */
+.notebook-door-label,
+.notebook-row-label {
+	position: relative;
+}
+
+:is(a.notebook-door, a.notebook-row):is(:hover, :focus-visible)
+	:is(.notebook-door-label, .notebook-row-label)::after {
+	content: '';
+	position: absolute;
+	left: -1%;
+	bottom: -0.08em;
+	width: 102%;
+	height: 0.28em;
+	background: var(--pen);
+	mask: url('/brand/notebook/ink-underline.svg') 0 0 / 100% 100% no-repeat;
+	animation: notebook-write 260ms ease-out both;
+}
+
+.notebook-row-arrow {
+	display: inline-block;
+	transition: transform var(--ui-duration-hover) var(--ui-ease);
+}
+
+a.notebook-row:is(:hover, :focus-visible) .notebook-row-arrow {
+	transform: translateX(calc(8 * var(--u)));
+}
+
+:is(.notebook-door, .notebook-row, .notebook-link, .notebook-foot a, .notebook-foot button):active {
+	opacity: 0.72;
+}

@@ -3,8 +3,15 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 
-import { CHAPTER_HREF, CHAPTERS, type Chapter } from './notebookAddress';
-import { LiftedPage, Press, sheetBetween, type Place } from './pageTurn';
+import { CHAPTER_HREF, type Chapter } from './notebookAddress';
+import {
+	adjacentPage,
+	isSinglePage,
+	LiftedPage,
+	Press,
+	sheetBetween,
+	type Place,
+} from './pageTurn';
 
 /** On a device too slow for the turn, the visitor still gets to the page by now. */
 const PATIENCE_MS = 3200;
@@ -143,53 +150,82 @@ export function useNotebook(
 
 	/** Takes the outer edge of a page: 1 is the right-hand page, -1 the left-hand one. */
 	const onGrab = useCallback(
-		async (event: PointerEvent<HTMLElement>, edge: 1 | -1) => {
-			const chapter = CHAPTERS[CHAPTERS.indexOf(placeRef.current.chapter) + edge];
-			if (event.button !== 0 || event.pointerType === 'touch' || busyRef.current || !chapter)
-				return;
-			busyRef.current = true;
-			event.preventDefault();
-			const { clientX: startX, clientY: startY, timeStamp: pressedAt } = event;
-			let x = startX;
-			let still = true;
-			let held = true;
+		async (event: PointerEvent<HTMLElement>) => {
+			if (event.button !== 0 || busyRef.current || !turnsRef.current) return;
+			const touch = event.pointerType === 'touch';
+			// Touch browsers may target a nearby text link even with a finger on the margin.
+			// Keep taps native, but decide where the pull started from the actual coordinates.
+			const findEdge = (side: string) => {
+				const grip = event.currentTarget.querySelector<HTMLElement>('.notebook-grip-' + side);
+				if (!grip) return false;
+				if (event.target === grip) return true;
+				if (!touch) return false;
+				const rect = grip.getBoundingClientRect();
+				return (
+					rect.width > 0 &&
+					event.clientY >= rect.top &&
+					event.clientY <= rect.bottom &&
+					Math.abs(event.clientX - (rect.left + rect.width / 2)) <= Math.max(22, rect.width / 2)
+				);
+			};
+			const edge = findEdge('right') ? 1 : findEdge('left') ? -1 : null;
+			if (!edge) return;
+			const current = placeRef.current;
+			const single = isSinglePage();
+			const to = adjacentPage(current, edge, single);
+			if (!to) return;
+			const { clientX: startX, clientY: startY, pointerId, timeStamp: pressedAt } = event;
 			const scene = sceneRef.current;
+			busyRef.current = true;
+			if (!touch) event.preventDefault();
+			let x = startX;
+			let held = true;
+			let still = true;
+			let startPull!: (pull: boolean) => void;
+			const intent = new Promise<boolean>((resolve) => {
+				startPull = resolve;
+			});
+			// A resting finger or vertical scroll must never lift paper or roll the pencil.
 			const move = (e: globalThis.PointerEvent) => {
+				if (e.pointerId !== pointerId) return;
 				x = e.clientX;
-				if (Math.abs(x - startX) >= CLICK_PX) still = false;
+				const dx = (startX - x) * edge;
+				if (Math.abs(dx) >= CLICK_PX) still = false;
+				if (dx > 10 && dx > Math.abs(e.clientY - startY)) startPull(true);
 				pageRef.current?.follow(x);
 			};
-			// Resolves when the hand lets go: did it ask for the page, or put it back?
 			const asked = new Promise<boolean>((resolve) => {
 				const drop = (e: globalThis.PointerEvent) => {
+					if (e.pointerId !== pointerId) return;
 					held = false;
 					window.removeEventListener('pointermove', move);
 					window.removeEventListener('pointerup', drop);
 					window.removeEventListener('pointercancel', drop);
 					if (scene) delete scene.dataset.held;
 					const letGo = e.type === 'pointerup';
-					const click = letGo && still && e.timeStamp - pressedAt < CLICK_MS;
-					const pulled = letGo && (startX - x) * edge >= PULL_PX;
-					// Lifting takes a moment, so a click may already hold the page: finish the turn for it.
+					const click = !touch && letGo && still && e.timeStamp - pressedAt < CLICK_MS;
+					const pulled =
+						letGo &&
+						(startX - x) * edge >= PULL_PX &&
+						(!touch || Math.abs(e.clientY - startY) < Math.abs(startX - x));
+					startPull(pulled);
 					if (click) pageRef.current?.carryOver();
-					else pageRef.current?.release();
+					else pageRef.current?.release(touch || single || !letGo ? pulled : undefined);
 					resolve(click || pulled);
 				};
 				window.addEventListener('pointerup', drop);
 				window.addEventListener('pointercancel', drop);
 			});
 			window.addEventListener('pointermove', move);
-			if (scene) scene.dataset.held = '';
-
-			const to: Place = { chapter, leaf: 0 };
-			const page = await lift(to);
+			const grab = !touch || (await intent);
+			if (scene && held && grab) scene.dataset.held = '';
+			const page = grab ? await lift(to) : null;
 			let over: boolean;
 			if (page && held) {
 				const resting = page.hold(startY);
 				page.follow(x);
 				over = await resting;
 			} else {
-				// Let go before the paper was up, or no paper can be drawn here.
 				over = await asked;
 				if (page && over) over = await page.turn();
 			}
@@ -197,7 +233,9 @@ export function useNotebook(
 			if (over) {
 				wantedRef.current = to;
 				settle(to);
-				window.history.pushState(null, '', CHAPTER_HREF[chapter]);
+				if (to.chapter !== current.chapter)
+					window.history.pushState(null, '', CHAPTER_HREF[to.chapter]);
+				if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' });
 			} else {
 				page?.remove();
 				pageRef.current = null;

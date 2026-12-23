@@ -139,7 +139,10 @@ page foot and the Dawn/Night toggle; `BookSheet` is the plain day-only version.
 cloth boards, sewn leaves and a red ribbon, on a light oak desk
 (`src/components/site/IntroLanding.tsx`, `src/components/site/cover/`). On the cover, Khánh's own
 drawing is on the right page; the title, the handwritten note and the two doors are on the left.
-Up to 1000px wide the cover stacks into one sheet and a chapter shows one page at a time.
+In portrait or up to 1000px wide the cover stacks into one sheet and a chapter shows one page at a time.
+Phones use a shorter sheet and a smaller illustration. On landscape desktops the book leaves room
+for the pencil and a continuous oak surface. The fine paper grain, old fold and seam live in
+`notebook-materials.css`, the moving corner in `notebook-corner.css` and the type in `notebook-pages.css`.
 
 - **Moving between spreads never leaves the book.** The address changes with `history.pushState`
   (`followInNotebook`) and `useNotebook` turns the paper to it, Back and Forward included.
@@ -147,8 +150,10 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
 - **A chapter is set like a printed book.** One serif face; chapter number and title, drop cap,
   numbered headings, first-line indents, lists as dotted leader rows, page numbers in the foot.
   A page has a fixed height, so text that no longer fits is cut or moved, not shrunk or scrolled.
-- **Khánh's hand is the only ornament.** At most two short ink notes and one underline a page, in
+- **The ink simulates handwriting.** At most two short ink notes and one underline a page, in
   `--pen`. A new line of handwriting is a new drawing: add it to `scripts/brand/notebook_cover.py`.
+  The three cover notes also have a pen path in `PenTrace.tsx`. The same ink masks carry their
+  final shape at rest, in reduced motion and during a turn.
 - **Messages are written on a loose sheet** (`QuickContactPanel`, `Sheet side="letter"`) laid over
   the book or any sheet, on ruled lines.
 - **The login page is a spread too** (`NotebookStill`): the same paper and light, with no page to
@@ -156,9 +161,11 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
   (`.notebook-notice`) on the page, not a card.
 - **What can be pressed answers in ink and paper.** Under the pointer a door or a leader row is
   underlined by the pen, its arrow moves on, and the outer corner of the page that would turn lifts.
-  The drawn figure (_tôi đây_) also leads to Về tôi. On touch the links look the same at rest.
+  The drawn figure and its caption (_tôi đây_) both lead to Về tôi. On touch the links look the same at rest.
 - **The paper turns by hand.** Clicking the outer edge of a page turns it; dragging it lets the
-  visitor lead the sheet, and letting go near where it started lays it back.
+  visitor lead the sheet, and letting go near where it started lays it back. On touch, pull
+  inward from either page margin by at least 80 CSS pixels. Vertical scrolling and pinch zoom
+  stay native. On a single sheet, turns visit both leaves before changing chapters.
 - **Signed in, Học tập is the learner's own spread.** It greets them by name and lists where they
   left off and their courses with progress (`LearnerShelf`, sent by `/khoa-hoc` or fetched from
   `/api/learn/shelf` when the book was opened elsewhere). It lists four courses at most; the rest
@@ -170,8 +177,7 @@ Up to 1000px wide the cover stacks into one sheet and a chapter shows one page a
 - **The words are real text.** Handwriting is drawn ink over `sr-only` text. Artwork holds no
   copy, so it never needs redrawing for a wording change.
 - **A link turns the page.** `paperSheet.ts` simulates the sheet in SI units,
-  `paperRenderer.ts` draws it with WebGL2, and `pageTurn.ts` puts it over the page. With a mouse,
-  the outer edges can also be pulled by hand. With reduced motion or no graphics card the spread
+  `paperRenderer.ts` draws it with WebGL2, and `pageTurn.ts` puts it over the page. The outer edges also respond to a mouse or finger. With reduced motion or no graphics card the spread
   changes at once; without JavaScript every link loads its spread.
 - **Ambient light.** A gust moves the leaf shadows every 8 to 17 seconds and a cloud
   passes every 34 to 60 seconds; between them nothing animates. Reduced motion stops both.

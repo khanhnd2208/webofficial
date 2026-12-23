@@ -48,6 +48,72 @@ for (const width of [320, 390, 768, 1024, 1440]) {
 	});
 }
 
+test('the portrait cover and its handwritten caption lead to both pages of Về tôi', async ({
+	page,
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.setViewportSize({ width: 1024, height: 1366 });
+	await page.goto('/');
+	const book = page.getByTestId('intro-home');
+	await expect(book).toHaveAttribute('data-ready', 'true');
+	const caption = page.getByTestId('cover-caption');
+	await expect(caption).toBeInViewport({ ratio: 1 });
+	await expect(caption).toHaveAccessibleName('Lật sang Về tôi');
+	await expect(book.locator('.notebook-desk')).toHaveCSS('background-image', /page\.webp/);
+	await caption.click();
+	await expect(book).toHaveAttribute('data-chapter', 'about');
+	await page.getByRole('button', { name: /Trang sau/ }).click();
+	await expect(page.getByTestId('contact-linkedin')).toBeVisible();
+	await page.setViewportSize({ width: 1366, height: 1024 });
+	await expect(page.getByTestId('about-message')).toBeVisible();
+	await expect(page.getByTestId('contact-linkedin')).toBeVisible();
+});
+
+test('touching the page edge respects cancellations and turns one leaf at a time', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/');
+	const book = page.getByTestId('intro-home');
+	await expect(book).toHaveAttribute('data-ready', 'true');
+	const pull = async (end: 'pointerup' | 'pointercancel', back = false) => {
+		const edge = page.getByTestId(back ? 'cover-page-edge-left' : 'cover-page-edge');
+		await edge.dispatchEvent('pointerdown', {
+			pointerType: 'touch',
+			pointerId: 3,
+			button: 0,
+			clientX: back ? 23 : 365,
+			clientY: 500,
+		});
+		await edge.dispatchEvent('pointermove', {
+			pointerType: 'touch',
+			pointerId: 3,
+			clientX: end === 'pointercancel' ? 365 : 175,
+			clientY: 510,
+		});
+		await edge.dispatchEvent(end, {
+			pointerType: 'touch',
+			pointerId: 3,
+			clientX: end === 'pointercancel' ? 365 : 175,
+			clientY: 510,
+		});
+		await expect(book.locator('.notebook-scene')).not.toHaveAttribute('data-held', '');
+		await expect(book.locator('canvas')).toHaveCount(0);
+	};
+	await pull('pointercancel');
+	await expect(book).toHaveAttribute('data-chapter', 'cover');
+	await pull('pointerup');
+	await expect(book).toHaveAttribute('data-chapter', 'about');
+	await expect(book.locator('[data-open]')).toHaveAttribute('data-leaf', '0');
+	await pull('pointerup');
+	await expect(book.locator('[data-open]')).toHaveAttribute('data-leaf', '1');
+	await expect(page).toHaveURL(/\/ve-toi$/);
+	await pull('pointerup', true);
+	await expect(book.locator('[data-open]')).toHaveAttribute('data-leaf', '0');
+	await pull('pointerup', true);
+	await expect(book).toHaveAttribute('data-chapter', 'cover');
+});
+
 test('public reading and native links survive without JavaScript', async ({ browser, baseURL }) => {
 	const context = await browser.newContext({
 		baseURL,
