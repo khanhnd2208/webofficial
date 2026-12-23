@@ -57,6 +57,8 @@ export const createTeachingClassSchema = z
 		lecturerName: trimmed(120).optional(),
 		lecturerCode: trimmed(40).optional(),
 		totalWeeks: z.number().int().min(1).max(20).optional(),
+		/** Mongo user id of the lecturer in charge; left out, the class stays with the admin. */
+		teacherUserId: z.string().min(1).nullable().optional(),
 	})
 	.superRefine((value, ctx) => {
 		if (value.courseId) return;

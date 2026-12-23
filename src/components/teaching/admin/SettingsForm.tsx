@@ -128,7 +128,15 @@ export function SettingsForm({
 				>
 					<StudioSelect
 						value={form.teacherUserId ?? ''}
-						onChange={(event) => setForm({ ...form, teacherUserId: event.target.value || null })}
+						onChange={(event) => {
+							const teacher = lecturers.find((item) => item.id === event.target.value);
+							setForm({
+								...form,
+								teacherUserId: event.target.value || null,
+								// Students must not keep reading the previous lecturer's name.
+								lecturerName: teacher?.name ?? form.lecturerName,
+							});
+						}}
 					>
 						<option value="">Chỉ admin</option>
 						{form.teacherUserId && !lecturers.some((item) => item.id === form.teacherUserId) ? (
@@ -141,7 +149,10 @@ export function SettingsForm({
 						))}
 					</StudioSelect>
 				</StudioField>
-				<StudioField label="Tên giảng viên (sinh viên thấy)">
+				<StudioField
+					label="Tên giảng viên (sinh viên thấy)"
+					hint="Tự điền theo giáo viên phụ trách, sửa lại được."
+				>
 					<StudioInput
 						value={form.lecturerName}
 						onChange={(event) => setForm({ ...form, lecturerName: event.target.value })}

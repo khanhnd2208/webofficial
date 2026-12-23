@@ -10,6 +10,7 @@ import mongoose from 'mongoose';
 import dbConnect from '@/lib/dbConnect';
 import User from '@/models/User';
 import LoginStreak from '@/models/LoginStreak';
+import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 import { normalizeUserRole, type UserRole } from '@/types/user';
 // Note: LoginStreak is retained for lastLoginDate in UserDetail and streak data in UserListItem.
@@ -48,6 +49,14 @@ export interface UserListItem {
 	currentStreak: number;
 	longestStreak: number;
 	lastActive: string | null;
+	/** Classes this account is in charge of; only lecturers have any. */
+	teachingClasses: AssignedClass[];
+}
+
+export interface AssignedClass {
+	id: string;
+	label: string;
+	archived: boolean;
 }
 
 export interface UserListResult {
@@ -129,6 +138,7 @@ export async function getAdminUserList({
 	const streaks = await LoginStreak.find({ userId: { $in: userIds } })
 		.select('userId currentStreak longestStreak lastLoginDate updatedAt')
 		.lean();
+	const classesByTeacher = await listAssignedClasses(userIds.map(String));
 	const streakMap = new Map(streaks.map((s) => [s.userId.toString(), s]));
 
 	const users: UserListItem[] = rawUsers.map((u) => {
@@ -147,10 +157,37 @@ export async function getAdminUserList({
 			currentStreak: streak?.currentStreak ?? 0,
 			longestStreak: streak?.longestStreak ?? 0,
 			lastActive,
+			teachingClasses: classesByTeacher.get(uid) ?? [],
 		};
 	});
 
 	return { users, total, page, pageSize, totalPages: Math.ceil(total / pageSize) };
+}
+
+async function listAssignedClasses(userIds: string[]): Promise<Map<string, AssignedClass[]>> {
+	const rows = await prisma.teachingClass.findMany({
+		where: { teacherUserId: { in: userIds } },
+		select: {
+			id: true,
+			teacherUserId: true,
+			courseCode: true,
+			classCode: true,
+			groupNo: true,
+			status: true,
+		},
+		orderBy: [{ status: 'asc' }, { courseCode: 'asc' }, { classCode: 'asc' }],
+	});
+	const byTeacher = new Map<string, AssignedClass[]>();
+	for (const row of rows) {
+		const list = byTeacher.get(row.teacherUserId!) ?? [];
+		list.push({
+			id: row.id,
+			label: `${row.courseCode} · ${row.classCode || row.groupNo}`,
+			archived: row.status === 'ARCHIVED',
+		});
+		byTeacher.set(row.teacherUserId!, list);
+	}
+	return byTeacher;
 }
 
 // ─── User Detail ──────────────────────────────────────────────────────────────
@@ -243,13 +280,25 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 
 // ─── Change Role ──────────────────────────────────────────────────────────────
 
+/**
+ * An account that stops being a lecturer also hands its classes back to the admin. Teaching
+ * access goes through the class, so this closes it at once, even for a session whose token
+ * still says `lecturer` (see `roleFreshness.ts`).
+ */
 export async function setUserRole(userId: string, role: UserRole): Promise<boolean> {
 	await dbConnect();
 	const result = await User.updateOne(
 		{ _id: new mongoose.Types.ObjectId(userId) },
 		{ $set: { role } },
 	);
-	return result.modifiedCount > 0;
+	if (result.matchedCount === 0) return false;
+	if (role !== 'lecturer') {
+		await prisma.teachingClass.updateMany({
+			where: { teacherUserId: userId },
+			data: { teacherUserId: null },
+		});
+	}
+	return true;
 }
 
 // ─── Lecturers ────────────────────────────────────────────────────────────────
@@ -267,8 +316,22 @@ export async function listLecturers(): Promise<LecturerOption[]> {
 	return rows.map((row) => ({ id: String(row._id), name: row.name, email: row.email }));
 }
 
+/** Names by account id, to show who runs each class. */
+export async function getLecturerNames(): Promise<Record<string, string>> {
+	return Object.fromEntries((await listLecturers()).map((row) => [row.id, row.name]));
+}
+
 export async function isLecturer(userId: string): Promise<boolean> {
 	if (!mongoose.isValidObjectId(userId)) return false;
 	await dbConnect();
 	return Boolean(await User.exists({ _id: userId, role: 'lecturer' }));
+}
+
+/** Rejects putting a class in the hands of an account without the lecturer role. */
+export async function assertLecturerAccount(userId: string | null | undefined): Promise<void> {
+	if (userId && !(await isLecturer(userId))) {
+		throw new AppError('Tài khoản này chưa có quyền giáo viên', 422, 'VALIDATION', {
+			teacherUserId: 'Tài khoản này chưa có quyền giáo viên',
+		});
+	}
 }

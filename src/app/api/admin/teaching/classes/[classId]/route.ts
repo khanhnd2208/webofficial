@@ -7,8 +7,7 @@ import {
 } from '@/features/teaching';
 import { apiSuccess, withAdmin } from '@/lib/apiUtils';
 import type { NextRequest } from 'next/server';
-import { AppError } from '@/lib/appError';
-import { isLecturer } from '@/services/userManagementService';
+import { assertLecturerAccount } from '@/services/userManagementService';
 import { withClassAccess } from '@/features/teaching/apiAccess';
 
 async function classId(context?: { params: Promise<{ classId: string }> }) {
@@ -21,9 +20,7 @@ export const GET = withClassAccess(async (_request, _user, context) =>
 
 export const PATCH = withAdmin(async (request: NextRequest, _user, context) => {
 	const input = parseWithAppError(updateTeachingClassSchema, await request.json());
-	if (input.teacherUserId && !(await isLecturer(input.teacherUserId))) {
-		throw new AppError('Tài khoản này chưa có quyền giáo viên', 422, 'VALIDATION');
-	}
+	await assertLecturerAccount(input.teacherUserId);
 	return apiSuccess(await updateTeachingClass(await classId(context), input));
 });
 

@@ -60,11 +60,13 @@ export function TeachingCourseWorkspace({
 	decks,
 	tab,
 	closure,
+	teacherNames,
 }: {
 	course: TeachingCourseListItem;
 	decks: ActiveRecallDeckListItem[];
 	tab: 'classes' | 'recall';
 	closure: AdminRecallClosure;
+	teacherNames?: Record<string, string>;
 }) {
 	const router = useRouter();
 	const isAdmin = useTeachingAdmin();
@@ -264,6 +266,7 @@ export function TeachingCourseWorkspace({
 						classes={course.classes}
 						newClassHref={routes.mySpaceTeachingCourseNewClass(course.id)}
 						termSuggestions={termSuggestions}
+						teacherNames={teacherNames}
 					/>
 				) : null}
 				{tab === 'recall' ? (

@@ -41,8 +41,11 @@ export function TeachingClassCards({
 	classes,
 	newClassHref = routes.mySpaceTeachingNew,
 	termSuggestions = [],
+	teacherNames = {},
 }: {
 	classes: TeachingClassListItem[];
+	/** Lecturer names by account id, for an admin who looks after everyone's classes. */
+	teacherNames?: Record<string, string>;
 	newClassHref?: string;
 	termSuggestions?: string[];
 }) {
@@ -276,6 +279,11 @@ export function TeachingClassCards({
 										Lớp {classCode}
 									</p>
 									<p className="mt-1.5 text-sm font-medium text-ink">{row.term}</p>
+									{row.teacherUserId && teacherNames[row.teacherUserId] ? (
+										<p className="mt-0.5 text-xs text-ink-secondary">
+											Giáo viên: {teacherNames[row.teacherUserId]}
+										</p>
+									) : null}
 									<div className="mt-3 flex flex-wrap items-center gap-1.5">
 										<span
 											className="teaching-status text-xs"

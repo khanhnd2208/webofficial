@@ -64,7 +64,8 @@ describe('SettingsForm', () => {
 
 		fireEvent.change(screen.getByLabelText(/Giáo viên phụ trách/), { target: { value: 'gv-1' } });
 		await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Lưu thiết lập' })));
-		expect(body()).toMatchObject({ teacherUserId: 'gv-1' });
+		// The name students see follows, so they never read the previous lecturer's.
+		expect(body()).toMatchObject({ teacherUserId: 'gv-1', lecturerName: 'Cô Lan' });
 	});
 	it('warns on closing and restores the form URL when browser history changes with unsaved edits', () => {
 		const previous = window.location.href;

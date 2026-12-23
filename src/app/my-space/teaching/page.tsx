@@ -7,13 +7,17 @@ import { TeachingCourseCards } from '@/components/teaching/admin/TeachingCourseC
 import { routes } from '@/config/routes';
 import { listTeachingCourses, teacherScope } from '@/features/teaching';
 import { getTeachingViewer } from '@/app/my-space/teaching/viewer';
+import { getLecturerNames } from '@/services/userManagementService';
 
 export const dynamic = 'force-dynamic';
 
 export default async function MySpaceTeachingPage() {
 	const viewer = await getTeachingViewer();
 	if (!viewer) return null;
-	const courses = await listTeachingCourses(teacherScope(viewer));
+	const [courses, teacherNames] = await Promise.all([
+		listTeachingCourses(teacherScope(viewer)),
+		viewer.isAdmin ? getLecturerNames() : undefined,
+	]);
 	const activeCourses = courses.filter((course) => course.status === 'ACTIVE');
 	const activeClasses = activeCourses.flatMap((course) =>
 		course.classes.filter((item) => item.status === 'ACTIVE'),
@@ -32,7 +36,7 @@ export default async function MySpaceTeachingPage() {
 				backHref={routes.home}
 				backLabel="Trang chủ"
 				eyebrow="Teaching"
-				title="Lớp và môn học"
+				title={viewer.isAdmin ? 'Lớp và môn học' : 'Lớp của tôi'}
 				description="Mở lớp để điểm danh, chấm CP hoặc chia sẻ link cho sinh viên."
 				actions={
 					viewer.isAdmin ? (
@@ -97,7 +101,7 @@ export default async function MySpaceTeachingPage() {
 						</div>
 					</section>
 				) : null}
-				<TeachingActiveClasses courses={courses} />
+				<TeachingActiveClasses courses={courses} teacherNames={teacherNames} />
 				<TeachingCourseCards courses={courses} />
 			</div>
 		</div>
