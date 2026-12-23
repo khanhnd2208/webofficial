@@ -299,6 +299,8 @@ describe('lecturer access to the teaching API', () => {
 					expect(await response.json(), name).toMatchObject({ code: 'CLASS_ARCHIVED' });
 				}
 			}
+			const guest = { ...turn, enrollmentId: undefined, guestName: 'Khách' };
+			expect((await call(`POST ${history}`, mine, guest)).status).toBe(409);
 			// Someone else's archived class still does not show that it exists.
 			await prisma.teachingClass.update({
 				where: { id: theirs.classId },
