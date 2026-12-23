@@ -21,6 +21,8 @@ vi.mock('./useArenaTurnLog', () => ({
 		retry: () => {},
 	}),
 }));
+const router = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock('next/navigation', () => ({ useRouter: () => router }));
 vi.mock('canvas-confetti', () => ({ default: { create: () => vi.fn() } }));
 const arenaSound = vi.hoisted(() => ({ muted: false, play: vi.fn() }));
 vi.mock('./arenaSound', () => ({
@@ -42,10 +44,8 @@ vi.mock('@/components/motion', () => ({
 }));
 
 const apiMock = vi.mocked(teachingApi);
-/** A missed answer that keeps the question: what a miss did before the grade grid had rows. */
-/** A +1 pass that hides the question, as every pass did before. */
-const PASS_HIDE = /^Đạt \+1(, ẩn câu)?$/;
-const GIFT_KEEP = /^Chưa đạt, \+1 Gift(, giữ câu)?$/;
+const PASS = 'Đạt +1';
+const MISS = 'Chưa đạt, +1 Gift';
 
 function player(
 	id: string,
@@ -144,24 +144,30 @@ function setupDialog() {
 	return screen.getByRole('dialog', { name: 'Thiết lập kiểm tra bài cũ' });
 }
 
-function openStep(label: string) {
-	fireEvent.click(within(setupDialog()).getByRole('button', { name: new RegExp(label) }));
+function openTab(label: string) {
+	fireEvent.click(within(setupDialog()).getByRole('tab', { name: new RegExp(`^${label}`) }));
 }
 
 function chooseRule(label: string) {
-	openStep('Luật gọi');
+	openTab('Trận đấu');
 	fireEvent.click(within(setupDialog()).getByRole('radio', { name: new RegExp(label) }));
 }
 
-/** Walk the remaining steps in order, as the lecturer does before the first game. */
+/** One button starts the game from any tab. */
 function enterGame() {
-	const setup = setupDialog();
-	let next = within(setup).queryByRole('button', { name: 'Tiếp' });
-	while (next) {
-		fireEvent.click(next);
-		next = within(setup).queryByRole('button', { name: 'Tiếp' });
-	}
-	fireEvent.click(within(setup).getByRole('button', { name: /^(Vào trận|Tiếp tục phiên)$/ }));
+	fireEvent.click(
+		within(setupDialog()).getByRole('button', { name: /^(Vào trận|Tiếp tục phiên)$/ }),
+	);
+}
+
+/** The history button counts the students who answered out of everyone to call. */
+function calledButton(count: number) {
+	return screen.getByRole('button', { name: new RegExp(`^Đã gọi ${count}/`) });
+}
+
+/** Everyone answered: the big button becomes the way to the summary. */
+function findFinished() {
+	return screen.findByRole('button', { name: 'Xem tổng kết' });
 }
 
 /** After a missed answer: nobody raises a hand, the turn ends. */
@@ -198,7 +204,6 @@ describe('RecallArena', () => {
 
 	it('leaves Prince/Princess students alone unless the lecturer changes the rule', async () => {
 		render(<RecallArena data={arenaData()} />);
-		openStep('Luật gọi');
 		expect(
 			within(setupDialog()).getByRole('radio', { name: /^Teach you a lesson/ }),
 		).toHaveProperty('checked', true);
@@ -228,7 +233,7 @@ describe('RecallArena', () => {
 		fireEvent.click(within(caught).getByRole('button', { name: /Hiện đáp án/ }));
 		expect(within(caught).getByText('The drive to act.')).toBeTruthy();
 
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
 
 		await waitFor(() => expect(apiMock).toHaveBeenCalled());
 		expect(apiMock.mock.calls[0]?.[0]).toBe(
@@ -256,7 +261,7 @@ describe('RecallArena', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn An' }, { timeout: 5000 });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
 
 		await screen.findByText('An: CP 0 → 1');
 		expect(screen.getByLabelText('Máu quái vật 10/10')).toBeTruthy();
@@ -265,7 +270,8 @@ describe('RecallArena', () => {
 				.attacking,
 		).toBe('true');
 		// An was the only Teach you a lesson student, so nobody is left to call.
-		expect(screen.getByRole('button', { name: /Đã gọi hết/ })).toHaveProperty('disabled', true);
+		expect(screen.getByText('Đã gọi hết 1 bạn')).toBeTruthy();
+		expect(screen.queryByRole('button', { name: /Bắt!/ })).toBeNull();
 
 		await waitFor(() => expect(screen.getByLabelText('Máu quái vật 9/10')).toBeTruthy(), {
 			timeout: 2200,
@@ -320,7 +326,7 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
 		await screen.findByText('CP tuần này đang khóa. Mở chấm CP rồi chấm lại.');
 		expect(screen.getByRole('dialog', { name: /Nguyễn/ })).toBeTruthy();
 		expect(within(caught).getByRole('button', { name: 'Đóng, không chấm' })).toHaveProperty(
@@ -328,7 +334,7 @@ describe('RecallArena', () => {
 			false,
 		);
 		expect(screen.getByLabelText('Máu quái vật 10/10')).toBeTruthy();
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 	});
 
 	it('goes on when a CP save gets no answer and keeps the grade to send again', async () => {
@@ -337,11 +343,11 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
 		await screen.findByText(/chưa xác nhận CP \(Mất kết nối mạng\.\)\. Máy sẽ tự lưu lại\./);
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		expect(screen.getByLabelText('Máu quái vật 9/10')).toBeTruthy();
-		expect(screen.getByRole('button', { name: 'Đã gọi 1' })).toBeTruthy();
+		expect(calledButton(1)).toBeTruthy();
 		const sent = JSON.parse(String(apiMock.mock.calls[0]?.[1]?.body));
 		const stored = JSON.parse(window.localStorage.getItem('recall-arena:v3:phien:course-1')!);
 		expect(stored.history).toEqual([
@@ -358,7 +364,7 @@ describe('RecallArena', () => {
 	it('enters the game from the first step and lets the lecturer pick heroes and the boss', () => {
 		render(<RecallArena data={arenaData()} />);
 		const setup = setupDialog();
-		openStep('Nhân vật');
+		openTab('Nhân vật');
 		const heroCount = ARENA_CHARACTERS.length;
 		expect(
 			within(setup).getByText(`Nhân vật của sinh viên · ${heroCount}/${heroCount}`),
@@ -367,9 +373,8 @@ describe('RecallArena', () => {
 		expect(
 			within(setup).getByText(`Nhân vật của sinh viên · ${heroCount - 1}/${heroCount}`),
 		).toBeTruthy();
-		fireEvent.click(within(setup).getByRole('tab', { name: /^Boss/ }));
+		openTab('Boss');
 		fireEvent.click(within(setup).getByRole('button', { name: 'Ma Vương Deadline' }));
-		openStep('Lớp học');
 		fireEvent.click(within(setup).getByRole('button', { name: 'Vào trận' }));
 
 		expect(screen.queryByRole('dialog', { name: 'Thiết lập kiểm tra bài cũ' })).toBeNull();
@@ -390,7 +395,7 @@ describe('RecallArena', () => {
 		const firstName = within(first).getByRole('heading').textContent;
 		fireEvent.click(within(first).getByRole('button', { name: 'Đóng, không chấm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const second = await screen.findByRole('dialog', { name: /Nguyễn/ });
@@ -408,7 +413,7 @@ describe('RecallArena', () => {
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
 
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 
 		expect(await within(caught).findByText('Chưa đạt · đã ghi +1 Gift')).toBeTruthy();
 		await nobodyAnswersInstead();
@@ -433,7 +438,7 @@ describe('RecallArena', () => {
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
 		const caughtName = within(caught).getByRole('heading').textContent;
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 		expect(await within(caught).findByText('Chưa đạt · Gift đang chờ lưu lại')).toBeTruthy();
 		await nobodyAnswersInstead();
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
@@ -443,7 +448,7 @@ describe('RecallArena', () => {
 		// After a reload the missed student counts as answered and is not called again.
 		render(<RecallArena data={arenaData()} />);
 		enterGame();
-		expect(screen.getByRole('button', { name: 'Đã gọi 1' })).toBeTruthy();
+		expect(calledButton(1)).toBeTruthy();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const next = await screen.findByRole('dialog', { name: /Nguyễn/ });
 		expect(within(next).getByRole('heading').textContent).not.toBe(caughtName);
@@ -456,11 +461,11 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
-		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm, ẩn câu' }));
+		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		expect(apiMock).not.toHaveBeenCalled();
 		expect(screen.getByLabelText('Máu quái vật 9/10')).toBeTruthy();
-		fireEvent.click(screen.getByRole('button', { name: 'Đã gọi 1' }));
+		fireEvent.click(calledButton(1));
 		expect(screen.getByText('Không điểm')).toBeTruthy();
 	});
 
@@ -476,12 +481,12 @@ describe('RecallArena', () => {
 			return screen.findByRole('dialog', { name: /Nguyễn/ });
 		}
 		let caught = await catchPlayer();
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 		await nobodyAnswersInstead();
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		caught = await catchPlayer();
 		expect(within(caught).getByText('What is motivation?')).toBeTruthy();
-		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm, ẩn câu' }));
+		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		view.unmount();
 
@@ -492,7 +497,7 @@ describe('RecallArena', () => {
 		expect(within(caught).queryByText('What is motivation?')).toBeNull();
 	});
 
-	it('keeps a question on the Giữ câu row and lets the history hide it', async () => {
+	it('keeps a passed question in play on request and lets the history hide it', async () => {
 		apiMock.mockResolvedValue({ days: [], turns: [] });
 		const data = arenaData();
 		data.players[2]!.attendance = { s1: 'PRESENT' };
@@ -504,7 +509,11 @@ describe('RecallArena', () => {
 		}
 		let caught = await catchPlayer();
 		expect(within(caught).queryByText('Hỏi lại')).toBeNull();
-		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm, giữ câu' }));
+		const keep = within(caught).getByRole('switch', { name: 'Hỏi lại câu này sau' });
+		expect(keep.getAttribute('aria-checked')).toBe('false');
+		fireEvent.keyDown(window, { key: 'g' });
+		expect(keep.getAttribute('aria-checked')).toBe('true');
+		fireEvent.click(within(caught).getByRole('button', { name: 'Không điểm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		expect(apiMock).not.toHaveBeenCalledWith(
 			expect.anything(),
@@ -517,7 +526,7 @@ describe('RecallArena', () => {
 		fireEvent.keyDown(window, { key: 'Escape' });
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 
-		fireEvent.click(screen.getByRole('button', { name: 'Đã gọi 1' }));
+		fireEvent.click(calledButton(1));
 		const history = screen.getByRole('complementary', { name: 'Lịch sử gọi' });
 		expect(within(history).getByText(/1 câu đang giữ/)).toBeTruthy();
 		fireEvent.click(within(history).getByRole('button', { name: 'Ẩn câu' }));
@@ -531,16 +540,14 @@ describe('RecallArena', () => {
 
 	it('imports pasted names, reuses roster students, and allows removing a guest', () => {
 		render(<RecallArena data={arenaData()} />);
-		openStep('Người chơi');
+		openTab('Người chơi');
 		const setup = within(setupDialog());
 		fireEvent.click(setup.getByRole('button', { name: 'Dán danh sách tên' }));
 		fireEvent.change(setup.getByLabelText('Danh sách họ và tên'), {
 			target: { value: 'Nguyễn An; Nguyễn Dũng\nLê Minh Anh, Trần Hải Bảo | lê minh anh' },
 		});
 		fireEvent.click(setup.getByRole('button', { name: 'Thêm danh sách' }));
-		expect(setup.getByRole('status').textContent).toBe(
-			'Đã thêm 3 người · 2 khách chơi thử · 2 mục đã có',
-		);
+		expect(setup.getByText('Đã thêm 3 người · 2 khách chơi thử · 2 mục đã có')).toBeTruthy();
 		expect(setup.getByRole('checkbox', { name: /Nguyễn Dũng/ })).toHaveProperty('checked', true);
 		expect(setup.getByText('5 bạn trong trận')).toBeTruthy();
 		const guest = setup.getByText('Lê Minh Anh').closest('li')!;
@@ -557,14 +564,14 @@ describe('RecallArena', () => {
 		const first = await screen.findByRole('dialog', { name: /Nguyễn/ });
 		const otherName =
 			within(first).getByRole('heading').textContent === 'Nguyễn An' ? 'Nguyễn Bình' : 'Nguyễn An';
-		fireEvent.click(within(first).getByRole('button', { name: 'Gọi chỉ định' }));
+		fireEvent.click(within(first).getByRole('button', { name: 'Đổi bạn khác' }));
 		fireEvent.change(within(first).getByRole('searchbox'), {
 			target: { value: otherName === 'Nguyễn An' ? 'an' : 'binh' },
 		});
 		fireEvent.click(within(first).getByRole('button', { name: new RegExp(otherName) }));
 		const second = await screen.findByRole('dialog', { name: otherName });
 		expect(within(second).getByText('What is motivation?')).toBeTruthy();
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 		expect(apiMock).not.toHaveBeenCalled();
 	});
 
@@ -577,7 +584,7 @@ describe('RecallArena', () => {
 		fireEvent.click(within(first).getByRole('button', { name: 'Đóng, không chấm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
 		expect(screen.getByRole('button', { name: /Bắt!/ })).toHaveProperty('disabled', false);
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 		expect(apiMock).not.toHaveBeenCalled();
 	});
 
@@ -607,7 +614,7 @@ describe('RecallArena', () => {
 			cpAfter: 1,
 		});
 		render(<RecallArena data={arenaData()} />);
-		openStep('Người chơi');
+		openTab('Người chơi');
 		const setup = setupDialog();
 		fireEvent.change(within(setup).getByRole('searchbox'), { target: { value: 'dung' } });
 		fireEvent.click(within(setup).getByRole('button', { name: /Nguyễn Dũng/ }));
@@ -618,12 +625,11 @@ describe('RecallArena', () => {
 		fireEvent.click(within(setup).getByRole('checkbox', { name: /Nguyễn An/ }));
 		fireEvent.click(within(setup).getByRole('checkbox', { name: /Nguyễn Bình/ }));
 		expect(within(setup).getByText('1 bạn trong trận')).toBeTruthy();
-		openStep('Bài học');
 		fireEvent.click(within(setup).getByRole('button', { name: 'Vào trận' }));
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Dũng' });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
 
 		await waitFor(() => expect(apiMock).toHaveBeenCalled());
 		expect(apiMock.mock.calls[0]?.[0]).toBe(
@@ -639,8 +645,9 @@ describe('RecallArena', () => {
 
 	it('adds and edits an unlisted player, then lets them defeat the monster without writing CP', async () => {
 		render(<RecallArena data={arenaData()} initialClassId="c2" />);
-		openStep('Người chơi');
+		openTab('Người chơi');
 		const setup = setupDialog();
+		fireEvent.click(within(setup).getByRole('button', { name: 'Thêm khách' }));
 		fireEvent.change(within(setup).getByPlaceholderText('Họ và tên'), {
 			target: { value: 'Lê Minh An' },
 		});
@@ -671,8 +678,9 @@ describe('RecallArena', () => {
 
 	it('lets an unlisted player return their turn when they did not answer', async () => {
 		render(<RecallArena data={arenaData()} initialClassId="c2" />);
-		openStep('Người chơi');
+		openTab('Người chơi');
 		const setup = setupDialog();
+		fireEvent.click(within(setup).getByRole('button', { name: 'Thêm khách' }));
 		fireEvent.change(within(setup).getByPlaceholderText('Họ và tên'), {
 			target: { value: 'Lê Minh An' },
 		});
@@ -688,7 +696,7 @@ describe('RecallArena', () => {
 		fireEvent.click(within(caught).getByRole('button', { name: 'Đóng, không chấm' }));
 		await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Lê Minh An' })).toBeNull());
 		expect(apiMock).not.toHaveBeenCalled();
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 	});
 
 	it('never calls a student twice, marks them, and sums up the session at the end', async () => {
@@ -700,13 +708,13 @@ describe('RecallArena', () => {
 
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
-		await screen.findByRole('button', { name: /Đã gọi hết/ });
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
+		await findFinished();
 		const done = screen
 			.getAllByTestId('arena-player')
 			.find((node) => within(node).queryByText('Bình'))!;
 		expect(within(done).getByTitle('Đã vượt qua')).toBeTruthy();
-		expect(screen.getByRole('button', { name: /Đã gọi hết/ })).toHaveProperty('disabled', true);
+		expect(screen.getByText('Đã gọi hết 1 bạn')).toBeTruthy();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Tổng kết' }));
 		const summary = screen.getByRole('dialog', { name: 'Tổng kết phiên' });
@@ -717,7 +725,7 @@ describe('RecallArena', () => {
 		]);
 		expect(rows[0]!.textContent).toMatch(/0 → 1/);
 		expect(within(summary).getByText(/Đã lưu hết lên hệ thống/)).toBeTruthy();
-		fireEvent.click(within(summary).getByRole('button', { name: 'Tiếp tục chơi' }));
+		fireEvent.click(within(summary).getByRole('button', { name: 'Quay lại trận' }));
 		expect(screen.queryByRole('dialog', { name: 'Tổng kết phiên' })).toBeNull();
 
 		// Leaving with the X shows the same summary instead of dropping the lecturer out.
@@ -736,8 +744,8 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
-		await screen.findByRole('button', { name: /Đã gọi hết/ });
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
+		await findFinished();
 		view.unmount();
 
 		// A reload carries on: the setup names the open phiên and offers to continue it.
@@ -777,7 +785,7 @@ describe('RecallArena', () => {
 		expect(fresh.queryByText(/Đang mở:/)).toBeNull();
 		expect(fresh.getByText(/Đã kết thúc phiên bắt đầu \d{2}:\d{2} · 1 lượt/)).toBeTruthy();
 		enterGame();
-		expect(screen.getByRole('button', { name: 'Đã gọi 0' })).toBeTruthy();
+		expect(calledButton(0)).toBeTruthy();
 		expect(screen.getByRole('button', { name: /Bắt!/ })).toHaveProperty('disabled', false);
 	});
 
@@ -788,8 +796,8 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: PASS_HIDE }));
-		await screen.findByRole('button', { name: /Đã gọi hết/ });
+		fireEvent.click(within(caught).getByRole('button', { name: PASS }));
+		await findFinished();
 		view.unmount();
 
 		render(<RecallArena data={arenaData()} />);
@@ -817,9 +825,9 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 		await nobodyAnswersInstead();
-		await screen.findByRole('button', { name: /Đã gọi hết/ });
+		await findFinished();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Tổng kết' }));
 		const summary = screen.getByRole('dialog', { name: 'Tổng kết phiên' });
@@ -835,7 +843,7 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 
 		const search = await within(caught).findByLabelText('Có bạn nào trả lời thay Bình?');
 		expect(within(caught).queryByRole('button', { name: /Đạt \+1/ })).toBeNull();
@@ -863,7 +871,7 @@ describe('RecallArena', () => {
 		// The class answered the question, so the boss is hit instead of healing.
 		expect(screen.getByLabelText('Máu quái vật 9/10')).toBeTruthy();
 		// Only Bình was called: An answered in place, so An is neither counted nor marked.
-		expect(screen.getByRole('button', { name: 'Đã gọi 1' })).toBeTruthy();
+		expect(calledButton(1)).toBeTruthy();
 		const an = screen
 			.getAllByTestId('arena-player')
 			.find((node) => within(node).queryByText('An'))!;
@@ -877,7 +885,7 @@ describe('RecallArena', () => {
 		enterGame();
 		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
 		const caught = await screen.findByRole('dialog', { name: 'Nguyễn Bình' });
-		fireEvent.click(within(caught).getByRole('button', { name: GIFT_KEEP }));
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
 		const search = await within(caught).findByLabelText('Có bạn nào trả lời thay Bình?');
 		fireEvent.change(search, { target: { value: 'SV-a' } });
 		fireEvent.keyDown(search, { key: 'Enter' });
@@ -914,14 +922,16 @@ describe('RecallArena', () => {
 
 	it('mixes questions from several lessons', () => {
 		render(<RecallArena data={arenaData()} />);
-		openStep('Bài học');
 		const setup = setupDialog();
 		expect(within(setup).getByText('Hỏi trộn 1 bài · 1 câu')).toBeTruthy();
 
 		fireEvent.click(within(setup).getByRole('checkbox', { name: /Job design/ }));
 
 		expect(within(setup).getByText('Hỏi trộn 2 bài · 2 câu')).toBeTruthy();
-		expect(within(setup).getByText(/2 bài · 2 câu/, { selector: 'span span' })).toBeTruthy();
+		// The footer says what the game will do with these choices.
+		expect(within(setup).getByText(/bạn có thể được gọi/).textContent).toContain('2 câu hỏi');
+		fireEvent.click(within(setup).getByRole('button', { name: 'Bỏ chọn tất cả' }));
+		expect(within(setup).getByText(/bạn tự đặt câu hỏi/)).toBeTruthy();
 	});
 
 	it('ticks the class the lecturer came from instead of today’s classes', () => {
@@ -933,5 +943,103 @@ describe('RecallArena', () => {
 		);
 		expect(within(setup).getByRole('checkbox', { name: /Lớp M2/ })).toHaveProperty('checked', true);
 		expect(within(setup).getByText('Chưa ai được điểm danh có mặt ở buổi này.')).toBeTruthy();
+	});
+
+	it('lets a class play before anyone took attendance', () => {
+		render(<RecallArena data={arenaData()} initialClassId="c2" />);
+		const setup = within(setupDialog());
+		expect(setup.getByRole('button', { name: 'Vào trận' })).toHaveProperty('disabled', true);
+		expect(setup.getByText('Chưa có ai để gọi. Thêm người chơi hoặc đổi luật gọi.')).toBeTruthy();
+		expect(setup.getByRole('link', { name: /Điểm danh/ }).getAttribute('href')).toContain('/c2');
+
+		fireEvent.click(setup.getByRole('button', { name: 'Cho cả lớp vào trận (1)' }));
+		expect(setup.getByText('1 bạn vào trận mà chưa điểm danh.')).toBeTruthy();
+		fireEvent.click(setup.getByRole('button', { name: 'Bỏ cả lớp ra' }));
+		expect(setup.getByRole('button', { name: 'Vào trận' })).toHaveProperty('disabled', true);
+		fireEvent.click(setup.getByRole('button', { name: 'Cho cả lớp vào trận (1)' }));
+		enterGame();
+		expect(screen.getAllByTestId('arena-player')).toHaveLength(1);
+	});
+
+	it('reads attendance again on request and when the lecturer comes back to the tab', () => {
+		const view = render(<RecallArena data={arenaData()} />);
+		fireEvent.click(within(setupDialog()).getByRole('button', { name: 'Cập nhật điểm danh' }));
+		expect(router.refresh).toHaveBeenCalledTimes(1);
+		fireEvent(document, new Event('visibilitychange'));
+		expect(router.refresh).toHaveBeenCalledTimes(2);
+
+		const next = arenaData({ participationOpen: false });
+		next.players[2]!.attendance = { s1: 'PRESENT' };
+		view.rerender(<RecallArena data={next} />);
+		expect(within(setupDialog()).getByText('3 bạn có mặt')).toBeTruthy();
+		expect(within(setupDialog()).getByRole('button', { name: 'Mở chấm CP tuần 3' })).toBeTruthy();
+	});
+
+	it('calls one named student from the floor, without the hunt drawing someone else', async () => {
+		render(<RecallArena data={arenaData()} />);
+		chooseRule('Cả lớp');
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: 'Gọi chỉ định' }));
+		const search = screen.getByLabelText('Gọi đúng một bạn');
+		fireEvent.change(search, { target: { value: 'binh' } });
+		fireEvent.keyDown(search, { key: 'Enter' });
+		expect(await screen.findByRole('dialog', { name: 'Nguyễn Bình' })).toBeTruthy();
+	});
+
+	it('skips the hunt and opens the same student at once', async () => {
+		motion.reduced = false;
+		render(<RecallArena data={arenaData()} />);
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
+		expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull();
+		fireEvent.keyDown(window, { key: ' ' });
+		expect(screen.getByRole('dialog', { name: 'Nguyễn An' })).toBeTruthy();
+	});
+
+	it('explains the game over the setup and hands the keyboard back', () => {
+		render(<RecallArena data={arenaData()} />);
+		fireEvent.click(within(setupDialog()).getByRole('button', { name: 'Cách chơi' }));
+		const help = screen.getByRole('dialog', { name: 'Cách chơi' });
+		expect(within(help).getByText(/Mỗi bạn chỉ bị gọi một lần/)).toBeTruthy();
+		fireEvent.keyDown(window, { key: 'Escape' });
+		expect(screen.queryByRole('dialog', { name: 'Cách chơi' })).toBeNull();
+		expect(setupDialog().contains(document.activeElement)).toBe(true);
+	});
+
+	it('offers to open CP on the question card when the week is locked', async () => {
+		const opened = arenaData().classes[0]!.sessions[0]!;
+		apiMock.mockResolvedValue({ session: opened, students: [], stats: {} });
+		render(<RecallArena data={arenaData({ participationOpen: false })} />);
+		expect(within(setupDialog()).getByText(/CP tuần 3 chưa mở/)).toBeTruthy();
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
+		const caught = within(await screen.findByRole('dialog', { name: 'Nguyễn An' }));
+		expect(caught.getByRole('button', { name: PASS })).toHaveProperty('disabled', true);
+		fireEvent.click(caught.getByRole('button', { name: 'Mở chấm CP tuần 3' }));
+		await waitFor(() =>
+			expect(caught.getByRole('button', { name: PASS })).toHaveProperty('disabled', false),
+		);
+		expect(caught.queryByText(/chưa cộng điểm được/)).toBeNull();
+	});
+
+	it('retires a missed question when the lecturer has explained it', async () => {
+		apiMock.mockResolvedValue({ giftAfter: 1 });
+		render(<RecallArena data={arenaData()} />);
+		chooseRule('Cả lớp');
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
+		let caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
+		fireEvent.click(within(caught).getByRole('button', { name: MISS }));
+		await within(caught).findByText('Chưa đạt · đã ghi +1 Gift');
+		const again = within(caught).getByRole('switch', { name: 'Hỏi lại câu này sau' });
+		expect(again.getAttribute('aria-checked')).toBe('true');
+		fireEvent.click(again);
+		expect(again.getAttribute('aria-checked')).toBe('false');
+		await nobodyAnswersInstead();
+		await waitFor(() => expect(screen.queryByRole('dialog', { name: /Nguyễn/ })).toBeNull());
+
+		fireEvent.click(screen.getByRole('button', { name: /Bắt!/ }));
+		caught = await screen.findByRole('dialog', { name: /Nguyễn/ });
+		expect(within(caught).getByText(/Các câu trong bài đã chọn đều đã ẩn/)).toBeTruthy();
 	});
 });

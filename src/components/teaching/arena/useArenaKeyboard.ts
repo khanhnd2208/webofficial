@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 
 /**
- * Keyboard: Space hunts; in a question, keys press the matching button.
+ * Keyboard: Space hunts, or skips to the caught student while the boss is
+ * still looking; "?" opens the help; in a question, keys press the matching button.
  * Escape closes setup (once a game has started) or the history panel.
  */
 export function useArenaKeyboard({
@@ -14,7 +15,9 @@ export function useArenaKeyboard({
 	onCloseHistory,
 	phase,
 	onHunt,
-	onNewBoss,
+	onSkipHunt,
+	onVictory,
+	onHelp,
 }: {
 	setupOpen: boolean;
 	/** Undefined until a game has started: setup cannot be closed before that. */
@@ -25,7 +28,10 @@ export function useArenaKeyboard({
 	onCloseHistory: () => void;
 	phase: string;
 	onHunt: () => void;
-	onNewBoss: () => void;
+	onSkipHunt: () => void;
+	/** The main action of the victory screen. */
+	onVictory: () => void;
+	onHelp: () => void;
 }) {
 	useEffect(() => {
 		function onKey(event: KeyboardEvent) {
@@ -36,6 +42,11 @@ export function useArenaKeyboard({
 			)
 				return;
 			if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+			if (!paused && event.key === '?') {
+				event.preventDefault();
+				onHelp();
+				return;
+			}
 			if (setupOpen) {
 				if (event.key === 'Escape') onCloseSetup?.();
 				return;
@@ -57,9 +68,14 @@ export function useArenaKeyboard({
 				onHunt();
 				return;
 			}
+			if (phase === 'hunting' && key === ' ') {
+				event.preventDefault();
+				onSkipHunt();
+				return;
+			}
 			if (phase === 'victory' && (key === ' ' || key === 'enter')) {
 				event.preventDefault();
-				onNewBoss();
+				onVictory();
 				return;
 			}
 			if (phase === 'caught') {

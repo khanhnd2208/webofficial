@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { useMotionTier } from '@/components/motion';
+import { McIcon } from '@/components/workspace/ui';
 
 import { ArenaCharacter } from './ArenaCharacter';
 import { ArenaMonster } from './ArenaFigures';
@@ -24,7 +25,16 @@ const WALK_MS = 1300;
  * boss with the real in-game effect, rest. What plays here is what the class
  * will see.
  */
-function CastStage({ hero, bossId }: { hero: Hero; bossId: string | null }) {
+function CastStage({
+	hero,
+	bossId,
+	about,
+}: {
+	hero: Hero;
+	bossId: string | null;
+	/** Whose name the stage carries: the one being chosen below it. */
+	about: 'heroes' | 'boss';
+}) {
 	const { reduced } = useMotionTier();
 	const stageRef = useRef<HTMLDivElement>(null);
 	const heroRef = useRef<HTMLDivElement>(null);
@@ -86,8 +96,14 @@ function CastStage({ hero, bossId }: { hero: Hero; bossId: string | null }) {
 	return (
 		<div ref={stageRef} className={setup.castStage}>
 			<div className={setup.castInfo}>
-				<strong>{hero.name}</strong>
-				<span className={styles.setupHint}>Chiêu: {hero.skill}</span>
+				<strong>{about === 'boss' ? boss.name : hero.name}</strong>
+				<span className={styles.setupHint}>
+					{about === 'heroes'
+						? `Chiêu: ${hero.skill}`
+						: bossId
+							? 'Ra trận mọi ván'
+							: 'Ra trận đầu tiên'}
+				</span>
 			</div>
 			<div className={setup.castHero} data-beat={beat}>
 				<div ref={heroRef}>
@@ -108,15 +124,16 @@ function CastStage({ hero, bossId }: { hero: Hero; bossId: string | null }) {
 }
 
 /**
- * Step 4: the cast. One tab ticks the heroes handed out to students, the
- * other picks the boss; the stage above plays the current pair. Both lists
- * come straight from the catalogues, so new art shows up here as soon as it
- * is registered.
+ * The heroes handed out to students, or the boss, one per setup tab. The
+ * stage above plays the current pair. Both lists come straight from the
+ * catalogues, so new art shows up here as soon as it is registered.
  */
 export function ArenaSetupCast({
+	view,
 	config,
 	onChange,
 }: {
+	view: 'heroes' | 'boss';
 	config: ArenaConfig;
 	onChange: (next: ArenaConfig) => void;
 }) {
@@ -125,8 +142,6 @@ export function ArenaSetupCast({
 	const [previewId, setPreviewId] = useState(cast[0]!.id);
 	const preview = ARENA_CHARACTERS.find((hero) => hero.id === previewId) ?? cast[0]!;
 	const everyone = cast.length === ARENA_CHARACTERS.length;
-	const [tab, setTab] = useState<'heroes' | 'boss'>('heroes');
-	const chosenBoss = ARENA_BOSSES.find((boss) => boss.id === config.bossId);
 
 	function toggle(id: string) {
 		const next = ARENA_CHARACTERS.filter((hero) =>
@@ -139,58 +154,26 @@ export function ArenaSetupCast({
 
 	return (
 		<div className={setup.section}>
-			<CastStage hero={preview} bossId={config.bossId} />
+			<CastStage hero={preview} bossId={config.bossId} about={view} />
 
-			<div className={setup.castTabs} role="tablist" aria-label="Chọn nhân vật hoặc boss">
-				<button
-					type="button"
-					role="tab"
-					id="arena-cast-tab-heroes"
-					aria-selected={tab === 'heroes'}
-					aria-controls="arena-cast-panel"
-					onClick={() => setTab('heroes')}
-				>
-					Nhân vật
-					<span className={setup.castTabNote}>
-						{cast.length}/{ARENA_CHARACTERS.length}
-					</span>
-				</button>
-				<button
-					type="button"
-					role="tab"
-					id="arena-cast-tab-boss"
-					aria-selected={tab === 'boss'}
-					aria-controls="arena-cast-panel"
-					onClick={() => setTab('boss')}
-				>
-					Boss
-					<span className={setup.castTabNote}>{chosenBoss ? chosenBoss.name : 'Lần lượt'}</span>
-				</button>
-			</div>
-
-			{tab === 'heroes' ? (
-				<div
-					id="arena-cast-panel"
-					role="tabpanel"
-					aria-labelledby="arena-cast-tab-heroes"
-					className={setup.section}
-				>
+			{view === 'heroes' ? (
+				<>
 					<div className={setup.sectionHead}>
-						<span className={setup.total}>
+						<h3 className={setup.sectionTitle}>
 							Nhân vật của sinh viên · {cast.length}/{ARENA_CHARACTERS.length}
-						</span>
-						<button
-							type="button"
-							className={styles.smallButton}
-							disabled={everyone}
-							onClick={() => onChange({ ...config, heroIds: [] })}
-						>
-							Chọn tất cả
-						</button>
+						</h3>
+						{everyone ? null : (
+							<button
+								type="button"
+								className={setup.quietButton}
+								onClick={() => onChange({ ...config, heroIds: [] })}
+							>
+								Chọn tất cả
+							</button>
+						)}
 					</div>
 					<p className={styles.setupHint}>
-						Mỗi bạn được giao ngẫu nhiên một nhân vật trong số đã tick và giữ nguyên qua các buổi.
-						Bấm vào hình để xem nhân vật ra đòn.
+						Mỗi bạn nhận ngẫu nhiên một nhân vật đã chọn. Bấm vào hình để xem ra đòn.
 					</p>
 					<ul className={setup.castGrid}>
 						{ARENA_CHARACTERS.map((hero) => {
@@ -225,17 +208,12 @@ export function ArenaSetupCast({
 							);
 						})}
 					</ul>
-				</div>
+				</>
 			) : (
-				<div
-					id="arena-cast-panel"
-					role="tabpanel"
-					aria-labelledby="arena-cast-tab-boss"
-					className={setup.section}
-				>
+				<>
+					<h3 className={setup.sectionTitle}>Boss ra trận</h3>
 					<p className={styles.setupHint}>
-						Chọn một boss cho mọi ván, hoặc để các boss lần lượt ra trận: hạ xong boss này thì boss
-						kế tiếp xuất hiện.
+						Để các boss lần lượt ra trận, hoặc chọn một boss cho mọi ván.
 					</p>
 					<div className={setup.bossGrid} role="group" aria-label="Chọn boss">
 						<button
@@ -245,7 +223,7 @@ export function ArenaSetupCast({
 							onClick={() => onChange({ ...config, bossId: null })}
 						>
 							<span className={setup.bossAuto} aria-hidden="true">
-								{ARENA_BOSSES.length}
+								<McIcon name="shuffle" size={26} />
 							</span>
 							<span>Lần lượt từng boss</span>
 						</button>
@@ -262,7 +240,7 @@ export function ArenaSetupCast({
 							</button>
 						))}
 					</div>
-				</div>
+				</>
 			)}
 		</div>
 	);

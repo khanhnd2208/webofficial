@@ -1,7 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { AppError } from '@/lib/appError';
-import { compareRecallDeckTitles } from '@/features/active-recall/deckOrder';
+import { compareRecallDecksInCourse } from '@/features/active-recall/deckOrder';
 import { compareNaturalText } from '@/lib/naturalSort';
 
 import { keepHigherCp, pickDefaultArenaSession, vietnamTodayIso } from '../domain/recallArena';
@@ -43,12 +43,7 @@ export async function getRecallArena(
 		}),
 	]);
 	const classIds = classRows.map((row) => row.id);
-	const decks = deckRows
-		.filter((deck) => deck._count.cards > 0)
-		.sort(
-			(left, right) =>
-				left.position - right.position || compareRecallDeckTitles(left.title, right.title),
-		);
+	const decks = deckRows.filter((deck) => deck._count.cards > 0).sort(compareRecallDecksInCourse);
 	const [gradebooks, groups, links, cards] = await Promise.all([
 		Promise.all(classIds.map((id) => getGradebook(id))),
 		repo.prisma.teachingEnrollment.findMany({

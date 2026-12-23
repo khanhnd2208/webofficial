@@ -1,7 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react';
+import {
+	useEffect,
+	useState,
+	useSyncExternalStore,
+	type CSSProperties,
+	type RefObject,
+} from 'react';
 
 import { McIcon } from '@/components/workspace/ui';
 
@@ -18,10 +24,11 @@ export function ArenaTopBar({
 	bossName,
 	low,
 	hpRef,
-	settingsLabel,
 	settingsDisabled,
 	onSettings,
+	onHelp,
 	calledCount,
+	calledTotal,
 	historyOpen,
 	onToggleHistory,
 	allAnswered,
@@ -36,10 +43,12 @@ export function ArenaTopBar({
 	/** Few hit points left: the bar pulses. */
 	low: boolean;
 	hpRef: RefObject<HTMLDivElement | null>;
-	settingsLabel: string;
 	settingsDisabled: boolean;
 	onSettings: () => void;
+	onHelp: () => void;
 	calledCount: number;
+	/** Students who have answered plus those the call rule can still reach. */
+	calledTotal: number;
 	historyOpen: boolean;
 	onToggleHistory: () => void;
 	/** Everyone the call rule allows has answered: the end button lights up. */
@@ -83,28 +92,27 @@ export function ArenaTopBar({
 				</span>
 				<span className={styles.hpTrack}>
 					<span className={styles.hpGhost} style={{ width: `${hpPercent}%` }} />
-					<span className={styles.hpFill} style={{ width: `${hpPercent}%` }} />
+					<span
+						className={styles.hpFill}
+						style={
+							{
+								width: `${hpPercent}%`,
+								'--hp-share': Math.max(hp / ARENA_MAX_HP, 0.01),
+							} as CSSProperties
+						}
+					/>
 					<span className={styles.hpPips} />
 				</span>
 			</div>
 			<nav className={styles.toolbar} aria-label="Điều khiển">
 				<button
 					type="button"
-					className={styles.settingsChip}
-					onClick={onSettings}
-					disabled={settingsDisabled}
-					title="Thiết lập"
-				>
-					<McIcon name="settings" size={16} />
-					<span>{settingsLabel}</span>
-				</button>
-				<button
-					type="button"
 					className={styles.chipButton}
 					aria-pressed={historyOpen}
 					onClick={onToggleHistory}
+					title="Xem ai đã được gọi"
 				>
-					Đã gọi {calledCount}
+					Đã gọi {calledCount}/{calledTotal}
 				</button>
 				<button
 					type="button"
@@ -114,9 +122,18 @@ export function ArenaTopBar({
 					disabled={settingsDisabled}
 					title="Xem tổng kết phiên. Kết thúc phiên ở trong đó."
 				>
-					<McIcon name="flag" size={16} />
 					Tổng kết
 				</button>
+				<button
+					type="button"
+					className={styles.chipButton}
+					onClick={onSettings}
+					disabled={settingsDisabled}
+					title="Lớp, người chơi, luật gọi và bài học"
+				>
+					Cài đặt
+				</button>
+				<span className={styles.toolbarRule} aria-hidden="true" />
 				<button
 					type="button"
 					className={styles.iconButton}
@@ -135,6 +152,15 @@ export function ArenaTopBar({
 					title={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
 				>
 					<McIcon name={fullscreen ? 'fullscreen_exit' : 'fullscreen'} size={20} />
+				</button>
+				<button
+					type="button"
+					className={`${styles.iconButton} ${styles.helpButton}`}
+					onClick={onHelp}
+					aria-label="Cách chơi"
+					title="Cách chơi và phím tắt (?)"
+				>
+					<McIcon name="help" size={20} />
 				</button>
 				{onExit ? (
 					<button

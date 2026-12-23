@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
@@ -19,12 +19,15 @@ export function ArenaAssistPicker({
 	candidates,
 	onPick,
 	onEnd,
+	children,
 }: {
 	failedName: string;
 	/** Everyone else in the game, including students already called today. */
 	candidates: RecallArenaPlayer[];
 	onPick: (enrollmentId: string) => void;
 	onEnd: () => void;
+	/** What happens to the missed question, shown beside the way on. */
+	children?: ReactNode;
 }) {
 	const [query, setQuery] = useState('');
 	const typed = query.trim().length > 0;
@@ -77,12 +80,15 @@ export function ArenaAssistPicker({
 					</p>
 				)}
 			</div>
-			<button type="button" className={styles.assistEnd} onClick={onEnd}>
-				Không ai · tiếp tục
-				<kbd className={styles.key} aria-hidden="true">
-					Enter
-				</kbd>
-			</button>
+			<div className={styles.assistSide}>
+				<button type="button" className={styles.assistEnd} onClick={onEnd}>
+					Không ai · tiếp tục
+					<kbd className={styles.key} aria-hidden="true">
+						Enter
+					</kbd>
+				</button>
+				{children}
+			</div>
 		</div>
 	);
 }

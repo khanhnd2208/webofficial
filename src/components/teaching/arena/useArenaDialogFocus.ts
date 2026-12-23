@@ -5,6 +5,9 @@ import { useEffect, useRef } from 'react';
 const FOCUSABLE =
 	'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
+/** Open dialogs, oldest first: only the one on top answers Tab and Escape. */
+const openDialogs: HTMLElement[] = [];
+
 /** Keep keyboard focus in an Arena overlay and return it to its trigger. */
 export function useArenaDialogFocus(onEscape?: () => void) {
 	const ref = useRef<HTMLElement>(null);
@@ -16,12 +19,14 @@ export function useArenaDialogFocus(onEscape?: () => void) {
 		const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
 		const dialog = ref.current;
 		if (!dialog) return;
+		openDialogs.push(dialog);
 		(
 			dialog.querySelector<HTMLElement>('[data-dialog-initial-focus]') ??
 			dialog.querySelector<HTMLElement>(FOCUSABLE) ??
 			dialog
-		).focus();
+		).focus({ preventScroll: true }); // A long dialog opens at its top on a phone.
 		function onKey(event: KeyboardEvent) {
+			if (openDialogs.at(-1) !== dialog) return;
 			if (event.key === 'Escape' && escapeRef.current) {
 				event.preventDefault();
 				event.stopImmediatePropagation();
@@ -56,6 +61,7 @@ export function useArenaDialogFocus(onEscape?: () => void) {
 		window.addEventListener('keydown', onKey, true);
 		return () => {
 			window.removeEventListener('keydown', onKey, true);
+			openDialogs.splice(openDialogs.indexOf(dialog), 1);
 			previous?.focus();
 		};
 	}, []);

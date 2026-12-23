@@ -121,8 +121,8 @@
 
 .fighter[data-side='boss'] {
 	justify-content: flex-end;
-	/* Room for the close button in the corner. */
-	padding-right: clamp(0rem, 1vw, 1rem);
+	/* Room for the close button in the corner, clear of the boss's hand. */
+	padding-right: 3rem;
 }
 
 .hero,
@@ -385,6 +385,16 @@
 	scrollbar-width: thin;
 }
 
+/* Before the answer shows, a short question owns the room. */
+.questionBody[data-asking] {
+	align-content: safe center;
+	padding-bottom: 2.5rem;
+}
+
+.questionBody[data-asking='short'] {
+	--recall-question-size: clamp(1.6rem, 3.6vw, 4rem);
+}
+
 .richText {
 	max-width: 62ch;
 	color: var(--arena-ink);
@@ -401,6 +411,28 @@
 	color: var(--arena-ink-2);
 	font-size: 1.25rem;
 	line-height: 1.5;
+}
+
+/* No card: the lecturer asks aloud, so the middle says just that. */
+.ownQuestion {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1rem;
+	min-height: 0;
+	padding: 1.5rem;
+	color: var(--arena-ink-2);
+	text-align: center;
+}
+
+.ownQuestion p {
+	max-width: 34ch;
+	margin: 0;
+	color: var(--arena-ink);
+	font-size: clamp(1.3rem, 2.2vw, 2.2rem);
+	font-weight: 700;
+	line-height: 1.35;
+	text-wrap: balance;
 }
 
 .answer {
@@ -505,19 +537,108 @@
 	position: relative;
 	display: flex;
 	flex-wrap: wrap;
-	align-items: end;
+	align-items: center;
 	justify-content: space-between;
-	gap: 0.5rem 1.25rem;
-	padding: 0.5rem clamp(0.75rem, 1.4vw, 1.25rem) 0.6rem;
+	gap: 0.7rem 1.25rem;
+	padding: 0.75rem clamp(0.75rem, 1.4vw, 1.25rem);
 	border-top: 1px solid var(--arena-line);
 	background: rgb(8 4 18 / 55%);
+}
+
+/* CP is locked: the reason and its fix, on a line of their own over the grades. */
+.locked {
+	display: flex;
+	flex: 1 1 100%;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4rem 0.6rem;
+	margin: 0;
+	padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+	border-radius: 0.7rem;
+	background: rgb(251 191 36 / 13%);
+	color: #fde68a;
+	font-size: 0.95rem;
+	font-weight: 600;
+}
+
+.locked > span {
+	flex: 1 1 14rem;
+}
+
+.unlockButton {
+	min-height: 2.4rem;
+	margin-left: auto;
+	padding: 0 1rem;
+	border: 0;
+	border-radius: 0.55rem;
+	background: var(--arena-accent);
+	color: #1e1033;
+	font: inherit;
+	font-weight: 800;
+	cursor: pointer;
+}
+
+.unlockButton:hover:not(:disabled) {
+	filter: brightness(1.08);
 }
 
 .verdicts {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: stretch;
-	gap: 0.75rem;
+	gap: 0.6rem;
+}
+
+.verdicts .ghostButton {
+	align-self: center;
+	min-height: 2.5rem;
+}
+
+.verdictText {
+	display: grid;
+	justify-items: center;
+	line-height: 1.15;
+}
+
+.verdictText strong {
+	font-weight: 800;
+}
+
+.verdictText small {
+	font-size: 0.75rem;
+	font-weight: 600;
+	opacity: 0.85;
+}
+
+/* A quiet switch, not a grade: only the pressed state gains colour. */
+.keepSwitch {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	min-height: 2.5rem;
+	align-self: center;
+	padding: 0 0.8rem;
+	border: 0;
+	border-radius: 999px;
+	background: none;
+	box-shadow: inset 0 0 0 1.5px rgb(196 181 253 / 28%);
+	color: var(--arena-ink-2);
+	font: inherit;
+	font-size: 0.88rem;
+	font-weight: 700;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.keepSwitch:hover:not(:disabled) {
+	background: rgb(255 255 255 / 8%);
+	color: var(--arena-ink);
+}
+
+.keepSwitch[aria-checked='true'] {
+	background: rgb(251 191 36 / 16%);
+	box-shadow: inset 0 0 0 1.5px rgb(251 191 36 / 60%);
+	color: var(--arena-accent);
 }
 
 .passGroup {
@@ -541,14 +662,14 @@
 .passButton,
 .barePassButton,
 .failButton {
-	min-height: 2.4rem;
-	padding: 0 0.8rem;
-	border-radius: 0.6rem;
-	font-size: 0.95rem;
+	min-height: 3rem;
+	padding: 0 1rem;
+	border-radius: 0.65rem;
+	font-size: 1.05rem;
 }
 
 .passButton {
-	min-width: 4.25rem;
+	min-width: 5rem;
 	background: var(--arena-ok);
 	box-shadow: 0 2px 0 #0b7a55;
 	color: #052e1f;
@@ -567,6 +688,22 @@
 	background: rgb(251 113 133 / 14%);
 	box-shadow: inset 0 0 0 1.5px rgb(251 113 133 / 70%);
 	color: #fda4af;
+}
+
+/* Off means off: no green while CP cannot be given. */
+.panel .passGroup:has(.passButton:disabled) {
+	background: rgb(255 255 255 / 5%);
+}
+
+.panel .passButton:disabled {
+	background: rgb(255 255 255 / 9%);
+	box-shadow: none;
+	color: var(--arena-muted);
+	opacity: 1;
+}
+
+.passGroup:has(.passButton:disabled) .passLabel {
+	color: var(--arena-muted);
 }
 
 .passButton:hover:not(:disabled),
@@ -588,102 +725,6 @@
 
 .failButton:hover:not(:disabled) {
 	background: rgb(251 113 133 / 24%);
-}
-
-/* Grade grid: rows are what happens to the question, columns what the student gets. */
-.verdictGrid {
-	display: grid;
-	grid-template-columns: auto repeat(5, auto);
-	align-items: stretch;
-	gap: 0.25rem 0.3rem;
-}
-
-.verdictGrid[data-manual] {
-	grid-template-columns: auto auto;
-}
-
-.verdictGrid[data-single] {
-	grid-template-columns: repeat(5, auto);
-}
-
-.verdictGrid[data-single][data-manual] {
-	grid-template-columns: auto;
-}
-
-.verdictRow {
-	display: contents;
-}
-
-.colHead {
-	align-self: end;
-	padding: 0 0.2rem;
-	font-size: 0.64rem;
-	font-weight: 800;
-	letter-spacing: 0.02em;
-	text-align: center;
-	text-transform: uppercase;
-}
-
-.colHead[data-kind='pass'] {
-	grid-column: span 3;
-	border-bottom: 1.5px solid rgb(52 211 153 / 45%);
-	color: var(--arena-ok);
-}
-
-.colHead[data-kind='bare'] {
-	border-bottom: 1.5px solid rgb(196 181 253 / 45%);
-	color: var(--arena-ink);
-}
-
-.colHead[data-kind='fail'] {
-	border-bottom: 1.5px solid rgb(251 113 133 / 55%);
-	color: #fda4af;
-}
-
-.rowHead {
-	display: flex;
-	align-items: center;
-	gap: 0.4rem;
-	padding: 0 0.65rem 0 0.5rem;
-	border-radius: 0.6rem;
-	background: rgb(255 255 255 / 5%);
-	color: var(--arena-ink);
-}
-
-.rowHead strong,
-.rowHead small {
-	display: block;
-	white-space: nowrap;
-}
-
-.rowHead strong {
-	font-size: 0.85rem;
-	font-weight: 800;
-}
-
-/* The hint is on the row's tooltip: at this size it would only be noise. */
-.rowHead small {
-	display: none;
-}
-
-.verdictRow[data-fate='keep'] .rowHead {
-	background: rgb(251 191 36 / 12%);
-	box-shadow: inset 0 0 0 1.5px rgb(251 191 36 / 45%);
-}
-
-.verdictRow[data-fate='keep'] .rowHead strong,
-.verdictRow[data-fate='keep'] .rowHead > svg {
-	color: var(--arena-accent);
-}
-
-.verdictGrid .passButton,
-.verdictGrid .barePassButton,
-.verdictGrid .failButton {
-	min-width: 3.9rem;
-	min-height: 2.15rem;
-	padding: 0 0.6rem;
-	border-radius: 0.55rem;
-	font-size: 0.92rem;
 }
 
 .askedAgain {
@@ -749,11 +790,18 @@
 	color: var(--arena-muted);
 }
 
+/* The same picker from the stage's action bar, where the button is on the left. */
+.fromLeft {
+	right: auto;
+	left: 0;
+}
+
 .chooseResults {
 	display: grid;
 	gap: 0.15rem;
 	max-height: min(16rem, 34vh);
 	overflow: auto;
+	grid-auto-rows: max-content;
 	scrollbar-width: thin;
 }
 
@@ -889,6 +937,13 @@
 	background: rgb(196 181 253 / 30%);
 }
 
+.assistSide {
+	display: grid;
+	flex: none;
+	justify-items: end;
+	gap: 0.6rem;
+}
+
 .assistEnd {
 	display: inline-flex;
 	flex: none;
@@ -1010,9 +1065,13 @@
 		border-radius: 1.25rem;
 	}
 
+	.fighter[data-side='boss'] {
+		padding-right: 0;
+	}
+
 	.versus,
 	.versus[data-compact] {
-		--band: 6.25rem;
+		--band: 7rem;
 		grid-template-columns: minmax(0, 1fr) auto auto;
 		gap: 0.25rem;
 		padding: 0 3.25rem 0 0.5rem;
@@ -1042,10 +1101,7 @@
 	}
 
 	.countdown {
-		position: absolute;
-		right: 3rem;
-		bottom: 0.25rem;
-		padding: 0.2rem 0.5rem;
+		padding: 0.2rem 0.4rem;
 		font-size: 0;
 	}
 
@@ -1059,8 +1115,13 @@
 		--recall-question-size: 1.35rem;
 	}
 
-	.questionBody {
-		padding-right: 0.15rem;
+	.questionBody,
+	.questionBody[data-asking] {
+		padding: 0.15rem 0.15rem 0.75rem;
+	}
+
+	.questionBody[data-asking='short'] {
+		--recall-question-size: 1.6rem;
 	}
 
 	.answer {
@@ -1081,42 +1142,19 @@
 		min-width: 0;
 	}
 
-	.verdictGrid {
-		flex: 1 1 100%;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
-	}
-
-	.verdictGrid[data-manual] {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.gridCorner {
-		display: none;
-	}
-
-	.rowHead {
-		grid-column: 1 / -1;
-		margin-top: 0.2rem;
-	}
-
-	.rowHead > span {
-		display: flex;
-		align-items: baseline;
-		gap: 0.5rem;
-	}
-
-	.verdictGrid .passButton,
-	.verdictGrid .barePassButton,
-	.verdictGrid .failButton {
-		min-width: 0;
-		padding: 0 0.4rem;
-		font-size: 1rem;
-	}
-
 	.barePassButton,
 	.failButton {
 		flex: 1 1 auto;
-		font-size: 1.05rem;
+	}
+
+	.assistSide {
+		flex: 1 1 100%;
+		justify-items: stretch;
+	}
+
+	.assistEnd,
+	.keepSwitch {
+		justify-content: center;
 	}
 
 	.key {
@@ -1132,6 +1170,28 @@
 		right: auto;
 		left: 0;
 		width: 100%;
+	}
+}
+
+/* Phones: the student and the clock matter more than the boss. */
+@media (max-width: 560px) {
+	.fighter[data-side='boss'] {
+		display: none;
+	}
+
+	.versus,
+	.versus[data-compact] {
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.locked,
+	.keepSwitch {
+		flex: 1 1 100%;
+	}
+
+	.unlockButton {
+		flex: 1 1 100%;
+		margin: 0;
 	}
 }
 

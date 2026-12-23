@@ -4,8 +4,12 @@ import { m } from 'framer-motion';
 import { useState, type CSSProperties } from 'react';
 
 import { McIcon } from '@/components/workspace/ui';
-import { recallHasContent, recallToStoredHtml } from '@/features/active-recall/richText';
-import { ARENA_AWARD_LEVELS, type ArenaAwardLevel } from '@/features/teaching/domain/recallArena';
+import {
+	recallHasContent,
+	recallToStoredHtml,
+	recallVisibleLength,
+} from '@/features/active-recall/richText';
+import type { ArenaAwardLevel } from '@/features/teaching/domain/recallArena';
 import type {
 	RecallArenaCard,
 	RecallArenaPlayer,
@@ -13,18 +17,21 @@ import type {
 } from '@/features/teaching/types';
 
 import { ArenaAssistPicker } from './ArenaAssistPicker';
+import { ArenaCallPicker } from './ArenaCallPicker';
 import { ArenaCountdown } from './ArenaCountdown';
-import { ArenaCpStatus } from './ArenaCpStatus';
 import { ArenaCharacter } from './ArenaCharacter';
 import { ArenaMonster } from './ArenaFigures';
-import { ArenaKey as Key, ArenaVerdicts } from './ArenaVerdicts';
+import { ArenaKeepSwitch, ArenaKey as Key, ArenaPassLevels, ArenaVerdicts } from './ArenaVerdicts';
 import type { ArenaBoss } from './arenaBosses';
 import type { ArenaCharacter as Character } from './arenaCharacters';
-import { fullName, isManualPlayer, matchesPlayerSearch, type ArenaCardFate } from './arenaGame';
+import { fullName, isCpFinalized, type ArenaCardFate } from './arenaGame';
 import styles from './arenaCaught.module.css';
 
 /** Seconds a Teach you a lesson student gets to think before answering. */
 const CHALLENGE_THINK_SECONDS = 30;
+
+/** Up to this many characters a question is shown extra large. */
+const SHORT_QUESTION = 110;
 
 function RichText({ html }: { html: string }) {
 	return (
@@ -105,7 +112,12 @@ function QuestionCard({
 					) : null}
 				</div>
 			</div>
-			<div className={styles.questionBody}>
+			<div
+				className={styles.questionBody}
+				data-asking={
+					revealed ? undefined : recallVisibleLength(question) <= SHORT_QUESTION ? 'short' : 'long'
+				}
+			>
 				<RichText html={question} />
 				{revealed ? (
 					<div className={styles.answer}>
@@ -147,6 +159,38 @@ export interface ArenaCaughtAssist {
 	onRepick: () => void;
 	/** Nobody answers: the turn ends. */
 	onEnd: () => void;
+	/** The missed question comes back later; null when no question card was used. */
+	keep: boolean | null;
+	onKeep: (keep: boolean) => void;
+}
+
+/** CP is locked for this student's week: say so where the grade is given, with the way out. */
+function CpLocked({
+	session,
+	opening,
+	onOpen,
+}: {
+	session: TeachingSessionRecord;
+	opening: boolean;
+	onOpen: (sessionId: string) => void;
+}) {
+	return (
+		<p className={styles.locked} role="status">
+			<McIcon name="lock" size={18} />
+			<span>
+				CP tuần {session.weekNumber} {isCpFinalized(session) ? 'đã chốt' : 'đang khóa'}, chưa cộng
+				điểm được.
+			</span>
+			<button
+				type="button"
+				className={styles.unlockButton}
+				disabled={opening}
+				onClick={() => onOpen(session.id)}
+			>
+				{opening ? 'Đang mở…' : `Mở chấm CP tuần ${session.weekNumber}`}
+			</button>
+		</p>
+	);
 }
 
 /**
@@ -210,8 +254,13 @@ export function ArenaCaught({
 	const [revealedId, setRevealedId] = useState<string | null>(null);
 	const revealed = Boolean(card && revealedId === card.id);
 	const challenge = player.group === 'CHALLENGE' && !assist;
-	const [query, setQuery] = useState('');
-	const matches = otherPlayers.filter((candidate) => matchesPlayerSearch(candidate, query));
+	/** The card the lecturer wants asked again even after a pass; a new card starts off. */
+	const [keptId, setKeptId] = useState<string | null>(null);
+	const keep = Boolean(card && keptId === card.id);
+	const passFate: ArenaCardFate = keep ? 'keep' : 'hide';
+	const cpLocked = !manual && Boolean(cpSession) && !cpSession?.participationOpen;
+	const cpReady = !openingCp && Boolean(cpSession?.participationOpen);
+	const grading = !assist || assist.picked;
 	return (
 		<m.div
 			className={styles.backdrop}
@@ -300,13 +349,6 @@ export function ArenaCaught({
 												: 'Chưa đạt'}
 									</span>
 								) : null}
-								{!manual && cpSession && !cpSession.participationOpen ? (
-									<ArenaCpStatus
-										session={cpSession}
-										opening={openingCp || saving}
-										onOpen={onOpenCp}
-									/>
-								) : null}
 								{!manual && !cpSession ? (
 									<span className={styles.metaNote}>Chưa có buổi phù hợp để ghi CP</span>
 								) : null}
@@ -351,139 +393,118 @@ export function ArenaCaught({
 						key={card.id}
 						card={card}
 						deckLabel={deckLabel}
-						askedAgain={askedAgain}
+						askedAgain={askedAgain && !assist}
 						saving={saving}
 						revealed={revealed}
 						onReveal={() => setRevealedId(card.id)}
 						onNextCard={canChangeCard && !assist ? onNextCard : null}
 					/>
 				) : (
-					<div className={styles.question}>
-						<div className={styles.questionBody}>
-							<p className={styles.note}>
-								{cardsExhausted
-									? 'Các câu trong bài đã chọn đều đã ẩn. Bạn có thể hỏi câu riêng.'
-									: 'Hãy hỏi câu riêng rồi chấm như bình thường.'}
-							</p>
-						</div>
+					<div className={styles.ownQuestion}>
+						<McIcon name="record_voice_over" size={44} />
+						<p>
+							{cardsExhausted
+								? 'Các câu trong bài đã chọn đều đã ẩn. Bạn có thể hỏi câu riêng.'
+								: 'Mời bạn đặt câu hỏi, rồi chấm ở hàng dưới.'}
+						</p>
 					</div>
 				)}
 
-				{assist && !assist.picked ? (
-					<div className={styles.dock}>
+				<div className={styles.dock}>
+					{grading && cpLocked ? (
+						<CpLocked session={cpSession!} opening={openingCp || saving} onOpen={onOpenCp} />
+					) : null}
+					{assist && !assist.picked ? (
 						<ArenaAssistPicker
 							failedName={assist.failedName}
 							candidates={assist.candidates}
 							onPick={assist.onPick}
 							onEnd={assist.onEnd}
+						>
+							{assist.keep === null ? null : (
+								<ArenaKeepSwitch
+									checked={assist.keep}
+									onChange={assist.onKeep}
+									title="Tắt nếu bạn đã chữa câu này cho cả lớp"
+								/>
+							)}
+						</ArenaAssistPicker>
+					) : assist ? (
+						<div className={styles.verdicts} role="group" aria-label="Chấm điểm">
+							{manual ? (
+								<button
+									type="button"
+									className={styles.passButton}
+									disabled={saving}
+									onClick={() => onPass(1, 'hide')}
+									data-arena-key="1"
+									aria-label="Đạt"
+								>
+									Đạt
+									<Key>1</Key>
+								</button>
+							) : (
+								<ArenaPassLevels
+									disabled={saving || !cpReady}
+									onPass={(level) => onPass(level, 'hide')}
+								/>
+							)}
+							<button
+								type="button"
+								className={styles.failButton}
+								disabled={saving}
+								onClick={assist.onRepick}
+								title="Không ghi Gift cho bạn trả lời thay"
+								data-arena-key="0"
+							>
+								Chưa đạt · chọn bạn khác
+								<Key>0</Key>
+							</button>
+							<button
+								type="button"
+								className={styles.ghostButton}
+								disabled={saving}
+								onClick={assist.onEnd}
+							>
+								Không ai · tiếp tục
+							</button>
+						</div>
+					) : (
+						<ArenaVerdicts
+							manual={manual}
+							saving={saving}
+							cpReady={cpReady}
+							keep={card && !manual ? keep : null}
+							onKeep={(next) => setKeptId(next && card ? card.id : null)}
+							onPass={(level) => onPass(level, passFate)}
+							onBarePass={() => onBarePass(passFate)}
+							onFail={() => onFail('keep')}
 						/>
-					</div>
-				) : (
-					<div className={styles.dock}>
-						{assist ? (
-							<div className={styles.verdicts}>
-								<div className={styles.passGroup} role="group" aria-label="Thưởng, chọn mức CP">
-									<span className={styles.passLabel}>Thưởng</span>
-									{ARENA_AWARD_LEVELS.map((level, index) => (
-										<button
-											key={level}
-											type="button"
-											className={styles.passButton}
-											disabled={saving || openingCp || !cpSession?.participationOpen}
-											onClick={() => onPass(level, 'hide')}
-											data-arena-key={String(index + 1)}
-											aria-label={`Đạt +${level}`}
-										>
-											+{level}
-											<Key>{String(index + 1)}</Key>
-										</button>
-									))}
-								</div>
-								<button
-									type="button"
-									className={styles.failButton}
-									disabled={saving}
-									onClick={assist.onRepick}
-									title="Không ghi Gift cho bạn trả lời thay"
-									data-arena-key="0"
-								>
-									Chưa đạt · chọn bạn khác
-									<Key>0</Key>
-								</button>
-								<button
-									type="button"
-									className={styles.ghostButton}
-									disabled={saving}
-									onClick={assist.onEnd}
-								>
-									Không ai · tiếp tục
-								</button>
-							</div>
-						) : (
-							<ArenaVerdicts
-								manual={manual}
-								saving={saving}
-								cpReady={!openingCp && Boolean(cpSession?.participationOpen)}
-								hasCard={Boolean(card)}
-								onPass={onPass}
-								onBarePass={onBarePass}
-								onFail={onFail}
-							/>
-						)}
+					)}
 
-						{otherPlayers.length > 0 && !assist ? (
-							<div className={styles.others}>
-								<button
-									type="button"
-									className={styles.ghostButton}
-									disabled={saving}
-									aria-expanded={choosing}
-									onClick={() => setChoosing((value) => !value)}
-								>
-									<McIcon name="search" size={16} />
-									Gọi chỉ định
-								</button>
-								{choosing ? (
-									<div className={styles.choose}>
-										<label htmlFor="arena-choose-player">Gọi chỉ định một bạn trong trận</label>
-										<input
-											id="arena-choose-player"
-											type="search"
-											autoFocus
-											autoComplete="off"
-											value={query}
-											onChange={(event) => setQuery(event.target.value)}
-											onKeyDown={(event) => {
-												if (event.key === 'Escape') setChoosing(false);
-											}}
-											placeholder="Nhập tên hoặc mã sinh viên"
-										/>
-										{query.trim() ? (
-											<div className={styles.chooseResults}>
-												{matches.length ? (
-													matches.map((candidate) => (
-														<button
-															type="button"
-															key={candidate.enrollmentId}
-															onClick={() => onChooseStudent(candidate.enrollmentId)}
-														>
-															<span>{fullName(candidate)}</span>
-															{isManualPlayer(candidate.enrollmentId) ? null : (
-																<span className={styles.chooseCode}>{candidate.studentCode}</span>
-															)}
-														</button>
-													))
-												) : (
-													<p>Không tìm thấy bạn nào trong trận.</p>
-												)}
-											</div>
-										) : null}
-									</div>
-								) : null}
-							</div>
-						) : null}
-					</div>
-				)}
+					{otherPlayers.length > 0 && !assist ? (
+						<div className={styles.others}>
+							<button
+								type="button"
+								className={styles.ghostButton}
+								disabled={saving}
+								aria-expanded={choosing}
+								onClick={() => setChoosing((value) => !value)}
+							>
+								<McIcon name="search" size={16} />
+								Đổi bạn khác
+							</button>
+							{choosing ? (
+								<ArenaCallPicker
+									label={`Gọi bạn khác thay ${player.givenName}`}
+									candidates={otherPlayers}
+									onPick={onChooseStudent}
+									onClose={() => setChoosing(false)}
+								/>
+							) : null}
+						</div>
+					) : null}
+				</div>
 			</m.section>
 		</m.div>
 	);

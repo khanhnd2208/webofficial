@@ -81,8 +81,6 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			const setup = page.getByRole('dialog', { name: 'Thiết lập kiểm tra bài cũ' });
 			await setup.getByRole('button', { name: 'Mở chấm CP tuần 1' }).click();
 			await expect(setup.getByText(/CP tuần 1 đang mở/)).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
 			await setup.getByRole('button', { name: 'Vào trận' }).click();
 
 			await page.keyboard.press('Space');
@@ -90,7 +88,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await expect(caught).toBeVisible();
 			const missed = (await caught.getByRole('heading').textContent())!.replace('Trả lời ', '');
 			const helper = missed === 'An' ? 'Bình' : 'An';
-			await caught.getByRole('button', { name: /^Chưa đạt, \+1 Gift(, giữ câu)?$/ }).click();
+			await caught.getByRole('button', { name: 'Chưa đạt, +1 Gift' }).click();
 			await expect(caught.getByText('Chưa đạt · đã ghi +1 Gift')).toBeVisible();
 
 			const search = caught.getByLabel(`Có bạn nào trả lời thay ${missed}?`);
@@ -99,7 +97,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await search.press('Enter');
 			await expect(caught.getByRole('heading')).toHaveText(`Trả lời ${helper}`);
 			await expect(caught.getByText(`Trả lời thay ${missed}`)).toBeVisible();
-			await caught.getByRole('button', { name: /Đạt \+1/ }).click();
+			await caught.getByRole('button', { name: 'Đạt +1' }).click();
 			await expect(page.getByRole('status')).toContainText(`${helper}: CP 0 → 1`);
 			await expect(page.getByLabel('Máu quái vật 9/10')).toBeVisible();
 
@@ -173,8 +171,6 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 				`/my-space/teaching/courses/${before.class.courseId}/arena?class=${klass.id}`,
 			);
 			const setup = page.getByRole('dialog', { name: 'Thiết lập kiểm tra bài cũ' });
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
 			await setup.getByRole('button', { name: 'Vào trận' }).click();
 
 			await page.keyboard.press('Space');
@@ -183,11 +179,11 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			const missed = (await caught.getByRole('heading').textContent())!.replace('Mất mạng ', '');
 
 			await context.setOffline(true);
-			await caught.getByRole('button', { name: /^Chưa đạt, \+1 Gift(, giữ câu)?$/ }).click();
+			await caught.getByRole('button', { name: 'Chưa đạt, +1 Gift' }).click();
 			await expect(caught.getByText('Chưa đạt · Gift đang chờ lưu lại')).toBeVisible();
 			await caught.getByRole('button', { name: 'Không ai · tiếp tục' }).click();
 			await expect(caught).toBeHidden();
-			await expect(page.getByRole('button', { name: 'Đã gọi 1' })).toBeVisible();
+			await expect(page.getByRole('button', { name: /Đã gọi 1/ })).toBeVisible();
 
 			await context.setOffline(false);
 			await expect(page.getByRole('status')).toContainText(
@@ -276,9 +272,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await expect(setup.getByText('2 bạn có mặt')).toBeVisible();
 			await setup.getByRole('button', { name: 'Mở chấm CP tuần 1' }).click();
 			await expect(setup.getByText(/CP tuần 1 đang mở/)).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
-			await expect(setup.getByText('2 bạn trong trận')).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
+			await expect(setup.getByText(/^2 bạn có thể được gọi/)).toBeVisible();
 			await setup.getByRole('button', { name: 'Vào trận' }).click();
 
 			const players = page.getByTestId('arena-player');
@@ -292,7 +286,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 				'Kiểm thử ',
 				'',
 			);
-			await caught.getByRole('button', { name: /^Đạt \+1(, ẩn câu)?$/ }).click();
+			await caught.getByRole('button', { name: 'Đạt +1' }).click();
 			await expect(page.getByRole('status')).toContainText(`${caughtName}: CP 0 → 1`);
 			await expect(page.getByLabel('Máu quái vật 9/10')).toBeVisible();
 
@@ -420,12 +414,12 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await expect(setup.getByRole('checkbox', { name: /^Lớp 02/ })).not.toBeChecked();
 			await setup.getByRole('button', { name: 'Mở chấm CP tuần 1' }).click();
 			await expect(setup.getByText(/CP tuần 1 đang mở/)).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
 
+			await setup.getByRole('tab', { name: /^Người chơi/ }).click();
 			await setup.getByRole('button', { name: 'Dán danh sách tên' }).click();
 			await setup.getByLabel('Danh sách họ và tên').fill('Học bù Giang; Lê Khách\nTrần Khách');
 			await setup.getByRole('button', { name: 'Thêm danh sách' }).click();
-			await expect(setup.getByRole('status')).toHaveText('Đã thêm 3 người · 2 khách chơi thử');
+			await expect(setup.getByText('Đã thêm 3 người · 2 khách chơi thử')).toBeVisible();
 			const manualList = setup.getByRole('region', { name: 'Người ngoài danh sách' });
 			for (const name of ['Lê Khách', 'Trần Khách']) {
 				await manualList
@@ -439,17 +433,15 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await setup.getByRole('checkbox', { name: /Học bù An/ }).uncheck();
 			await setup.getByRole('checkbox', { name: /Học bù Bảo/ }).uncheck();
 			await expect(setup.getByText('1 bạn trong trận')).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
 
-			// The call rule: everyone, and each student answers once.
+			// The call rule and the lessons sit beside the classes on the first tab.
+			await setup.getByRole('tab', { name: 'Trận đấu' }).click();
 			await expect(setup.getByRole('radio', { name: /^Teach you a lesson/ })).toBeChecked();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
-
 			await setup.getByRole('button', { name: 'Chọn tất cả' }).click();
 			await expect(setup.getByText('Hỏi trộn 2 bài · 2 câu')).toBeVisible();
-			await setup.getByRole('button', { name: 'Tiếp' }).click();
 
-			// The cast step: every catalogue hero has art, and a chosen boss takes the stage.
+			// The cast tabs: every catalogue hero has art, and a chosen boss takes the stage.
+			await setup.getByRole('tab', { name: /^Nhân vật/ }).click();
 			await expect(setup.getByText(/Nhân vật của sinh viên · (\d+)\/\1$/)).toBeVisible();
 			await setup.getByRole('tab', { name: /^Boss/ }).click();
 			await setup.getByRole('button', { name: 'Rồng Ngủ Gật' }).click();
@@ -462,7 +454,7 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await expect(caught).toBeVisible();
 			await expect(caught.getByText(/Câu bài (một|hai)/)).toBeVisible();
 			const firstQuestion = await caught.getByText(/Câu bài (một|hai)/).textContent();
-			await caught.getByRole('button', { name: /^Đạt \+1(, ẩn câu)?$/ }).click();
+			await caught.getByRole('button', { name: 'Đạt +1' }).click();
 			await expect(page.getByRole('status')).toContainText('Giang: CP 0 → 1');
 
 			const after = await data<Gradebook>(
@@ -470,9 +462,9 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			);
 			expect(after.students[0]!.participation[homeWeek1.id]?.points).toBe(1);
 			// Giang answered, so nobody is left until An and Bảo join.
-			await expect(page.getByRole('button', { name: /Đã gọi hết/ })).toBeDisabled();
-			await page.getByRole('button', { name: /Tuần 1/ }).click();
-			await setup.getByRole('button', { name: /Người chơi/ }).click();
+			await expect(page.getByText('Đã gọi hết 1 bạn')).toBeVisible();
+			await page.getByRole('button', { name: 'Cài đặt' }).click();
+			await setup.getByRole('tab', { name: /^Người chơi/ }).click();
 			await setup.getByRole('checkbox', { name: /Học bù An/ }).check();
 			await setup.getByRole('checkbox', { name: /Học bù Bảo/ }).check();
 			await setup.getByRole('button', { name: 'Xong' }).click();
@@ -483,16 +475,16 @@ test.describe('Recall arena (Kiểm tra bài cũ)', () => {
 			await expect(
 				next.getByText(firstQuestion === 'Câu bài một' ? 'Câu bài hai' : 'Câu bài một'),
 			).toBeVisible();
-			await next.getByRole('button', { name: /^Không điểm(, ẩn câu)?$/ }).click();
+			await next.getByRole('button', { name: 'Không điểm' }).click();
 			await expect(next).toHaveCount(0);
 
 			await page.getByRole('button', { name: /Bắt!/ }).click();
 			await expect(next.getByText(/Các câu trong bài đã chọn đều đã ẩn/)).toBeVisible();
-			await next.getByRole('button', { name: /^Không điểm(, ẩn câu)?$/ }).click();
+			await next.getByRole('button', { name: 'Không điểm' }).click();
 
 			// Everyone answered once: the session summary lists all three.
-			await expect(page.getByRole('button', { name: /Đã gọi hết/ })).toBeDisabled();
-			await page.getByRole('button', { name: 'Tổng kết' }).click();
+			await expect(page.getByText('Đã gọi hết 3 bạn')).toBeVisible();
+			await page.getByRole('button', { name: 'Xem tổng kết' }).click();
 			const summary = page.getByRole('dialog', { name: 'Tổng kết phiên' });
 			await expect(summary.getByText('3/3')).toBeVisible();
 			await expect(summary.getByRole('row')).toHaveCount(4);
