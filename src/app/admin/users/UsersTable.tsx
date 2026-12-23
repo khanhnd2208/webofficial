@@ -8,6 +8,7 @@ import { AdminEmptyState } from '@/components/admin/AdminPageHeader';
 import pageStyles from '@/components/admin/AdminPages.module.css';
 import { AdminButton, AdminLink } from '@/components/admin/AdminPrimitives';
 import styles from '@/components/admin/AdminStudio.module.css';
+import { useAdminConfirm } from '@/components/admin/useAdminConfirm';
 import { Icon } from '@/components/ui/Icon';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserListItem, UserListResult } from '@/services/userManagementService';
@@ -28,6 +29,39 @@ const ROLE_TABS: ReadonlyArray<{ value: UserRole | 'all'; label: string }> = [
 	{ value: 'all', label: 'Tất cả' },
 	...USER_ROLES.map((value) => ({ value, label: USER_ROLE_LABEL[value] })),
 ];
+
+/** What the admin should know before a role change that opens or closes a lot. */
+function roleChangeWarning(user: UserListItem, newRole: UserRole) {
+	const classes = user.teachingClasses;
+	const handover = classes.length
+		? ` ${classes.length} lớp đang phụ trách (${classes.map((item) => item.label).join(', ')}) sẽ về lại admin; điểm và lịch sử giữ nguyên.`
+		: '';
+	if (newRole === 'admin') {
+		return {
+			title: `Cấp quyền Admin cho ${user.name}?`,
+			description: `Admin mở được mọi lớp, thông tin riêng của sinh viên và trang phân quyền này. Để dạy lớp, vai trò Giáo viên là đủ.${handover}`,
+			confirmLabel: 'Cấp quyền Admin',
+			tone: 'danger' as const,
+		};
+	}
+	if (user.role === 'admin') {
+		return {
+			title: `Bỏ quyền Admin của ${user.name}?`,
+			description: `Người này sẽ có vai trò ${USER_ROLE_LABEL[newRole]} và không mở được khu quản trị nữa.`,
+			confirmLabel: 'Bỏ quyền Admin',
+			tone: 'danger' as const,
+		};
+	}
+	if (user.role === 'lecturer' && classes.length) {
+		return {
+			title: `Bỏ quyền giáo viên của ${user.name}?`,
+			description: `Người này mất quyền vào lớp ngay.${handover}`,
+			confirmLabel: 'Bỏ quyền giáo viên',
+			tone: 'danger' as const,
+		};
+	}
+	return null;
+}
 
 function SortIcon({
 	field,
@@ -53,7 +87,10 @@ export default function UsersTable({
 	const pathname = usePathname();
 	const [isPending, startTransition] = useTransition();
 	const [search, setSearch] = useState(currentSearch);
-	const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
+	const [selectedId, setSelectedId] = useState<string | null>(null);
+	const [notice, setNotice] = useState<{ text: string; error: boolean } | null>(null);
+	const { confirm, dialog } = useAdminConfirm();
+	const selectedUser = result.users.find((user) => user.id === selectedId) ?? null;
 
 	function buildUrl(params: Record<string, string>) {
 		const sp = new URLSearchParams({
@@ -82,18 +119,47 @@ export default function UsersTable({
 	}
 
 	const handleRoleChange = useCallback(
-		async (userId: string, newRole: UserRole) => {
-			await adminFetch(`/api/admin/users/${userId}/role`, {
-				method: 'PATCH',
-				body: JSON.stringify({ role: newRole }),
+		async (user: UserListItem, newRole: UserRole) => {
+			setNotice(null);
+			const warning = roleChangeWarning(user, newRole);
+			if (warning && !(await confirm(warning))) return false;
+			try {
+				await adminFetch(`/api/admin/users/${user.id}/role`, {
+					method: 'PATCH',
+					body: JSON.stringify({ role: newRole }),
+				});
+			} catch (reason) {
+				setNotice({
+					error: true,
+					text: reason instanceof Error ? reason.message : 'Không đổi được vai trò',
+				});
+				return false;
+			}
+			setNotice({
+				error: false,
+				text:
+					newRole === 'lecturer'
+						? `${user.name} đã là giáo viên. Tiếp theo: mở lớp, vào Quản lý, chọn Thiết lập rồi giao lớp.`
+						: `${user.name} giờ có vai trò ${USER_ROLE_LABEL[newRole]}.`,
 			});
 			startTransition(() => router.refresh());
+			return true;
 		},
-		[router],
+		[confirm, router],
 	);
 
 	return (
 		<>
+			{dialog}
+			{notice ? (
+				<p
+					role={notice.error ? 'alert' : 'status'}
+					className={`${styles.feedback} mb-3`}
+					data-error={notice.error}
+				>
+					{notice.text}
+				</p>
+			) : null}
 			<div className={`${pageStyles.inboxShell} ${isPending ? 'opacity-65' : ''}`}>
 				<nav aria-label="Lọc theo vai trò" className={pageStyles.inboxTabsBar}>
 					{ROLE_TABS.map((tab) => (
@@ -184,8 +250,8 @@ export default function UsersTable({
 									<UserRow
 										key={u.id}
 										user={u}
-										isSelected={selectedUser?.id === u.id}
-										onSelect={() => setSelectedUser(selectedUser?.id === u.id ? null : u)}
+										isSelected={selectedId === u.id}
+										onSelect={() => setSelectedId(selectedId === u.id ? null : u.id)}
 										onRoleChange={handleRoleChange}
 									/>
 								))}
@@ -218,9 +284,9 @@ export default function UsersTable({
 
 			{selectedUser ? (
 				<UserDetailPanel
-					userId={selectedUser.id}
+					key={selectedUser.id}
 					userSummary={selectedUser}
-					onClose={() => setSelectedUser(null)}
+					onClose={() => setSelectedId(null)}
 					onRoleChange={handleRoleChange}
 				/>
 			) : null}
@@ -237,14 +303,14 @@ function UserRow({
 	user: UserListItem;
 	isSelected: boolean;
 	onSelect: () => void;
-	onRoleChange: (id: string, role: UserRole) => void;
+	onRoleChange: (user: UserListItem, role: UserRole) => Promise<boolean>;
 }) {
 	const [roleChanging, setRoleChanging] = useState(false);
 
 	async function handleRole(e: React.ChangeEvent<HTMLSelectElement>) {
 		e.stopPropagation();
 		setRoleChanging(true);
-		await onRoleChange(user.id, e.target.value as UserRole);
+		await onRoleChange(user, e.target.value as UserRole);
 		setRoleChanging(false);
 	}
 
@@ -266,6 +332,11 @@ function UserRow({
 					<div className="min-w-0">
 						<p className="truncate font-semibold text-foreground">{user.name}</p>
 						<p className={`${styles.meta} truncate`}>{user.email}</p>
+						{user.teachingClasses.length ? (
+							<p className={`${styles.meta} truncate`}>
+								Phụ trách {user.teachingClasses.length} lớp
+							</p>
+						) : null}
 					</div>
 				</div>
 			</td>
