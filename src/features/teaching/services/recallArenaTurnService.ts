@@ -201,7 +201,14 @@ export async function recordRecallArenaTurn(
 function turnScope(teacherUserId?: string) {
 	return teacherUserId === undefined
 		? {}
-		: { OR: [{ enrollment: { class: { teacherUserId } } }, { recordedById: teacherUserId }] };
+		: {
+				OR: [
+					{ enrollment: { class: { teacherUserId } } },
+					// Guests have no student code. Without this, a lecturer would keep the calls they
+					// made in a class that has since moved to someone else.
+					{ recordedById: teacherUserId, studentCode: '' },
+				],
+			};
 }
 
 /** Every call saved for a course on one game day, oldest first. */

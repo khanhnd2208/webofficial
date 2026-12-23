@@ -192,16 +192,53 @@ describe('lecturer access to the teaching API', () => {
 		expect(seen).not.toContain(sameCourse.enrollmentId);
 	});
 
+	it('drops the calls a lecturer made in a class that moved to someone else, but keeps guests', async () => {
+		signIn('lecturer', ME);
+		const record = 'POST courses/[courseId]/recall-arena/turns';
+		const turn = { playedAt: Date.parse('2026-11-04T02:00:00.000Z'), result: 'skip' };
+		const moved = await createClass(ME, 'D', mine.courseId);
+		try {
+			const calls = [
+				{ ...turn, clientId: `${key}-moved`, enrollmentId: moved.enrollmentId },
+				{ ...turn, clientId: `${key}-guest`, guestName: 'Khách dự giờ' },
+			];
+			for (const body of calls) expect((await call(record, mine, body)).status).toBe(200);
+			await prisma.teachingClass.update({
+				where: { id: moved.classId },
+				data: { teacherUserId: OTHER },
+			});
+			const seen = JSON.stringify(
+				await parseJson(
+					await call(
+						'GET courses/[courseId]/recall-arena/turns',
+						mine,
+						undefined,
+						'?date=2026-11-04',
+					),
+				),
+			);
+			expect(seen).not.toContain(moved.enrollmentId);
+			expect(seen).toContain('Khách dự giờ');
+		} finally {
+			await prisma.teachingClass.delete({ where: { id: moved.classId } });
+			await prisma.teachingStudent.delete({ where: { id: moved.studentId } });
+		}
+	});
+
 	it('cannot reach another class through ids in the body or the note id', async () => {
 		signIn('lecturer', ME);
 		const mixed = { ...mine, noteId: theirs.noteId };
 		const patched = await call('PATCH classes/[classId]/notes/[noteId]', mixed, { title: 'X' });
 		expect(patched.status).toBe(404);
-		const saved = await call('PUT sessions/[sessionId]/attendance', mine, {
-			records: [{ enrollmentId: theirs.enrollmentId, status: 'PRESENT' }],
-			updates: [{ enrollmentId: theirs.enrollmentId, status: 'PRESENT' }],
+		// Open the week first, so only the student being someone else's can stop the save.
+		await prisma.teachingSession.update({
+			where: { id: mine.sessionId },
+			data: { attendanceOpen: true },
 		});
-		expect(saved.status).toBeGreaterThanOrEqual(400);
+		const attendance = 'PUT sessions/[sessionId]/attendance';
+		const mark = (enrollmentId: string) => ({ marks: [{ enrollmentId, status: 'PRESENT' }] });
+		expect((await call(attendance, mine, mark(mine.enrollmentId))).status).toBe(200);
+		expect((await call(attendance, mine, mark(theirs.enrollmentId))).status).toBe(404);
 		expect(
 			await prisma.teachingAttendance.count({ where: { enrollmentId: theirs.enrollmentId } }),
 		).toBe(0);
