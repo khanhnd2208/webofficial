@@ -235,6 +235,23 @@ test.describe('Navigation', () => {
 	});
 });
 
+test.describe('Missing pages', () => {
+	test('a 404 at any address is a page of the notebook with the site header', async ({ page }) => {
+		const errors: string[] = [];
+		page.on('pageerror', (error) => errors.push(error.message));
+		// The root layout leaves its header out of the last three; the page brings its own.
+		for (const path of ['/khong-co-trang', '/active-recall', '/lop/khong-co', '/lop/a/b/c']) {
+			const response = await page.goto(path);
+			expect(response?.status(), path).toBe(404);
+			await expect(page.locator('.book-sheet h1'), path).toBeVisible();
+			await expect(page.getByTestId('site-header'), path).toHaveCount(1);
+			await expect(page.getByTestId('site-header-nav-learning'), path).toBeVisible();
+			await expect(page.getByRole('link', { name: 'Về trang chủ' }), path).toBeVisible();
+		}
+		expect(errors).toEqual([]);
+	});
+});
+
 test.describe('API health', () => {
 	test('liveness and readiness expose safe health envelopes with request ids', async ({
 		request,

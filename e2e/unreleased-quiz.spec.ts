@@ -10,6 +10,9 @@ test.describe('UNRELEASED closure', () => {
 				page.getByRole('heading', { name: 'Hẹn gặp mọi người ở event lần sau nhé!' }),
 			).toBeVisible();
 			await expect(page.getByRole('link', { name: 'Về trang chủ' })).toHaveAttribute('href', '/');
+			// A closed event is a page of the notebook, with the site's own way on.
+			await expect(page.locator('.book-sheet')).toBeVisible();
+			await expect(page.getByTestId('site-header-nav-learning')).toBeVisible();
 			await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
 				'content',
 				'noindex, nofollow',

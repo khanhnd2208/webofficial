@@ -31,7 +31,13 @@ export default function RecallClosedPanel({
 				{letters.length ? <RecallLetters letters={letters} classSlug={classSlug} /> : null}
 			</FarewellPanel>
 		);
-		return onSheet ? goodbye : <BookSheet as="div">{goodbye}</BookSheet>;
+		return onSheet ? (
+			goodbye
+		) : (
+			<BookSheet as="div" withHeader>
+				{goodbye}
+			</BookSheet>
+		);
 	}
 	return (
 		<NotFoundPanel eyebrow="Ôn tập" title="Ôn tập đang tạm đóng" primary={back}>

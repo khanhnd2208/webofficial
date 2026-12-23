@@ -80,6 +80,8 @@ describe('SiteHeader', () => {
 		expect(screen.getByTestId('site-header-nav-about')).toHaveAttribute('href', '/ve-toi');
 		expect(screen.getByTestId('site-header-nav-learning')).not.toHaveAttribute('aria-current');
 		expect(screen.getByText('ITM')).toHaveAttribute('aria-current', 'page');
+		// Học tập is in the nav; the trail does not say it again.
+		expect(screen.getAllByText('Học tập')).toHaveLength(1);
 	});
 
 	it('marks the wordmark as the current page on the cover', () => {

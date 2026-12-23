@@ -73,12 +73,15 @@ export default function SiteHeader({ trail: pageTrail }: { trail?: SiteCrumb[] }
 
 	if (!show) return null;
 
-	const trail = pageTrail ?? getSiteTrail(pathname);
 	const onHome = pathname === routes.home;
 	const showContact = pathname !== routes.contact;
 	const activePrimary = getActivePrimaryNav(pathname);
 	const hasDetailTrail = Boolean(pageTrail && pageTrail.length > 0);
-	const showTrail = hasDetailTrail || (trail.length > 0 && !activePrimary);
+	const fullTrail = pageTrail ?? getSiteTrail(pathname);
+	// The nav already underlines the section, so the trail starts after it.
+	const activeHref = PRIMARY_NAV_LINKS.find((item) => item.id === activePrimary)?.href;
+	const trail = activeHref && fullTrail[0]?.href === activeHref ? fullTrail.slice(1) : fullTrail;
+	const showTrail = trail.length > 0 && (hasDetailTrail || !activePrimary);
 
 	return (
 		<>

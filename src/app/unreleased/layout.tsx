@@ -2,6 +2,8 @@ import type { Viewport } from 'next';
 import { Be_Vietnam_Pro, IBM_Plex_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { UNRELEASED_IS_CLOSED } from '@/features/unreleased-quiz/availability';
+
 /* The event's own type: Space Grotesk for display, Be Vietnam Pro for reading, Plex Mono for labels. */
 const display = Space_Grotesk({
 	variable: '--font-ur-display',
@@ -25,7 +27,7 @@ const mono = IBM_Plex_Mono({
 });
 
 export const viewport: Viewport = {
-	colorScheme: 'dark',
+	colorScheme: UNRELEASED_IS_CLOSED ? 'light' : 'dark',
 };
 
 export default function UnreleasedLayout({ children }: { children: ReactNode }) {
