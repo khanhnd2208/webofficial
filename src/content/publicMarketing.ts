@@ -98,8 +98,8 @@ export const contactChannels = [
 	{
 		id: 'instagram',
 		label: 'Instagram',
-		value: '@turamisi.nk',
-		href: 'https://www.instagram.com/turamisi.nk/',
+		value: '@toiladuykhanh',
+		href: 'https://www.instagram.com/toiladuykhanh/',
 		description: 'Nhắn tin nhanh và cập nhật thường ngày.',
 		note: 'Khi gửi yêu cầu theo dõi, bạn nhắn thêm một câu để tôi biết mình đang kết nối với ai nhé.',
 	},

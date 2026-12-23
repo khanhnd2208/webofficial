@@ -98,7 +98,7 @@ test.describe('Public pages smoke', () => {
 		);
 		await expect(page.getByTestId('contact-instagram')).toHaveAttribute(
 			'href',
-			'https://www.instagram.com/turamisi.nk/',
+			'https://www.instagram.com/toiladuykhanh/',
 		);
 	});
 
