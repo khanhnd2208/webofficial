@@ -140,21 +140,26 @@ export async function addEnrollment(classId: string, input: AddEnrollmentInput) 
 			phone: normalized.phone,
 			email: normalized.email,
 		}));
-	const orderNo = input.orderNo ?? (await repo.nextEnrollmentOrderNo(classId));
-	let enrolledFromWeek = input.enrolledFromWeek;
+	// A student coming back keeps their number, tutorial and start week unless the form changes them.
+	const orderNo =
+		input.orderNo ?? existingEnrollment?.orderNo ?? (await repo.nextEnrollmentOrderNo(classId));
+	const tutorialClassId =
+		input.tutorialClassId === undefined
+			? (existingEnrollment?.tutorialClassId ?? null)
+			: input.tutorialClassId;
+	let enrolledFromWeek = input.enrolledFromWeek ?? existingEnrollment?.enrolledFromWeek;
 	if (enrolledFromWeek == null) {
-		if (input.tutorialClassId) {
-			const sessions = await repo.listSessionsForTutorial(input.tutorialClassId);
-			enrolledFromWeek = defaultEnrolledFromWeek(sessions, teachingClass.totalWeeks);
-		} else {
-			enrolledFromWeek = 1;
-		}
+		// Without a tutorial yet, the first one tells how far the class has got.
+		const weeksOf = tutorialClassId ?? (await repo.listTutorials(classId))[0]?.id;
+		enrolledFromWeek = weeksOf
+			? defaultEnrolledFromWeek(await repo.listSessionsForTutorial(weeksOf))
+			: 1;
 	}
 	const enrollment = await withUniqueConflict('This student is already on the roster', () =>
 		repo.upsertEnrollment({
 			classId,
 			studentId: student.id,
-			tutorialClassId: input.tutorialClassId ?? null,
+			tutorialClassId,
 			orderNo,
 			enrolledFromWeek,
 		}),

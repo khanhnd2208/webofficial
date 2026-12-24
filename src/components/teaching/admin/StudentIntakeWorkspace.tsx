@@ -55,7 +55,8 @@ const emptyManual = {
 	email: '',
 	tutorialClassId: '',
 	tutorialCode: '',
-	enrolledFromWeek: '1',
+	/** Blank: the server starts new students after the last finalized week. */
+	enrolledFromWeek: '',
 	orderNo: '',
 };
 
@@ -156,7 +157,7 @@ export function StudentIntakeWorkspace({
 						email: manual.email || null,
 						tutorialClassId: manual.tutorialClassId || null,
 						orderNo: manual.orderNo ? Number(manual.orderNo) : null,
-						enrolledFromWeek: manual.enrolledFromWeek ? Number(manual.enrolledFromWeek) : 1,
+						enrolledFromWeek: manual.enrolledFromWeek ? Number(manual.enrolledFromWeek) : null,
 					},
 				],
 			}),
@@ -318,10 +319,11 @@ export function StudentIntakeWorkspace({
 								/>
 							)}
 						</StudioField>
-						<StudioField label="Học từ tuần">
+						<StudioField label="Học từ tuần" hint="Để trống thì bắt đầu sau tuần đã chốt gần nhất.">
 							<StudioInput
 								type="number"
 								min={1}
+								placeholder="Tự động"
 								value={manual.enrolledFromWeek}
 								onChange={(event) => setManual({ ...manual, enrolledFromWeek: event.target.value })}
 							/>

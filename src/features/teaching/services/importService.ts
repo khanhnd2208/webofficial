@@ -1,6 +1,7 @@
 import { removeEnrollmentGroup } from '../domain/groupTransactions';
 import { classIdentityMatches, normalizeClassCode, normalizeTerm } from '../domain/adminLifecycle';
 import { AppError } from '@/lib/appError';
+import { defaultEnrolledFromWeek } from '../domain/cp';
 import {
 	ensureTeachingCourse,
 	lockActiveCourse,
@@ -282,7 +283,31 @@ export async function commitRosterImport(options: {
 
 	await repo.prisma.$transaction(
 		async (tx) => {
-			for (const [index, row] of normalizedRows.entries()) {
+			// Rows without a number continue after the class, never reusing one already taken.
+			const lastOrder = await tx.teachingEnrollment.aggregate({
+				where: { classId: options.classId },
+				_max: { orderNo: true },
+			});
+			let nextOrderNo =
+				Math.max(
+					lastOrder._max.orderNo ?? 0,
+					...normalizedRows.map((row) => row.input.orderNo ?? 0),
+				) + 1;
+			const startWeeks = new Map<string, number>();
+			const startWeekFor = async (tutorialClassId: string | null) => {
+				if (!tutorialClassId) return 1;
+				const known = startWeeks.get(tutorialClassId);
+				if (known != null) return known;
+				const week = defaultEnrolledFromWeek(
+					await tx.teachingSession.findMany({
+						where: { tutorialClassId },
+						select: { weekNumber: true, attendanceTakenAt: true, isCancelled: true },
+					}),
+				);
+				startWeeks.set(tutorialClassId, week);
+				return week;
+			};
+			for (const row of normalizedRows) {
 				if (Object.keys(row.input.fieldErrors).length > 0) {
 					throw new AppError('Dữ liệu không hợp lệ. Hãy đối chiếu lại.', 422, 'VALIDATION');
 				}
@@ -342,7 +367,9 @@ export async function commitRosterImport(options: {
 				const classEnrollment = existing?.enrollments.find(
 					(item) => item.classId === options.classId,
 				);
-				const tutorialClassId = row.input.tutorialClassId ?? defaultTutorialId;
+				// A list without a tutorial column leaves students where they are.
+				const tutorialClassId =
+					row.input.tutorialClassId ?? classEnrollment?.tutorialClassId ?? defaultTutorialId;
 				if (
 					classEnrollment &&
 					tutorialClassId &&
@@ -355,8 +382,8 @@ export async function commitRosterImport(options: {
 							classId: options.classId,
 							studentId: student.id,
 							tutorialClassId,
-							orderNo: row.input.orderNo ?? index + 1,
-							enrolledFromWeek: row.input.enrolledFromWeek ?? 1,
+							orderNo: row.input.orderNo ?? nextOrderNo++,
+							enrolledFromWeek: row.input.enrolledFromWeek ?? (await startWeekFor(tutorialClassId)),
 							status: 'ACTIVE',
 						},
 					});

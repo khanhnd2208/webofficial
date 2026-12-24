@@ -116,20 +116,21 @@ export function sessionsForEnrollment<T extends { weekNumber: number }>(
 	return sessions.filter((session) => session.weekNumber >= enrolledFromWeek);
 }
 
+/**
+ * Start week for a student who joins without one: the week after the last finalized week, so no
+ * week taken before they joined counts as an absence. One past the last week when all are done.
+ */
 export function defaultEnrolledFromWeek(
 	sessions: Array<{
 		weekNumber: number;
 		attendanceTakenAt: string | Date | null;
 		isCancelled: boolean;
 	}>,
-	totalWeeks: number,
 ): number {
-	if (sessions.length === 0) return 1;
-	const firstOpen = [...sessions]
-		.filter((session) => !session.isCancelled)
-		.sort((a, b) => a.weekNumber - b.weekNumber)
-		.find((session) => !session.attendanceTakenAt);
-	return firstOpen?.weekNumber ?? totalWeeks + 1;
+	const finalizedWeeks = sessions
+		.filter((session) => !session.isCancelled && session.attendanceTakenAt)
+		.map((session) => session.weekNumber);
+	return Math.max(0, ...finalizedWeeks) + 1;
 }
 
 export function countsAsUnexcusedAbsence(status: AttendanceStatus | null): boolean {
