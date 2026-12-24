@@ -304,12 +304,6 @@ export function GradebookWorkspace({
 		return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
 	}, [isSaving, hasSaveError]);
 
-	useEffect(() => {
-		if (!toast) return;
-		const timer = window.setTimeout(() => setToast(''), 3200);
-		return () => window.clearTimeout(timer);
-	}, [setToast, toast]);
-
 	return (
 		<>
 			<div className="mc-gradebook-workspace flex min-h-0 flex-1 flex-col space-y-3">
