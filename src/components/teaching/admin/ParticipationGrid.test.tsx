@@ -170,6 +170,19 @@ describe('ParticipationGrid', () => {
 			note: 'Lập luận rõ ràng',
 		});
 
+		// Picking a score in the same panel keeps the note that was just typed.
+		fireEvent.contextMenu(cell);
+		fireEvent.change(screen.getByPlaceholderText('Nhập ghi chú CP…'), {
+			target: { value: 'Ví dụ hay' },
+		});
+		fireEvent.click(screen.getByRole('button', { name: '2' }));
+		expect(onParticipationChange).toHaveBeenLastCalledWith({
+			enrollmentId: 'e1',
+			sessionId: 's1',
+			points: 2,
+			note: 'Ví dụ hay',
+		});
+
 		rerender(
 			<ParticipationGrid students={[marked]} sessions={sessions()} totalWeeks={1} readOnly />,
 		);

@@ -528,6 +528,10 @@ export async function upsertAttendanceMarks(
 	});
 }
 
+/**
+ * Opening a week writes no marks: a student without one is still to be checked, which is what the
+ * "mark the rest present" action works on. Finalizing turns every blank into an unexcused absence.
+ */
 async function writeAttendanceSession(
 	sessionId: string,
 	userId: string | null,
@@ -541,33 +545,29 @@ async function writeAttendanceSession(
 		});
 		if (!session) return null;
 
-		const enrollments = await transaction.teachingEnrollment.findMany({
-			where: {
-				classId: session.classId,
-				tutorialClassId: session.tutorialClassId,
-				status: 'ACTIVE',
-				enrolledFromWeek: { lte: session.weekNumber },
-			},
-			select: { id: true },
-		});
-		const existing = await transaction.teachingAttendance.findMany({
-			where: { sessionId },
-			select: { enrollmentId: true },
-		});
-		const existingIds = new Set(existing.map((mark) => mark.enrollmentId));
-		const missing = enrollments.filter((enrollment) => !existingIds.has(enrollment.id));
-
-		if (missing.length > 0) {
-			await transaction.teachingAttendance.createMany({
-				data: missing.map((enrollment) => ({
-					sessionId,
-					enrollmentId: enrollment.id,
-					status: 'ABSENT_UNEXCUSED' as const,
-					note: '',
-					recordedById: userId,
-				})),
-				skipDuplicates: true,
+		if (mode === 'finalize') {
+			const blanks = await transaction.teachingEnrollment.findMany({
+				where: {
+					classId: session.classId,
+					tutorialClassId: session.tutorialClassId,
+					status: 'ACTIVE',
+					enrolledFromWeek: { lte: session.weekNumber },
+					attendance: { none: { sessionId } },
+				},
+				select: { id: true },
 			});
+			if (blanks.length > 0) {
+				await transaction.teachingAttendance.createMany({
+					data: blanks.map((enrollment) => ({
+						sessionId,
+						enrollmentId: enrollment.id,
+						status: 'ABSENT_UNEXCUSED' as const,
+						note: '',
+						recordedById: userId,
+					})),
+					skipDuplicates: true,
+				});
+			}
 		}
 
 		return transaction.teachingSession.update({

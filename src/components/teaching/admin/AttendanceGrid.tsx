@@ -561,7 +561,10 @@ export function AttendanceGrid({
 										const started = readOnly
 											? Boolean(session.attendanceTakenAt) && !session.attendanceOpen
 											: Boolean(session.attendanceOpen) || Boolean(session.attendanceTakenAt);
-										const status = mark?.status ?? (started ? 'ABSENT_UNEXCUSED' : undefined);
+										// Blank while the week is open: still to be checked. Finalizing makes it an absence.
+										const status =
+											mark?.status ??
+											(started && !session.attendanceOpen ? 'ABSENT_UNEXCUSED' : undefined);
 										const hasFlag = started && Boolean(mark?.note);
 										const disabled =
 											readOnly ||

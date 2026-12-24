@@ -1,14 +1,31 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { TeachingGradebook } from '@/features/teaching/types';
+import { teachingApi } from './api';
 import { GradebookWorkspace } from './GradebookWorkspace';
+vi.mock('./api', () => ({ teachingApi: vi.fn() }));
 vi.mock('next/navigation', () => ({
 	useRouter: () => ({ push: vi.fn() }),
 	useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock('./AttendanceGrid', () => ({
-	AttendanceGrid: ({ students, sessions }: Pick<TeachingGradebook, 'students' | 'sessions'>) => (
-		<output data-testid="scoped">{JSON.stringify({ students, sessions })}</output>
+	AttendanceGrid: ({
+		students,
+		sessions,
+		onMarkChange,
+	}: Pick<TeachingGradebook, 'students' | 'sessions'> & {
+		onMarkChange: (mark: object) => void;
+	}) => (
+		<>
+			<output data-testid="scoped">{JSON.stringify({ students, sessions })}</output>
+			<button
+				onClick={() =>
+					onMarkChange({ enrollmentId: 'e1', sessionId: 's1', status: 'PRESENT', note: '' })
+				}
+			>
+				Đổi thành có mặt
+			</button>
+		</>
 	),
 }));
 vi.mock('./ParticipationGrid', () => ({
@@ -164,4 +181,67 @@ describe('tutorial isolation', () => {
 			expect(new URLSearchParams(window.location.search).get('tutorial')).toBe('t2');
 		});
 	}
+});
+
+describe('open attendance week', () => {
+	it('offers to mark everyone not checked yet as present and names them when finalizing', async () => {
+		const initial = initialGradebook();
+		initial.sessions[0]!.attendanceTakenAt = null;
+		initial.students.push({
+			...initial.students[0]!,
+			enrollmentId: 'e2',
+			studentCode: 'SV02',
+			marks: {},
+		});
+		vi.mocked(teachingApi).mockResolvedValueOnce({
+			session: initial.sessions[0],
+			students: [{ ...initial.students[1]!, marks: { s1: { status: 'PRESENT', note: '' } } }],
+		});
+		render(<GradebookWorkspace initial={initial} />);
+
+		const bar = screen.getByRole('region', { name: 'Phiên điểm danh đang mở' });
+		expect(bar).toHaveTextContent('1/2 đã chấm');
+		fireEvent.click(within(bar).getByRole('button', { name: /Chốt tuần 1/ }));
+		expect(
+			await screen.findByText(/1\/2 sinh viên đã có trạng thái; 1 ô trống sẽ thành Vắng/),
+		).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+
+		fireEvent.click(within(bar).getByRole('button', { name: 'Đánh dấu 1 SV còn lại Có mặt' }));
+		await waitFor(() => expect(bar).toHaveTextContent('2/2 đã chấm (2 có mặt)'));
+		expect(JSON.parse(String(vi.mocked(teachingApi).mock.lastCall?.[1]?.body))).toEqual({
+			marks: [{ enrollmentId: 'e2', status: 'PRESENT', note: '' }],
+		});
+	});
+});
+
+describe('quick filters', () => {
+	it('shows the class again when the last student leaves the active filter', async () => {
+		const initial = initialGradebook();
+		initial.sessions[0]!.attendanceOpen = false;
+		initial.policy.totalWeeks = 10;
+		const [first] = initial.students;
+		initial.students = [
+			{
+				...first!,
+				marks: { s1: { status: 'ABSENT_UNEXCUSED', note: '' } },
+				cp: { ...first!.cp, riskLevel: 'BANNED', banned: true, unexcusedAbsences: 1 },
+			},
+			{ ...first!, enrollmentId: 'e2', studentCode: 'SV02' },
+		];
+		vi.mocked(teachingApi).mockResolvedValueOnce({
+			session: initial.sessions[0],
+			students: [{ ...first!, marks: { s1: { status: 'PRESENT', note: '' } } }],
+		});
+		render(<GradebookWorkspace initial={initial} />);
+		const shown = () =>
+			(
+				JSON.parse(screen.getByTestId('scoped').textContent!) as Pick<TeachingGradebook, 'students'>
+			).students.map((student) => student.studentCode);
+
+		fireEvent.click(screen.getByRole('button', { name: 'Cảnh báo (1)' }));
+		expect(shown()).toEqual(['SV01']);
+		fireEvent.click(screen.getByRole('button', { name: 'Đổi thành có mặt' }));
+		await waitFor(() => expect(shown()).toEqual(['SV01', 'SV02']));
+	});
 });
