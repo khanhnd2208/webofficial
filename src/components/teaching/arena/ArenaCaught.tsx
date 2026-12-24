@@ -180,6 +180,7 @@ function CpLocked({
 			<span>
 				CP tuần {session.weekNumber} {isCpFinalized(session) ? 'đã chốt' : 'đang khóa'}, chưa cộng
 				điểm được.
+				{isCpFinalized(session) ? ' Mở lại thì nhớ chốt lại ở Tổng kết.' : ''}
 			</span>
 			<button
 				type="button"

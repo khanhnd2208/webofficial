@@ -101,7 +101,7 @@ function ParticipationNoteEditor({
 	initialPoints?: number;
 	onClose: () => void;
 	onSave: (note: string) => void;
-	onPoints?: (points: 0 | 0.5 | 1 | 2) => void;
+	onPoints?: (points: 0 | 0.5 | 1 | 2, note: string) => void;
 	readOnly?: boolean;
 }) {
 	const surface = useSurfaceTheme();
@@ -138,7 +138,7 @@ function ParticipationNoteEditor({
 								key={points}
 								type="button"
 								className={`min-h-8 rounded-[var(--mc-r-xs)] border px-1 text-xs font-semibold ${initialPoints === points ? 'border-accent bg-accent-subtle' : 'border-mc-rule'}`}
-								onClick={() => onPoints(points)}
+								onClick={() => onPoints(points, note)}
 							>
 								{points}
 							</button>
@@ -332,6 +332,7 @@ export function ParticipationGrid({
 													kind="CP"
 													open={isOpen}
 													finalized={isFinalized}
+													reopened={isOpen && Boolean(session.participationTakenAt)}
 													cancelled={session.isCancelled}
 													compact={currentWeek != null && weekNumber > currentWeek}
 													busy={togglingSessionId === session.id}
@@ -628,12 +629,12 @@ export function ParticipationGrid({
 														initialNote={mark?.note ?? ''}
 														onClose={() => setNoteCell(null)}
 														onSave={(note) => saveNote(student, session, note)}
-														onPoints={(points) => {
+														onPoints={(points, note) => {
 															onParticipationChange?.({
 																enrollmentId: student.enrollmentId,
 																sessionId: session.id,
 																points,
-																note: mark?.note ?? '',
+																note,
 															});
 															setNoteCell(null);
 														}}

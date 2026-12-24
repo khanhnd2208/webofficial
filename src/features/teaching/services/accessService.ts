@@ -30,7 +30,7 @@ export async function assertClassAccess(
 		where: { id: classId, teacherUserId },
 		select: { status: true },
 	});
-	if (!own) notFound('Class');
+	if (!own) notFound('lớp');
 	if (write && isReadOnlyClass(viewer, own.status)) classArchived();
 }
 
@@ -45,7 +45,7 @@ export async function assertSessionAccess(
 		where: { id: sessionId, class: { teacherUserId } },
 		select: { class: { select: { status: true } } },
 	});
-	if (!own) notFound('Session');
+	if (!own) notFound('buổi học');
 	if (write && isReadOnlyClass(viewer, own.class.status)) classArchived();
 }
 
@@ -60,7 +60,7 @@ export async function assertEnrollmentAccess(
 		where: { id: enrollmentId, class: { teacherUserId } },
 		select: { class: { select: { status: true } } },
 	});
-	if (!own) notFound('Enrollment');
+	if (!own) notFound('sinh viên trong lớp');
 	if (write && isReadOnlyClass(viewer, own.class.status)) classArchived();
 }
 
@@ -72,5 +72,5 @@ export async function assertCourseAccess(viewer: TeachingViewer, courseId: strin
 	const teacherUserId = teacherScope(viewer);
 	if (teacherUserId === undefined) return;
 	const own = await prisma.teachingClass.count({ where: { courseId, teacherUserId } });
-	if (!own) notFound('Course');
+	if (!own) notFound('môn học');
 }

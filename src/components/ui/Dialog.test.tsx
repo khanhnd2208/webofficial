@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { Dialog, Sheet } from './Dialog';
+import { Dialog, Sheet, Toast } from './Dialog';
 
 beforeEach(() => {
 	Object.defineProperty(window.HTMLDialogElement.prototype, 'showModal', {
@@ -61,5 +61,27 @@ describe('Dialog and Sheet heading accessibility', () => {
 			</Sheet>,
 		);
 		expect(container.querySelector('h2')).toBeNull();
+	});
+});
+
+describe('Toast', () => {
+	afterEach(() => vi.useRealTimers());
+
+	it('closes itself, and gives a new message its own full time', () => {
+		vi.useFakeTimers();
+		const onDismiss = vi.fn();
+		// A new handler on every render, as callers pass it, must not restart the clock.
+		const toast = (message: string) => (
+			<Toast message={message} visible onDismiss={() => onDismiss(message)} />
+		);
+		const { rerender } = render(toast('Đã lưu'));
+		act(() => vi.advanceTimersByTime(3000));
+		rerender(toast('Đã lưu'));
+		rerender(toast('Đã xóa'));
+		act(() => vi.advanceTimersByTime(3000));
+		expect(onDismiss).not.toHaveBeenCalled();
+		rerender(toast('Đã xóa'));
+		act(() => vi.advanceTimersByTime(200));
+		expect(onDismiss).toHaveBeenCalledExactlyOnceWith('Đã xóa');
 	});
 });

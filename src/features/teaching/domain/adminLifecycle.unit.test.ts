@@ -4,6 +4,9 @@ import {
 	canDeleteDeck,
 	classIdentityMatches,
 	collectTermSuggestions,
+	defaultStudentPage,
+	hasAuthoredStudentPage,
+	isClassShared,
 	isCustomizedSession,
 	isEmptyClassScaffold,
 	normalizeClassCode,
@@ -113,6 +116,16 @@ describe('class scaffold detection', () => {
 				participationTakenAt: null,
 			}),
 		).toBe(true);
+	});
+
+	it('ignores what sharing filled in by itself once sharing is off', () => {
+		const row = { courseCode: 'HRM', courseName: 'Nhân lực', groupNo: '1', term: 'HK1' };
+		const page = defaultStudentPage(row);
+		expect(hasAuthoredStudentPage({ ...row, ...page })).toBe(false);
+		expect(hasAuthoredStudentPage({ ...row, ...page, publicSummary: 'Lớp sáng' })).toBe(true);
+		expect(hasAuthoredStudentPage({ ...row, ...page, classRules: 'Đi học đúng giờ' })).toBe(true);
+		expect(isClassShared({ attendanceVisible: false })).toBe(false);
+		expect(isClassShared({ attendanceVisible: true })).toBe(true);
 	});
 
 	it('treats authored student-page content and sharing as delete blockers', () => {

@@ -25,6 +25,8 @@ describe('week controls', () => {
 			rerender(<GridWeekActions {...props} open />);
 			expect(screen.getByText('Đang nhập')).toBeVisible();
 			expect(document.querySelector('[data-icon="lock_open"]')).toBeInTheDocument();
+			rerender(<GridWeekActions {...props} open reopened />);
+			expect(screen.getByText('Cần chốt lại')).toBeVisible();
 			fireEvent.click(screen.getByRole('button', { name: `Tạm khóa ${kind} tuần 1` }));
 			expect(onLifecycle).toHaveBeenLastCalledWith('park');
 			rerender(<GridWeekActions {...props} />);

@@ -1,6 +1,7 @@
 import { removeEnrollmentGroup } from '../domain/groupTransactions';
 import { classIdentityMatches, normalizeClassCode, normalizeTerm } from '../domain/adminLifecycle';
 import { AppError } from '@/lib/appError';
+import { defaultEnrolledFromWeek, GIFT_DEDUCTION_POINTS } from '../domain/cp';
 import {
 	ensureTeachingCourse,
 	lockActiveCourse,
@@ -282,7 +283,31 @@ export async function commitRosterImport(options: {
 
 	await repo.prisma.$transaction(
 		async (tx) => {
-			for (const [index, row] of normalizedRows.entries()) {
+			// Rows without a number continue after the class, never reusing one already taken.
+			const lastOrder = await tx.teachingEnrollment.aggregate({
+				where: { classId: options.classId },
+				_max: { orderNo: true },
+			});
+			let nextOrderNo =
+				Math.max(
+					lastOrder._max.orderNo ?? 0,
+					...normalizedRows.map((row) => row.input.orderNo ?? 0),
+				) + 1;
+			const startWeeks = new Map<string, number>();
+			const startWeekFor = async (tutorialClassId: string | null) => {
+				if (!tutorialClassId) return 1;
+				const known = startWeeks.get(tutorialClassId);
+				if (known != null) return known;
+				const week = defaultEnrolledFromWeek(
+					await tx.teachingSession.findMany({
+						where: { tutorialClassId },
+						select: { weekNumber: true, attendanceTakenAt: true, isCancelled: true },
+					}),
+				);
+				startWeeks.set(tutorialClassId, week);
+				return week;
+			};
+			for (const row of normalizedRows) {
 				if (Object.keys(row.input.fieldErrors).length > 0) {
 					throw new AppError('Dữ liệu không hợp lệ. Hãy đối chiếu lại.', 422, 'VALIDATION');
 				}
@@ -342,7 +367,9 @@ export async function commitRosterImport(options: {
 				const classEnrollment = existing?.enrollments.find(
 					(item) => item.classId === options.classId,
 				);
-				const tutorialClassId = row.input.tutorialClassId ?? defaultTutorialId;
+				// A list without a tutorial column leaves students where they are.
+				const tutorialClassId =
+					row.input.tutorialClassId ?? classEnrollment?.tutorialClassId ?? defaultTutorialId;
 				if (
 					classEnrollment &&
 					tutorialClassId &&
@@ -355,8 +382,8 @@ export async function commitRosterImport(options: {
 							classId: options.classId,
 							studentId: student.id,
 							tutorialClassId,
-							orderNo: row.input.orderNo ?? index + 1,
-							enrolledFromWeek: row.input.enrolledFromWeek ?? 1,
+							orderNo: row.input.orderNo ?? nextOrderNo++,
+							enrolledFromWeek: row.input.enrolledFromWeek ?? (await startWeekFor(tutorialClassId)),
 							status: 'ACTIVE',
 						},
 					});
@@ -413,7 +440,7 @@ export async function setupTeachingClassFromRoster(input: {
 	}
 	if (preview.existingClassId) {
 		throw new AppError(
-			'This class already exists. Open it to add or review students.',
+			'Lớp này đã có. Hãy mở lớp để thêm hoặc kiểm tra sinh viên.',
 			409,
 			'CLASS_EXISTS',
 			{ existingClassId: preview.existingClassId },
@@ -442,7 +469,7 @@ export async function setupTeachingClassFromRoster(input: {
 		});
 	}
 	const classId = await withUniqueConflict(
-		'A class with this course code, group and term already exists',
+		'Lớp với mã này đã tồn tại trong học kỳ đã chọn',
 		async () =>
 			repo.prisma.$transaction(
 				async (tx) => {
@@ -460,6 +487,7 @@ export async function setupTeachingClassFromRoster(input: {
 							lecturerCode: input.class.lecturerCode ?? '',
 							teacherUserId: input.class.teacherUserId ?? null,
 							totalWeeks,
+							giftDeductionPoints: GIFT_DEDUCTION_POINTS,
 						},
 					});
 					const tutorial = await tx.teachingTutorialClass.create({
@@ -518,8 +546,8 @@ export async function setupTeachingClassFromRoster(input: {
 							dateOfBirth: parseIsoDate(profile.dateOfBirth),
 							homeClassCode: profile.homeClassCode,
 							majorName: profile.majorName,
-							phone: profile.phone,
-							email: profile.email,
+							phone: encryptStudentPiiField(profile.phone),
+							email: encryptStudentPiiField(profile.email),
 						};
 						const student = existing
 							? await tx.teachingStudent.update({ where: { id: existing.id }, data: studentData })
@@ -569,7 +597,7 @@ export async function previewStudentListImport(buffer: Buffer) {
 export async function commitStudentListImport(buffer: Buffer) {
 	const preview = await previewRosterImport({ source: { kind: 'xlsx', buffer } });
 	if (preview.summary.invalidCount > 0 || preview.summary.conflictCount > 0) {
-		throw new AppError('Fix validation errors before importing', 422, 'VALIDATION', {
+		throw new AppError('Hãy sửa các dòng lỗi trước khi nhập danh sách', 422, 'VALIDATION', {
 			rows: `${preview.summary.invalidCount + preview.summary.conflictCount} invalid rows`,
 		});
 	}
@@ -598,7 +626,7 @@ export async function commitStudentListImport(buffer: Buffer) {
 export async function importStudentListIntoClass(classId: string, buffer: Buffer) {
 	const preview = await previewRosterImport({ source: { kind: 'xlsx', buffer }, classId });
 	if (preview.summary.invalidCount > 0) {
-		throw new AppError('Fix validation errors before importing', 422, 'VALIDATION');
+		throw new AppError('Hãy sửa các dòng lỗi trước khi nhập danh sách', 422, 'VALIDATION');
 	}
 	if (preview.summary.conflictCount > 0) {
 		throw new AppError(

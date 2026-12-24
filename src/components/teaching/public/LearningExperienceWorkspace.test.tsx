@@ -2,13 +2,17 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { teachingApi } from '@/components/teaching/admin/api';
+import { AdminApiError } from '@/lib/admin/client';
 
+import { publicTeachingApi } from './api';
 import { LearningExperienceWorkspace } from './LearningExperienceWorkspace';
 
-vi.mock('@/components/teaching/admin/api', () => ({ teachingApi: vi.fn() }));
+vi.mock('./api', async (importOriginal) => ({
+	...(await importOriginal<typeof import('./api')>()),
+	publicTeachingApi: vi.fn(),
+}));
 
-const apiMock = vi.mocked(teachingApi);
+const apiMock = vi.mocked(publicTeachingApi);
 const students = [
 	{
 		enrollmentId: 'enrollment-1',
@@ -317,5 +321,60 @@ describe('LearningExperienceWorkspace', () => {
 		expect(
 			screen.queryByText('Không tìm thấy sinh viên phù hợp trong lớp.'),
 		).not.toBeInTheDocument();
+	});
+
+	it('keeps the student on the sign-in form with the reason when the password is wrong', async () => {
+		apiMock
+			.mockResolvedValueOnce({ authenticated: false })
+			.mockRejectedValueOnce(
+				new AdminApiError('Mật khẩu ngày sinh chưa đúng.', { status: 401 }),
+			);
+		render(
+			<LearningExperienceWorkspace
+				slug="hrm-01"
+				courseName="Human Resource Management"
+				students={students}
+				initialEnrollmentId="enrollment-1"
+			/>,
+		);
+
+		fireEvent.change(await screen.findByLabelText('Mật khẩu ngày sinh'), {
+			target: { value: '01011999' },
+		});
+		fireEvent.click(screen.getByRole('button', { name: /vào trải nghiệm/i }));
+
+		expect(await screen.findByText('Mật khẩu ngày sinh chưa đúng.')).toBeInTheDocument();
+		expect(screen.getByLabelText('Mật khẩu ngày sinh')).toBeEnabled();
+	});
+
+	it('returns to the sign-in form when the class session expired before the choice was saved', async () => {
+		apiMock
+			.mockResolvedValueOnce({
+				authenticated: true,
+				student: {
+					enrollmentId: 'enrollment-1',
+					studentCode: '2406090045',
+					fullName: 'Nguyễn Minh Anh',
+				},
+				choice: null,
+				selectedAt: null,
+			})
+			.mockRejectedValueOnce(
+				new AdminApiError('Phiên xác thực đã hết hạn.', { status: 401 }),
+			);
+		render(
+			<LearningExperienceWorkspace
+				slug="hrm-01"
+				courseName="Human Resource Management"
+				students={students}
+				initialEnrollmentId="enrollment-1"
+			/>,
+		);
+
+		fireEvent.click(await screen.findByRole('button', { name: /chọn hỗ trợ/i }));
+		fireEvent.click(await screen.findByRole('button', { name: 'Chốt lựa chọn' }));
+
+		expect(await screen.findByText('Phiên xác thực đã hết hạn.')).toBeInTheDocument();
+		expect(screen.getByLabelText('Mật khẩu ngày sinh')).toBeInTheDocument();
 	});
 });

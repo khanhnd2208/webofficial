@@ -97,6 +97,28 @@ describe('RosterWorkspace', () => {
 		);
 	});
 
+	it('lets the admin bring a withdrawn student back', async () => {
+		vi.mocked(teachingApi).mockResolvedValueOnce({});
+		render(
+			<RosterWorkspace
+				classId="c1"
+				tutorials={tutorials}
+				students={[{ ...student, status: 'WITHDRAWN' }]}
+			/>,
+		);
+		fireEvent.click(screen.getByRole('button', { name: /^Đã rút/ }));
+		fireEvent.click(screen.getAllByRole('button', { name: 'Thêm lại' })[0]!);
+		const dialog = screen.getByRole('dialog', { name: 'Thêm lại sinh viên' });
+		fireEvent.click(within(dialog).getByRole('button', { name: 'Thêm lại' }));
+
+		await waitFor(() =>
+			expect(teachingApi).toHaveBeenCalledWith('/api/admin/teaching/enrollments/e1', {
+				method: 'PATCH',
+				body: JSON.stringify({ status: 'ACTIVE' }),
+			}),
+		);
+	});
+
 	it('requires confirmation before withdrawing a student from class', async () => {
 		vi.mocked(teachingApi).mockResolvedValueOnce({});
 		render(<RosterWorkspace classId="c1" tutorials={tutorials} students={[student]} />);

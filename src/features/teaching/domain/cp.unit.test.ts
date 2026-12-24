@@ -303,27 +303,32 @@ describe('sessionsForEnrollment', () => {
 describe('defaultEnrolledFromWeek', () => {
 	it('starts from the first week that has not been taken', () => {
 		expect(
-			defaultEnrolledFromWeek(
-				[
-					{ weekNumber: 1, attendanceTakenAt: '2026-09-01', isCancelled: false },
-					{ weekNumber: 2, attendanceTakenAt: '2026-09-08', isCancelled: false },
-					{ weekNumber: 3, attendanceTakenAt: null, isCancelled: false },
-				],
-				10,
-			),
+			defaultEnrolledFromWeek([
+				{ weekNumber: 1, attendanceTakenAt: '2026-09-01', isCancelled: false },
+				{ weekNumber: 2, attendanceTakenAt: '2026-09-08', isCancelled: false },
+				{ weekNumber: 3, attendanceTakenAt: null, isCancelled: false },
+			]),
 		).toBe(3);
+	});
+
+	it('starts at week 1 while nothing is finalized and after a gap once something is', () => {
+		expect(defaultEnrolledFromWeek([])).toBe(1);
+		expect(
+			defaultEnrolledFromWeek([
+				{ weekNumber: 1, attendanceTakenAt: '2026-09-01', isCancelled: false },
+				{ weekNumber: 2, attendanceTakenAt: null, isCancelled: false },
+				{ weekNumber: 3, attendanceTakenAt: '2026-09-15', isCancelled: false },
+			]),
+		).toBe(4);
 	});
 
 	it('skips cancelled sessions and falls past taken weeks', () => {
 		expect(
-			defaultEnrolledFromWeek(
-				[
-					{ weekNumber: 1, attendanceTakenAt: '2026-09-01', isCancelled: false },
-					{ weekNumber: 2, attendanceTakenAt: null, isCancelled: true },
-					{ weekNumber: 3, attendanceTakenAt: '2026-09-15', isCancelled: false },
-				],
-				3,
-			),
+			defaultEnrolledFromWeek([
+				{ weekNumber: 1, attendanceTakenAt: '2026-09-01', isCancelled: false },
+				{ weekNumber: 2, attendanceTakenAt: null, isCancelled: true },
+				{ weekNumber: 3, attendanceTakenAt: '2026-09-15', isCancelled: false },
+			]),
 		).toBe(4);
 	});
 });

@@ -30,6 +30,7 @@ export function ArenaSetupClasses({
 	refreshing,
 	onChange,
 	onOpenCp,
+	onFinalizeCp,
 	onRefresh,
 }: {
 	data: RecallArenaData;
@@ -39,6 +40,7 @@ export function ArenaSetupClasses({
 	refreshing: boolean;
 	onChange: (next: ArenaConfig) => void;
 	onOpenCp: (sessionId: string) => void;
+	onFinalizeCp: (sessionId: string) => void;
 	onRefresh: () => void;
 }) {
 	return (
@@ -128,6 +130,7 @@ export function ArenaSetupClasses({
 													session={session}
 													opening={openingCpId === session.id}
 													onOpen={onOpenCp}
+													onFinalize={onFinalizeCp}
 												/>
 											</div>
 										) : null}
@@ -179,6 +182,7 @@ export function ArenaSetupClasses({
 														session={session}
 														opening={openingCpId === session.id}
 														onOpen={onOpenCp}
+														onFinalize={onFinalizeCp}
 													/>
 												) : null}
 											</div>

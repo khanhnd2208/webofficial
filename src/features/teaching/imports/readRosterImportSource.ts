@@ -35,10 +35,10 @@ export async function readRosterImportSource(request: NextRequest): Promise<Rost
 	try {
 		body = await request.json();
 	} catch {
-		throw new AppError('Invalid JSON body', 400, 'VALIDATION');
+		throw new AppError('Dữ liệu gửi lên không đọc được', 400, 'VALIDATION');
 	}
 	if (!body || typeof body !== 'object') {
-		throw new AppError('Invalid JSON body', 400, 'VALIDATION');
+		throw new AppError('Dữ liệu gửi lên không đọc được', 400, 'VALIDATION');
 	}
 	const payload = body as {
 		source?: string;

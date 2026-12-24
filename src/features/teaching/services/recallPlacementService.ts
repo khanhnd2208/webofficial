@@ -6,7 +6,7 @@ import type { UpdateTeachingClassRecallInput } from '../schemas';
 import type { TeachingClassRecallAssignment } from '../types';
 
 function missingClass(): never {
-	throw new AppError('Class not found', 404, 'NOT_FOUND');
+	throw new AppError('Không tìm thấy lớp', 404, 'NOT_FOUND');
 }
 
 export async function listClassRecallAssignments(

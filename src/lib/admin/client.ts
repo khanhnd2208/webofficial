@@ -81,7 +81,15 @@ function readHeader(res: Response, name: string): string | null {
 	}
 }
 
-export async function adminFetch<T>(url: string, init?: RequestInit): Promise<T> {
+/**
+ * `loginOn401: false` is for public pages whose own identity check can answer 401 (a student's
+ * birth-date password): the caller shows the error instead of leaving for the account login.
+ */
+export async function adminFetch<T>(
+	url: string,
+	init?: RequestInit,
+	{ loginOn401 = true }: { loginOn401?: boolean } = {},
+): Promise<T> {
 	const res = await fetch(url, {
 		...init,
 		credentials: 'same-origin',
@@ -102,7 +110,7 @@ export async function adminFetch<T>(url: string, init?: RequestInit): Promise<T>
 	}
 
 	if (status === 401) {
-		if (typeof window !== 'undefined') {
+		if (loginOn401 && typeof window !== 'undefined') {
 			window.location.assign(clientLoginHref());
 		}
 		throw new AdminApiError(json.error ?? 'Phiên đăng nhập đã hết hạn', {

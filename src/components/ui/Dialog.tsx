@@ -40,12 +40,23 @@ type ToastProps = {
 	className?: string;
 };
 
+/** Closes itself after a time that grows with the length of the message. */
 export function Toast({ message, visible, onDismiss, className }: ToastProps) {
+	const dismiss = useRef(onDismiss);
+	useEffect(() => {
+		dismiss.current = onDismiss;
+	});
+	useEffect(() => {
+		if (!visible || !message) return;
+		const timer = window.setTimeout(() => dismiss.current?.(), Math.max(3200, message.length * 70));
+		return () => window.clearTimeout(timer);
+	}, [message, visible]);
+
 	if (!visible || !message) return null;
 	return (
 		<div
 			role="status"
-			className={`fixed left-1/2 z-[80] max-w-[min(92vw,24rem)] -translate-x-1/2 rounded-full border border-border-strong bg-foreground px-4 py-3 text-sm font-medium text-background shadow-lg ${
+			className={`fixed left-1/2 z-[80] w-max max-w-[min(92vw,24rem)] -translate-x-1/2 rounded-full border border-border-strong bg-foreground px-4 py-3 text-sm font-medium text-background shadow-lg ${
 				className ?? 'bottom-[max(1rem,env(safe-area-inset-bottom))]'
 			}`}
 		>

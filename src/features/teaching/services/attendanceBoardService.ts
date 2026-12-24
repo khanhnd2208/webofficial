@@ -1,6 +1,7 @@
 import { AppError } from '@/lib/appError';
 import { routes } from '@/config/routes';
 
+import { defaultStudentPage } from '../domain/adminLifecycle';
 import {
 	computeCp,
 	isAttendanceCounted,
@@ -70,18 +71,17 @@ export async function shareTeachingClass(classId: string, input: ShareTeachingCl
 	const existing = await repo.getPublicPageConfig(classId);
 	if (!existing) notFound();
 	if (input.shared && existing.status !== 'ACTIVE') {
-		throw new AppError('Activate the class before sharing it', 409, 'CONFLICT');
+		throw new AppError('Hãy khôi phục lớp trước khi chia sẻ', 409, 'CONFLICT');
 	}
 	const shared = input.shared;
-	const updated = await withUniqueConflict('This public URL is already used by another class', () =>
+	const filledIn = defaultStudentPage(existing);
+	const updated = await withUniqueConflict('Đường dẫn này đã được lớp khác dùng', () =>
 		repo.updateShareState(classId, {
 			publicSlug:
 				existing.publicSlug ||
 				defaultPublicSlug(existing.courseCode, existing.groupNo, existing.term),
-			publicTitle: existing.publicTitle || existing.courseName,
-			publicSummary:
-				existing.publicSummary ||
-				`${existing.courseCode} · Nhóm ${existing.groupNo} · ${existing.term}`,
+			publicTitle: existing.publicTitle || filledIn.publicTitle,
+			publicSummary: existing.publicSummary || filledIn.publicSummary,
 			attendanceVisible: shared,
 			scoresVisible: input.scoresVisible ?? existing.scoresVisible,
 			classRules: input.classRules ?? existing.classRules,

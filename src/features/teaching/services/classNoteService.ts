@@ -25,7 +25,7 @@ function statusFor(note: {
 }
 
 function mapNote(note: Awaited<ReturnType<typeof repo.getClassNote>>): TeachingClassNoteRecord {
-	if (!note) notFound('Class note');
+	if (!note) notFound('ghi chú');
 	return {
 		id: note.id,
 		classId: note.classId,
@@ -69,7 +69,7 @@ export async function updateClassNote(
 	input: UpdateTeachingClassNoteInput,
 ): Promise<TeachingClassNoteRecord> {
 	const existing = await repo.getClassNote(noteId);
-	if (!existing || existing.classId !== classId) notFound('Class note');
+	if (!existing || existing.classId !== classId) notFound('ghi chú');
 	const updated = await repo.updateClassNote(noteId, {
 		draftTitle: input.title === undefined ? undefined : input.title.trim(),
 		draftHtml: input.html === undefined ? undefined : sanitizeTeachingHtml(input.html),
@@ -79,7 +79,7 @@ export async function updateClassNote(
 
 export async function deleteClassNote(classId: string, noteId: string) {
 	const existing = await repo.getClassNote(noteId);
-	if (!existing || existing.classId !== classId) notFound('Class note');
+	if (!existing || existing.classId !== classId) notFound('ghi chú');
 	await repo.deleteClassNote(noteId);
 	const notes = await repo.listClassNotes(classId);
 	await repo.reorderClassNotes(
@@ -94,7 +94,7 @@ export async function publishClassNote(
 	noteId: string,
 ): Promise<TeachingClassNoteRecord> {
 	const existing = await repo.getClassNote(noteId);
-	if (!existing || existing.classId !== classId) notFound('Class note');
+	if (!existing || existing.classId !== classId) notFound('ghi chú');
 	if (!existing.draftTitle.trim() || !hasTeachingHtmlContent(existing.draftHtml)) {
 		throw new AppError('Tiêu đề và nội dung không được để trống khi xuất bản.', 422, 'VALIDATION');
 	}
@@ -111,7 +111,7 @@ export async function unpublishClassNote(
 	noteId: string,
 ): Promise<TeachingClassNoteRecord> {
 	const existing = await repo.getClassNote(noteId);
-	if (!existing || existing.classId !== classId) notFound('Class note');
+	if (!existing || existing.classId !== classId) notFound('ghi chú');
 	const updated = await repo.updateClassNote(noteId, {
 		publishedTitle: null,
 		publishedHtml: null,

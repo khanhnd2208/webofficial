@@ -154,13 +154,13 @@ function mapHeader(row: unknown[]): Array<keyof ParsedStudentRow | null> {
 export function parseStudentListFromRows(rows: unknown[][]): ParsedStudentList {
 	const headerRowIndex = findHeaderRow(rows);
 	if (headerRowIndex < 0) {
-		throw new Error('Could not find the student list header row (STT).');
+		throw new Error('Không tìm thấy dòng tiêu đề của danh sách (cột STT).');
 	}
 
 	const columns = mapHeader(rows[headerRowIndex] ?? []);
 	const studentCodeIndex = columns.indexOf('studentCode');
 	if (studentCodeIndex < 0) {
-		throw new Error('The student list is missing the student code column.');
+		throw new Error('Danh sách thiếu cột mã sinh viên.');
 	}
 
 	const metadata: ParsedClassMetadata = {
@@ -229,13 +229,13 @@ export function parseStudentListFromRows(rows: unknown[][]): ParsedStudentList {
 			else if (key === 'enrolledFromWeek') values.enrolledFromWeek = parseWeek(text);
 		});
 
-		if (!values.studentCode) values.errors.push('Student code is required');
-		if (!values.familyName) values.errors.push('Family name is required');
-		if (!values.givenName) values.errors.push('Given name is required');
+		if (!values.studentCode) values.errors.push('Thiếu mã sinh viên');
+		if (!values.familyName) values.errors.push('Thiếu họ và tên đệm');
+		if (!values.givenName) values.errors.push('Thiếu tên');
 
 		const previous = seen.get(values.studentCode);
 		if (values.studentCode && previous != null) {
-			values.errors.push(`Duplicate student code (first seen at row ${previous})`);
+			values.errors.push(`Trùng mã sinh viên với dòng ${previous}`);
 		} else if (values.studentCode) {
 			seen.set(values.studentCode, i + 1);
 		}
@@ -244,7 +244,7 @@ export function parseStudentListFromRows(rows: unknown[][]): ParsedStudentList {
 		if (
 			!values.studentCode &&
 			values.errors.length === 1 &&
-			values.errors[0] === 'Student code is required' &&
+			values.errors[0] === 'Thiếu mã sinh viên' &&
 			!values.familyName &&
 			!values.givenName
 		) {

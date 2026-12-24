@@ -75,7 +75,7 @@ function dayColumn(isoDay: string) {
 
 async function requireCourse(courseId: string) {
 	const course = await repo.getCourse(courseId);
-	if (!course) notFound('Course');
+	if (!course) notFound('môn học');
 }
 
 /** Save the grade and its history together. Retries reuse the committed result. */
@@ -159,8 +159,8 @@ export async function recordRecallArenaTurn(
 					},
 				})
 			: null;
-		if (input.enrollmentId && !enrollment) notFound('Enrollment');
-		if (input.grade && enrollment?.status !== 'ACTIVE') notFound('Enrollment');
+		if (input.enrollmentId && !enrollment) notFound('sinh viên trong lớp');
+		if (input.grade && enrollment?.status !== 'ACTIVE') notFound('sinh viên trong lớp');
 		const student = enrollment?.student;
 		const card = input.cardId
 			? await tx.activeRecallCard.findFirst({

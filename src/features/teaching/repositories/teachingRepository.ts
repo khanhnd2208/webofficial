@@ -227,13 +227,16 @@ export function getClassLifecycleSnapshot(id: string) {
 		where: { id },
 		select: {
 			id: true,
+			courseCode: true,
+			courseName: true,
+			groupNo: true,
+			term: true,
 			publicTitle: true,
 			publicSummary: true,
 			publicDescription: true,
 			publicAnnouncement: true,
 			classRules: true,
 			attendanceVisible: true,
-			publicSlug: true,
 			_count: {
 				select: { enrollments: true, notes: true, publicLinks: true },
 			},
@@ -501,11 +504,11 @@ export async function upsertAttendanceMarks(
 			where: { id: sessionId },
 			select: { attendanceOpen: true, isCancelled: true },
 		});
-		if (!session) throw new AppError('Session not found', 404, 'NOT_FOUND');
+		if (!session) throw new AppError('Không tìm thấy buổi học', 404, 'NOT_FOUND');
 		if (session.isCancelled)
-			throw new AppError('Cannot mark attendance for a cancelled session', 422, 'VALIDATION');
+			throw new AppError('Buổi học đã hủy nên không điểm danh được', 422, 'VALIDATION');
 		if (!session.attendanceOpen)
-			throw new AppError('Open attendance for this week before saving', 409, 'CONFLICT');
+			throw new AppError('Hãy mở điểm danh tuần này trước khi lưu', 409, 'CONFLICT');
 		for (const mark of marks) {
 			await transaction.teachingAttendance.upsert({
 				where: { sessionId_enrollmentId: { sessionId, enrollmentId: mark.enrollmentId } },
@@ -528,6 +531,10 @@ export async function upsertAttendanceMarks(
 	});
 }
 
+/**
+ * Opening a week writes no marks: a student without one is still to be checked, which is what the
+ * "mark the rest present" action works on. Finalizing turns every blank into an unexcused absence.
+ */
 async function writeAttendanceSession(
 	sessionId: string,
 	userId: string | null,
@@ -541,33 +548,29 @@ async function writeAttendanceSession(
 		});
 		if (!session) return null;
 
-		const enrollments = await transaction.teachingEnrollment.findMany({
-			where: {
-				classId: session.classId,
-				tutorialClassId: session.tutorialClassId,
-				status: 'ACTIVE',
-				enrolledFromWeek: { lte: session.weekNumber },
-			},
-			select: { id: true },
-		});
-		const existing = await transaction.teachingAttendance.findMany({
-			where: { sessionId },
-			select: { enrollmentId: true },
-		});
-		const existingIds = new Set(existing.map((mark) => mark.enrollmentId));
-		const missing = enrollments.filter((enrollment) => !existingIds.has(enrollment.id));
-
-		if (missing.length > 0) {
-			await transaction.teachingAttendance.createMany({
-				data: missing.map((enrollment) => ({
-					sessionId,
-					enrollmentId: enrollment.id,
-					status: 'ABSENT_UNEXCUSED' as const,
-					note: '',
-					recordedById: userId,
-				})),
-				skipDuplicates: true,
+		if (mode === 'finalize') {
+			const blanks = await transaction.teachingEnrollment.findMany({
+				where: {
+					classId: session.classId,
+					tutorialClassId: session.tutorialClassId,
+					status: 'ACTIVE',
+					enrolledFromWeek: { lte: session.weekNumber },
+					attendance: { none: { sessionId } },
+				},
+				select: { id: true },
 			});
+			if (blanks.length > 0) {
+				await transaction.teachingAttendance.createMany({
+					data: blanks.map((enrollment) => ({
+						sessionId,
+						enrollmentId: enrollment.id,
+						status: 'ABSENT_UNEXCUSED' as const,
+						note: '',
+						recordedById: userId,
+					})),
+					skipDuplicates: true,
+				});
+			}
 		}
 
 		return transaction.teachingSession.update({
@@ -670,11 +673,11 @@ export async function upsertParticipationMarks(
 			where: { id: sessionId },
 			select: { participationOpen: true, isCancelled: true },
 		});
-		if (!session) throw new AppError('Session not found', 404, 'NOT_FOUND');
+		if (!session) throw new AppError('Không tìm thấy buổi học', 404, 'NOT_FOUND');
 		if (session.isCancelled)
-			throw new AppError('Cannot grade a cancelled session', 422, 'VALIDATION');
+			throw new AppError('Buổi học đã hủy nên không chấm CP được', 422, 'VALIDATION');
 		if (!session.participationOpen)
-			throw new AppError('Open CP grading for this week before saving', 409, 'CONFLICT');
+			throw new AppError('Hãy mở chấm CP tuần này trước khi lưu', 409, 'CONFLICT');
 		for (const mark of marks) {
 			if (mark.points === 0 && !mark.note) {
 				await transaction.teachingParticipation.deleteMany({

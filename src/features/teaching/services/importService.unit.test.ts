@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
 	studentUpdate: vi.fn(),
 	enrollmentCreate: vi.fn(),
 	enrollmentUpdate: vi.fn(),
+	enrollmentAggregate: vi.fn(),
+	sessionFindMany: vi.fn(),
 }));
 
 vi.mock('../imports/parseStudentList', () => ({
@@ -104,9 +106,13 @@ describe('roster import preview and commit', () => {
 				teachingEnrollment: {
 					create: mocks.enrollmentCreate,
 					update: mocks.enrollmentUpdate,
+					aggregate: mocks.enrollmentAggregate,
 				},
+				teachingSession: { findMany: mocks.sessionFindMany },
 			}),
 		);
+		mocks.enrollmentAggregate.mockResolvedValue({ _max: { orderNo: null } });
+		mocks.sessionFindMany.mockResolvedValue([]);
 		mocks.studentFindUnique.mockResolvedValue(null);
 		mocks.studentCreate.mockImplementation(async (args: { data: { studentCode: string } }) => ({
 			id: `id-${args.data.studentCode}`,

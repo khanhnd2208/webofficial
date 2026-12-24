@@ -150,13 +150,16 @@ describe('deleteTeachingClass scaffold guard', () => {
 	it('rejects classes that already have students', async () => {
 		repo.getClassLifecycleSnapshot.mockResolvedValue({
 			id: 'class-1',
+			courseCode: 'HRM',
+			courseName: 'HRM',
+			groupNo: '39-01',
+			term: 'HK1',
 			publicTitle: '',
 			publicSummary: '',
 			publicDescription: '',
 			publicAnnouncement: '',
 			classRules: '',
 			attendanceVisible: false,
-			publicSlug: null,
 			_count: { enrollments: 2, notes: 0, publicLinks: 0 },
 			sessions: [],
 			groupBoards: [],
@@ -171,13 +174,16 @@ describe('deleteTeachingClass scaffold guard', () => {
 	it('rejects classes that already have authored student-page content', async () => {
 		repo.getClassLifecycleSnapshot.mockResolvedValue({
 			id: 'class-1',
+			courseCode: 'HRM',
+			courseName: 'HRM',
+			groupNo: '39-01',
+			term: 'HK1',
 			publicTitle: 'HRM 39-01',
 			publicSummary: 'Tóm tắt lớp',
 			publicDescription: '',
 			publicAnnouncement: '',
 			classRules: 'Mang thẻ SV',
 			attendanceVisible: true,
-			publicSlug: 'hrm-39-01',
 			_count: { enrollments: 0, notes: 0, publicLinks: 0 },
 			sessions: [],
 			groupBoards: [],
@@ -192,13 +198,16 @@ describe('deleteTeachingClass scaffold guard', () => {
 	it('deletes an empty generated scaffold', async () => {
 		repo.getClassLifecycleSnapshot.mockResolvedValue({
 			id: 'class-1',
+			courseCode: 'HRM',
+			courseName: 'HRM',
+			groupNo: '39-01',
+			term: 'HK1',
 			publicTitle: '',
 			publicSummary: '',
 			publicDescription: '',
 			publicAnnouncement: '',
 			classRules: '',
 			attendanceVisible: false,
-			publicSlug: null,
 			_count: { enrollments: 0, notes: 0, publicLinks: 0 },
 			sessions: [
 				{

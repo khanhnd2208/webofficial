@@ -67,7 +67,7 @@ export function GradebookWorkspace({
 		return groupNumbersByTutorial[tutorialId] ?? {};
 	}, [groupNumbersByTutorial, tutorialId]);
 	const [query, setQuery] = useState('');
-	const [quickFilter, setQuickFilter] = useState<'all' | 'risk' | 'gifted' | 'zero_cp'>('all');
+	const [chosenFilter, setQuickFilter] = useState<'all' | 'risk' | 'gifted' | 'zero_cp'>('all');
 	const [groupFilter, setGroupFilter] = useState<string>('');
 	const [selectedWeek, setSelectedWeek] = useState<number | null>(
 		initialWeek ?? pending?.week ?? null,
@@ -114,6 +114,9 @@ export function GradebookWorkspace({
 		() => tutorialStudents.filter((student) => student.cp.cp === 0).length,
 		[tutorialStudents],
 	);
+	/** A filter whose last student left has no button to switch it off, so it stops applying. */
+	const filterCount = { all: 1, risk: riskCount, gifted: giftedCount, zero_cp: zeroCpCount };
+	const quickFilter = filterCount[chosenFilter] > 0 ? chosenFilter : 'all';
 	const students = useMemo(() => {
 		const q = query
 			.trim()
@@ -301,12 +304,6 @@ export function GradebookWorkspace({
 		return () => window.removeEventListener('beforeunload', warnBeforeLeaving);
 	}, [isSaving, hasSaveError]);
 
-	useEffect(() => {
-		if (!toast) return;
-		const timer = window.setTimeout(() => setToast(''), 3200);
-		return () => window.clearTimeout(timer);
-	}, [setToast, toast]);
-
 	return (
 		<>
 			<div className="mc-gradebook-workspace flex min-h-0 flex-1 flex-col space-y-3">
@@ -403,9 +400,7 @@ export function GradebookWorkspace({
 										data-tone="warning"
 										data-active={quickFilter === 'risk'}
 										aria-pressed={quickFilter === 'risk'}
-										onClick={() =>
-											setQuickFilter((current) => (current === 'risk' ? 'all' : 'risk'))
-										}
+										onClick={() => setQuickFilter(quickFilter === 'risk' ? 'all' : 'risk')}
 									>
 										Cảnh báo ({riskCount})
 									</button>
@@ -449,9 +444,7 @@ export function GradebookWorkspace({
 									data-tone="warning"
 									data-active={quickFilter === 'gifted'}
 									aria-pressed={quickFilter === 'gifted'}
-									onClick={() =>
-										setQuickFilter((current) => (current === 'gifted' ? 'all' : 'gifted'))
-									}
+									onClick={() => setQuickFilter(quickFilter === 'gifted' ? 'all' : 'gifted')}
 								>
 									Có Gift ({giftedCount})
 								</button>
@@ -462,9 +455,7 @@ export function GradebookWorkspace({
 									className="teaching-filter-pill"
 									data-active={quickFilter === 'zero_cp'}
 									aria-pressed={quickFilter === 'zero_cp'}
-									onClick={() =>
-										setQuickFilter((current) => (current === 'zero_cp' ? 'all' : 'zero_cp'))
-									}
+									onClick={() => setQuickFilter(quickFilter === 'zero_cp' ? 'all' : 'zero_cp')}
 								>
 									Chưa có CP ({zeroCpCount})
 								</button>

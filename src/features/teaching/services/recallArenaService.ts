@@ -23,7 +23,7 @@ export async function getRecallArena(
 	teacherUserId?: string,
 ): Promise<RecallArenaData> {
 	const course = await repo.getCourse(courseId);
-	if (!course) notFound('Course');
+	if (!course) notFound('môn học');
 	const [classRows, deckRows] = await Promise.all([
 		repo.prisma.teachingClass.findMany({
 			where: { courseId, status: 'ACTIVE', teacherUserId },
@@ -137,7 +137,7 @@ export async function getRecallArena(
 /** The course a class belongs to, so the old per-class arena link can redirect. */
 export async function getRecallArenaCourseId(classId: string): Promise<string> {
 	const teachingClass = await repo.getClass(classId);
-	if (!teachingClass) notFound('Class');
+	if (!teachingClass) notFound('lớp');
 	return teachingClass.courseId;
 }
 
@@ -163,7 +163,7 @@ export async function awardRecallArenaCpInTransaction(
 	userId?: string,
 ): Promise<RecallArenaAwardResult> {
 	const session = await tx.teachingSession.findUnique({ where: { id: sessionId } });
-	if (!session) notFound('Session');
+	if (!session) notFound('buổi học');
 	if (session.isCancelled)
 		throw new AppError('Buổi học này đã bị hủy, không thể chấm CP', 422, 'VALIDATION');
 	if (!session.participationOpen)
@@ -177,7 +177,7 @@ export async function awardRecallArenaCpInTransaction(
 		enrollment.classId !== session.classId ||
 		enrollment.tutorialClassId !== session.tutorialClassId
 	) {
-		notFound('Enrollment');
+		notFound('sinh viên trong lớp');
 	}
 	if (enrollment.enrolledFromWeek > session.weekNumber) {
 		throw new AppError('Sinh viên chưa vào lớp ở tuần này', 422, 'VALIDATION');

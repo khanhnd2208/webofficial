@@ -23,7 +23,7 @@ const repo = vi.hoisted(() => ({
 const classService = vi.hoisted(() => ({
 	getGradebook: vi.fn(),
 	notFound: vi.fn((entity = 'Class') => {
-		throw new Error(`${entity} not found`);
+		throw new Error(`Không tìm thấy ${entity}`);
 	}),
 }));
 
@@ -156,7 +156,7 @@ describe('session attendance lifecycle', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		classService.notFound.mockImplementation((entity = 'Class') => {
-			throw new Error(`${entity} not found`);
+			throw new Error(`Không tìm thấy ${entity}`);
 		});
 	});
 
@@ -176,14 +176,14 @@ describe('session attendance lifecycle', () => {
 
 	it('rejects starting or saving attendance for a cancelled session', async () => {
 		repo.getSession.mockResolvedValue({ ...session(), isCancelled: true });
-		await expect(startAttendance('s1', 'admin-1')).rejects.toThrow('cancelled');
+		await expect(startAttendance('s1', 'admin-1')).rejects.toThrow('Buổi học đã hủy');
 		await expect(
 			saveAttendance(
 				's1',
 				{ marks: [{ enrollmentId: 'e1', status: 'PRESENT', note: '' }] },
 				'admin-1',
 			),
-		).rejects.toThrow('cancelled');
+		).rejects.toThrow('Buổi học đã hủy');
 		expect(repo.startAttendanceSession).not.toHaveBeenCalled();
 		expect(repo.upsertAttendanceMarks).not.toHaveBeenCalled();
 	});
@@ -194,7 +194,7 @@ describe('session attendance lifecycle', () => {
 		);
 		await expect(
 			saveParticipation('s1', { marks: [{ enrollmentId: 'e1', points: 0.5 }] }),
-		).rejects.toThrow('Open CP grading');
+		).rejects.toThrow('Hãy mở chấm CP');
 		expect(repo.upsertParticipationMarks).not.toHaveBeenCalled();
 	});
 
@@ -238,7 +238,7 @@ describe('session attendance lifecycle', () => {
 
 		await expect(
 			saveAttendance('s1', { marks: [{ enrollmentId: 'e1', status: 'PRESENT' }] }),
-		).rejects.toThrow('Enrollment not found');
+		).rejects.toThrow('Không tìm thấy sinh viên trong lớp');
 		expect(repo.upsertAttendanceMarks).not.toHaveBeenCalled();
 	});
 
@@ -250,7 +250,7 @@ describe('session attendance lifecycle', () => {
 
 		await expect(
 			saveParticipation('s1', { marks: [{ enrollmentId: 'e1', points: 1 }] }),
-		).rejects.toThrow('Enrollment not found');
+		).rejects.toThrow('Không tìm thấy sinh viên trong lớp');
 		expect(repo.upsertParticipationMarks).not.toHaveBeenCalled();
 	});
 

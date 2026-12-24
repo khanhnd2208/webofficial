@@ -30,12 +30,6 @@ import { uploadAdminImage } from '@/lib/admin/uploadImage';
 
 const TiptapEditor = dynamic(() => import('@/components/forms/TiptapEditor'), { ssr: false });
 
-function noteStatusBadge(status: TeachingClassNoteRecord['status']) {
-	if (status === 'PUBLISHED') return { label: 'Đã xuất bản', tone: 'ok' as const };
-	if (status === 'MODIFIED') return { label: 'Có thay đổi', tone: 'warning' as const };
-	return { label: 'Nháp', tone: 'muted' as const };
-}
-
 function SortableNote({
 	note,
 	selected,
@@ -48,7 +42,6 @@ function SortableNote({
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: note.id,
 	});
-	const badge = noteStatusBadge(note.status);
 	return (
 		<button
 			ref={setNodeRef}
@@ -68,13 +61,8 @@ function SortableNote({
 				<span className="block truncate text-sm font-semibold text-ink">
 					{note.draftTitle || 'Chưa đặt tiêu đề'}
 				</span>
-				<span className="mt-1 flex items-center justify-between gap-2 text-xs">
-					<span className="teaching-status px-1.5 py-0.5 text-xs" data-tone={badge.tone}>
-						{badge.label}
-					</span>
-					<span className="text-ink-tertiary tabular-nums">
-						{new Date(note.updatedAt).toLocaleDateString('vi-VN')}
-					</span>
+				<span className="mt-1 block text-xs text-ink-tertiary tabular-nums">
+					{new Date(note.updatedAt).toLocaleDateString('vi-VN')}
 				</span>
 			</span>
 		</button>
@@ -268,50 +256,6 @@ export function ClassNotesAdminWorkspace({
 		}
 	}
 
-	async function publish() {
-		if (!selected) return;
-		setBusy(true);
-		try {
-			clearPendingAutosave();
-			if (pendingPersist.current) await pendingPersist.current;
-			await trackPersist(selected.id, latestDraft.current.title, latestDraft.current.html);
-			const updated = await teachingApi<TeachingClassNoteRecord>(
-				`/api/admin/teaching/classes/${classId}/notes/${selected.id}/publish`,
-				{ method: 'POST' },
-			);
-			setNotes((current) => current.map((note) => (note.id === updated.id ? updated : note)));
-		} catch {
-			setSaveState('error');
-		} finally {
-			setBusy(false);
-		}
-	}
-
-	async function unpublish() {
-		if (
-			!selected ||
-			!(await confirm({
-				title: 'Gỡ xuất bản',
-				description: 'Gỡ mục này khỏi trang sinh viên?',
-				confirmLabel: 'Gỡ',
-			}))
-		)
-			return;
-		setBusy(true);
-		try {
-			const updated = await teachingApi<TeachingClassNoteRecord>(
-				`/api/admin/teaching/classes/${classId}/notes/${selected.id}/unpublish`,
-				{ method: 'POST' },
-			);
-			setNotes((current) => current.map((note) => (note.id === updated.id ? updated : note)));
-			setSaveState('saved');
-		} catch {
-			setSaveState('error');
-		} finally {
-			setBusy(false);
-		}
-	}
-
 	async function reorder(event: DragEndEvent) {
 		if (!event.over || event.active.id === event.over.id) return;
 		const oldIndex = notes.findIndex((note) => note.id === event.active.id);
@@ -340,10 +284,11 @@ export function ClassNotesAdminWorkspace({
 								<h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
 									<TeachingIcon name="notes" size={18} /> Ghi chú lớp ({notes.length})
 								</h2>
+								<p className="mc-meta mt-0.5 text-xs">Chỉ giáo viên của lớp và admin xem được.</p>
 							</div>
 							<button
 								type="button"
-								className="mc-button mc-button-primary min-h-9 px-3 py-1.5 text-xs"
+								className="mc-button mc-button-primary min-h-9 shrink-0 whitespace-nowrap px-3 py-1.5 text-xs"
 								onClick={() => void addNote()}
 								disabled={busy}
 							>
@@ -389,8 +334,7 @@ export function ClassNotesAdminWorkspace({
 							</DndContext>
 						) : (
 							<p className="px-2 py-6 text-xs leading-5 text-ink-secondary">
-								Tạo mục đầu tiên để bắt đầu notebook. Kéo thả để sắp xếp thứ tự hiển thị cho sinh
-								viên.
+								Tạo mục đầu tiên để bắt đầu notebook. Kéo thả để sắp xếp thứ tự.
 							</p>
 						)}
 					</aside>
@@ -417,34 +361,8 @@ export function ClassNotesAdminWorkspace({
 												Thử lại
 											</button>
 										) : null}
-										{selected.status === 'MODIFIED' ? (
-											<span className="mc-chip">Có thay đổi chưa xuất bản</span>
-										) : null}
-										{selected.publishedAt ? (
-											<span className="text-xs text-ink-secondary">
-												Xuất bản {new Date(selected.publishedAt).toLocaleDateString('vi-VN')}
-											</span>
-										) : null}
 									</div>
 									<div className="flex flex-wrap gap-2">
-										{selected.publishedAt ? (
-											<button
-												type="button"
-												className="mc-button mc-button-secondary px-3 py-2 text-xs"
-												onClick={() => void unpublish()}
-												disabled={busy}
-											>
-												Gỡ xuất bản
-											</button>
-										) : null}
-										<button
-											type="button"
-											className="mc-button mc-button-primary px-3 py-2 text-xs"
-											onClick={() => void publish()}
-											disabled={busy || !title.trim() || !html.trim()}
-										>
-											Xuất bản
-										</button>
 										<button
 											type="button"
 											className="mc-button px-3 py-2 text-xs text-error"

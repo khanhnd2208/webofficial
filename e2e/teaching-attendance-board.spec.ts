@@ -1171,7 +1171,7 @@ test.describe('Teaching class dashboard (/lop/[slug])', () => {
 			const cell = page.locator('button.mc-grid-cell:not(:disabled)').first();
 			await cell.click();
 			await expect(page.getByText('Có lỗi cần thử lại')).toBeVisible();
-			await expect(cell).toHaveAttribute('data-status', 'ABSENT_UNEXCUSED');
+			await expect(cell).toHaveAttribute('data-status', '');
 			await page
 				.getByRole('button', { name: /Thử lại điểm danh/ })
 				.first()
