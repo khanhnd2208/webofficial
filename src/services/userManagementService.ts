@@ -12,7 +12,7 @@ import User from '@/models/User';
 import LoginStreak from '@/models/LoginStreak';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
-import { normalizeUserRole, type UserRole } from '@/types/user';
+import { normalizeUserRole, USER_ROLES, type UserRole } from '@/types/user';
 // Note: LoginStreak is retained for lastLoginDate in UserDetail and streak data in UserListItem.
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ export interface UserDetail {
 // ─── User List ────────────────────────────────────────────────────────────────
 
 export async function getAdminUserList({
-	page = 1,
+	page: requestedPage = 1,
 	pageSize = 20,
 	search = '',
 	role,
@@ -111,13 +111,17 @@ export async function getAdminUserList({
 
 	const filter: Record<string, unknown> = {};
 	if (search.trim()) {
-		const re = new RegExp(search.trim(), 'i');
+		// Typed text, not a pattern: "(" or "a+b@..." must match as written.
+		const re = new RegExp(search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
 		filter.$or = [{ name: re }, { email: re }];
 	}
-	if (role && role !== 'all') filter.role = role;
+	// Accounts with no role or a retired one are listed as students, so that filter finds them too.
+	if (role === 'student') filter.role = { $nin: USER_ROLES.filter((item) => item !== 'student') };
+	else if (role && role !== 'all') filter.role = role;
 
 	const sortField = sortBy === 'name' ? 'name' : sortBy === 'email' ? 'email' : 'createdAt';
 	const sortOrder = sortDir === 'asc' ? 1 : -1;
+	const page = Number.isInteger(requestedPage) ? Math.max(1, requestedPage) : 1;
 	const skip = (page - 1) * pageSize;
 
 	const [rawUsers, total] = await Promise.all([
@@ -286,6 +290,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
  * still says `lecturer` (see `roleFreshness.ts`).
  */
 export async function setUserRole(userId: string, role: UserRole): Promise<boolean> {
+	if (!mongoose.isValidObjectId(userId)) return false;
 	await dbConnect();
 	const result = await User.updateOne(
 		{ _id: new mongoose.Types.ObjectId(userId) },

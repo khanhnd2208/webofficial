@@ -8,7 +8,10 @@ export const dynamic = 'force-dynamic';
 export const GET = withAdmin(async (req: NextRequest) => {
 	const { searchParams } = req.nextUrl;
 	const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10));
-	const pageSize = Math.min(50, Math.max(5, parseInt(searchParams.get('pageSize') ?? '20', 10)));
+	const pageSize = Math.min(
+		50,
+		Math.max(5, parseInt(searchParams.get('pageSize') ?? '20', 10) || 20),
+	);
 	const search = searchParams.get('search') ?? '';
 	const role = (searchParams.get('role') ?? 'all') as UserRole | 'all';
 	const sortBy = (searchParams.get('sortBy') ?? 'createdAt') as 'createdAt' | 'name' | 'email';
