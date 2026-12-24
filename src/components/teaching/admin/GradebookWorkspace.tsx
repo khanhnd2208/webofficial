@@ -8,6 +8,7 @@ import { Toast } from '@/components/ui/Dialog';
 import type { GroupNumbersByTutorial, TeachingGradebook } from '@/features/teaching/types';
 import type { SessionLifecycleAction } from '@/features/teaching/schemas';
 
+import { useTeachingAdmin, useTeachingReadOnly } from '../TeachingAccess';
 import { AttendanceGrid } from './AttendanceGrid';
 import { ParticipationGrid } from './ParticipationGrid';
 import { TeachingToolbar } from '../ui/TeachingElements';
@@ -51,6 +52,8 @@ export function GradebookWorkspace({
 		saveStates,
 		retryMark,
 	} = useGradebookMutations(initial, pending?.holdUntil);
+	const isAdmin = useTeachingAdmin();
+	const readOnly = useTeachingReadOnly();
 	const { confirm, dialog } = useAdminConfirm();
 	const searchInputRef = useRef<HTMLInputElement>(null);
 	const [tutorialId, setTutorialId] = useState(
@@ -491,7 +494,7 @@ export function GradebookWorkspace({
 					</div>
 				</TeachingToolbar>
 
-				{activeOpenAttendanceSession && openSessionStats ? (
+				{activeOpenAttendanceSession && openSessionStats && !readOnly ? (
 					<div
 						role="region"
 						aria-label="Phiên điểm danh đang mở"
@@ -543,7 +546,7 @@ export function GradebookWorkspace({
 				{unassignedCount > 0 ? (
 					<div id="teaching-students" className="mc-inline-warning" role="status">
 						<span>{unassignedCount} sinh viên chưa có tutorial.</span>
-						{gradebook.tutorials.length > 0
+						{isAdmin && gradebook.tutorials.length > 0
 							? gradebook.students
 									.filter((student) => student.status === 'ACTIVE' && !student.tutorialClassId)
 									.slice(0, 3)
@@ -578,6 +581,7 @@ export function GradebookWorkspace({
 					{view === 'attendance' ? (
 						<AttendanceGrid
 							students={students}
+							readOnly={readOnly}
 							sessions={tutorialSessions}
 							totalWeeks={gradebook.class.totalWeeks}
 							attendanceMaxPoints={gradebook.policy.attendanceMaxPoints}
@@ -612,6 +616,7 @@ export function GradebookWorkspace({
 					) : (
 						<ParticipationGrid
 							students={students}
+							readOnly={readOnly}
 							sessions={tutorialSessions}
 							totalWeeks={gradebook.class.totalWeeks}
 							attendanceMaxPoints={gradebook.policy.attendanceMaxPoints}

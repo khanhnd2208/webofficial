@@ -17,7 +17,7 @@ import type {
 	TeachingRosterStudent,
 	TeachingTutorialRecord,
 } from '@/features/teaching/types';
-import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
+import { useTeachingAdmin, useTeachingReadOnly } from '@/components/teaching/TeachingAccess';
 
 type StudentEditDraft = {
 	enrollmentId: string;
@@ -47,6 +47,7 @@ export function RosterWorkspace({
 }) {
 	const router = useRouter();
 	const isAdmin = useTeachingAdmin();
+	const readOnly = useTeachingReadOnly();
 	const { confirm, dialog } = useAdminConfirm();
 	const [error, setError] = useState<string | null>(null);
 	const [importMessage, setImportMessage] = useState('');
@@ -126,6 +127,15 @@ export function RosterWorkspace({
 
 	/** Students choose once; the lecturer can change it, or clear it so they choose again. */
 	function learningSelect(student: TeachingRosterStudent) {
+		if (readOnly) {
+			return (
+				<span className="text-xs text-ink-secondary">
+					{student.learningExperience
+						? LEARNING_EXPERIENCE_SHORT_NAME[student.learningExperience]
+						: 'Chưa chọn'}
+				</span>
+			);
+		}
 		return (
 			<select
 				aria-label={`Phong cách học của ${student.studentCode}`}
@@ -214,7 +224,9 @@ export function RosterWorkspace({
 						<p className="mc-meta mt-0.5 text-xs">
 							{isAdmin
 								? 'Bổ sung sinh viên bằng nhập tay, dán bảng, CSV mẫu hoặc Excel. Nhấn Sửa để chỉnh hồ sơ trong ngăn kéo bên phải.'
-								: 'Đổi phong cách học của sinh viên tại đây. Admin quản lý danh sách và hồ sơ.'}
+								: readOnly
+									? 'Danh sách và phong cách học của sinh viên.'
+									: 'Đổi phong cách học của sinh viên tại đây. Admin quản lý danh sách và hồ sơ.'}
 						</p>
 					</div>
 					{isAdmin ? (
@@ -501,7 +513,12 @@ export function RosterWorkspace({
 									Học từ tuần <strong className="block text-ink">{student.enrolledFromWeek}</strong>
 								</span>
 							</div>
-							<div className="mt-3">{learningSelect(student)}</div>
+							<div className="mt-3">
+								{readOnly ? (
+									<span className="text-xs text-ink-secondary">Phong cách học: </span>
+								) : null}
+								{learningSelect(student)}
+							</div>
 							<div className="mt-3 flex justify-end gap-2">
 								{isAdmin && student.status === 'ACTIVE' ? (
 									<>

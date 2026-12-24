@@ -15,6 +15,7 @@ import {
 	getGroupBoard,
 	getGroupNumbersByEnrollment,
 	getClassNotes,
+	isReadOnlyClass,
 	listActiveTeachingClassOptions,
 	listClassRecallAssignments,
 	listRoster,
@@ -100,6 +101,7 @@ export default async function MySpaceTeachingClassPage({
 			tab={tab}
 			week={week}
 			tutorialId={tutorialId}
+			readOnly={isReadOnlyClass(viewer, gradebook.class.status)}
 		/>
 	);
 }

@@ -105,7 +105,9 @@ when a page does not.
 Lecturers (`role: 'lecturer'`) reach a class through `TeachingClass.teacherUserId`, the MongoDB user
 id. `src/features/teaching/apiAccess.ts` wraps the routes they may call: it checks that the class,
 session, enrollment or course in the URL is theirs (404 otherwise) and blanks birth date, phone and
-email in the response. Every other teaching route stays `withAdmin`.
+email in the response. When the class is archived, every method but GET answers 409 `CLASS_ARCHIVED` to a
+lecturer; the page reads `useTeachingReadOnly()` to hide those controls. Every other teaching route
+stays `withAdmin`.
 `lecturerAccess.integration.test.ts` calls every handler as a lecturer, so a new route is admin only
 until it is added to the list there.
 

@@ -9,7 +9,7 @@ import { useTeachingLeaveGuard } from './useTeachingLeaveGuard';
 import { teachingApi } from '@/components/teaching/admin/api';
 import { routes } from '@/config/routes';
 import type { TeachingClassRecallAssignment } from '@/features/teaching/types';
-import { useTeachingAdmin } from '@/components/teaching/TeachingAccess';
+import { useTeachingAdmin, useTeachingReadOnly } from '@/components/teaching/TeachingAccess';
 
 function deckStatusTone(status: TeachingClassRecallAssignment['status']) {
 	if (status === 'PUBLISHED') return { label: 'Công khai', tone: 'ok' as const };
@@ -27,6 +27,7 @@ export function ClassRecallWorkspace({
 	initial: TeachingClassRecallAssignment[];
 }) {
 	const isAdmin = useTeachingAdmin();
+	const readOnly = useTeachingReadOnly();
 	const [assignments, setAssignments] = useState(initial);
 	const [query, setQuery] = useState('');
 	const [busy, setBusy] = useState(false);
@@ -130,14 +131,16 @@ export function ClassRecallWorkspace({
 							Thư viện môn
 						</Link>
 					) : null}
-					<button
-						type="button"
-						onClick={() => void save()}
-						disabled={busy || !isDirty}
-						className="inline-flex min-h-10 items-center rounded-[var(--mc-r-sm)] bg-ink px-3.5 text-xs font-semibold text-paper disabled:opacity-50"
-					>
-						{busy ? 'Đang lưu…' : 'Lưu thay đổi'}
-					</button>
+					{readOnly ? null : (
+						<button
+							type="button"
+							onClick={() => void save()}
+							disabled={busy || !isDirty}
+							className="inline-flex min-h-10 items-center rounded-[var(--mc-r-sm)] bg-ink px-3.5 text-xs font-semibold text-paper disabled:opacity-50"
+						>
+							{busy ? 'Đang lưu…' : 'Lưu thay đổi'}
+						</button>
+					)}
 				</div>
 			</div>
 
@@ -184,7 +187,7 @@ export function ClassRecallWorkspace({
 									Đang chọn {draftEnabledCount}/{assignments.length} bộ thẻ
 								</span>
 							)}
-							<div className="flex items-center gap-1.5">
+							<div className="flex items-center gap-1.5" hidden={readOnly}>
 								<button
 									type="button"
 									disabled={busy}
@@ -216,7 +219,7 @@ export function ClassRecallWorkspace({
 									<label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
 										<input
 											type="checkbox"
-											disabled={busy}
+											disabled={busy || readOnly}
 											checked={item.enabled}
 											onChange={() => toggle(item.deckId)}
 											className="size-4 accent-[var(--accent)]"
@@ -237,7 +240,11 @@ export function ClassRecallWorkspace({
 											</span>
 										</span>
 									</label>
-									<div className="flex items-center gap-1" aria-label={`Sắp thứ tự ${item.title}`}>
+									<div
+										className="flex items-center gap-1"
+										hidden={readOnly}
+										aria-label={`Sắp thứ tự ${item.title}`}
+									>
 										<button
 											type="button"
 											onClick={() => move(item.deckId, -1)}

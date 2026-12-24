@@ -18,3 +18,20 @@ export function TeachingAccessProvider({
 export function useTeachingAdmin(): boolean {
 	return useContext(TeachingAccessContext);
 }
+
+const TeachingReadOnlyContext = createContext(false);
+
+export function TeachingReadOnlyProvider({
+	readOnly,
+	children,
+}: {
+	readOnly: boolean;
+	children: ReactNode;
+}) {
+	return <TeachingReadOnlyContext value={readOnly}>{children}</TeachingReadOnlyContext>;
+}
+
+/** True for a lecturer in an archived class. The API refuses the change too; this is only the view. */
+export function useTeachingReadOnly(): boolean {
+	return useContext(TeachingReadOnlyContext);
+}

@@ -6,6 +6,7 @@ import { vietnamTodayIso } from '../domain/recallArena';
 import * as repo from '../repositories/teachingRepository';
 import type { RecallArenaTurnInput } from '../schemas';
 import type { RecallArenaTurnRecord } from '../types';
+import { classArchived } from './accessService';
 import { notFound } from './classService';
 import { awardRecallArenaCpInTransaction, recallArenaTransaction } from './recallArenaService';
 
@@ -86,6 +87,20 @@ export async function recordRecallArenaTurn(
 ): Promise<RecallArenaTurnRecord> {
 	await requireCourse(courseId);
 	return recallArenaTransaction(async (tx) => {
+		if (teacherUserId !== undefined) {
+			// A guest belongs to no class, so the lecturer needs one that still runs in the course.
+			const readOnly = input.enrollmentId
+				? await tx.teachingEnrollment.count({
+						where: {
+							id: input.enrollmentId,
+							class: { courseId, teacherUserId, status: 'ARCHIVED' },
+						},
+					})
+				: !(await tx.teachingClass.count({
+						where: { courseId, teacherUserId, status: 'ACTIVE' },
+					}));
+			if (readOnly) classArchived();
+		}
 		const where = { clientId: input.clientId };
 		const existing = await tx.teachingArenaTurn.findUnique({
 			where,

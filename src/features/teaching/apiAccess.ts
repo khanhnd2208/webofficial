@@ -20,17 +20,20 @@ async function withoutPrivateData(response: NextResponse): Promise<NextResponse>
 
 /**
  * Teaching routes a lecturer may call. The wrapper checks that the class, session, enrollment
- * or course in the URL is theirs, and blanks private student fields in what they get back.
+ * or course in the URL is theirs, that an archived class is only read, and blanks private student
+ * fields in what they get back.
  */
 function lecturerRoute(
 	param: string,
-	assertAccess: (viewer: TeachingViewer, id: string) => Promise<void>,
+	assertAccess: (viewer: TeachingViewer, id: string, options: { write: boolean }) => Promise<void>,
 ) {
 	return (handler: AuthenticatedHandler): WrappedHandler =>
 		withLecturer(async (request, user, context) => {
 			const viewer = teachingViewer(user);
 			if (!viewer) return NextResponse.json({ ok: false, error: 'Forbidden' }, { status: 403 });
-			await assertAccess(viewer, String((await context!.params)[param]));
+			await assertAccess(viewer, String((await context!.params)[param]), {
+				write: request.method !== 'GET',
+			});
 			const response = await handler(request, user, context);
 			return viewer.isAdmin ? response : withoutPrivateData(response);
 		});

@@ -14,6 +14,8 @@ import type {
 	TeachingClassRecallAssignment,
 } from '@/features/teaching/types';
 
+import { TeachingReadOnlyProvider } from '../TeachingAccess';
+import { ClassNotesWorkspace } from '../public/ClassNotesWorkspace';
 import { StudentPageWorkspace } from './StudentPageWorkspace';
 import { GroupBoardWorkspaceLoader } from '@/components/teaching/groups/GroupBoardWorkspaceLoader';
 import { GradebookWorkspace } from './GradebookWorkspace';
@@ -49,6 +51,7 @@ export function TeachingWorkspaceShell({
 	activeClasses = [],
 	week,
 	tutorialId,
+	readOnly = false,
 }: {
 	gradebook: TeachingGradebook;
 	roster?: { class: TeachingGradebook['class']; students: TeachingRosterStudent[] };
@@ -64,6 +67,8 @@ export function TeachingWorkspaceShell({
 	activeClasses?: TeachingClassSwitchOption[];
 	week?: number | null;
 	tutorialId?: string;
+	/** A lecturer in an archived class: everything can be opened, nothing can be changed. */
+	readOnly?: boolean;
 }) {
 	const activeTab = resolveTeachingWorkspaceTab(tab, groupBoardEnabled);
 	const isGradebookTab = activeTab === 'attendance' || activeTab === 'cp';
@@ -109,10 +114,12 @@ export function TeachingWorkspaceShell({
 								activeTab={activeTab}
 								classes={activeClasses}
 							/>
-							<TeachingArenaLauncher
-								courseId={gradebook.class.courseId}
-								classId={gradebook.class.id}
-							/>
+							{readOnly ? null : (
+								<TeachingArenaLauncher
+									courseId={gradebook.class.courseId}
+									classId={gradebook.class.id}
+								/>
+							)}
 							<TeachingManagementMenu
 								classId={gradebook.class.id}
 								activeTab={activeTab}
@@ -135,51 +142,71 @@ export function TeachingWorkspaceShell({
 				<TeachingPendingBody
 					className={`mt-4 ${isGradebookTab ? 'teaching-workspace-content' : ''}`}
 				>
-					{isGradebookTab ? (
-						<GradebookWorkspace
-							initial={gradebook}
-							initialView={activeTab === 'cp' ? 'participation' : 'attendance'}
-							groupNumbersByTutorial={groupBoardEnabled ? groupNumbersByTutorial : undefined}
-							initialWeek={week ?? null}
-							initialTutorialId={tutorialId}
-						/>
-					) : null}
-					{activeTab === 'summary' ? <GradeSummaryWorkspace gradebook={gradebook} /> : null}
-					{groupBoardEnabled && activeTab === 'groups' ? (
-						<GroupBoardWorkspaceLoader
-							classId={gradebook.class.id}
-							slug={gradebook.class.publicSlug ?? undefined}
-							tutorials={gradebook.tutorials}
-							initial={groupBoard}
-							admin
-						/>
-					) : null}
-					{activeTab === 'notes' ? (
-						<ClassNotesAdminWorkspace classId={gradebook.class.id} initial={notes ?? []} />
-					) : null}
-					{activeTab === 'recall' ? (
-						<ClassRecallWorkspace
-							classId={gradebook.class.id}
-							courseId={gradebook.class.courseId}
-							initial={recallAssignments ?? []}
-						/>
-					) : null}
-					{activeTab === 'students' ? (
-						<RosterWorkspace
-							classId={gradebook.class.id}
-							tutorials={gradebook.tutorials}
-							students={roster?.students ?? []}
-						/>
-					) : null}
-					{activeTab === 'setup' ? (
-						<div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
-							<SettingsForm teachingClass={gradebook.class} lecturers={lecturers} />
-							<div className="min-w-0 xl:sticky xl:top-6">
-								<SessionsWorkspace classId={gradebook.class.id} tutorials={gradebook.tutorials} />
+					<TeachingReadOnlyProvider readOnly={readOnly}>
+						{readOnly ? (
+							<p className="mc-banner mb-3" role="note">
+								Lớp đã lưu trữ, bạn chỉ xem được. Cần sửa thì nhờ admin khôi phục lớp.
+							</p>
+						) : null}
+						{isGradebookTab ? (
+							<GradebookWorkspace
+								initial={gradebook}
+								initialView={activeTab === 'cp' ? 'participation' : 'attendance'}
+								groupNumbersByTutorial={groupBoardEnabled ? groupNumbersByTutorial : undefined}
+								initialWeek={week ?? null}
+								initialTutorialId={tutorialId}
+							/>
+						) : null}
+						{activeTab === 'summary' ? <GradeSummaryWorkspace gradebook={gradebook} /> : null}
+						{groupBoardEnabled && activeTab === 'groups' ? (
+							<GroupBoardWorkspaceLoader
+								classId={gradebook.class.id}
+								slug={gradebook.class.publicSlug ?? undefined}
+								tutorials={gradebook.tutorials}
+								initial={groupBoard}
+								admin
+							/>
+						) : null}
+						{activeTab === 'notes' ? (
+							readOnly ? (
+								<ClassNotesWorkspace
+									notes={(notes ?? []).map((note) => ({
+										id: note.id,
+										title: note.draftTitle || 'Chưa đặt tiêu đề',
+										html: note.draftHtml,
+									}))}
+									emptyText="Lớp này không có ghi chú."
+								/>
+							) : (
+								<ClassNotesAdminWorkspace classId={gradebook.class.id} initial={notes ?? []} />
+							)
+						) : null}
+						{activeTab === 'recall' ? (
+							<ClassRecallWorkspace
+								classId={gradebook.class.id}
+								courseId={gradebook.class.courseId}
+								initial={recallAssignments ?? []}
+							/>
+						) : null}
+						{activeTab === 'students' ? (
+							<RosterWorkspace
+								classId={gradebook.class.id}
+								tutorials={gradebook.tutorials}
+								students={roster?.students ?? []}
+							/>
+						) : null}
+						{activeTab === 'setup' ? (
+							<div className="grid min-w-0 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
+								<SettingsForm teachingClass={gradebook.class} lecturers={lecturers} />
+								<div className="min-w-0 xl:sticky xl:top-6">
+									<SessionsWorkspace classId={gradebook.class.id} tutorials={gradebook.tutorials} />
+								</div>
 							</div>
-						</div>
-					) : null}
-					{activeTab === 'share' ? <StudentPageWorkspace page={publicPage} board={board} /> : null}
+						) : null}
+						{activeTab === 'share' ? (
+							<StudentPageWorkspace page={publicPage} board={board} />
+						) : null}
+					</TeachingReadOnlyProvider>
 				</TeachingPendingBody>
 			</div>
 		</TeachingWorkspacePending>
