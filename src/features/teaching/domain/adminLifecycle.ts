@@ -70,24 +70,46 @@ export type ClassUserContentSnapshot = {
 	sharingCount: number;
 };
 
+/** What sharing a class fills in by itself. */
+export function defaultStudentPage(row: {
+	courseCode: string;
+	courseName: string;
+	groupNo: string;
+	term: string;
+}) {
+	return {
+		publicTitle: row.courseName,
+		publicSummary: `${row.courseCode} · Nhóm ${row.groupNo} · ${row.term}`,
+	};
+}
+
+/** Text someone wrote for students. The title and summary that sharing filled in do not count. */
 export function hasAuthoredStudentPage(row: {
+	courseCode: string;
+	courseName: string;
+	groupNo: string;
+	term: string;
 	publicTitle?: string | null;
 	publicSummary?: string | null;
 	publicDescription?: string | null;
 	publicAnnouncement?: string | null;
 	classRules?: string | null;
 }) {
+	const filledIn = defaultStudentPage(row);
+	const title = row.publicTitle?.trim();
+	const summary = row.publicSummary?.trim();
 	return Boolean(
-		row.publicTitle?.trim() ||
-		row.publicSummary?.trim() ||
+		(title && title !== filledIn.publicTitle.trim()) ||
+		(summary && summary !== filledIn.publicSummary.trim()) ||
 		row.publicDescription?.trim() ||
 		row.publicAnnouncement?.trim() ||
 		row.classRules?.trim(),
 	);
 }
 
-export function isClassShared(row: { attendanceVisible?: boolean; publicSlug?: string | null }) {
-	return Boolean(row.attendanceVisible || row.publicSlug);
+/** The link stays reserved after sharing is turned off, so only the switch tells. */
+export function isClassShared(row: { attendanceVisible?: boolean }) {
+	return Boolean(row.attendanceVisible);
 }
 
 export function isCustomizedSession(session: {

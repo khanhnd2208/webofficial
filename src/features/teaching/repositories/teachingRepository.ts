@@ -227,13 +227,16 @@ export function getClassLifecycleSnapshot(id: string) {
 		where: { id },
 		select: {
 			id: true,
+			courseCode: true,
+			courseName: true,
+			groupNo: true,
+			term: true,
 			publicTitle: true,
 			publicSummary: true,
 			publicDescription: true,
 			publicAnnouncement: true,
 			classRules: true,
 			attendanceVisible: true,
-			publicSlug: true,
 			_count: {
 				select: { enrollments: true, notes: true, publicLinks: true },
 			},
@@ -501,11 +504,11 @@ export async function upsertAttendanceMarks(
 			where: { id: sessionId },
 			select: { attendanceOpen: true, isCancelled: true },
 		});
-		if (!session) throw new AppError('Session not found', 404, 'NOT_FOUND');
+		if (!session) throw new AppError('Không tìm thấy buổi học', 404, 'NOT_FOUND');
 		if (session.isCancelled)
-			throw new AppError('Cannot mark attendance for a cancelled session', 422, 'VALIDATION');
+			throw new AppError('Buổi học đã hủy nên không điểm danh được', 422, 'VALIDATION');
 		if (!session.attendanceOpen)
-			throw new AppError('Open attendance for this week before saving', 409, 'CONFLICT');
+			throw new AppError('Hãy mở điểm danh tuần này trước khi lưu', 409, 'CONFLICT');
 		for (const mark of marks) {
 			await transaction.teachingAttendance.upsert({
 				where: { sessionId_enrollmentId: { sessionId, enrollmentId: mark.enrollmentId } },
@@ -670,11 +673,11 @@ export async function upsertParticipationMarks(
 			where: { id: sessionId },
 			select: { participationOpen: true, isCancelled: true },
 		});
-		if (!session) throw new AppError('Session not found', 404, 'NOT_FOUND');
+		if (!session) throw new AppError('Không tìm thấy buổi học', 404, 'NOT_FOUND');
 		if (session.isCancelled)
-			throw new AppError('Cannot grade a cancelled session', 422, 'VALIDATION');
+			throw new AppError('Buổi học đã hủy nên không chấm CP được', 422, 'VALIDATION');
 		if (!session.participationOpen)
-			throw new AppError('Open CP grading for this week before saving', 409, 'CONFLICT');
+			throw new AppError('Hãy mở chấm CP tuần này trước khi lưu', 409, 'CONFLICT');
 		for (const mark of marks) {
 			if (mark.points === 0 && !mark.note) {
 				await transaction.teachingParticipation.deleteMany({

@@ -27,8 +27,8 @@ import type {
 import { classSnapshotFromLifecycle, mapClass, mapClassListItem, mapGradebook } from './mappers';
 import { enablePublishedDecksForClass } from './recallPlacementService';
 
-function notFound(entity = 'Class'): never {
-	throw new AppError(`${entity} not found`, 404, 'NOT_FOUND');
+function notFound(entity = 'lớp'): never {
+	throw new AppError(`Không tìm thấy ${entity}`, 404, 'NOT_FOUND');
 }
 
 export async function ensureWeeksForTutorial(
@@ -203,7 +203,7 @@ export async function setupTeachingClass(input: TeachingClassSetupInput) {
 	const seenCodes = new Set<string>();
 	for (const student of input.students) {
 		if (seenCodes.has(student.studentCode)) {
-			throw new AppError(`Duplicate student code: ${student.studentCode}`, 422, 'VALIDATION');
+			throw new AppError(`Trùng mã sinh viên: ${student.studentCode}`, 422, 'VALIDATION');
 		}
 		seenCodes.add(student.studentCode);
 	}

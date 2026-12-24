@@ -10,7 +10,7 @@ export function parseWithAppError<T>(schema: z.ZodType<T>, data: unknown): T {
 			const key = issue.path.join('.') || '_';
 			if (!fields[key]) fields[key] = issue.message;
 		}
-		throw new AppError('Invalid data', 422, 'VALIDATION', fields);
+		throw new AppError('Dữ liệu không hợp lệ', 422, 'VALIDATION', fields);
 	}
 	return parsed.data;
 }
@@ -20,7 +20,7 @@ export async function parseJsonWithAppError<T>(schema: z.ZodType<T>, request: Re
 	try {
 		data = await request.json();
 	} catch {
-		throw new AppError('Invalid JSON body', 400, 'VALIDATION');
+		throw new AppError('Dữ liệu gửi lên không đọc được', 400, 'VALIDATION');
 	}
 	return parseWithAppError(schema, data);
 }
@@ -38,6 +38,8 @@ export const teachingAttendanceStatusSchema = z.enum([
 ]);
 
 const trimmed = (max: number) => z.string().trim().max(max);
+/** YYYY-MM-DD that exists: 2026-02-31 would otherwise be saved as 3 March. */
+const calendarDate = z.iso.date('Ngày không tồn tại trong lịch');
 
 export const createTeachingCourseSchema = z
 	.object({
@@ -138,11 +140,7 @@ export const studentIdentitySchema = z.object({
 	studentCode: trimmed(40).min(1),
 	familyName: trimmed(120).min(1),
 	givenName: trimmed(80).min(1),
-	dateOfBirth: z
-		.string()
-		.regex(/^\d{4}-\d{2}-\d{2}$/)
-		.nullable()
-		.optional(),
+	dateOfBirth: calendarDate.nullable().optional(),
 	homeClassCode: trimmed(40).optional(),
 	majorName: trimmed(160).optional(),
 	phone: trimmed(40).nullable().optional(),
@@ -190,11 +188,7 @@ export const updateEnrollmentSchema = z.object({
 	homeClassCode: trimmed(40).optional(),
 	majorName: trimmed(160).optional(),
 	phone: trimmed(40).nullable().optional(),
-	dateOfBirth: z
-		.string()
-		.regex(/^\d{4}-\d{2}-\d{2}$/)
-		.nullable()
-		.optional(),
+	dateOfBirth: calendarDate.nullable().optional(),
 	email: z.string().trim().email().max(200).nullable().optional(),
 	note: trimmed(240).optional(),
 	/** Lecturer only. Null clears the choice, so the student can choose again. */
@@ -208,11 +202,7 @@ export const lecturerUpdateEnrollmentSchema = updateEnrollmentSchema
 
 export const updateSessionSchema = z
 	.object({
-		heldOn: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/)
-			.nullable()
-			.optional(),
+		heldOn: calendarDate.nullable().optional(),
 		topic: trimmed(200).optional(),
 		method: teachingAttendanceMethodSchema.optional(),
 		isCancelled: z.boolean().optional(),
@@ -240,11 +230,7 @@ export const attendanceLockSchema = z
 		action: sessionLifecycleActionSchema.optional(),
 		open: z.boolean().optional(),
 		finalize: z.boolean().optional(),
-		heldOn: z
-			.string()
-			.regex(/^\d{4}-\d{2}-\d{2}$/)
-			.nullable()
-			.optional(),
+		heldOn: calendarDate.nullable().optional(),
 	})
 	.refine((value) => value.action != null || value.open != null, {
 		message: 'Provide action or open',
@@ -505,11 +491,7 @@ export const rosterImportCommitSchema = z
 						givenName: trimmed(80).min(1),
 						homeClassCode: trimmed(40).optional(),
 						majorName: trimmed(160).optional(),
-						dateOfBirth: z
-							.string()
-							.regex(/^\d{4}-\d{2}-\d{2}$/)
-							.nullable()
-							.optional(),
+						dateOfBirth: calendarDate.nullable().optional(),
 						phone: trimmed(40).nullable().optional(),
 						email: z.string().trim().email().max(200).nullable().optional(),
 						tutorialCode: trimmed(20).nullable().optional(),

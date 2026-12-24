@@ -23,6 +23,7 @@ export async function findStudentsByNormalizedCodes(codes: string[]) {
 	return rows.map(decryptStudentRecord);
 }
 
+/** `phone` and `email`: left out keeps the saved value, `null` clears it. */
 export async function upsertStudent(data: {
 	studentCode: string;
 	familyName: string;
@@ -52,8 +53,8 @@ export async function upsertStudent(data: {
 			dateOfBirth: payload.dateOfBirth,
 			homeClassCode: payload.homeClassCode,
 			majorName: payload.majorName,
-			phone: encryptedPhone ?? undefined,
-			email: encryptedEmail ?? undefined,
+			phone: encryptedPhone,
+			email: encryptedEmail,
 			studentCode,
 			studentCodeNormalized: studentCode,
 		},

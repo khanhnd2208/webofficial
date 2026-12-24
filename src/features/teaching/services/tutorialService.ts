@@ -15,7 +15,7 @@ export async function listTutorials(classId: string) {
 export async function createTutorial(classId: string, input: CreateTutorialInput) {
 	const teachingClass = await getTeachingClass(classId);
 	const existing = await repo.listTutorials(classId);
-	const created = await withUniqueConflict('A tutorial class with this code already exists', () =>
+	const created = await withUniqueConflict('Mã tutorial này đã có trong lớp', () =>
 		repo.createTutorial({
 			classId,
 			code: input.code,
@@ -31,8 +31,8 @@ export async function createTutorial(classId: string, input: CreateTutorialInput
 
 export async function updateTutorial(tutorialId: string, input: UpdateTutorialInput) {
 	const existing = await repo.getTutorial(tutorialId);
-	if (!existing) notFound('Tutorial class');
-	const updated = await withUniqueConflict('A tutorial class with this code already exists', () =>
+	if (!existing) notFound('tutorial');
+	const updated = await withUniqueConflict('Mã tutorial này đã có trong lớp', () =>
 		repo.updateTutorial(tutorialId, {
 			code: input.code,
 			name: input.name,
@@ -45,10 +45,10 @@ export async function updateTutorial(tutorialId: string, input: UpdateTutorialIn
 
 export async function deleteTutorial(tutorialId: string) {
 	const existing = await repo.getTutorial(tutorialId);
-	if (!existing) notFound('Tutorial class');
+	if (!existing) notFound('tutorial');
 	const siblings = await repo.listTutorials(existing.classId);
 	if (siblings.length <= 1) {
-		throw new AppError('A class must keep at least one tutorial class', 409, 'CONFLICT');
+		throw new AppError('Lớp phải còn ít nhất một tutorial', 409, 'CONFLICT');
 	}
 	await repo.deleteTutorial(tutorialId);
 	return { id: tutorialId };

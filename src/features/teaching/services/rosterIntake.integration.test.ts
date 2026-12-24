@@ -4,9 +4,10 @@ import { prisma } from '@/lib/prisma';
 import { disconnectTestPrisma } from '@/test/helpers/db.postgres';
 
 import type { NormalizedTeachingStudentInput } from '../domain/rosterImport';
-import { createTeachingClass } from './classService';
-import { addEnrollment, withdrawEnrollment } from './enrollmentService';
-import { commitRosterImport } from './importService';
+import { shareTeachingClass } from './attendanceBoardService';
+import { createTeachingClass, deleteTeachingClass } from './classService';
+import { addEnrollment, updateEnrollment, withdrawEnrollment } from './enrollmentService';
+import { commitRosterImport, setupTeachingClassFromRoster } from './importService';
 
 const key = Date.now().toString(36).toUpperCase();
 let courseId = '';
@@ -136,5 +137,46 @@ describe('roster intake', () => {
 			tutorialClassId: tutorialId,
 			enrolledFromWeek: 1,
 		});
+	});
+
+	it('stores contacts encrypted and uses the current gift rule for a class made from a list', async () => {
+		const { gradebook } = await setupTeachingClassFromRoster({
+			class: { courseId, groupNo: 'LIST', term: `Intake ${key}`, totalWeeks: 3 },
+			rows: [row('LST', { phone: '0912345678', email: 'lst@example.com' })],
+		});
+		expect(gradebook.class.giftDeductionPoints).toBe(0.5);
+		const stored = await prisma.teachingStudent.findUniqueOrThrow({
+			where: { studentCodeNormalized: `LST${key}` },
+		});
+		expect(stored.phone).toMatch(/^enc:v1:/);
+		expect(stored.email).toMatch(/^enc:v1:/);
+	});
+
+	it('clears a saved phone when asked and keeps it when it is left out', async () => {
+		const { classId } = await newClass('PHONE');
+		const { enrollmentId } = await addEnrollment(classId, {
+			studentCode: `PHN${key}`,
+			familyName: 'Nguyễn',
+			givenName: 'PHN',
+			phone: '0912345678',
+		});
+		const phone = async () =>
+			(
+				await prisma.teachingStudent.findUniqueOrThrow({
+					where: { studentCodeNormalized: `PHN${key}` },
+				})
+			).phone;
+		await updateEnrollment(enrollmentId, { givenName: 'Lan' });
+		expect(await phone()).toMatch(/^enc:v1:/);
+		await updateEnrollment(enrollmentId, { phone: null });
+		expect(await phone()).toBeNull();
+	});
+
+	it('deletes an empty class that was shared once, but not while it is shared', async () => {
+		const { classId } = await newClass('SHARED');
+		await shareTeachingClass(classId, { shared: true });
+		await expect(deleteTeachingClass(classId)).rejects.toMatchObject({ status: 409 });
+		await shareTeachingClass(classId, { shared: false });
+		await expect(deleteTeachingClass(classId)).resolves.toEqual({ id: classId });
 	});
 });

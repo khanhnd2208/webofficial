@@ -9,15 +9,15 @@ export const PATCH = withAdmin(async (req: NextRequest, user, context) => {
 	const role = body.role as UserRole;
 
 	if (!USER_ROLES.includes(role)) {
-		return apiError('Invalid role', 400);
+		return apiError('Vai trò không hợp lệ', 400);
 	}
 
 	// Prevent demoting the last admin (safety check)
 	if (user.id === id && role !== 'admin') {
-		return apiError('Không thể tự thay đổi role của chính mình', 400);
+		return apiError('Không thể tự đổi vai trò của chính mình', 400);
 	}
 
 	const ok = await setUserRole(id, role);
-	if (!ok) return apiError('User not found', 404);
+	if (!ok) return apiError('Không tìm thấy người dùng', 404);
 	return apiSuccess({ role });
 });

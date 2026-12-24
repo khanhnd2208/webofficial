@@ -35,7 +35,7 @@ export async function updateTeachingPublicPage(
 	const existing = await repo.getPublicPageConfig(classId);
 	if (!existing) notFound();
 
-	const updated = await withUniqueConflict('This public URL is already used by another class', () =>
+	const updated = await withUniqueConflict('Đường dẫn này đã được lớp khác dùng', () =>
 		repo.updatePublicPageConfig(classId, {
 			publicSlug: input.publicSlug,
 			publicTitle: input.publicTitle,

@@ -93,7 +93,7 @@ describe('parseStudentList', () => {
 		rows.push(['3', '2406090045', 'Trùng', 'Mã', '1K-24', 'Quản trị Kinh doanh', '31/02/2006']);
 		const parsed = parseStudentListFromRows(rows);
 		expect(parsed.students[2]?.ok).toBe(false);
-		expect(parsed.students[2]?.errors.join(' ')).toMatch(/Duplicate student code/);
+		expect(parsed.students[2]?.errors.join(' ')).toMatch(/Trùng mã sinh viên/);
 		expect(parsed.students[2]?.errors.join(' ')).toMatch(/tồn tại|calendar date/i);
 	});
 

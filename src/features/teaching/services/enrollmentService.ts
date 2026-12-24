@@ -71,14 +71,14 @@ export async function addEnrollment(classId: string, input: AddEnrollmentInput) 
 	}
 	if (input.tutorialClassId) {
 		const tutorial = await repo.getTutorial(input.tutorialClassId);
-		if (!tutorial || tutorial.classId !== classId) notFound('Tutorial class');
+		if (!tutorial || tutorial.classId !== classId) notFound('tutorial');
 	}
 	const existingStudent = await repo.getStudentByCode(normalized.studentCode);
 	const existingEnrollment = existingStudent
 		? await repo.getEnrollmentByClassAndStudent(classId, existingStudent.id)
 		: null;
 	if (existingEnrollment?.status === 'ACTIVE') {
-		throw new AppError('This student is already on the roster', 409, 'CONFLICT');
+		throw new AppError('Sinh viên này đã có trong lớp', 409, 'CONFLICT');
 	}
 
 	if (existingStudent) {
@@ -155,7 +155,7 @@ export async function addEnrollment(classId: string, input: AddEnrollmentInput) 
 			? defaultEnrolledFromWeek(await repo.listSessionsForTutorial(weeksOf))
 			: 1;
 	}
-	const enrollment = await withUniqueConflict('This student is already on the roster', () =>
+	const enrollment = await withUniqueConflict('Sinh viên này đã có trong lớp', () =>
 		repo.upsertEnrollment({
 			classId,
 			studentId: student.id,
@@ -169,10 +169,10 @@ export async function addEnrollment(classId: string, input: AddEnrollmentInput) 
 
 export async function updateEnrollment(enrollmentId: string, input: UpdateEnrollmentInput) {
 	const existing = await repo.getEnrollment(enrollmentId);
-	if (!existing) notFound('Enrollment');
+	if (!existing) notFound('sinh viên trong lớp');
 	if (input.tutorialClassId) {
 		const tutorial = await repo.getTutorial(input.tutorialClassId);
-		if (!tutorial || tutorial.classId !== existing.classId) notFound('Tutorial class');
+		if (!tutorial || tutorial.classId !== existing.classId) notFound('tutorial');
 	}
 	if (
 		input.familyName ||
@@ -193,8 +193,8 @@ export async function updateEnrollment(enrollmentId: string, input: UpdateEnroll
 					: existing.student.dateOfBirth,
 			homeClassCode: input.homeClassCode ?? existing.student.homeClassCode,
 			majorName: input.majorName ?? existing.student.majorName,
-			phone: input.phone === undefined ? existing.student.phone : input.phone,
-			email: input.email === undefined ? existing.student.email : input.email,
+			phone: input.phone,
+			email: input.email,
 		});
 	}
 	const learningExperienceChange =
@@ -218,9 +218,9 @@ export async function updateEnrollment(enrollmentId: string, input: UpdateEnroll
 
 export async function withdrawEnrollment(enrollmentId: string) {
 	const existing = await repo.getEnrollment(enrollmentId);
-	if (!existing) notFound('Enrollment');
+	if (!existing) notFound('sinh viên trong lớp');
 	if (existing.status === 'WITHDRAWN') {
-		throw new AppError('Student is already withdrawn', 409, 'CONFLICT');
+		throw new AppError('Sinh viên này đã rút khỏi lớp', 409, 'CONFLICT');
 	}
 	const updated = await repo.updateEnrollment(enrollmentId, { status: 'WITHDRAWN' });
 	return mapRosterStudent(updated);

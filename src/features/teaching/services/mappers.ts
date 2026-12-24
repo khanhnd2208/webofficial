@@ -265,13 +265,16 @@ export function mapGradebook(params: {
 }
 
 export function classSnapshotFromListRow(row: {
+	courseCode: string;
+	courseName: string;
+	groupNo: string;
+	term: string;
 	publicTitle?: string | null;
 	publicSummary?: string | null;
 	publicDescription?: string | null;
 	publicAnnouncement?: string | null;
 	classRules?: string | null;
 	attendanceVisible?: boolean;
-	publicSlug?: string | null;
 	enrollments: Array<{
 		attendance: unknown[];
 		participation: unknown[];
@@ -312,13 +315,16 @@ export function classSnapshotFromListRow(row: {
 }
 
 export function classSnapshotFromLifecycle(row: {
+	courseCode: string;
+	courseName: string;
+	groupNo: string;
+	term: string;
 	publicTitle?: string | null;
 	publicSummary?: string | null;
 	publicDescription?: string | null;
 	publicAnnouncement?: string | null;
 	classRules?: string | null;
 	attendanceVisible?: boolean;
-	publicSlug?: string | null;
 	_count: { enrollments: number; notes: number; publicLinks: number };
 	sessions: Array<{
 		heldOn: Date | string | null;
