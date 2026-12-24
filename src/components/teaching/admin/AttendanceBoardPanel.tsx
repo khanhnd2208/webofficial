@@ -96,8 +96,8 @@ export function AttendanceBoardPanel({
 						<div>
 							<h2 className="text-sm font-semibold text-ink">Chia sẻ trang sinh viên</h2>
 							<p className="mc-meta mt-0.5 text-xs">
-								Sinh viên dùng đường dẫn để xem giới thiệu lớp, điểm danh, điểm CP, ghi chú và
-								Active Recall. Trang không lập chỉ mục trên công cụ tìm kiếm.
+								Sinh viên dùng đường dẫn để xem giới thiệu lớp, điểm danh, điểm CP và Active Recall.
+								Trang không lập chỉ mục trên công cụ tìm kiếm.
 							</p>
 						</div>
 					</div>
