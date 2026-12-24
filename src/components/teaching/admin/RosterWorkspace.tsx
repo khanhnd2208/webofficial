@@ -174,6 +174,25 @@ export function RosterWorkspace({
 		}
 	}
 
+	async function restore(student: TeachingRosterStudent) {
+		const ok = await confirm({
+			title: 'Thêm lại sinh viên',
+			description: `Thêm lại ${student.familyName} ${student.givenName} (${student.studentCode}) vào lớp? Điểm danh, CP và tutorial cũ được giữ nguyên. Tuần nào đã chốt trong lúc sinh viên rút sẽ tính là vắng.`,
+			confirmLabel: 'Thêm lại',
+		});
+		if (!ok) return;
+		setError(null);
+		try {
+			await teachingApi(`/api/admin/teaching/enrollments/${student.enrollmentId}`, {
+				method: 'PATCH',
+				body: JSON.stringify({ status: 'ACTIVE' }),
+			});
+			router.refresh();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : 'Không thể thêm lại sinh viên');
+		}
+	}
+
 	function beginEdit(student: TeachingRosterStudent) {
 		setError(null);
 		setEditing({
@@ -397,7 +416,7 @@ export function RosterWorkspace({
 													type="number"
 													min={1}
 													max={40}
-													aria-label={`Enrolled from week for ${student.studentCode}`}
+													aria-label={`Tuần bắt đầu học của ${student.studentCode}`}
 													className="mc-input min-h-8 w-14 px-2 text-center text-xs tabular-nums"
 													defaultValue={student.enrolledFromWeek}
 													onBlur={(event) => {
@@ -469,7 +488,13 @@ export function RosterWorkspace({
 														</button>
 													</div>
 												) : (
-													<span className="text-xs text-ink-tertiary">Đã rút</span>
+													<button
+														type="button"
+														className="mc-button mc-button-secondary min-h-8 px-2.5 text-xs"
+														onClick={() => void restore(student)}
+													>
+														Thêm lại
+													</button>
 												)}
 											</td>
 										) : null}
@@ -529,6 +554,10 @@ export function RosterWorkspace({
 											Xoá khỏi lớp
 										</StudioButton>
 									</>
+								) : isAdmin ? (
+									<StudioButton variant="secondary" size="sm" onClick={() => void restore(student)}>
+										Thêm lại
+									</StudioButton>
 								) : null}
 							</div>
 						</article>
