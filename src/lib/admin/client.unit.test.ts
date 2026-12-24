@@ -101,4 +101,21 @@ describe('adminFetch', () => {
 		expect(error).toMatchObject({ message: 'Ô này vừa được người khác chọn.', status: 200 });
 		vi.unstubAllGlobals();
 	});
+
+	it('goes to the account login on 401 unless the caller handles it', async () => {
+		const assign = vi.fn();
+		vi.stubGlobal('window', { location: { pathname: '/lop/a', search: '', assign } });
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => Response.json({ ok: false, error: 'Sai mật khẩu.' }, { status: 401 })),
+		);
+		await expect(adminFetch('/api/x', undefined, { loginOn401: false })).rejects.toMatchObject({
+			message: 'Sai mật khẩu.',
+			status: 401,
+		});
+		expect(assign).not.toHaveBeenCalled();
+		await expect(adminFetch('/api/x')).rejects.toBeInstanceOf(AdminApiError);
+		expect(assign).toHaveBeenCalledTimes(1);
+		vi.unstubAllGlobals();
+	});
 });

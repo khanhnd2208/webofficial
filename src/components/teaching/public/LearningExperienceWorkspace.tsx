@@ -13,7 +13,6 @@ import {
 } from 'react';
 
 import { McIcon, type McIconName } from '@/components/workspace/ui';
-import { teachingApi } from '@/components/teaching/admin/api';
 import { useTeachingDismissible } from '@/components/teaching/TeachingPopover';
 import { Dialog } from '@/components/ui/Dialog';
 import { LEARNING_EXPERIENCE_NAME } from '@/features/teaching/domain/learningExperience';
@@ -23,6 +22,7 @@ import type {
 	LearningExperienceStudentOption,
 } from '@/features/teaching/types';
 
+import { AdminApiError, publicTeachingApi } from './api';
 import { matchesStudentQuery, normalizeStudentQuery } from './studentIdentity';
 import accessStyles from './LearningExperienceWorkspace.module.css';
 import choiceStyles from './LearningExperienceChoices.module.css';
@@ -134,7 +134,7 @@ export function LearningExperienceWorkspace({
 
 	useEffect(() => {
 		let active = true;
-		teachingApi<LearningExperienceSession>(endpoint)
+		publicTeachingApi<LearningExperienceSession>(endpoint)
 			.then((next) => {
 				if (active) setSession(next);
 			})
@@ -208,7 +208,7 @@ export function LearningExperienceWorkspace({
 		setError('');
 		setNotice('');
 		try {
-			const next = await teachingApi<LearningExperienceSession>(endpoint, {
+			const next = await publicTeachingApi<LearningExperienceSession>(endpoint, {
 				method: 'POST',
 				body: JSON.stringify({
 					enrollmentId: selectedStudent.enrollmentId,
@@ -235,7 +235,7 @@ export function LearningExperienceWorkspace({
 		setError('');
 		setNotice('');
 		try {
-			const next = await teachingApi<LearningExperienceSession>(endpoint, {
+			const next = await publicTeachingApi<LearningExperienceSession>(endpoint, {
 				method: 'PUT',
 				body: JSON.stringify({ choice }),
 			});
@@ -246,6 +246,9 @@ export function LearningExperienceWorkspace({
 			onChoiceSaved?.(choice, next.student?.enrollmentId ?? selectedEnrollmentId ?? undefined);
 		} catch (reason) {
 			setError(reason instanceof Error ? reason.message : 'Không thể lưu lựa chọn.');
+			// The class session ran out: back to the sign-in form, with the reason on it.
+			if (reason instanceof AdminApiError && reason.status === 401)
+				setSession({ authenticated: false });
 		} finally {
 			setSavingChoice(null);
 		}
@@ -259,7 +262,7 @@ export function LearningExperienceWorkspace({
 	async function logout() {
 		setError('');
 		try {
-			await teachingApi<{ loggedOut: boolean }>(endpoint, { method: 'DELETE' });
+			await publicTeachingApi<{ loggedOut: boolean }>(endpoint, { method: 'DELETE' });
 			setSession({ authenticated: false });
 			setStudentSearch('');
 			setSelectedEnrollmentId(null);
