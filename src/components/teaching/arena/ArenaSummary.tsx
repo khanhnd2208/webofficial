@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { McIcon } from '@/components/workspace/ui';
 
@@ -63,6 +63,7 @@ export function ArenaSummary({
 	sync,
 	phien,
 	finished,
+	reopenedCp,
 	onContinue,
 	onEndPhien,
 }: {
@@ -78,6 +79,8 @@ export function ArenaSummary({
 	phien: string;
 	/** Nobody is left to call: ending the phiên is the next step. */
 	finished: boolean;
+	/** Weeks to finalize again before leaving, if grading had to reopen any. */
+	reopenedCp?: ReactNode;
 	onContinue: () => void;
 	/** Asks to confirm, then closes the phiên for good. */
 	onEndPhien: () => void;
@@ -175,6 +178,7 @@ export function ArenaSummary({
 						</span>
 					)}
 				</p>
+				{reopenedCp}
 				{rows.length ? (
 					<div className={summary.tableWrap}>
 						<table className={summary.table}>

@@ -332,6 +332,7 @@ export function ParticipationGrid({
 													kind="CP"
 													open={isOpen}
 													finalized={isFinalized}
+													reopened={isOpen && Boolean(session.participationTakenAt)}
 													cancelled={session.isCancelled}
 													compact={currentWeek != null && weekNumber > currentWeek}
 													busy={togglingSessionId === session.id}

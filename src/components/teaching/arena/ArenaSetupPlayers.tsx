@@ -40,6 +40,7 @@ export function ArenaSetupPlayers({
 	openingCpId,
 	onChange,
 	onOpenCp,
+	onFinalizeCp,
 }: {
 	data: RecallArenaData;
 	config: ArenaConfig;
@@ -49,6 +50,7 @@ export function ArenaSetupPlayers({
 	openingCpId: string | null;
 	onChange: (next: ArenaConfig) => void;
 	onOpenCp: (sessionId: string) => void;
+	onFinalizeCp: (sessionId: string) => void;
 }) {
 	const [query, setQuery] = useState('');
 	const [bulkNames, setBulkNames] = useState('');
@@ -188,7 +190,12 @@ export function ArenaSetupPlayers({
 					{classCode.get(player.classId)}, tuần {target.weekNumber}
 				</span>
 				{target.participationOpen ? null : (
-					<ArenaCpStatus session={target} opening={openingCpId === target.id} onOpen={onOpenCp} />
+					<ArenaCpStatus
+						session={target}
+						opening={openingCpId === target.id}
+						onOpen={onOpenCp}
+						onFinalize={onFinalizeCp}
+					/>
 				)}
 			</span>
 		);

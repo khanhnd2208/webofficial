@@ -677,3 +677,8 @@ export function sessionLabel(
 export function isCpFinalized(session: TeachingSessionRecord) {
 	return Boolean(session.participationTakenAt) && !session.participationOpen;
 }
+
+/** Finalized before and opened again: the week's CP counts for nobody until it is finalized. */
+export function isCpReopened(session: TeachingSessionRecord) {
+	return Boolean(session.participationTakenAt) && session.participationOpen && !session.isCancelled;
+}

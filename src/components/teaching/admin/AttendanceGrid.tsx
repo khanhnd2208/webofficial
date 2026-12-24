@@ -358,6 +358,7 @@ export function AttendanceGrid({
 													kind="điểm danh"
 													open={isOpen}
 													finalized={isFinalized}
+													reopened={isOpen && Boolean(session.attendanceTakenAt)}
 													cancelled={session.isCancelled}
 													compact={currentWeek != null && weekNumber > currentWeek}
 													busy={togglingSessionId === session.id}

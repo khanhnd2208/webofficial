@@ -8,6 +8,7 @@ export function GridWeekActions({
 	kind,
 	open,
 	finalized,
+	reopened = false,
 	cancelled,
 	busy,
 	compact = false,
@@ -18,18 +19,33 @@ export function GridWeekActions({
 	kind: 'điểm danh' | 'CP';
 	open: boolean;
 	finalized: boolean;
+	/** Finalized before and open again: the week counts for nobody until it is finalized. */
+	reopened?: boolean;
 	cancelled: boolean;
 	busy: boolean;
 	compact?: boolean;
 	onLifecycle?: (action: SessionLifecycleAction) => void;
 	onToggle?: (open: boolean) => void;
 }) {
-	const state = cancelled ? 'Đã hủy' : finalized ? 'Đã chốt' : open ? 'Đang nhập' : 'Chưa chốt';
+	const state = cancelled
+		? 'Đã hủy'
+		: finalized
+			? 'Đã chốt'
+			: open
+				? reopened
+					? 'Cần chốt lại'
+					: 'Đang nhập'
+				: 'Chưa chốt';
 	return (
 		<span className="mc-grid-week-controls">
 			{compact && state === 'Chưa chốt' ? null : (
 				<span
 					className="mc-grid-week-state"
+					title={
+						state === 'Cần chốt lại'
+							? 'Tuần này chưa tính vào điểm cho tới khi chốt lại'
+							: undefined
+					}
 					data-state={cancelled ? 'cancelled' : finalized ? 'finalized' : open ? 'open' : 'draft'}
 				>
 					{state}

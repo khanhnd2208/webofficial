@@ -608,6 +608,40 @@ describe('RecallArena', () => {
 		expect(await screen.findByText(/CP tuần 3 đang mở/)).toBeTruthy();
 	});
 
+	it('warns before reopening a finalized CP week and offers to finalize it again', async () => {
+		const finalized = {
+			participationTakenAt: '2026-11-10T02:00:00.000Z',
+			participationOpen: false,
+		};
+		const week = { ...arenaData().classes[0]!.sessions[0]!, ...finalized };
+		render(<RecallArena data={arenaData(finalized)} />);
+		expect(screen.getByText(/đã chốt\. Mở lại thì CP tuần này chưa tính vào điểm/)).toBeTruthy();
+
+		apiMock.mockResolvedValueOnce({ session: { ...week, participationOpen: true } });
+		fireEvent.click(screen.getByRole('button', { name: 'Mở chấm CP tuần 3' }));
+		expect(await screen.findByText(/CP tuần 3 đang mở lại/)).toBeTruthy();
+		expect(screen.getByRole('button', { name: 'Chốt lại CP tuần 3' })).toBeTruthy();
+		expect(apiMock).toHaveBeenLastCalledWith('/api/admin/teaching/sessions/s1/participation/lock', {
+			method: 'PATCH',
+			body: JSON.stringify({ action: 'unfinalize' }),
+		});
+
+		enterGame();
+		fireEvent.click(screen.getByRole('button', { name: 'Thoát khỏi trận' }));
+		const summary = screen.getByRole('dialog', { name: 'Tổng kết phiên' });
+		expect(within(summary).getByText(/CP tuần 3 của lớp M1 đang mở lại/)).toBeTruthy();
+
+		apiMock.mockResolvedValueOnce({ session: week });
+		fireEvent.click(within(summary).getByRole('button', { name: 'Chốt lại CP tuần 3' }));
+		await waitFor(() =>
+			expect(within(summary).queryByText(/CP tuần 3 của lớp M1 đang mở lại/)).toBeNull(),
+		);
+		expect(apiMock).toHaveBeenLastCalledWith('/api/admin/teaching/sessions/s1/participation/lock', {
+			method: 'PATCH',
+			body: JSON.stringify({ action: 'finalize' }),
+		});
+	});
+
 	it('adds a make-up student from another class and writes their CP to their own class', async () => {
 		apiMock.mockResolvedValue({
 			cpPrevious: 0,

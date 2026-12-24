@@ -32,6 +32,7 @@ import type { CaptureFrame } from './arenaCapture';
 import { ArenaFloor, type ArenaAttackCue } from './ArenaFloor';
 import { ArenaHelp } from './ArenaHelp';
 import { ArenaHistory } from './ArenaHistory';
+import { ArenaReopenedCp } from './ArenaReopenedCp';
 import { ArenaSetup } from './ArenaSetup';
 import { ArenaSummary } from './ArenaSummary';
 import { ArenaTopBar } from './ArenaTopBar';
@@ -133,7 +134,7 @@ export function RecallArena({
 	const [saving, setSaving] = useState(false);
 	const submitting = useRef(false);
 	const [toast, setToast] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
-	const { sessions, openingCpId, openCp } = useArenaSessions(data, (text) =>
+	const { sessions, openingCpId, openCp, reopened, finalizeCp } = useArenaSessions(data, (text) =>
 		setToast({ tone: 'error', text }),
 	);
 	const [look, setLook] = useState(LOOK_AHEAD);
@@ -665,7 +666,7 @@ export function RecallArena({
 					onToggleHistory={() => setHistoryOpen((open) => !open)}
 					allAnswered={finished}
 					onEnd={() => setSummaryOpen(true)}
-					onExit={answered.size ? () => setSummaryOpen(true) : undefined}
+					onExit={answered.size || reopened.length ? () => setSummaryOpen(true) : undefined}
 				/>
 
 				<main className={styles.stage}>
@@ -811,6 +812,7 @@ export function RecallArena({
 					openingCpId={openingCpId}
 					onChange={setConfig}
 					onOpenCp={openCp}
+					onFinalizeCp={(sessionId) => void finalizeCp(sessionId)}
 					refreshing={refreshing}
 					onRefresh={refresh}
 					onHelp={() => setHelpOpen(true)}
@@ -829,6 +831,15 @@ export function RecallArena({
 					classHref={routes.mySpaceTeachingCourse(courseId)}
 					phien={phienLabel(progress)}
 					finished={finished}
+					reopenedCp={
+						<ArenaReopenedCp
+							data={data}
+							sessions={reopened}
+							busyId={openingCpId}
+							saving={turnLog.pending > 0}
+							onFinalize={(sessionId) => void finalizeCp(sessionId)}
+						/>
+					}
 					onContinue={() => setSummaryOpen(false)}
 					onEndPhien={() => void endPhien()}
 				/>

@@ -8,12 +8,12 @@ import type {
 	TeachingParticipationMutationResult,
 } from '@/features/teaching/types';
 
-import { isCpFinalized } from './arenaGame';
+import { isCpFinalized, isCpReopened } from './arenaGame';
 import { arenaErrorMessage } from './arenaTurnLog';
 
 /**
- * The course's sessions as the arena sees them, and the action that opens CP
- * grading for a week that is still locked or already finalized.
+ * The course's sessions as the arena sees them, and the actions that open CP
+ * grading for a week and finalize again a week that had to be reopened.
  */
 export function useArenaSessions(data: RecallArenaData, onError: (message: string) => void) {
 	const [sessions, setSessions] = useState(() => data.classes.flatMap((item) => item.sessions));
@@ -25,16 +25,14 @@ export function useArenaSessions(data: RecallArenaData, onError: (message: strin
 	}
 	const [openingCpId, setOpeningCpId] = useState<string | null>(null);
 
-	async function openCp(sessionId: string) {
-		const session = sessions.find((item) => item.id === sessionId);
-		if (!session) return;
+	async function changeCp(sessionId: string, action: 'open' | 'unfinalize' | 'finalize') {
 		setOpeningCpId(sessionId);
 		try {
 			const result = await teachingApi<TeachingParticipationMutationResult>(
-				`/api/admin/teaching/sessions/${session.id}/participation/lock`,
+				`/api/admin/teaching/sessions/${sessionId}/participation/lock`,
 				{
 					method: 'PATCH',
-					body: JSON.stringify({ action: isCpFinalized(session) ? 'unfinalize' : 'open' }),
+					body: JSON.stringify({ action }),
 				},
 			);
 			setSessions((previous) =>
@@ -47,5 +45,16 @@ export function useArenaSessions(data: RecallArenaData, onError: (message: strin
 		}
 	}
 
-	return { sessions, openingCpId, openCp };
+	async function openCp(sessionId: string) {
+		const session = sessions.find((item) => item.id === sessionId);
+		if (session) await changeCp(sessionId, isCpFinalized(session) ? 'unfinalize' : 'open');
+	}
+
+	return {
+		sessions,
+		openingCpId,
+		openCp,
+		reopened: sessions.filter(isCpReopened),
+		finalizeCp: (sessionId: string) => changeCp(sessionId, 'finalize'),
+	};
 }

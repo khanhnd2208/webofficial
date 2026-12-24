@@ -54,6 +54,7 @@ export function ArenaSetup({
 	refreshing,
 	onChange,
 	onOpenCp,
+	onFinalizeCp,
 	onRefresh,
 	onHelp,
 	onDone,
@@ -81,6 +82,7 @@ export function ArenaSetup({
 	refreshing: boolean;
 	onChange: (next: ArenaConfig) => void;
 	onOpenCp: (sessionId: string) => void;
+	onFinalizeCp: (sessionId: string) => void;
 	onRefresh: () => void;
 	onHelp: () => void;
 	onDone: () => void;
@@ -228,6 +230,7 @@ export function ArenaSetup({
 										refreshing={refreshing}
 										onChange={onChange}
 										onOpenCp={onOpenCp}
+										onFinalizeCp={onFinalizeCp}
 										onRefresh={onRefresh}
 									/>
 									<ArenaSetupRules
@@ -253,6 +256,7 @@ export function ArenaSetup({
 							openingCpId={openingCpId}
 							onChange={onChange}
 							onOpenCp={onOpenCp}
+							onFinalizeCp={onFinalizeCp}
 						/>
 					) : null}
 					{tab === 'heroes' || tab === 'boss' ? (
