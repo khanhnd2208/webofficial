@@ -23,6 +23,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 import { AppError } from '@/lib/appError';
 import { getApiUser, type ApiUser } from '@/lib/apiAuth';
+import { describeUnexpectedError } from '@/lib/errorLog';
 import { isTeachingGroupBoardEnabled } from '@/features/teaching/groupBoardAvailability';
 
 // ─── Response Helpers ──────────────────────────────────────────────────────────
@@ -122,8 +123,27 @@ function logApiFailure(
 			status: response.status,
 			code: error instanceof AppError ? error.code : 'INTERNAL_ERROR',
 			durationMs: Date.now() - startedAt,
+			...(error instanceof AppError ? {} : { error: describeUnexpectedError(error) }),
 		}),
 	);
+}
+
+/**
+ * A body that is not JSON is the caller's mistake, so `request.json()` answers 400 inside every
+ * wrapper. Only that call is covered: a parse error anywhere else is still a server error.
+ */
+function withReadableBody(request: NextRequest): NextRequest {
+	const readJson = request.json?.bind(request);
+	if (!readJson) return request;
+	request.json = async () => {
+		try {
+			return await readJson();
+		} catch (error) {
+			if (!(error instanceof SyntaxError)) throw error;
+			throw new AppError('Dữ liệu gửi lên không đúng định dạng.', 400, 'INVALID_JSON');
+		}
+	};
+	return request;
 }
 
 // ─── Auth Wrapper Types ────────────────────────────────────────────────────────
@@ -175,7 +195,7 @@ export function withAuth(handler: AuthenticatedHandler): WrappedHandler {
 			if (!user) {
 				return withRequestId(apiError('Unauthorized', 401), requestId);
 			}
-			return withRequestId(await handler(request, user, context), requestId);
+			return withRequestId(await handler(withReadableBody(request), user, context), requestId);
 		} catch (error) {
 			const response = handleCaughtError(error);
 			logApiFailure(request, error, response, requestId, startedAt);
@@ -196,7 +216,7 @@ function withRole(roles: readonly string[], handler: AuthenticatedHandler): Wrap
 			if (!roles.includes(user.role)) {
 				return withRequestId(apiError('Forbidden', 403), requestId);
 			}
-			return withRequestId(await handler(request, user, context), requestId);
+			return withRequestId(await handler(withReadableBody(request), user, context), requestId);
 		} catch (error) {
 			const response = handleCaughtError(error);
 			logApiFailure(request, error, response, requestId, startedAt);
@@ -234,7 +254,7 @@ export function withErrorHandling(handler: PublicHandler): WrappedHandler {
 		const requestId = getRequestId(request);
 		const startedAt = Date.now();
 		try {
-			return withRequestId(await handler(request, context), requestId);
+			return withRequestId(await handler(withReadableBody(request), context), requestId);
 		} catch (error) {
 			const response = handleCaughtError(error);
 			logApiFailure(request, error, response, requestId, startedAt);

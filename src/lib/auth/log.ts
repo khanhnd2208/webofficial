@@ -10,6 +10,7 @@ export type AuthLogStage =
 	| 'callback'
 	| 'redirect'
 	| 'profile.sync'
+	| 'login.record'
 	| 'membership.reconcile'
 	| 'role.assign'
 	| 'role.reconcile'

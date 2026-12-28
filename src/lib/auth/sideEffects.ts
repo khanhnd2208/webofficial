@@ -22,7 +22,7 @@ async function runIsolated(
 }
 
 /**
- * Profile sync must never fail the Auth.js callback. It is idempotent.
+ * Neither step may fail the Auth.js callback, or the other step. Both are idempotent.
  */
 export async function runSignInSideEffects(user: SignInIdentity): Promise<void> {
 	const correlationId = newAuthCorrelationId();
@@ -35,5 +35,11 @@ export async function runSignInSideEffects(user: SignInIdentity): Promise<void> 
 			name: user.name ?? '',
 			image: user.image ?? undefined,
 		});
+	});
+
+	// "Đăng nhập cuối" on the admin Users page.
+	await runIsolated('login.record', 'auth.side_effect', correlationId, async () => {
+		const { recordLogin } = await import('@/services/streakService');
+		await recordLogin(user.id);
 	});
 }

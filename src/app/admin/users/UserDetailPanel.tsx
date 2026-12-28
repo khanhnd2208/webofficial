@@ -11,7 +11,7 @@ import { routes } from '@/config/routes';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserDetail, UserListItem } from '@/services/userManagementService';
 import { USER_ROLE_LABEL, USER_ROLES, type UserRole } from '@/types/user';
-import { formatDateTime, formatDistanceToNow } from '@/utils/formatDate';
+import { formatDate, formatDateTime, formatDistanceToNow } from '@/utils/formatDate';
 
 interface Props {
 	userSummary: UserListItem;
@@ -169,7 +169,7 @@ export default function UserDetailPanel({ userSummary, onClose, onRoleChange }: 
 							<div className="flex items-center justify-between py-2">
 								<dt className="text-muted">Đăng nhập cuối</dt>
 								<dd className="font-medium tabular-nums text-foreground">
-									{detail.lastLoginDate ? formatDateTime(detail.lastLoginDate) : '—'}
+									{detail.lastLoginDate ? formatDate(detail.lastLoginDate) : '—'}
 								</dd>
 							</div>
 						</dl>

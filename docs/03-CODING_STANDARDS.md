@@ -43,6 +43,12 @@ export const POST = withAdmin(async (request: NextRequest, _user, context) => {
 });
 ```
 
+### 1.2.1 What the wrappers do with errors
+
+- `AppError` → its own status and message. Throw it (not `Error`) for anything the user can fix.
+- `request.json()` on a body that is not JSON → 400 `INVALID_JSON`.
+- Anything else → a generic 500 for the client. The server log line carries the same `requestId` plus the error's name, code, last message line and first stack frames, with emails and long numbers masked (`src/lib/errorLog.ts`).
+
 ### 1.3 The `ApiUser` Type (from `src/lib/apiAuth.ts`)
 
 ```typescript

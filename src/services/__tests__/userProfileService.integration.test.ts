@@ -55,6 +55,6 @@ describe('userProfileService', () => {
 			updateMyProfile(IDENTITY, {
 				dateOfBirth: future.toISOString(),
 			}),
-		).rejects.toThrow('Ngày sinh không thể ở tương lai.');
+		).rejects.toMatchObject({ status: 400, message: 'Ngày sinh không thể ở tương lai.' });
 	});
 });
