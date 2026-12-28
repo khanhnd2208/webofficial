@@ -22,9 +22,7 @@ function user(role: UserRole, classes: string[] = []): UserListItem {
 		email: 'lan@example.com',
 		role,
 		createdAt: null,
-		currentStreak: 0,
-		longestStreak: 0,
-		lastActive: null,
+		lastLoginDate: null,
 		teachingClasses: classes.map((label) => ({ id: label, label, archived: false })),
 	};
 }

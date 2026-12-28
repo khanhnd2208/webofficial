@@ -13,7 +13,7 @@ import { Icon } from '@/components/ui/Icon';
 import { adminFetch } from '@/lib/admin/client';
 import type { UserListItem, UserListResult } from '@/services/userManagementService';
 import { USER_ROLE_LABEL, USER_ROLES, type UserRole } from '@/types/user';
-import { formatDistanceToNow } from '@/utils/formatDate';
+import { formatDate, formatDistanceToNow } from '@/utils/formatDate';
 
 import UserDetailPanel from './UserDetailPanel';
 
@@ -227,7 +227,7 @@ export default function UsersTable({
 										</button>
 									</th>
 									<th>Vai trò</th>
-									<th className={`${styles.numeric} hidden md:table-cell`}>Streak</th>
+									<th className={`${styles.numeric} hidden md:table-cell`}>Đăng nhập cuối</th>
 									<th className={`${styles.numeric} hidden lg:table-cell`}>
 										<button
 											type="button"
@@ -355,10 +355,8 @@ function UserRow({
 					))}
 				</select>
 			</td>
-			<td className={`${styles.numeric} hidden md:table-cell`}>
-				<span className={user.currentStreak > 0 ? 'font-semibold text-warning' : 'text-muted'}>
-					{user.currentStreak > 0 ? `${user.currentStreak} ngày` : '—'}
-				</span>
+			<td className={`${styles.numeric} hidden text-xs text-muted md:table-cell`}>
+				{user.lastLoginDate ? formatDate(user.lastLoginDate) : '—'}
 			</td>
 			<td className={`${styles.numeric} hidden text-xs text-muted lg:table-cell`}>
 				{user.createdAt ? formatDistanceToNow(user.createdAt) : '—'}

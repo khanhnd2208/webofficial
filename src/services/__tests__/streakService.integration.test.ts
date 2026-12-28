@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { afterEach, describe, it, expect, beforeEach, vi } from 'vitest';
 
 import { recordLogin, getStreak } from '@/services/streakService';
 
@@ -9,6 +9,15 @@ describe('streakService', () => {
 	beforeEach(async () => {
 		const LoginStreak = (await import('@/models/LoginStreak')).default;
 		await LoginStreak.deleteMany({});
+	});
+
+	afterEach(() => vi.useRealTimers());
+
+	it('counts a sign-in before 7:00 for that day in Vietnam', async () => {
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-28T06:30:00+07:00') });
+		expect((await recordLogin(USER_ID)).lastLoginDate).toBe('2026-12-28');
+		vi.setSystemTime(new Date('2026-12-29T00:30:00+07:00'));
+		expect((await recordLogin(USER_ID)).currentStreak).toBe(2);
 	});
 
 	it('starts streak at 1 on first login', async () => {

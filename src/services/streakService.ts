@@ -1,21 +1,19 @@
 import mongoose from 'mongoose';
 
+import { vietnamIsoDay } from '@/components/admin/analytics/format';
 import dbConnect from '@/lib/dbConnect';
 import LoginStreak from '@/models/LoginStreak';
 import type { StreakDTO } from '@/types/streak';
 
 export type { StreakDTO };
 
-/** Get today's date string in YYYY-MM-DD (UTC) */
+/** Today as YYYY-MM-DD in Vietnam, so a sign-in before 7:00 does not count for the day before. */
 function todayStr(): string {
-	return new Date().toISOString().slice(0, 10);
+	return vietnamIsoDay(new Date());
 }
 
-/** Get yesterday's date string in YYYY-MM-DD (UTC) */
 function yesterdayStr(): string {
-	const d = new Date();
-	d.setUTCDate(d.getUTCDate() - 1);
-	return d.toISOString().slice(0, 10);
+	return vietnamIsoDay(new Date(Date.now() - 86_400_000));
 }
 
 /**

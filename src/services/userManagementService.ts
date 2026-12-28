@@ -13,7 +13,7 @@ import LoginStreak from '@/models/LoginStreak';
 import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 import { normalizeUserRole, USER_ROLES, type UserRole } from '@/types/user';
-// Note: LoginStreak is retained for lastLoginDate in UserDetail and streak data in UserListItem.
+// LoginStreak holds the latest sign-in day; `runSignInSideEffects` writes it.
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -46,9 +46,8 @@ export interface UserListItem {
 	role: UserRole;
 	image?: string;
 	createdAt: string | null;
-	currentStreak: number;
-	longestStreak: number;
-	lastActive: string | null;
+	/** Vietnam day of the latest sign-in, YYYY-MM-DD. */
+	lastLoginDate: string | null;
 	/** Classes this account is in charge of; only lecturers have any. */
 	teachingClasses: AssignedClass[];
 }
@@ -140,7 +139,7 @@ export async function getAdminUserList({
 	const userIds = rawUsers.map((u) => u._id as mongoose.Types.ObjectId);
 
 	const streaks = await LoginStreak.find({ userId: { $in: userIds } })
-		.select('userId currentStreak longestStreak lastLoginDate updatedAt')
+		.select('userId lastLoginDate')
 		.lean();
 	const classesByTeacher = await listAssignedClasses(userIds.map(String));
 	const streakMap = new Map(streaks.map((s) => [s.userId.toString(), s]));
@@ -149,7 +148,6 @@ export async function getAdminUserList({
 		const uid = (u._id as mongoose.Types.ObjectId).toString();
 		const oid = u._id as mongoose.Types.ObjectId;
 		const streak = streakMap.get(uid);
-		const lastActive = streak?.updatedAt ? toISO(streak.updatedAt) : toISO(u.updatedAt, oid);
 		const rawRole = u.role as string;
 		return {
 			id: uid,
@@ -158,9 +156,7 @@ export async function getAdminUserList({
 			role: normalizeUserRole(rawRole),
 			image: u.image,
 			createdAt: toISO(u.createdAt, oid),
-			currentStreak: streak?.currentStreak ?? 0,
-			longestStreak: streak?.longestStreak ?? 0,
-			lastActive,
+			lastLoginDate: streak?.lastLoginDate || null,
 			teachingClasses: classesByTeacher.get(uid) ?? [],
 		};
 	});
@@ -277,7 +273,7 @@ export async function getAdminUserDetail(userId: string): Promise<UserDetail | n
 		image: user.image,
 		createdAt: toISO(user.createdAt, oid),
 		updatedAt: toISO(user.updatedAt, oid),
-		lastLoginDate: streak?.lastLoginDate ? toISO(streak.lastLoginDate) : null,
+		lastLoginDate: streak?.lastLoginDate || null,
 		enrollments,
 	};
 }
