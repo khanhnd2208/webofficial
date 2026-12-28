@@ -1,3 +1,4 @@
+import { AppError } from '@/lib/appError';
 import dbConnect from '@/lib/dbConnect';
 import UserProfile, { type IUserProfile } from '@/models/UserProfile';
 import type { UpdateUserProfileInput, UserProfileDTO } from '@/types/userProfile';
@@ -25,13 +26,16 @@ function normalizeText(value: string | undefined, maxLength: number): string {
 function validateDateOfBirth(value: string | null | undefined): Date | null {
 	if (value == null || value === '') return null;
 	const parsed = new Date(value);
-	if (Number.isNaN(parsed.getTime())) throw new Error('Ngày sinh không hợp lệ.');
+	if (Number.isNaN(parsed.getTime()))
+		throw new AppError('Ngày sinh không hợp lệ.', 400, 'VALIDATION');
 
 	const now = new Date();
-	if (parsed.getTime() > now.getTime()) throw new Error('Ngày sinh không thể ở tương lai.');
+	if (parsed.getTime() > now.getTime())
+		throw new AppError('Ngày sinh không thể ở tương lai.', 400, 'VALIDATION');
 
 	const minYear = 1900;
-	if (parsed.getUTCFullYear() < minYear) throw new Error('Ngày sinh quá xa trong quá khứ.');
+	if (parsed.getUTCFullYear() < minYear)
+		throw new AppError('Ngày sinh quá xa trong quá khứ.', 400, 'VALIDATION');
 
 	return parsed;
 }
