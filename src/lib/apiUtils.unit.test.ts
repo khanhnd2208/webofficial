@@ -71,6 +71,37 @@ describe('withErrorHandling', () => {
 	});
 });
 
+describe('request bodies and server logs', () => {
+	const post = (body: string) =>
+		new NextRequest('http://localhost/api/test', { method: 'POST', body });
+
+	it('answers 400 when the body is not JSON', async () => {
+		const POST = withErrorHandling(async (request) => apiSuccess(await request.json()));
+		const res = await POST(post('{bad'));
+		expect(res.status).toBe(400);
+		expect(await res.json()).toMatchObject({ ok: false, code: 'INVALID_JSON' });
+		expect(await (await POST(post('{"a":1}'))).json()).toEqual({ ok: true, data: { a: 1 } });
+	});
+
+	it('keeps a parse error of our own a 500', async () => {
+		const POST = withErrorHandling(async () => apiSuccess(JSON.parse('{bad')));
+		expect((await POST(post('{}'))).status).toBe(500);
+	});
+
+	it('logs why an unexpected error happened without telling the client', async () => {
+		const log = vi.spyOn(console, 'error');
+		const GET = withErrorHandling(async () => {
+			throw new Error('connection refused');
+		});
+		const res = await GET(new NextRequest('http://localhost/api/test'));
+		expect(JSON.stringify(await res.json())).not.toContain('connection refused');
+		expect(JSON.parse(String(log.mock.calls.at(-1)?.[0]))).toMatchObject({
+			code: 'INTERNAL_ERROR',
+			error: { name: 'Error', message: 'connection refused' },
+		});
+	});
+});
+
 describe('withAuth', () => {
 	beforeEach(() => {
 		mockedGetApiUser.mockReset();
