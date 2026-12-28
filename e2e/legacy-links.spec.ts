@@ -14,6 +14,8 @@ test.describe('Links shared with students keep working', () => {
 		for (const path of [
 			'/my-space/courses/quan-tri-hoc-can-ban?s=bai-1',
 			'/khoa-hoc/quan-tri-hoc-can-ban?s=bai-1',
+			// A course the guest cannot see (a draft) asks for sign-in too, not 404.
+			'/khoa-hoc/no-such-course?s=bai-1',
 		]) {
 			await page.goto(path);
 			await expect(page).toHaveURL(/\/dang-nhap\?/);

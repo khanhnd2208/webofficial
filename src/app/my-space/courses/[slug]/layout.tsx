@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { isEndedLearnCourse } from '@/config/endedCourses';
 import { getLearnCourseOutline } from '@/features/learn/service';
 import { auth } from '@/lib/auth';
+import { incomingLearnPath } from '@/lib/auth/incomingPath';
 
 import { learnViewerFrom } from '../viewer';
 
@@ -20,8 +21,11 @@ export default async function LearnCourseLayout({
 	params: Promise<{ slug: string }>;
 }) {
 	const [{ slug }, session] = await Promise.all([params, auth()]);
-	if (!isEndedLearnCourse(slug) && !(await getLearnCourseOutline(slug, learnViewerFrom(session)))) {
-		notFound();
-	}
+	if (isEndedLearnCourse(slug)) return children;
+	// A guest on a section link signs in first, whatever the course: a draft opens for its admin.
+	const opened = new URL(await incomingLearnPath(), 'http://site.invalid');
+	if (!session?.user && opened.searchParams.get('s')) return children;
+
+	if (!(await getLearnCourseOutline(slug, learnViewerFrom(session)))) notFound();
 	return children;
 }
