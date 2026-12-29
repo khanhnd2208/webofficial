@@ -8,48 +8,94 @@ export const policies: PolicyPage[] = [
 	{
 		slug: 'bao-mat',
 		title: 'Chính sách bảo mật',
-		summary: 'Cách website thu thập, dùng và bảo vệ dữ liệu khi bạn đọc bài, đăng nhập hoặc gửi liên hệ.',
-		updatedAt: '2026-09-26',
+		summary:
+			'Website thu thập dữ liệu gì khi bạn đọc bài, đăng nhập, học trong lớp hoặc gửi lời nhắn, ai xem được và bạn có thể yêu cầu gì.',
+		updatedAt: '2026-12-30',
 		status: 'published',
 		legalReview: 'pending',
 		sections: [
 			{
-				heading: 'Dữ liệu website xử lý',
+				heading: 'Ai chịu trách nhiệm',
 				body: [
-					'Tài khoản Google (tên, email, ảnh đại diện) khi bạn đăng nhập.',
-					'Nội dung bạn gửi qua biểu mẫu liên hệ: tên, email, chủ đề và lời nhắn.',
-					'Khi bạn đã đăng nhập, email tài khoản được dùng làm địa chỉ nhận phản hồi và được ghi nhận cùng lời nhắn.',
-					'Dữ liệu kỹ thuật tối thiểu để vận hành, duy trì phiên đăng nhập và chống thư rác.',
-					'Khi bạn học khóa học sau khi đăng nhập, website ghi nhận khóa học, mục học, thời điểm hoạt động và thời lượng tương tác ước tính để lưu tiến độ và lập báo cáo học tập. Bộ đếm tạm dừng khi tab bị ẩn hoặc không có thao tác trong 5 phút.',
-					'Không lưu địa chỉ IP thô trong yêu cầu liên hệ; cơ chế giới hạn tần suất dùng mã hóa một chiều.',
+					'Nguyễn Duy Khánh vận hành toiladuykhanh.com và quyết định dữ liệu nào được thu thập, dùng vào việc gì.',
+					'Chính sách này áp dụng cho người đọc, người gửi lời nhắn, người có tài khoản và sinh viên trong các lớp dùng website.',
 				],
 			},
 			{
-				heading: 'Mục đích sử dụng',
+				heading: 'Tài khoản và lời nhắn',
 				body: [
-					'Cung cấp bài viết, tài khoản học tập và những hỗ trợ bạn đã yêu cầu.',
-					'Đọc, phản hồi lời nhắn và cải thiện cách website hoạt động.',
-					'Bảo vệ hệ thống khỏi lạm dụng.',
+					'Khi bạn đăng nhập bằng Google, website nhận tên, email và ảnh đại diện. Website không nhận mật khẩu Google của bạn.',
+					'Website lưu ngày bạn đăng nhập. Trường, chuyên ngành, ngày sinh và lời giới thiệu trong hồ sơ là tùy chọn, bạn tự điền và tự sửa được.',
+					'Khi bạn gửi lời nhắn, website lưu tên, email, chủ đề, nội dung và những thông tin bạn điền thêm. Nếu bạn đã đăng nhập, lời nhắn được gắn với tài khoản và phản hồi gửi về email của tài khoản đó.',
 				],
 			},
 			{
-				heading: 'Đơn vị hỗ trợ gửi email',
+				heading: 'Sinh viên trong lớp học',
 				body: [
-					'Website sử dụng Resend để chuyển email xác nhận và thông báo lời nhắn. Chỉ những thông tin cần thiết cho việc gửi và trả lời email được chuyển qua dịch vụ này.',
+					'Danh sách lớp do quản trị viên nhập, gồm họ tên, mã sinh viên, lớp, ngành và có thể có ngày sinh, số điện thoại, email.',
+					'Trong quá trình học, website lưu điểm danh, điểm tham gia, ghi chú của giảng viên, nhóm, lựa chọn hình thức học và kết quả từng lượt trả lời trong trò chơi ôn tập trên lớp.',
+					'Ai có đường dẫn trang lớp đều xem được họ tên, hai số cuối của mã sinh viên, nhóm và hình thức học đã chọn. Điểm danh và điểm chỉ hiện khi giảng viên bật phần này. Ngày sinh, số điện thoại và email không hiện trên trang lớp.',
+					'Nếu danh sách có ngày sinh, ngày sinh được dùng để kiểm tra khi sinh viên vào phần cá nhân của lớp.',
+					'Trang lớp được đánh dấu để công cụ tìm kiếm không đưa vào kết quả.',
 				],
 			},
 			{
-				heading: 'Dữ liệu doanh nghiệp & AI',
+				heading: 'Khi bạn tự học và ôn tập',
 				body: [
-					'Không đưa bí mật kinh doanh hoặc dữ liệu cá nhân của bên thứ ba vào công cụ AI công cộng khi chưa có thỏa thuận rõ.',
-					'Cách website dùng AI được viết rõ ở trang Nguyên tắc dùng AI.',
+					'Với khóa học cần đăng nhập, website lưu mục đã học, ghi chú của bạn, kết quả bài kiểm tra, thời điểm học và thời lượng ước tính. Bộ đếm tạm dừng khi tab bị ẩn hoặc không có thao tác trong 5 phút.',
+					'Với thẻ ôn tập, website đếm bộ thẻ đã mở, số lần lật thẻ, thời lượng và lá thư đã đọc theo một mã ngẫu nhiên của trình duyệt. Số liệu này không gắn với tên, email hay tài khoản.',
+					'Phiếu khảo sát và bài trắc nghiệm UNRELEASED không hỏi tên hay email. Bạn không nên tự ghi thông tin cá nhân vào ô góp ý.',
 				],
 			},
 			{
-				heading: 'Yêu cầu xem hoặc xóa dữ liệu',
+				heading: 'Dữ liệu kỹ thuật và cookie',
 				body: [
-					'Bạn có thể yêu cầu xem hoặc xóa dữ liệu liên hệ hay tài khoản qua trang Gửi lời nhắn hoặc hồ sơ đã đăng nhập.',
-					'Yêu cầu liên hệ đã đóng và không còn mục đích sử dụng có thể bị xóa sau 12 tháng.',
+					'Cookie đăng nhập giữ phiên của bạn tối đa một năm kể từ lần dùng gần nhất. Cookie của phần cá nhân trong lớp có hạn 7 ngày. Cookie chứa mã ngẫu nhiên cho thẻ ôn tập có hạn một năm.',
+					'Trình duyệt của bạn tự nhớ một số lựa chọn như cỡ chữ, giao diện, các lớp đã mở và tiến độ ôn tập. Bạn có thể xóa chúng trong phần cài đặt trình duyệt.',
+					'Để chống gửi hàng loạt, website dùng một mã băm tạm thời tạo từ địa chỉ IP, không lưu địa chỉ IP thô cùng lời nhắn. Nhật ký máy chủ có thể ghi địa chỉ IP, thời điểm và trang được mở để vận hành và xử lý sự cố.',
+					'Website không chạy quảng cáo và không bán dữ liệu cá nhân.',
+				],
+			},
+			{
+				heading: 'Dữ liệu được dùng để làm gì',
+				body: [
+					'Cung cấp tài khoản, khóa học, trang lớp và tài liệu ôn tập.',
+					'Điểm danh, tính điểm, chia nhóm và hỗ trợ sinh viên trong lớp.',
+					'Đọc và trả lời lời nhắn.',
+					'Hiểu phần nào của bài học hữu ích để cải thiện, và bảo vệ website khỏi lạm dụng.',
+				],
+			},
+			{
+				heading: 'Ai xem được và dữ liệu ở đâu',
+				body: [
+					'Quản trị viên xem được dữ liệu trong hệ thống. Giảng viên chỉ mở được lớp mình phụ trách và không thấy ngày sinh, số điện thoại, email của sinh viên.',
+					'Máy chủ của website đặt tại Singapore. Bản sao lưu cơ sở dữ liệu được tạo hằng ngày và lưu thêm trên Google Drive. Vì vậy dữ liệu có thể được lưu ngoài Việt Nam.',
+					'Google xử lý việc đăng nhập. Resend chuyển email xác nhận và thông báo lời nhắn, gồm tên, email và phần tóm tắt nội dung.',
+					'Một số lá thư trong phần ôn tập có nhạc từ YouTube. Khi trình phát được tải, YouTube nhận dữ liệu kỹ thuật từ trình duyệt của bạn.',
+				],
+			},
+			{
+				heading: 'Bảo vệ và thời gian lưu',
+				body: [
+					'Kết nối tới website được mã hóa. Số điện thoại và email trong danh sách lớp được mã hóa khi ghi vào cơ sở dữ liệu. Không hệ thống nào an toàn tuyệt đối.',
+					'Dữ liệu tài khoản, lớp học và học tập được giữ khi còn cần cho những mục đích trên. Hiện chưa có lịch tự động xóa các dữ liệu này.',
+					'Lời nhắn đã đóng và không còn mục đích sử dụng có thể bị xóa sau 12 tháng.',
+					'Sau khi dữ liệu được xóa khỏi website, bản sao lưu cũ có thể vẫn còn dữ liệu đó. Bản sao lưu chỉ dùng để khôi phục khi có sự cố.',
+				],
+			},
+			{
+				heading: 'Quyền của bạn',
+				body: [
+					'Bạn có thể yêu cầu xem, sửa hoặc xóa dữ liệu của mình, hoặc rút lại sự đồng ý, qua trang Gửi lời nhắn. Bạn không cần có tài khoản.',
+					'Hãy ghi rõ email hoặc lớp học liên quan để tìm đúng dữ liệu. Khánh có thể hỏi thêm để xác nhận bạn là chủ của dữ liệu.',
+					'Một số dữ liệu lớp học có thể phải giữ lại để tính điểm hoặc giải quyết thắc mắc về điểm. Khi đó bạn sẽ được cho biết lý do.',
+				],
+			},
+			{
+				heading: 'Khi chính sách thay đổi',
+				body: [
+					'Ngày cập nhật ở đầu trang cho biết bản đang áp dụng. Nội dung được sửa khi cách website xử lý dữ liệu thay đổi.',
+					'Cách website dùng AI được viết ở trang Nguyên tắc dùng AI.',
 				],
 			},
 		],
