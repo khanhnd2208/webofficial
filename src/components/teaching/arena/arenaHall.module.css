@@ -1,59 +1,3 @@
-.hall {
-	--hall-skyline: #191634;
-	--hall-lantern: #ffd894;
-	--hall-parapet: #110e28;
-	--hall-banner: #321957;
-	--hall-trim: #ba905b;
-	--hall-thread: #e9b36d;
-	--hall-star: #ffdc93;
-
-	position: absolute;
-	inset: 0 -2rem;
-	overflow: hidden;
-	pointer-events: none;
-	color: #9194ff;
-	transition: color 600ms ease;
-	mask-image: linear-gradient(transparent, black 14%, black 97%, transparent);
-}
-.hall[data-light='dusk'] {
-	color: #dc92ff;
-}
-.hall[data-light='ember'] {
-	color: #ff886a;
-}
-.hall svg {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	opacity: 0.78;
-	mask-image: linear-gradient(
-		90deg,
-		transparent,
-		#000 16%,
-		#000 34%,
-		transparent 47%,
-		transparent 53%,
-		#000 66%,
-		#000 84%,
-		transparent
-	);
-}
-.dais {
-	position: absolute;
-	left: 50%;
-	bottom: 1%;
-	translate: -50% 0;
-	width: calc(var(--boss-size) * 1.6);
-	height: 16%;
-	border-radius: 50%;
-	border: 2px solid currentColor;
-	background: radial-gradient(ellipse, #100928 32%, currentColor 66%, #221843 68%);
-	box-shadow:
-		0 4px 0 #251640,
-		0 6px 0 #a58256,
-		0 0 36px currentColor;
-}
 .preview {
 	display: flex;
 	align-items: center;
@@ -88,8 +32,139 @@
 	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
-@media (prefers-reduced-motion: reduce) {
-	.hall {
-		transition: none;
+.hall {
+	--wall: #111930;
+	--near: #202b4d;
+	--stone: #465475;
+	--distant: #334570;
+	--ridge: #57639c;
+	--flag: #773044;
+	--gold: #efbd75;
+	--lamp: #ffe798;
+	--haze: #ffd8ba;
+	--horizon: #f8aa83;
+	--twilight: #558bc0;
+	position: absolute;
+	inset: -6% -1.5rem 0;
+	overflow: hidden;
+	pointer-events: none;
+	background: linear-gradient(
+		180deg,
+		#090e21 0%,
+		#263e78 27%,
+		var(--twilight) 54%,
+		var(--horizon) 79%,
+		#16203c
+	);
+	mask-image: linear-gradient(transparent, black 13%, black 99%, transparent);
+}
+.hall[data-light='dusk'] {
+	--twilight: #986bb3;
+	--horizon: #ffbb73;
+	--distant: #563762;
+	--ridge: #7a5486;
+}
+.hall[data-light='ember'] {
+	--twilight: #ba5159;
+	--horizon: #ffac46;
+	--distant: #4d2d4f;
+	--ridge: #8c4258;
+}
+.hall::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(circle at 21% 23%, #fff6cf 0 1px, transparent 1.5px) 0 0 /103px 87px,
+		radial-gradient(circle at 76% 41%, #fff6cf 0 1px, transparent 1.3px) 0 0/173px 49px;
+	mask-image: linear-gradient(#000, transparent 65%);
+}
+.moon {
+	position: absolute;
+	top: 21%;
+	left: 23%;
+	height: 31%;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: linear-gradient(var(--lamp), var(--haze));
+	box-shadow:
+		0 0 30px #fff0af77,
+		0 0 0 9px #fff1bc12,
+		0 0 0 23px #fff1bc0a;
+}
+.skyline {
+	position: absolute;
+	width: 100%;
+	height: 100%;
+	bottom: 0;
+}
+.gate {
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	height: 100%;
+	max-width: 34%;
+	overflow: visible;
+}
+.gate[data-right] {
+	left: auto;
+	right: 0;
+	transform: scaleX(-1);
+}
+.lantern {
+	filter: drop-shadow(0 0 9px #ff9639) drop-shadow(0 0 20px #f88537);
+}
+.dais {
+	position: absolute;
+	left: 50%;
+	bottom: 3%;
+	translate: -50% 0;
+	width: calc(var(--boss-size) * 1.66);
+	height: 17%;
+	border-radius: 50%;
+	border: 2px solid var(--gold);
+	background: radial-gradient(
+		ellipse,
+		#161627 31%,
+		#5a5476 48%,
+		#393253 62%,
+		#f2c277 63% 64%,
+		#25253c 65%
+	);
+	box-shadow:
+		0 5px 0 #171428,
+		0 7px 0 #ad7e49,
+		0 11px 0 #16142b;
+}
+.preview {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border-color: #647499;
+	border-radius: 0.7rem;
+}
+.hall[data-preview] {
+	z-index: -1;
+	inset: 0;
+	mask-image: linear-gradient(90deg, transparent, #000 89%);
+	opacity: 0.84;
+}
+.preview .moon {
+	left: 54%;
+}
+.preview small,
+.preview strong {
+	text-shadow: 0 1px 4px #080419;
+}
+@media (max-width: 740px) {
+	.gate {
+		max-width: 42%;
+		height: auto;
+		bottom: auto;
+		top: 0;
+	}
+	.moon {
+		left: 18%;
+		height: 21%;
 	}
 }

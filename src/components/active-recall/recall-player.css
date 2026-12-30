@@ -320,6 +320,9 @@
 	padding: 0.35rem 0 0.55rem;
 }
 
+.recall-status-text[hidden] {
+	display: none;
+}
 .recall-status-text {
 	min-height: 2rem;
 	display: inline-flex;
@@ -402,9 +405,9 @@
 }
 
 .recall-lang-option[aria-checked='true'] {
-	border-color: color-mix(in srgb, var(--ink) 12%, transparent);
-	background: var(--rc-surface);
-	color: var(--ink);
+	border-color: var(--rc-primary);
+	background: var(--rc-primary);
+	color: var(--rc-on-primary);
 	box-shadow: 0 1px 3px rgb(23 23 23 / 0.1);
 }
 
@@ -471,8 +474,9 @@
 }
 
 .recall-card {
+	--rc-pad-top: 1.05rem;
 	height: 100%;
-	padding: 1.05rem 1.125rem;
+	padding: var(--rc-pad-top) 1.125rem 1.05rem;
 	cursor: pointer;
 	text-align: left;
 	user-select: text;
@@ -519,6 +523,10 @@
 	margin-bottom: 0.55rem;
 }
 
+.recall-card-head .recall-card-kicker {
+	display: flex;
+	align-items: center;
+}
 .recall-card-kicker {
 	font-size: 0.6875rem;
 	font-weight: 700;
@@ -681,6 +689,11 @@
 	max-width: none;
 }
 
+.recall-card-content[data-short-prompt] .recall-text:not(:has(ul, ol, br, p + p)),
+.recall-card-content[data-short-prompt] .recall-text p:only-child {
+	text-wrap: balance;
+	text-align: center;
+}
 .recall-card.is-revealed .recall-text {
 	font-size: var(--recall-answer-size);
 	font-weight: 450;
@@ -728,10 +741,11 @@
 }
 
 .recall-card-cue {
+	font-style: italic;
 	flex: 0 0 auto;
 	margin-top: 0.5rem;
 	text-align: center;
-	font-size: 0.75rem;
+	font-size: 0.9rem;
 	color: var(--ink-secondary);
 }
 
@@ -824,8 +838,18 @@
 	padding: 0;
 }
 
-.recall-controls:has(> :only-child) {
-	justify-content: flex-start;
+.recall-controls[data-finished] {
+	justify-content: center;
+	padding-block: 0 0.4rem;
+}
+.recall-player .recall-controls[data-finished] > .recall-nav-step {
+	flex: 0 1 auto;
+	min-height: 2.75rem;
+	border-color: transparent;
+	background: none;
+	font-size: 0.9rem;
+	font-weight: 600;
+	color: var(--ink-secondary);
 }
 
 .recall-controls > .recall-nav-button-exit {
@@ -937,6 +961,7 @@
 }
 
 .recall-finish-title {
+	text-wrap: balance;
 	margin-top: 0.4rem;
 	font-family: var(--font-serif-display), 'Source Serif 4', Georgia, serif;
 	font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
@@ -945,31 +970,8 @@
 	line-height: 1.15;
 }
 
-.recall-finish-meter-row {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	margin-top: 1.1rem;
-}
-
-.recall-finish-meter {
-	flex: 1 1 auto;
-	height: 0.5rem;
-	overflow: hidden;
-	border-radius: 999px;
-	background: color-mix(in srgb, var(--ink) 10%, transparent);
-}
-
-.recall-finish-meter span {
-	display: block;
-	height: 100%;
-	border-radius: inherit;
-	background: var(--rc-known);
-	transition: width var(--ui-duration-control) var(--ui-ease);
-}
-
 .recall-finish-copy {
-	max-width: 46ch;
+	max-width: 64ch;
 	margin-top: 0.875rem;
 	font-size: 0.9375rem;
 	line-height: 1.6;
@@ -978,6 +980,7 @@
 
 .recall-finish-actions {
 	display: grid;
+	align-items: center;
 	gap: 0.55rem;
 	margin-top: 1.35rem;
 }
@@ -1053,7 +1056,8 @@
 		font-size: 1.2rem;
 	}
 	.recall-card {
-		padding: 1.5rem 2rem;
+		--rc-pad-top: 1.5rem;
+		padding: var(--rc-pad-top) 2rem 1.5rem;
 	}
 	.recall-card-shell {
 		padding: 1rem 0;
@@ -1062,8 +1066,10 @@
 		padding: 2.25rem 2.5rem;
 	}
 	.recall-finish-actions {
-		display: flex;
-		flex-wrap: wrap;
+		grid-template-columns: 1fr 1fr;
+	}
+	.recall-finish-actions > :last-child:nth-child(odd) {
+		grid-column: 1/-1;
 	}
 	.recall-controls {
 		max-width: 36rem;
@@ -1106,7 +1112,8 @@
 		max-width: 14rem;
 	}
 	.recall-card {
-		padding: 1.85rem 2.5rem;
+		--rc-pad-top: 1.85rem;
+		padding: var(--rc-pad-top) 2.5rem 1.85rem;
 	}
 }
 
@@ -1171,7 +1178,8 @@
 	max-height: none;
 	width: min(100%, 96rem);
 	margin-inline: auto;
-	padding: clamp(1.25rem, 4vw, 3.5rem);
+	--rc-pad-top: clamp(1.25rem, 4vw, 3.5rem);
+	padding: var(--rc-pad-top);
 }
 
 .recall-player-presentation .recall-card-content,
@@ -1264,7 +1272,6 @@
 @media (prefers-reduced-motion: reduce) {
 	.recall-player-inner,
 	.recall-card,
-	.recall-finish-meter span,
 	.recall-reveal-button,
 	.recall-nav-button,
 	.recall-grade-button,
@@ -1319,6 +1326,9 @@
 
 /* The card is a loose one, laid on the page. */
 .recall-player.book-desk :is(.recall-card, .recall-finish) {
+	background-image:
+		linear-gradient(107deg, transparent 65%, rgb(160 105 47 / 4%)),
+		repeating-linear-gradient(13deg, transparent 0 2px, rgb(113 66 18 / 1.5%) 2px 3px);
 	border-color: color-mix(in srgb, var(--hairline) 70%, transparent);
 	box-shadow:
 		0 1px 2px rgb(38 20 6 / 0.3),
@@ -1399,5 +1409,86 @@
 	.recall-player-presentation.book-desk :is(.recall-reveal-button, .recall-nav-button) {
 		padding-inline: 0.75rem;
 		font-size: 1rem;
+	}
+}
+
+/* Landscape: use the room normally reserved for the desk and keep the text scrollable. */
+@media (max-height: 520px) {
+	.recall-player .recall-player-inner,
+	.recall-player .recall-player-inner.book-sheet {
+		width: 100%;
+		height: 100dvh;
+		margin: 0;
+		padding: max(0.3rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right)) 0
+			max(0.8rem, env(safe-area-inset-left));
+		background: var(--paper);
+		border: none;
+		box-shadow: none;
+	}
+	.recall-player-inner.book-sheet::before,
+	.recall-player-inner.book-sheet::after {
+		display: none;
+	}
+	.recall-player .recall-controls {
+		padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+	}
+	.recall-player .recall-card {
+		padding: 0.5rem 1rem;
+	}
+	.recall-card .recall-card-head,
+	.recall-card-cue,
+	.recall-card .recall-card-recap {
+		display: none;
+	}
+	.recall-card .recall-split-label {
+		position: static;
+		margin-bottom: 0.2rem;
+		padding-bottom: 0.1rem;
+	}
+	.recall-status {
+		padding: 0 0 0.25rem;
+		gap: 0.3rem;
+	}
+	.recall-scope-chip {
+		order: 0;
+		flex: 0 1 auto;
+		padding: 0 0.5rem;
+	}
+	.recall-player .recall-card-shell {
+		padding: 0.45rem 0;
+	}
+	.recall-card.is-revealed .recall-card-content {
+		padding-bottom: 0.3rem;
+	}
+	.recall-player .recall-finish {
+		padding: 1rem;
+	}
+	.recall-player .recall-card.is-revealed .recall-text {
+		line-height: 1.48;
+	}
+	.recall-player .recall-card .recall-split-label {
+		background: transparent;
+	}
+	.recall-player .recall-options {
+		overflow: auto;
+		max-height: calc(100dvh - 4rem);
+	}
+}
+
+@media (max-width: 355px) {
+	.recall-grade-button {
+		padding-inline: 0.4rem;
+		gap: 0.22rem;
+		font-size: 0.9rem;
+	}
+	.recall-grade-button svg {
+		display: none;
+	}
+	.recall-status-text {
+		gap: 0.5rem;
+		font-size: 0.75rem;
+	}
+	.recall-player.book-desk .recall-test-link {
+		padding-inline: 0.5rem;
 	}
 }

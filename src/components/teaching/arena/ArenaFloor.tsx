@@ -10,7 +10,13 @@ import { suckStyle, type ArenaSuck } from './ArenaEffects';
 import { CAPTURE_MS, type CaptureFrame } from './arenaCapture';
 import { ArenaCharacter } from './ArenaCharacter';
 import type { ArenaCharacter as Character } from './arenaCharacters';
-import { floorLayout, nextRoamingSpot, startingSpots, type RoamingSpot } from './arenaRoaming';
+import {
+	compactNames,
+	floorLayout,
+	nextRoamingSpot,
+	startingSpots,
+	type RoamingSpot,
+} from './arenaRoaming';
 import { STRIKE_HERO_SCALE } from './arenaStrikes';
 import styles from './arena.module.css';
 
@@ -30,7 +36,10 @@ export function floorSizes(
 	const cell = floor.width / cols;
 	const row = floor.height ? floor.height / rows : Infinity;
 	return {
-		size: Math.max(14, Math.floor(Math.min(fullSize, cell * 0.72, row * 0.56, row - 23))),
+		size: Math.max(
+			10,
+			Math.floor(Math.min(fullSize, cell * 0.72, row * 0.56, row - (row < 40 ? 17 : 23))),
+		),
 		nameSize: Math.round(
 			Math.max(12, Math.min(21, Math.max(cell * 0.095, Math.min(16, row * 0.18, cell * 0.13)))),
 		),
@@ -84,6 +93,10 @@ export function ArenaFloor({
 	const cell = floorBox.width / cols;
 	const row = floorBox.height / rows;
 	const packed = Boolean(cell && (cell < 100 || row < 76));
+	const labels = useMemo(
+		() => (packed && cell < 116 ? compactNames(players) : names),
+		[cell, names, packed, players],
+	);
 	const layoutKey = cols + ':' + rows + ':' + packed;
 	const [lastLayout, setLastLayout] = useState(layoutKey);
 	const [wander, setWander] = useState(initial);
@@ -180,6 +193,7 @@ export function ArenaFloor({
 		<div
 			className={styles.floor}
 			data-compact={packed || undefined}
+			data-tight={(packed && (cell < 58 || row < 40)) || undefined}
 			data-hunting={hunting || undefined}
 			data-striking={(attackCue && !reducedMotion) || undefined}
 			style={
@@ -221,7 +235,7 @@ export function ArenaFloor({
 							data-testid="arena-player"
 							style={
 								{
-									width: `${packed ? Math.max(1, cell - 3) : Math.max(size + 72, Math.round(nameSize * 9))}px`,
+									width: `${packed ? Math.max(1, cell - 2) : Math.max(size + 72, Math.round(nameSize * 9))}px`,
 									gridTemplateColumns: 'minmax(0,1fr)',
 									left: `${spot.x}%`,
 									top: `${spot.y}%`,
@@ -262,7 +276,7 @@ export function ArenaFloor({
 								className={styles.playerName}
 								title={names.get(player.enrollmentId) ?? player.givenName}
 							>
-								{names.get(player.enrollmentId) ?? player.givenName}
+								{labels.get(player.enrollmentId) ?? player.givenName}
 								{result ? (
 									<span className={styles.srOnly}>
 										{result === 'pass' ? ', đã vượt qua' : ', đã trả lời'}

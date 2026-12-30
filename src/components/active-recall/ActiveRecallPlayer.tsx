@@ -33,8 +33,10 @@ import {
 } from './readingSize';
 import { RecallTrail } from './RecallTrail';
 import trail from './recallTrail.module.css';
+import { RecallBookplate } from './RecallBookplate';
 import RecallFinishPanel from './RecallFinishPanel';
-import RecallLanguageSwitch, { type RecallLanguage } from './RecallLanguageSwitch';
+import type { RecallLanguage } from './RecallLanguageSwitch';
+import { RecallStudyStatus } from './RecallStudyStatus';
 import RecallOptionsMenu from './RecallOptionsMenu';
 import { splitAnswerExample } from './test-yourself/answerParts';
 import { usePresentationMode } from './usePresentationMode';
@@ -490,6 +492,11 @@ export default function ActiveRecallPlayer({
 	const answerText = useVi && card.answerVi ? card.answerVi : card.answer;
 	const recapText = recallPreviewText(splitView && hasVi ? card.question : questionText);
 
+	const shortPrompt =
+		!revealed &&
+		!splitView &&
+		recapText.length <= 115 &&
+		!/<(ul|ol|br|table)\b/i.test(questionText);
 	const cardKnown = known.has(card.id);
 	const showGrades = revealed && !finished && !presentation;
 	const meta = [deck.subject, deck.lessonLabel].filter(Boolean).join(' · ');
@@ -542,51 +549,21 @@ export default function ActiveRecallPlayer({
 					</div>
 				</header>
 
-				<div className="recall-status recall-player-chrome">
-					{hasVi ? <RecallLanguageSwitch value={language} onChange={changeLanguage} /> : null}
-					{scope !== 'all' ? (
-						<button type="button" className="recall-scope-chip" onClick={leaveReview}>
-							{scope === 'focus' ? 'Ôn thẻ đã đánh dấu' : 'Đang ôn thẻ chưa nhớ'} ·{' '}
-							<span>Học cả bộ</span>
-						</button>
-					) : null}
-					<p className="recall-status-text" aria-live="polite">
-						<span>
-							Thẻ{' '}
-							<span className="recall-count tabular-nums">
-								{finished ? ids.length : currentIndex + 1}/{ids.length}
-							</span>
-						</span>
-						{again.size > 0 && (
-							<button
-								type="button"
-								className={trail.again}
-								disabled={scope === 'focus' || finished}
-								onClick={focusAgain}
-								aria-label={
-									scope === 'focus' || finished
-										? `${again.size} thẻ cần ôn`
-										: `Ôn ngay ${again.size} thẻ cần ôn`
-								}
-							>
-								<Icon name="retry" size={14} aria-hidden="true" />
-								Cần ôn {again.size}
-							</button>
-						)}
-						<span
-							key={'yes' + known.size}
-							className="recall-status-known"
-							data-empty={known.size === 0 ? 'true' : undefined}
-						>
-							<Icon name="check" size={14} aria-hidden="true" />
-							Đã nhớ{' '}
-							<span className="tabular-nums">
-								{known.size}/{originalIds.length}
-							</span>
-						</span>
-					</p>
-				</div>
-
+				<RecallStudyStatus
+					language={language}
+					hasVi={Boolean(hasVi)}
+					changeLanguage={changeLanguage}
+					reviewing={scope !== 'all'}
+					focusing={scope === 'focus'}
+					finished={finished}
+					leaveReview={leaveReview}
+					focusAgain={focusAgain}
+					position={currentIndex + 1}
+					count={ids.length}
+					total={originalIds.length}
+					known={known.size}
+					again={again.size}
+				/>
 				<RecallTrail ids={originalIds} known={known} again={again} />
 
 				<section className="recall-card-shell" aria-live="polite" aria-atomic="true">
@@ -633,7 +610,7 @@ export default function ActiveRecallPlayer({
 							<div className="recall-card-head">
 								<p className="recall-card-kicker">
 									<span aria-hidden="true" className={trail.ribbon}>
-										{revealed ? '✓' : '?'}
+										{String(currentIndex + 1).padStart(2, '0')}
 									</span>
 									<span>{revealed ? 'Đáp án' : 'Câu hỏi'}</span>
 								</p>
@@ -672,7 +649,9 @@ export default function ActiveRecallPlayer({
 									<div
 										key={`${card.id}-${revealed ? 'a' : 'q'}-${language}`}
 										className="recall-card-content"
+										data-short-prompt={shortPrompt || undefined}
 									>
+										{shortPrompt && !presentation && <RecallBookplate />}
 										{splitView && hasVi ? (
 											<div className="recall-split">
 												<RecallSplitPane
@@ -704,7 +683,7 @@ export default function ActiveRecallPlayer({
 							</div>
 							{!revealed ? (
 								<p className="recall-card-cue recall-player-chrome" aria-hidden="true">
-									Tự trả lời trong đầu, rồi chạm để lật
+									Thử trả lời trước khi lật thẻ
 								</p>
 							) : null}
 						</article>
@@ -713,18 +692,20 @@ export default function ActiveRecallPlayer({
 
 				<nav
 					className="recall-controls"
+					data-finished={finished || undefined}
 					data-grading={showGrades || undefined}
 					aria-label={presentation ? 'Điều khiển trình chiếu' : 'Điều hướng thẻ'}
 				>
 					<button
 						type="button"
 						className="recall-nav-button recall-nav-step"
-						aria-label="Thẻ trước"
+						aria-label={finished ? 'Xem lại thẻ cuối' : 'Thẻ trước'}
 						title="Thẻ trước (←)"
 						onClick={() => move(-1)}
 						disabled={first && !finished}
 					>
 						<Icon name="arrow_back" size={20} aria-hidden="true" />
+						{finished && <span>Xem lại thẻ cuối</span>}
 					</button>
 					{finished ? null : showGrades ? (
 						<>

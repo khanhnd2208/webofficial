@@ -562,14 +562,14 @@ describe('ActiveRecallPlayer', () => {
 		fireEvent.click(screen.getByRole('button', { name: 'Thẻ tiếp theo' }));
 		fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành' }));
 
-		expect(screen.getByRole('heading', { name: 'Bạn đã xem hết 2 thẻ.' })).toBeVisible();
+		expect(screen.getByRole('heading', { name: 'Kết thúc lượt ôn.' })).toBeVisible();
 		expect(screen.queryByText('Question two')).not.toBeInTheDocument();
 		expect(screen.getAllByRole('link', { name: /Ôn tập của lớp/ })).toHaveLength(2);
 
-		fireEvent.click(screen.getByRole('button', { name: 'Thẻ trước' }));
+		fireEvent.click(screen.getByRole('button', { name: 'Xem lại thẻ cuối' }));
 		expect(screen.getByText('Question two')).toBeVisible();
 		fireEvent.keyDown(window, { key: 'ArrowRight' });
-		expect(screen.getByRole('heading', { name: 'Bạn đã xem hết 2 thẻ.' })).toBeVisible();
+		expect(screen.getByRole('heading', { name: 'Kết thúc lượt ôn.' })).toBeVisible();
 
 		fireEvent.click(screen.getByRole('button', { name: 'Xáo và học lại cả bộ' }));
 		expect(screen.getByText('Question two')).toBeVisible();
