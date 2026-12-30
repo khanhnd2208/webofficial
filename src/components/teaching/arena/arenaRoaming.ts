@@ -20,12 +20,13 @@ export function floorLayout(count: number, width = 0, height = 0) {
 		width && height
 			? Math.round(Math.sqrt((count * width) / (height * 1.25)))
 			: Math.ceil(Math.sqrt(count * 2.2));
-	const rowsThatFit = Math.max(1, Math.floor(height / 33));
+	const rowsThatFit = Math.max(1, Math.floor(height / 30));
 	const maxColumns =
 		width && height ? Math.max(Math.floor(width / 58), Math.ceil(count / rowsThatFit)) : count;
 	const cols = Math.max(1, Math.min(count, preferred, maxColumns));
 	const rows = Math.max(1, Math.ceil(count / cols));
-	return { cols, rows };
+	// Balance the last row without spending more vertical space.
+	return { cols: width && height ? Math.max(1, Math.ceil(count / rows)) : cols, rows };
 }
 
 export function startingSpots(
@@ -145,4 +146,30 @@ export function nextRoamingSpot(
 		};
 	}
 	return { ...spot, nextAt: now + 700 + random() * 1200 };
+}
+
+/** A short suffix distinguishes duplicate given names when initials would be clipped.
+ * The original roster and the full labels in the picker and duel are unchanged. */
+export function compactNames(players: readonly RecallArenaPlayer[]) {
+	const names = new Map<string, string>();
+	const groups = new Map<string, RecallArenaPlayer[]>();
+	for (const player of players) {
+		const given = (player.givenName.trim() || player.familyName.trim())
+			.normalize('NFC')
+			.split(/\s+/)
+			.at(-1)!;
+		const key = given.toLocaleLowerCase('vi');
+		names.set(player.enrollmentId, given);
+		const group = groups.get(key) ?? [];
+		group.push(player);
+		groups.set(key, group);
+	}
+	for (const group of groups.values()) {
+		if (group.length < 2) continue;
+		group.forEach(({ enrollmentId }, index) => {
+			const ordinal = String(index + 1).replace(/\d/g, (digit) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(digit)]!);
+			names.set(enrollmentId, names.get(enrollmentId) + ordinal);
+		});
+	}
+	return names;
 }

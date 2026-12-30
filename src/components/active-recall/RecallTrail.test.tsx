@@ -55,3 +55,25 @@ it('can reset a deck with only review marks and ignores removed cards', () => {
 	expect(stored().again).toEqual([]);
 	expect(screen.getByText('1/2')).toBeVisible();
 });
+
+it('does not show a zero stamp for an ungraded run', () => {
+	render(<ActiveRecallPlayer deck={deck} />);
+	fireEvent.click(screen.getByRole('button', { name: 'Thẻ tiếp theo' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành' }));
+	expect(screen.queryByText('0%')).not.toBeInTheDocument();
+	expect(screen.getByText('Chưa chấm')).toBeVisible();
+});
+
+it('reserves 100% for a fully remembered deck', () => {
+	const cards = Array.from({ length: 201 }, (_, i) => ({ ...deck.cards[0]!, id: String(i) }));
+	localStorage.setItem(
+		'active-recall:deck-1',
+		JSON.stringify({ known: cards.slice(1).map((card) => card.id) }),
+	);
+	render(<ActiveRecallPlayer deck={{ ...deck, cards }} />);
+	fireEvent.click(screen.getByRole('button', { name: 'Hiện đáp án' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Chưa nhớ' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Ôn ngay 1 thẻ cần ôn' }));
+	fireEvent.click(screen.getByRole('button', { name: 'Hoàn thành' }));
+	expect(screen.getByText('99%')).toBeVisible();
+});

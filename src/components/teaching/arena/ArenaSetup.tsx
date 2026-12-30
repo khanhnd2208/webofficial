@@ -10,6 +10,7 @@ import type {
 	TeachingSessionRecord,
 } from '@/features/teaching/types';
 
+import { ArenaHall } from './ArenaHall';
 import hall from './arenaHall.module.css';
 import { ArenaMonster } from './ArenaFigures';
 import { ArenaSetupCast } from './ArenaSetupCast';
@@ -252,6 +253,7 @@ export function ArenaSetup({
 												document.getElementById('arena-setup-tab-boss')?.focus();
 											}}
 										>
+											<ArenaHall hp={10} preview />
 											<span>
 												<small>Đối thủ mở màn</small>
 												<strong>{boss.name}</strong>

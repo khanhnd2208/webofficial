@@ -37,12 +37,12 @@ export default function RecallFinishPanel({
 	backLabel?: string;
 }) {
 	const left = Math.max(0, total - known);
-	const percent = total ? Math.round((known / total) * 100) : 0;
+	const percent = known === total ? 100 : Math.min(99, Math.round((known / total) * 100));
 	const allKnown = left === 0;
 	const title = allKnown
 		? 'Bạn đã nhớ cả bộ thẻ.'
 		: known === 0
-			? `Bạn đã xem hết ${total} thẻ.`
+			? 'Kết thúc lượt ôn.'
 			: `Bạn đã nhớ ${known}/${total} thẻ.`;
 	const ungraded = left - again;
 	const copy = allKnown
@@ -51,7 +51,7 @@ export default function RecallFinishPanel({
 			: 'Hãy quay lại sau để thử nhớ mà không nhìn đáp án.'
 		: again
 			? ungraded
-				? `Còn ${ungraded} thẻ chưa chấm. Bạn có thể tập trung vào ${again} thẻ đã đánh dấu trước.`
+				? `Bạn có thể ôn riêng ${again} thẻ đã đánh dấu hoặc ôn cả ${left} thẻ còn lại.`
 				: `Bạn đã tự chấm cả bộ. Hãy thử lại ${again} thẻ cần ôn.`
 			: known === 0
 				? 'Sau khi lật thẻ, chọn Đã nhớ hoặc Chưa nhớ để theo dõi tiến độ.'
@@ -59,26 +59,44 @@ export default function RecallFinishPanel({
 
 	return (
 		<section className="recall-finish" aria-labelledby="recall-finish-title">
-			<span className={trail.seal} data-complete={allKnown || undefined} aria-hidden="true">
-				{percent}%
-			</span>
-			<p className="recall-card-kicker">{reviewing ? 'Hết lượt ôn' : 'Hoàn thành'}</p>
-			<h2 id="recall-finish-title" className="recall-finish-title">
-				{title}
-			</h2>
-			<div className="recall-finish-meter-row">
-				<div
-					className="recall-finish-meter"
-					role="meter"
-					aria-label="Thẻ đã nhớ"
-					aria-valuemin={0}
-					aria-valuemax={total}
-					aria-valuenow={known}
-					aria-valuetext={`${known}/${total} thẻ đã nhớ`}
-				>
-					<span style={{ width: `${percent}%` }} />
+			<div className={trail.result}>
+				<div>
+					<p className="recall-card-kicker">
+						{known === 0 ? 'Tự đánh giá' : reviewing ? 'Hết lượt ôn' : 'Hoàn thành'}
+					</p>
+					<h2 id="recall-finish-title" className="recall-finish-title">
+						{title}
+					</h2>
 				</div>
+				{known > 0 && (
+					<span className={trail.seal} data-complete={allKnown || undefined} aria-hidden="true">
+						{percent || '<1'}%
+					</span>
+				)}
 			</div>
+			<div
+				className="sr-only"
+				role="meter"
+				aria-label="Thẻ đã nhớ"
+				aria-valuemin={0}
+				aria-valuemax={total}
+				aria-valuenow={known}
+				aria-valuetext={`${known}/${total} thẻ đã nhớ`}
+			/>
+			<dl className={trail.breakdown}>
+				<div>
+					<dt>Đã nhớ</dt>
+					<dd>{known}</dd>
+				</div>
+				<div>
+					<dt>Cần ôn</dt>
+					<dd>{again}</dd>
+				</div>
+				<div>
+					<dt>Chưa chấm</dt>
+					<dd>{ungraded}</dd>
+				</div>
+			</dl>
 			<p className="recall-finish-copy">{copy}</p>
 			<div className="recall-finish-actions">
 				{again > 0 && ungraded > 0 && (
@@ -109,7 +127,7 @@ export default function RecallFinishPanel({
 						Làm Test
 					</Link>
 				) : null}
-				<button type="button" className="recall-nav-button" onClick={onRestartAll}>
+				<button type="button" className={trail.restart} onClick={onRestartAll}>
 					<Icon name="shuffle" size={18} aria-hidden="true" />
 					Xáo và học lại cả bộ
 				</button>

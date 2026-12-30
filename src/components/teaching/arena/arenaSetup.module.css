@@ -903,3 +903,30 @@
 		font-size: 0.9rem;
 	}
 }
+
+/* A pinned preview would cover the entire roster in landscape. */
+@media (max-height: 540px) {
+	.castStage {
+		position: relative;
+	}
+	.headBoss,
+	.title span {
+		display: none;
+	}
+	.head,
+	.foot {
+		padding: 0.28rem 0.75rem;
+	}
+	.title h2 {
+		font-size: 1.1rem;
+	}
+	.tabs button {
+		min-height: 2.4rem;
+	}
+	.foot > button {
+		min-height: 2.6rem;
+	}
+	.body {
+		padding: 0.7rem;
+	}
+}

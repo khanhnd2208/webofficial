@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
-import { floorLayout, currentPoint, nextRoamingSpot, startingSpots } from './arenaRoaming';
+import {
+	compactNames,
+	floorLayout,
+	currentPoint,
+	nextRoamingSpot,
+	startingSpots,
+} from './arenaRoaming';
 
 const players = [
 	{ enrollmentId: 'a', studentCode: 'SV-a', givenName: 'An' },
@@ -14,7 +20,12 @@ describe('Arena roaming', () => {
 		const portrait = floorLayout(40, 364, 430);
 		expect(portrait).toEqual({ cols: 5, rows: 8 });
 		expect(floorLayout(40, 1320, 350).cols).toBeGreaterThan(portrait.cols);
+		expect(floorLayout(60, 820, 202)).toEqual({ cols: 12, rows: 5 });
 		expect(floorLayout(0, 364, 430)).toEqual({ cols: 1, rows: 1 });
+	});
+	it('keeps long duplicate names distinct without exposing student codes', () => {
+		const group = [...players, { ...players[0]!, enrollmentId: 'c', givenName: 'Minh An' }];
+		expect([...compactNames(group).values()]).toEqual(['An¹', 'Bình', 'An²']);
 	});
 	it('moves beyond a starting cell and keeps travel speed in step with the walk animation', () => {
 		const spots = startingSpots(players);
