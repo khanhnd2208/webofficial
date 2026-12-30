@@ -30,8 +30,10 @@ export function floorSizes(
 	const cell = floor.width / cols;
 	const row = floor.height ? floor.height / rows : Infinity;
 	return {
-		size: Math.max(26, Math.floor(Math.min(fullSize, cell * 0.72, row * 0.56))),
-		nameSize: Math.round(Math.max(12, Math.min(21, cell * 0.095))),
+		size: Math.max(14, Math.floor(Math.min(fullSize, cell * 0.72, row * 0.56, row - 23))),
+		nameSize: Math.round(
+			Math.max(12, Math.min(21, Math.max(cell * 0.095, Math.min(16, row * 0.18, cell * 0.13)))),
+		),
 	};
 }
 
@@ -77,12 +79,21 @@ export function ArenaFloor({
 	const floorRef = useRef<HTMLDivElement>(null);
 	const [floorBox, setFloorBox] = useState({ width: 0, height: 0 });
 	const count = players.length;
-	const { cols, rows } = floorLayout(count);
-	const initial = useMemo(() => startingSpots(players), [players]);
+	const { cols, rows } = floorLayout(count, floorBox.width, floorBox.height);
+	const initial = useMemo(() => startingSpots(players, { cols, rows }), [players, cols, rows]);
+	const cell = floorBox.width / cols;
+	const row = floorBox.height / rows;
+	const packed = Boolean(cell && (cell < 100 || row < 76));
+	const layoutKey = cols + ':' + rows + ':' + packed;
+	const [lastLayout, setLastLayout] = useState(layoutKey);
 	const [wander, setWander] = useState(initial);
+	if (lastLayout !== layoutKey) {
+		setLastLayout(layoutKey);
+		setWander(initial);
+	}
 	const rosterMatches =
 		wander.size === count && players.every((player) => wander.has(player.enrollmentId));
-	const spots = rosterMatches ? wander : initial;
+	const spots = rosterMatches && !packed && lastLayout === layoutKey ? wander : initial;
 	const paused = hunting || Boolean(caughtId) || Boolean(suck) || Boolean(attackCue);
 	const { size, nameSize } = floorSizes(count, cols, rows, floorBox);
 	// A name is wider than its hero: neighbours keep clear of the label, not just the sprite.
@@ -133,7 +144,7 @@ export function ArenaFloor({
 	}, [paused, reducedMotion]);
 
 	useEffect(() => {
-		if (reducedMotion || paused || count === 0) return;
+		if (packed || reducedMotion || paused || count === 0) return;
 		const timer = window.setInterval(() => {
 			const floor = floorRef.current?.getBoundingClientRect();
 			if (!floor?.width || !floor.height) return;
@@ -158,7 +169,7 @@ export function ArenaFloor({
 			});
 		}, 450);
 		return () => window.clearInterval(timer);
-	}, [players, initial, count, footprint, reducedMotion, paused]);
+	}, [players, initial, count, footprint, reducedMotion, paused, packed]);
 
 	const characters = useMemo(
 		() => new Map(players.map((player) => [player.enrollmentId, heroOf(player)])),
@@ -168,6 +179,7 @@ export function ArenaFloor({
 	return (
 		<div
 			className={styles.floor}
+			data-compact={packed || undefined}
 			data-hunting={hunting || undefined}
 			data-striking={(attackCue && !reducedMotion) || undefined}
 			style={
@@ -209,7 +221,8 @@ export function ArenaFloor({
 							data-testid="arena-player"
 							style={
 								{
-									width: `${Math.max(size + 72, Math.round(nameSize * 9))}px`,
+									width: `${packed ? Math.max(1, cell - 3) : Math.max(size + 72, Math.round(nameSize * 9))}px`,
+									gridTemplateColumns: 'minmax(0,1fr)',
 									left: `${spot.x}%`,
 									top: `${spot.y}%`,
 									'--travel-ms': `${spot.travelMs}ms`,

@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ActiveRecallPlayer from './ActiveRecallPlayer';
+import { deck } from './studyDeck.fixture';
 import { DEFAULT_READING_SIZE, READING_SIZE_STORAGE_KEY } from './readingSize';
 
 const { createRecallTracker, study, stop } = vi.hoisted(() => ({
@@ -13,47 +14,6 @@ vi.mock('./recallTracker', () => ({ createRecallTracker }));
 
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Tùy chọn' }));
 const stored = () => JSON.parse(localStorage.getItem('active-recall:deck-1') ?? '{}');
-
-const deck = {
-	id: 'deck-1',
-	slug: 'demo',
-	title: 'Demo',
-	courseId: 'course-1',
-	courseCode: 'HRM101',
-	courseName: 'Human Resource Management',
-	subject: 'HRM',
-	lessonLabel: 'Lesson 1',
-	description: '',
-	status: 'PUBLISHED' as const,
-	position: 0,
-	cardCount: 2,
-	classLinkCount: 0,
-	updatedAt: new Date().toISOString(),
-	createdAt: new Date().toISOString(),
-	publishedAt: new Date().toISOString(),
-	cards: [
-		{
-			id: 'a',
-			question: 'Question one',
-			answer: 'Answer one',
-			questionVi: '',
-			answerVi: '',
-			position: 0,
-			createdAt: '',
-			updatedAt: '',
-		},
-		{
-			id: 'b',
-			question: 'Question two',
-			answer: 'Answer two',
-			questionVi: '',
-			answerVi: '',
-			position: 1,
-			createdAt: '',
-			updatedAt: '',
-		},
-	],
-};
 
 describe('ActiveRecallPlayer', () => {
 	const originalRequestFullscreen = HTMLElement.prototype.requestFullscreen;

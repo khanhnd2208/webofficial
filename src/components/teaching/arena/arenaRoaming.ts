@@ -14,14 +14,25 @@ export interface RoamingSpot extends Point {
 	walking: boolean;
 }
 
-export function floorLayout(count: number) {
-	const cols = Math.max(1, Math.ceil(Math.sqrt(count * 2.2)));
+export function floorLayout(count: number, width = 0, height = 0) {
+	// Aim for cells a little wider than tall. Keep a readable nameplate on small screens.
+	const preferred =
+		width && height
+			? Math.round(Math.sqrt((count * width) / (height * 1.25)))
+			: Math.ceil(Math.sqrt(count * 2.2));
+	const rowsThatFit = Math.max(1, Math.floor(height / 33));
+	const maxColumns =
+		width && height ? Math.max(Math.floor(width / 58), Math.ceil(count / rowsThatFit)) : count;
+	const cols = Math.max(1, Math.min(count, preferred, maxColumns));
 	const rows = Math.max(1, Math.ceil(count / cols));
 	return { cols, rows };
 }
 
-export function startingSpots(players: RecallArenaPlayer[]): Map<string, RoamingSpot> {
-	const { cols, rows } = floorLayout(players.length);
+export function startingSpots(
+	players: RecallArenaPlayer[],
+	layout = floorLayout(players.length),
+): Map<string, RoamingSpot> {
+	const { cols, rows } = layout;
 	return new Map(
 		players.map((player, index) => {
 			const row = Math.floor(index / cols);
@@ -85,7 +96,7 @@ export function nextRoamingSpot(
 	if (random() > 0.78) return { ...spot, nextAt: now + 800 + random() * 1200 };
 
 	const peers = Array.from(others);
-	const { cols, rows } = floorLayout(peers.length);
+	const { cols, rows } = floorLayout(peers.length, width, height);
 	const edgeX = Math.min(49, ((size / 2 + 12) / width) * 100);
 	const edgeY = Math.min(49, ((size / 2 + 20) / height) * 100);
 	// Wider than the hero itself: the name under it and the plate above it need room too.

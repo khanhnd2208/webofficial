@@ -31,6 +31,8 @@ import {
 	subscribeReadingSize,
 	writeStoredReadingSize,
 } from './readingSize';
+import { RecallTrail } from './RecallTrail';
+import trail from './recallTrail.module.css';
 import RecallFinishPanel from './RecallFinishPanel';
 import RecallLanguageSwitch, { type RecallLanguage } from './RecallLanguageSwitch';
 import RecallOptionsMenu from './RecallOptionsMenu';
@@ -52,7 +54,7 @@ type CardGesture = {
 /** Which side the next card slides in from: after Next or grading, after Back, or none for a flip. */
 type CardEnter = 'next' | 'prev' | null;
 /** `review` runs only the cards not yet marked known. */
-type Scope = 'all' | 'review';
+type Scope = 'all' | 'review' | 'focus';
 
 function shuffle<T>(items: T[]) {
 	const next = [...items];
@@ -171,9 +173,12 @@ export default function ActiveRecallPlayer({
 		readStoredReadingSize,
 		() => DEFAULT_READING_SIZE,
 	);
-	const knownKey = useSyncExternalStore(
+	const marksKey = useSyncExternalStore(
 		subscribeDeckProgress,
-		() => (readDeckProgress(deck.id).known ?? []).join('|'),
+		() => {
+			const { known, again } = readDeckProgress(deck.id);
+			return JSON.stringify([known, again]);
+		},
 		() => '',
 	);
 	const rootRef = useRef<HTMLElement>(null);
@@ -189,10 +194,13 @@ export default function ActiveRecallPlayer({
 	});
 	const [enter, setEnter] = useState<CardEnter>(null);
 	const byId = useMemo(() => new Map(deck.cards.map((card) => [card.id, card])), [deck.cards]);
-	const known = useMemo(
-		() => new Set(knownKey.split('|').filter((id) => byId.has(id))),
-		[byId, knownKey],
-	);
+	const { known, again } = useMemo(() => {
+		const [yes, no] = JSON.parse(marksKey || '[]') as [string[]?, string[]?];
+		const valid = (list?: string[]) =>
+			Array.isArray(list) ? list.filter((id) => byId.has(id)) : [];
+		const known = new Set(valid(yes));
+		return { known, again: new Set(valid(no).filter((id) => !known.has(id))) };
+	}, [byId, marksKey]);
 	const hasVi = useMemo(
 		() =>
 			showViToggle &&
@@ -376,10 +384,22 @@ export default function ActiveRecallPlayer({
 		[known, originalIds],
 	);
 
+	const returnPoint = useRef<{ ids: string[]; currentId: string; shuffled: boolean } | null>(null);
+	const focusAgain = () => {
+		if (scope === 'all' && !finished) returnPoint.current = { ids, currentId, shuffled };
+
+		const marked = originalIds.filter((id) => again.has(id));
+		startRun(shuffled ? shuffle(marked) : marked, 'focus', shuffled);
+	};
 	const toggleShuffle = useCallback(() => {
-		const base = scope === 'review' ? unknownIds : originalIds;
+		const base =
+			scope === 'focus'
+				? originalIds.filter((id) => again.has(id))
+				: scope === 'review'
+					? unknownIds
+					: originalIds;
 		startRun(shuffled ? base : shuffle(base), scope, !shuffled);
-	}, [originalIds, scope, shuffled, startRun, unknownIds]);
+	}, [again, originalIds, scope, shuffled, startRun, unknownIds]);
 
 	const reviewUnknown = useCallback(
 		() => startRun(shuffled ? shuffle(unknownIds) : unknownIds, 'review', shuffled),
@@ -392,6 +412,16 @@ export default function ActiveRecallPlayer({
 		[originalIds, startRun],
 	);
 
+	const leaveReview = () => {
+		const saved = returnPoint.current;
+		returnPoint.current = null;
+		if (!saved) {
+			studyAll(shuffled);
+			return;
+		}
+		startRun(saved.ids, 'all', saved.shuffled);
+		setCurrentId(saved.currentId);
+	};
 	const changeLanguage = useCallback(
 		(next: RecallLanguage) => {
 			if (next === 'split') {
@@ -406,8 +436,9 @@ export default function ActiveRecallPlayer({
 	);
 
 	const resetProgress = useCallback(() => {
-		writeDeckProgress(deck.id, { known: [] });
-		if (scope === 'review') studyAll(shuffled);
+		returnPoint.current = null;
+		writeDeckProgress(deck.id, { known: [], again: [] });
+		if (scope !== 'all') studyAll(shuffled);
 	}, [deck.id, scope, shuffled, studyAll]);
 
 	useEffect(() => {
@@ -458,7 +489,7 @@ export default function ActiveRecallPlayer({
 	const questionText = useVi && card.questionVi ? card.questionVi : card.question;
 	const answerText = useVi && card.answerVi ? card.answerVi : card.answer;
 	const recapText = recallPreviewText(splitView && hasVi ? card.question : questionText);
-	const progress = finished ? 1 : (currentIndex + 1) / ids.length;
+
 	const cardKnown = known.has(card.id);
 	const showGrades = revealed && !finished && !presentation;
 	const meta = [deck.subject, deck.lessonLabel].filter(Boolean).join(' · ');
@@ -501,6 +532,7 @@ export default function ActiveRecallPlayer({
 							onReadingSize={writeStoredReadingSize}
 							onPresent={() => void togglePresentation()}
 							knownCount={known.size}
+							againCount={again.size}
 							onResetProgress={resetProgress}
 							onOpenChange={(open, byOutsideTap) => {
 								// A tap that only closes the menu should not also flip the card underneath.
@@ -512,16 +544,37 @@ export default function ActiveRecallPlayer({
 
 				<div className="recall-status recall-player-chrome">
 					{hasVi ? <RecallLanguageSwitch value={language} onChange={changeLanguage} /> : null}
-					{scope === 'review' ? (
-						<button type="button" className="recall-scope-chip" onClick={() => studyAll(shuffled)}>
-							Đang ôn thẻ chưa nhớ · <span>Học cả bộ</span>
+					{scope !== 'all' ? (
+						<button type="button" className="recall-scope-chip" onClick={leaveReview}>
+							{scope === 'focus' ? 'Ôn thẻ đã đánh dấu' : 'Đang ôn thẻ chưa nhớ'} ·{' '}
+							<span>Học cả bộ</span>
 						</button>
 					) : null}
 					<p className="recall-status-text" aria-live="polite">
-						<span className="recall-count tabular-nums">
-							{finished ? ids.length : currentIndex + 1}/{ids.length}
+						<span>
+							Thẻ{' '}
+							<span className="recall-count tabular-nums">
+								{finished ? ids.length : currentIndex + 1}/{ids.length}
+							</span>
 						</span>
+						{again.size > 0 && (
+							<button
+								type="button"
+								className={trail.again}
+								disabled={scope === 'focus' || finished}
+								onClick={focusAgain}
+								aria-label={
+									scope === 'focus' || finished
+										? `${again.size} thẻ cần ôn`
+										: `Ôn ngay ${again.size} thẻ cần ôn`
+								}
+							>
+								<Icon name="retry" size={14} aria-hidden="true" />
+								Cần ôn {again.size}
+							</button>
+						)}
 						<span
+							key={'yes' + known.size}
 							className="recall-status-known"
 							data-empty={known.size === 0 ? 'true' : undefined}
 						>
@@ -534,19 +587,22 @@ export default function ActiveRecallPlayer({
 					</p>
 				</div>
 
-				<div className="recall-progress" aria-hidden="true">
-					<span style={{ width: `${progress * 100}%` }} />
-				</div>
+				<RecallTrail ids={originalIds} known={known} again={again} />
 
 				<section className="recall-card-shell" aria-live="polite" aria-atomic="true">
 					{finished ? (
 						<RecallFinishPanel
 							total={originalIds.length}
 							known={known.size}
-							reviewing={scope === 'review'}
+							reviewing={scope !== 'all'}
+							again={again.size}
+							onFocusAgain={focusAgain}
 							testHref={testHref}
 							onReviewUnknown={reviewUnknown}
-							onRestartAll={() => studyAll(true)}
+							onRestartAll={() => {
+								returnPoint.current = null;
+								studyAll(true);
+							}}
 							backHref={backHref}
 							backLabel={backLabel}
 						/>
@@ -575,12 +631,19 @@ export default function ActiveRecallPlayer({
 							data-enter={enter ?? undefined}
 						>
 							<div className="recall-card-head">
-								<p className="recall-card-kicker">{revealed ? 'Đáp án' : 'Câu hỏi'}</p>
+								<p className="recall-card-kicker">
+									<span aria-hidden="true" className={trail.ribbon}>
+										{revealed ? '✓' : '?'}
+									</span>
+									<span>{revealed ? 'Đáp án' : 'Câu hỏi'}</span>
+								</p>
 								{cardKnown ? (
 									<span className="recall-card-known">
 										<Icon name="check" size={14} aria-hidden="true" />
 										Đã nhớ
 									</span>
+								) : again.has(card.id) ? (
+									<span className={trail.tag}>Cần ôn</span>
 								) : null}
 							</div>
 							{revealed && recapText ? (

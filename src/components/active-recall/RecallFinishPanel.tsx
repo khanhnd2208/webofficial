@@ -1,5 +1,6 @@
 'use client';
 
+import trail from './recallTrail.module.css';
 import Link from 'next/link';
 
 import { Icon } from '@/components/ui/Icon';
@@ -12,6 +13,8 @@ import { Icon } from '@/components/ui/Icon';
 export default function RecallFinishPanel({
 	total,
 	known,
+	again,
+	onFocusAgain,
 	reviewing,
 	testHref,
 	onReviewUnknown,
@@ -23,6 +26,8 @@ export default function RecallFinishPanel({
 	total: number;
 	/** Cards in the deck marked known on this device. */
 	known: number;
+	again: number;
+	onFocusAgain: () => void;
 	/** The run that just ended covered only the cards not yet known. */
 	reviewing: boolean;
 	testHref?: string;
@@ -39,16 +44,24 @@ export default function RecallFinishPanel({
 		: known === 0
 			? `Bạn đã xem hết ${total} thẻ.`
 			: `Bạn đã nhớ ${known}/${total} thẻ.`;
+	const ungraded = left - again;
 	const copy = allKnown
-		? 'Làm Test để kiểm tra lại theo thứ tự ngẫu nhiên, hoặc học lại khi cần.'
-		: known === 0
-			? 'Lần tới, sau khi lật thẻ hãy chọn Đã nhớ hoặc Chưa nhớ để biết thẻ nào cần ôn thêm.'
-			: reviewing
-				? `Còn ${left} thẻ chưa nhớ. Ôn tiếp những thẻ này đến khi nhớ hết.`
-				: `Còn ${left} thẻ chưa nhớ. Ôn riêng những thẻ này sẽ nhanh hơn học lại cả bộ.`;
+		? testHref
+			? 'Thử làm Test với thứ tự ngẫu nhiên để kiểm tra lại trí nhớ.'
+			: 'Hãy quay lại sau để thử nhớ mà không nhìn đáp án.'
+		: again
+			? ungraded
+				? `Còn ${ungraded} thẻ chưa chấm. Bạn có thể tập trung vào ${again} thẻ đã đánh dấu trước.`
+				: `Bạn đã tự chấm cả bộ. Hãy thử lại ${again} thẻ cần ôn.`
+			: known === 0
+				? 'Sau khi lật thẻ, chọn Đã nhớ hoặc Chưa nhớ để theo dõi tiến độ.'
+				: `Còn ${ungraded} thẻ chưa chấm. Hãy tự trả lời trước khi lật thẻ.`;
 
 	return (
 		<section className="recall-finish" aria-labelledby="recall-finish-title">
+			<span className={trail.seal} data-complete={allKnown || undefined} aria-hidden="true">
+				{percent}%
+			</span>
 			<p className="recall-card-kicker">{reviewing ? 'Hết lượt ôn' : 'Hoàn thành'}</p>
 			<h2 id="recall-finish-title" className="recall-finish-title">
 				{title}
@@ -65,14 +78,20 @@ export default function RecallFinishPanel({
 				>
 					<span style={{ width: `${percent}%` }} />
 				</div>
-				<span className="recall-finish-percent tabular-nums" aria-hidden="true">
-					{percent}%
-				</span>
 			</div>
 			<p className="recall-finish-copy">{copy}</p>
 			<div className="recall-finish-actions">
-				{!allKnown && known > 0 ? (
-					<button type="button" className="recall-reveal-button" onClick={onReviewUnknown}>
+				{again > 0 && ungraded > 0 && (
+					<button type="button" className="recall-reveal-button" onClick={onFocusAgain}>
+						Ôn riêng {again} thẻ đã đánh dấu
+					</button>
+				)}
+				{!allKnown && (known > 0 || again > 0) ? (
+					<button
+						type="button"
+						className={again && ungraded ? 'recall-nav-button' : 'recall-reveal-button'}
+						onClick={onReviewUnknown}
+					>
 						<Icon name="retry" size={18} aria-hidden="true" />
 						Ôn {left} thẻ chưa nhớ
 					</button>
@@ -81,7 +100,7 @@ export default function RecallFinishPanel({
 					<Link
 						href={testHref}
 						className={
-							allKnown || known === 0
+							allKnown || known + again === 0
 								? 'recall-reveal-button recall-finish-test'
 								: 'recall-nav-button recall-finish-test'
 						}

@@ -31,6 +31,7 @@ import { ArenaMonster, type MonsterMood } from './ArenaFigures';
 import type { CaptureFrame } from './arenaCapture';
 import { ArenaFloor, type ArenaAttackCue } from './ArenaFloor';
 import { ArenaHelp } from './ArenaHelp';
+import { ArenaHall } from './ArenaHall';
 import { ArenaHistory } from './ArenaHistory';
 import { ArenaReopenedCp } from './ArenaReopenedCp';
 import { ArenaSetup } from './ArenaSetup';
@@ -674,6 +675,10 @@ export function RecallArena({
 						className={styles.monsterZone}
 						style={{ '--boss-size': `${bossSize}px` } as CSSProperties}
 					>
+						<ArenaHall hp={progress.hp} />
+						{enraged && progress.hp > 0 && (
+							<span className={styles.lastStand}>Còn {progress.hp} đòn</span>
+						)}
 						<div
 							key={`${progress.round}-${started}-${boss.id}`}
 							ref={monsterRef}
