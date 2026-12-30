@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
-import { currentPoint, nextRoamingSpot, startingSpots } from './arenaRoaming';
+import { floorLayout, currentPoint, nextRoamingSpot, startingSpots } from './arenaRoaming';
 
 const players = [
 	{ enrollmentId: 'a', studentCode: 'SV-a', givenName: 'An' },
@@ -10,6 +10,12 @@ const players = [
 ] as RecallArenaPlayer[];
 
 describe('Arena roaming', () => {
+	it('gives a portrait class room for labels and uses the width on a projector', () => {
+		const portrait = floorLayout(40, 364, 430);
+		expect(portrait).toEqual({ cols: 5, rows: 8 });
+		expect(floorLayout(40, 1320, 350).cols).toBeGreaterThan(portrait.cols);
+		expect(floorLayout(0, 364, 430)).toEqual({ cols: 1, rows: 1 });
+	});
 	it('moves beyond a starting cell and keeps travel speed in step with the walk animation', () => {
 		const spots = startingSpots(players);
 		const start = spots.get('a')!;

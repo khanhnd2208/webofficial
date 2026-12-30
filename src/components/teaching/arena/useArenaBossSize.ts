@@ -10,6 +10,9 @@ export const ARENA_BOSS_SIZE = 240;
  * boss fills the top of the room while a phone keeps space for the floor.
  */
 export function arenaBossSize(width: number, height: number) {
+	// Recover a row of nameplates on short phones.
+	if (width <= 640 && height < 760)
+		return Math.round(Math.max(94, Math.min(width * 0.46, height * 0.2)));
 	return Math.round(Math.max(170, Math.min(420, height * 0.36, width * 0.46)));
 }
 

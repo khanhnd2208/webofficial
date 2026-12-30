@@ -15,6 +15,8 @@ export type DeckProgress = {
 	viMode?: boolean;
 	splitView?: boolean;
 	known?: string[];
+	/** Only cards explicitly marked for another attempt. Older saves leave this empty. */
+	again?: string[];
 	studiedAt?: number;
 };
 
@@ -45,10 +47,14 @@ export function writeDeckProgress(deckId: string, patch: Partial<DeckProgress>) 
 
 /** Add or remove one card from the known set and stamp the deck as studied now. */
 export function markCardKnown(deckId: string, cardId: string, known: boolean) {
-	const current = new Set(readDeckProgress(deckId).known ?? []);
+	const saved = readDeckProgress(deckId);
+	const current = new Set(saved.known ?? []);
+	const again = new Set(saved.again ?? []);
+	if (known) again.delete(cardId);
+	else again.add(cardId);
 	if (known) current.add(cardId);
 	else current.delete(cardId);
-	writeDeckProgress(deckId, { known: [...current], studiedAt: Date.now() });
+	writeDeckProgress(deckId, { known: [...current], again: [...again], studiedAt: Date.now() });
 }
 
 export function subscribeDeckProgress(callback: () => void) {

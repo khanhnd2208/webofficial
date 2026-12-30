@@ -19,6 +19,7 @@ export default function RecallOptionsMenu({
 	onReadingSize,
 	onPresent,
 	knownCount,
+	againCount,
 	onResetProgress,
 	onOpenChange,
 }: {
@@ -28,6 +29,7 @@ export default function RecallOptionsMenu({
 	onReadingSize: (size: ReadingSize) => void;
 	onPresent: () => void;
 	knownCount: number;
+	againCount: number;
 	onResetProgress: () => void;
 	/** Lets the card ignore the tap that only closed the menu. */
 	onOpenChange?: (open: boolean, byOutsideTap: boolean) => void;
@@ -135,7 +137,7 @@ export default function RecallOptionsMenu({
 					<kbd className="recall-option-key">F</kbd>
 				</button>
 
-				{knownCount > 0 ? (
+				{knownCount + againCount > 0 ? (
 					<button
 						type="button"
 						className="recall-option-row is-danger"
@@ -150,7 +152,9 @@ export default function RecallOptionsMenu({
 					>
 						<Icon name="undo" size={18} aria-hidden="true" />
 						<span className="recall-option-label">
-							{confirmReset ? 'Bấm lần nữa để xoá' : `Xoá tiến độ (${knownCount} thẻ đã nhớ)`}
+							{confirmReset
+								? 'Bấm lần nữa để xoá'
+								: `Xoá tiến độ (${knownCount} thẻ đã nhớ${againCount ? ', ' + againCount + ' cần ôn' : ''})`}
 						</span>
 					</button>
 				) : null}

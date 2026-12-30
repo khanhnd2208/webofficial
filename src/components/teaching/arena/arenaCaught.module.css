@@ -395,6 +395,16 @@
 	--recall-question-size: clamp(1.6rem, 3.6vw, 4rem);
 }
 
+@media (min-width: 760px) {
+	.questionBody[data-asking='short'] {
+		justify-items: center;
+		text-align: center;
+		text-wrap: balance;
+	}
+	.questionBody[data-asking='short'] .revealButton {
+		justify-self: center;
+	}
+}
 .richText {
 	max-width: 62ch;
 	color: var(--arena-ink);
@@ -436,6 +446,8 @@
 }
 
 .answer {
+	background: linear-gradient(90deg, rgb(52 211 153 / 10%), transparent);
+	padding-block: 0.7rem;
 	display: grid;
 	gap: 0.6rem;
 	padding-left: 1.25rem;

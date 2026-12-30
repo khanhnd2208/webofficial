@@ -10,6 +10,7 @@ import type {
 	TeachingSessionRecord,
 } from '@/features/teaching/types';
 
+import hall from './arenaHall.module.css';
 import { ArenaMonster } from './ArenaFigures';
 import { ArenaSetupCast } from './ArenaSetupCast';
 import { ArenaSetupClasses } from './ArenaSetupClasses';
@@ -242,6 +243,23 @@ export function ArenaSetup({
 								</div>
 								<div className={setup.column}>
 									<ArenaSetupLessons data={data} config={config} onChange={onChange} />
+									{!started && (
+										<button
+											type="button"
+											className={hall.preview}
+											onClick={() => {
+												setTab('boss');
+												document.getElementById('arena-setup-tab-boss')?.focus();
+											}}
+										>
+											<span>
+												<small>Đối thủ mở màn</small>
+												<strong>{boss.name}</strong>
+												<small>Chọn Boss khác →</small>
+											</span>
+											<ArenaMonster mood="idle" size={100} boss={boss} decorative />
+										</button>
+									)}
 								</div>
 							</div>
 						</>
