@@ -428,6 +428,7 @@ jobs:
               e2e/learn-reader.spec.ts
               e2e/learn-studio.spec.ts
               e2e/fmt2026.spec.ts
+              e2e/booking.spec.ts
             )
           fi
           if [[ "$run_all" -eq 1 ]] || is_true "$AREA_CLASSROOM"; then

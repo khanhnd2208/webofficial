@@ -67,11 +67,12 @@ export async function addAdminSession(context: BrowserContext) {
 	});
 }
 
-export async function addStudentSession(context: BrowserContext) {
-	await addSession(context, 'student', {
-		sub: 'e2e-student',
-		name: 'E2E Student',
-	});
+/** Pass an account of its own when a test needs several students at once. */
+export async function addStudentSession(
+	context: BrowserContext,
+	account = { sub: 'e2e-student', name: 'E2E Student' },
+) {
+	await addSession(context, 'student', account);
 }
 
 /** API client with an admin session, independent of a page that may already be closed. */
