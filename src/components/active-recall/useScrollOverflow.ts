@@ -53,3 +53,49 @@ export function useScrollOverflow(ref: RefObject<HTMLElement | null>, contentKey
 
 	return { ...edges, sync };
 }
+
+/** Most classroom remotes send Page Up/Down. Keep a line of context between pages. */
+export function useProjectionKeys(ref: RefObject<HTMLElement | null>, active: boolean) {
+	useEffect(() => {
+		if (!active) return;
+		function onPage(event: KeyboardEvent) {
+			if (
+				event.defaultPrevented ||
+				event.metaKey ||
+				event.ctrlKey ||
+				event.altKey ||
+				event.shiftKey
+			)
+				return;
+			if (
+				event.target instanceof Element &&
+				event.target.closest('input, textarea, select, [contenteditable="true"]')
+			)
+				return;
+			const pane = ref.current;
+			if (!pane || pane.scrollHeight <= pane.clientHeight + SCROLL_EDGE_PX) return;
+			const step = Math.round(pane.clientHeight * 0.76);
+			let top: number;
+			switch (event.key) {
+				case 'PageDown':
+					top = pane.scrollTop + step;
+					break;
+				case 'PageUp':
+					top = pane.scrollTop - step;
+					break;
+				case 'Home':
+					top = 0;
+					break;
+				case 'End':
+					top = pane.scrollHeight;
+					break;
+				default:
+					return;
+			}
+			event.preventDefault();
+			pane.scrollTop = top;
+		}
+		window.addEventListener('keydown', onPage);
+		return () => window.removeEventListener('keydown', onPage);
+	}, [ref, active]);
+}

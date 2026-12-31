@@ -312,6 +312,29 @@ describe('ActiveRecallPlayer', () => {
 		expect(screen.getByText('Question one')).toBeVisible();
 	});
 
+	it('pages through an overflowing projection without grading or changing the card', async () => {
+		const { container } = render(<ActiveRecallPlayer deck={deck} />);
+		const body = container.querySelector<HTMLElement>('.recall-card-body')!;
+		Object.defineProperties(body, { clientHeight: { value: 400 }, scrollHeight: { value: 1600 } });
+		fireEvent.keyDown(window, { key: 'PageDown' });
+		expect(body.scrollTop).toBe(0);
+		fireEvent.keyDown(window, { key: 'f' });
+		await screen.findByRole('button', { name: 'Thoát' });
+		const projected = container.querySelector<HTMLElement>('.recall-card-body')!;
+		if (projected !== body)
+			Object.defineProperties(projected, {
+				clientHeight: { value: 400 },
+				scrollHeight: { value: 1600 },
+			});
+		fireEvent.keyDown(window, { key: 'PageDown' });
+		expect(projected.scrollTop).toBeGreaterThan(0);
+		expect(projected.scrollTop).toBeLessThan(400);
+		fireEvent.keyDown(window, { key: 'PageUp' });
+		expect(projected.scrollTop).toBe(0);
+		expect(screen.getByText('Question one')).toBeVisible();
+		expect(stored()?.known ?? []).toEqual([]);
+	});
+
 	it('enters native fullscreen and keeps presentation controls available', async () => {
 		let fullscreen = false;
 		Object.defineProperty(document, 'fullscreenElement', {
