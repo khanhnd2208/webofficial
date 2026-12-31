@@ -44,6 +44,17 @@ export const OPERATING_MODULES: readonly OperatingModule[] = [
 		navGroup: 'Website',
 	},
 	{
+		id: 'booking',
+		status: 'active',
+		label: 'Lịch hẹn',
+		description: 'Giờ trống, yêu cầu đặt lịch và các buổi hẹn sắp tới',
+		icon: 'calendar_month',
+		archiveGroup: 'Website',
+		adminHref: routes.admin.booking,
+		adminPrefixes: [routes.admin.booking],
+		navGroup: 'Website',
+	},
+	{
 		id: 'users',
 		status: 'active',
 		label: 'Người dùng',

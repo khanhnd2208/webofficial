@@ -14,6 +14,7 @@ describe('operating module registry', () => {
 	it('keeps Teaching active while its menu entry leads out of Admin', () => {
 		expect(getActiveModules().map((module) => module.id)).toEqual([
 			'inquiries',
+			'booking',
 			'users',
 			'teaching',
 			'learn-courses',

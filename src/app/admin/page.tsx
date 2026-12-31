@@ -14,6 +14,7 @@ import {
 import { adminDate, excerpt, relativeTime } from '@/components/admin/inquiryNavigation';
 import styles from '@/components/admin/AdminStudio.module.css';
 import { routes } from '@/config/routes';
+import { countWaiting } from '@/features/booking/services/overviewService';
 import { INQUIRY_TYPE_LABELS } from '@/features/inquiries/constants';
 import {
 	countFailedNotifications,
@@ -22,6 +23,7 @@ import {
 	listActiveClasses,
 } from '@/services/adminDashboardService';
 import { listInquiries } from '@/services/inquiryService';
+import { auth } from '@/lib/auth';
 
 import { requireAdmin } from './requireAdmin';
 
@@ -47,12 +49,14 @@ export default async function AdminHomePage() {
 	const denied = await requireAdmin();
 	if (denied) return denied;
 
-	const [stats, recent, failedNotifications, activeClasses, pulse] = await Promise.all([
+	const session = await auth();
+	const [stats, recent, failedNotifications, activeClasses, pulse, bookings] = await Promise.all([
 		getAdminOverviewStats(),
 		listInquiries({ status: 'NEW', page: 1, limit: 6 }),
 		countFailedNotifications(),
 		listActiveClasses(),
 		getAdminLearningPulse(),
+		countWaiting(session!.user.id),
 	]);
 	const waiting = stats.website.newInquiries;
 	const classes = activeClasses.items;
@@ -82,6 +86,16 @@ export default async function AdminHomePage() {
 			/>
 
 			<div className={styles.stack}>
+				{bookings > 0 ? (
+					<section className={styles.callout}>
+						<p className="inline-flex items-center gap-2 font-medium">
+							{vi(bookings)} yêu cầu đặt lịch chờ duyệt
+						</p>
+						<AdminLink href={routes.admin.booking} tone="secondary" size="sm">
+							Xem và duyệt
+						</AdminLink>
+					</section>
+				) : null}
 				{failedNotifications > 0 ? (
 					<section className={styles.alert} role="alert">
 						<p className="inline-flex items-center gap-2 font-medium">

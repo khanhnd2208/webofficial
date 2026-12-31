@@ -16,6 +16,7 @@ describe('admin navigation', () => {
 		expect(ADMIN_NAV_GROUPS.map((group) => group.group)).toEqual(['Website', 'Giảng dạy']);
 		expect(hrefs).toEqual([
 			routes.admin.inquiries,
+			routes.admin.booking,
 			routes.admin.users,
 			routes.mySpaceTeaching,
 			routes.admin.learnCourses,
@@ -24,6 +25,7 @@ describe('admin navigation', () => {
 		]);
 		expect(labels).toEqual([
 			'Hộp thư liên hệ',
+			'Lịch hẹn',
 			'Người dùng',
 			'Lớp & môn học',
 			'Khóa học tự học',
