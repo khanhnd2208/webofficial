@@ -299,7 +299,7 @@
 }
 
 /* The leaf's own paper shows through, unless this stays above the times on a phone. */
-@container booking (width >= 700px) {
+@media (min-width: 768px) {
 	.confirm:global(.book-leaf) {
 		background: none;
 	}
@@ -668,7 +668,7 @@
 		position: absolute;
 		top: -6px;
 		right: 0;
-		width: clamp(76px, 25cqi, 118px);
+		width: clamp(76px, 25cqi, 102px);
 		padding: 0;
 	}
 
@@ -718,8 +718,10 @@
 	.nothing {
 		padding-top: 1.5rem;
 	}
+}
 
-	/* A long day would push the button off the screen just when it is needed. */
+/* A long day would push the button off the screen just when it is needed. */
+@media (max-width: 767px) {
 	.confirm[data-chosen] {
 		position: sticky;
 		bottom: 0;
