@@ -705,6 +705,8 @@ export function RecallArena({
 						heroOf={heroOf}
 					/>
 					<ArenaActionBar
+						room={inRoom}
+						heroOf={heroOf}
 						phase={phase}
 						canHunt={canHunt}
 						callable={callable}

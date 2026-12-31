@@ -41,7 +41,7 @@ import RecallOptionsMenu from './RecallOptionsMenu';
 import { splitAnswerExample } from './test-yourself/answerParts';
 import { usePresentationMode } from './usePresentationMode';
 import { useRecallStudy } from './useRecallStudy';
-import { useScrollOverflow } from './useScrollOverflow';
+import { useProjectionKeys, useScrollOverflow } from './useScrollOverflow';
 import './recall-player.css';
 
 type CardGesture = {
@@ -218,6 +218,7 @@ export default function ActiveRecallPlayer({
 		usePresentationMode(rootRef);
 	const contentKey = `${currentId}:${revealed ? 'a' : 'q'}:${language}:${readingSize}:${finished ? '1' : '0'}:${presentation ? '1' : '0'}`;
 	const scrollEdges = useScrollOverflow(cardBodyRef, contentKey);
+	useProjectionKeys(cardBodyRef, presentation && !finished);
 
 	useEffect(() => {
 		const stored = readDeckProgress(deck.id);
@@ -614,6 +615,11 @@ export default function ActiveRecallPlayer({
 									</span>
 									<span>{revealed ? 'Đáp án' : 'Câu hỏi'}</span>
 								</p>
+								{presentation && (scrollEdges.top || scrollEdges.bottom) && (
+									<span className="recall-page-hint">
+										{scrollEdges.top && '↑ PgUp'} {scrollEdges.bottom && '↓ PgDn'}
+									</span>
+								)}
 								{cardKnown ? (
 									<span className="recall-card-known">
 										<Icon name="check" size={14} aria-hidden="true" />
@@ -623,7 +629,7 @@ export default function ActiveRecallPlayer({
 									<span className={trail.tag}>Cần ôn</span>
 								) : null}
 							</div>
-							{revealed && recapText ? (
+							{revealed && recapText && !presentation ? (
 								<div className="recall-card-recap">
 									<p className="recall-card-recap-text">
 										<span className="sr-only">Câu hỏi: </span>

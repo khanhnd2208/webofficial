@@ -1,8 +1,9 @@
 'use client';
 
 import { m } from 'framer-motion';
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 
+import { useProjectionKeys, useScrollOverflow } from '@/components/active-recall/useScrollOverflow';
 import { McIcon } from '@/components/workspace/ui';
 import {
 	recallHasContent,
@@ -66,12 +67,16 @@ function QuestionCard({
 	/** Null when the chosen lessons hold a single card. */
 	onNextCard: (() => void) | null;
 }) {
+	const bodyRef = useRef<HTMLDivElement>(null);
 	const hasEn = recallHasContent(card.question);
 	const hasVi = recallHasContent(card.questionVi);
 	const [lang, setLang] = useState<'en' | 'vi'>(hasEn || !hasVi ? 'en' : 'vi');
 	const useVi = lang === 'vi' && hasVi;
 	const question = useVi ? card.questionVi : card.question;
 	const answer = useVi && recallHasContent(card.answerVi) ? card.answerVi : card.answer;
+	const face = lang + (revealed ? '-answer' : '-question');
+	const edges = useScrollOverflow(bodyRef, face);
+	useProjectionKeys(bodyRef, true);
 
 	return (
 		<div className={styles.question}>
@@ -87,6 +92,11 @@ function QuestionCard({
 					) : null}
 				</p>
 				<div className={styles.questionTools}>
+					{(edges.top || edges.bottom) && (
+						<span className={styles.pageHint}>
+							{edges.top && '↑ PgUp'} {edges.bottom && '↓ PgDn'}
+						</span>
+					)}
 					{hasEn && hasVi ? (
 						<span className={styles.langSwitch} role="group" aria-label="Ngôn ngữ câu hỏi">
 							<button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
@@ -113,6 +123,8 @@ function QuestionCard({
 				</div>
 			</div>
 			<div
+				ref={bodyRef}
+				key={face}
 				className={styles.questionBody}
 				data-asking={
 					revealed ? undefined : recallVisibleLength(question) <= SHORT_QUESTION ? 'short' : 'long'

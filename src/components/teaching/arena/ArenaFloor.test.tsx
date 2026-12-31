@@ -1,9 +1,10 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
 import { ArenaFloor, floorSizes } from './ArenaFloor';
+import { ArenaRoll } from './ArenaRoll';
 import { arenaCharacterFor } from './arenaCharacters';
 
 const motion = vi.hoisted(() => ({ reduced: false }));
@@ -94,5 +95,27 @@ describe('Arena floor sizes', () => {
 
 	it('falls back to full-size heroes before the floor is measured', () => {
 		expect(floorSizes(10, 5, 2, { width: 0, height: 0 })).toEqual({ size: 96, nameSize: 16 });
+	});
+});
+
+describe('Projected roll', () => {
+	it('pages over the whole room and disambiguates names across page boundaries', () => {
+		const room = Array.from({ length: 13 }, (_, index) => ({
+			...players[0]!,
+			familyName: 'Nguyễn',
+			enrollmentId: String(index),
+			givenName: index === 0 || index === 12 ? 'An' : 'Linh',
+		}));
+		const { container } = render(<ArenaRoll players={room} heroOf={heroOf} />);
+		const dialog = container.querySelector('dialog')!;
+		dialog.showModal = () => dialog.setAttribute('open', '');
+		fireEvent.click(screen.getByRole('button', { name: 'Phóng tên' }));
+		expect(within(dialog).getAllByRole('listitem')).toHaveLength(12);
+		expect(within(dialog).getByText('An¹')).toBeVisible();
+		fireEvent.keyDown(dialog, { key: 'PageDown' });
+		expect(within(dialog).getAllByRole('listitem')).toHaveLength(1);
+		expect(within(dialog).getByText('An²')).toBeVisible();
+		fireEvent.keyDown(dialog, { key: 'ArrowLeft' });
+		expect(within(dialog).getByText('An¹')).toBeVisible();
 	});
 });

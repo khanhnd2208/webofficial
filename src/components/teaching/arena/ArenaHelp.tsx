@@ -29,6 +29,7 @@ const STEPS: Array<{ title: string; text: string }> = [
 const KEYS: Array<{ keys: string[]; text: string }> = [
 	{ keys: ['Space'], text: 'Bắt một bạn; bấm lần nữa để bỏ qua đoạn boss đi tìm' },
 	{ keys: ['A'], text: 'Hiện đáp án' },
+	{ keys: ['PgUp', 'PgDn'], text: 'Đọc tiếp nội dung dài hoặc đổi nhóm khi phóng tên' },
 	{ keys: ['Q'], text: 'Đổi câu hỏi' },
 	{ keys: ['1', '2', '3'], text: 'Đạt, cộng 0,5 / 1 / 2 CP' },
 	{ keys: ['4'], text: 'Không điểm: tính là đã trả lời, CP giữ nguyên' },

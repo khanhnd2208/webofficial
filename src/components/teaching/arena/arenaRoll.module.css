@@ -1,0 +1,92 @@
+.open {
+	display: none;
+}
+@media (min-width: 960px) and (min-height: 560px) {
+	.open {
+		display: block;
+		background: transparent;
+		border: none;
+		color: var(--arena-ink-2);
+		font: inherit;
+		font-size: 0.95rem;
+		font-weight: 650;
+		padding-inline: 0.8rem;
+		cursor: pointer;
+	}
+	.open:hover {
+		color: var(--arena-accent);
+	}
+}
+.roll {
+	width: 100vw;
+	height: 100dvh;
+	max-width: none;
+	max-height: none;
+	margin: 0;
+	background: #101931;
+	color: #fff;
+	border: 0;
+	padding: 2vh 2vw;
+}
+.roll[open] {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	gap: 2vh;
+}
+.roll header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 1vw;
+}
+.roll h2 {
+	font-size: max(1.3rem, 2vw);
+	margin: 0 auto 0 0;
+}
+.roll h2 span {
+	color: var(--arena-accent);
+	margin-left: 0.6em;
+	font-variant-numeric: tabular-nums;
+}
+.roll button {
+	border: 1px solid #8391b1;
+	border-radius: 0.4rem;
+	padding: 0.45em 0.8em;
+	color: inherit;
+	font: inherit;
+	font-size: max(1rem, 1.4vw);
+	background: #192743;
+	cursor: pointer;
+}
+.roll button:hover,
+.roll button:focus-visible {
+	color: #101931;
+	background: var(--arena-accent);
+}
+.roll ul {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-rows: repeat(3, minmax(min-content, 1fr));
+	gap: 1.5vh 1vw;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.roll li {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 0.6vh;
+	background: linear-gradient(#233350, #172341);
+	border-bottom: 2px solid #5e7194;
+}
+.roll li > span {
+	--character-size: min(14vh, 10vw) !important;
+}
+.roll strong {
+	font-size: 3.75vw;
+	line-height: 1.16;
+	font-weight: 800;
+	text-align: center;
+	overflow-wrap: anywhere;
+}

@@ -92,10 +92,10 @@ export function ArenaFloor({
 	const initial = useMemo(() => startingSpots(players, { cols, rows }), [players, cols, rows]);
 	const cell = floorBox.width / cols;
 	const row = floorBox.height / rows;
-	const packed = Boolean(cell && (cell < 100 || row < 76));
+	const packed = Boolean(cell && (cell < 100 || row < 76 || count >= 48));
 	const labels = useMemo(
-		() => (packed && cell < 116 ? compactNames(players) : names),
-		[cell, names, packed, players],
+		() => (packed && (cell < 116 || count >= 48) ? compactNames(players) : names),
+		[cell, count, names, packed, players],
 	);
 	const layoutKey = cols + ':' + rows + ':' + packed;
 	const [lastLayout, setLastLayout] = useState(layoutKey);

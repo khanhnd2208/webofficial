@@ -6,6 +6,8 @@ import { McIcon } from '@/components/workspace/ui';
 import type { RecallArenaPlayer } from '@/features/teaching/types';
 
 import { ArenaCallPicker } from './ArenaCallPicker';
+import { ArenaRoll } from './ArenaRoll';
+import type { ArenaCharacter } from './arenaCharacters';
 import styles from './arena.module.css';
 
 /**
@@ -13,6 +15,8 @@ import styles from './arena.module.css';
  * student, skip the hunt, or open the summary once everyone has answered.
  */
 export function ArenaActionBar({
+	room,
+	heroOf,
 	phase,
 	canHunt,
 	callable,
@@ -24,6 +28,8 @@ export function ArenaActionBar({
 	onSummary,
 	onSettings,
 }: {
+	room: RecallArenaPlayer[];
+	heroOf: (player: RecallArenaPlayer) => ArenaCharacter;
 	phase: string;
 	canHunt: boolean;
 	/** Students still to be called, in roster order. */
@@ -72,6 +78,9 @@ export function ArenaActionBar({
 						) : null}
 					</>
 				) : null}
+				{phase === 'idle' && !pickerOpen && room.length > 0 && (
+					<ArenaRoll players={room} heroOf={heroOf} />
+				)}
 			</div>
 			{hunting ? (
 				<button

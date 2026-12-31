@@ -1492,3 +1492,63 @@
 		padding-inline: 0.5rem;
 	}
 }
+
+.recall-page-hint {
+	font:
+		650 clamp(1rem, 1.45vw, 2rem) var(--font-inter),
+		sans-serif;
+	color: var(--rc-primary);
+}
+
+/* A projected page needs margins proportional to the image, not the desktop book cap. */
+@media (min-width: 900px) and (min-height: 560px) {
+	.recall-player.recall-player-presentation .recall-player-inner,
+	.recall-player.recall-player-presentation.book-desk .recall-player-inner {
+		width: calc(100% - 1.5vw);
+		margin: 0.65vh auto;
+		height: 98.7dvh;
+		padding: 2vh 2.55vw 1.85vh;
+	}
+	.recall-player.recall-player-presentation .recall-card-shell {
+		padding: 0.75vh 0;
+	}
+	.recall-player.recall-player-presentation .recall-card {
+		--rc-pad-top: 1.6vh;
+		width: 100%;
+		padding: var(--rc-pad-top) 2vw 1.3vh;
+		color: #171713;
+	}
+	.recall-player.recall-player-presentation .recall-card .recall-card-content {
+		max-width: none;
+		margin-block: auto;
+		padding-bottom: 0;
+	}
+	.recall-player.recall-player-presentation .recall-card .recall-text {
+		font-size: 4.15vw;
+		line-height: 1.24;
+		font-weight: 620;
+	}
+	.recall-player.recall-player-presentation .recall-card-content[data-short-prompt] .recall-text {
+		font-size: 5.5vw;
+	}
+	.recall-player.recall-player-presentation .recall-card.is-revealed .recall-text {
+		font-size: 4.45vw;
+		line-height: 1.26;
+	}
+	.recall-player.recall-player-presentation .recall-card.is-split .recall-text,
+	.recall-player.recall-player-presentation .recall-card.is-split.is-revealed .recall-text {
+		font-size: 3.85vw;
+		line-height: 1.22;
+	}
+	.recall-player.recall-player-presentation .recall-card .recall-split-label,
+	.recall-player.recall-player-presentation .recall-card .recall-card-kicker {
+		font-size: max(1.1rem, 1.65vw);
+	}
+	.recall-player.recall-player-presentation .recall-text :is(p, ul, ol):not(:last-child) {
+		margin-bottom: 0.55em;
+	}
+	.recall-player.recall-player-presentation .recall-controls {
+		--rc-control-h: clamp(3rem, 8vh, 5.5rem);
+		padding-block: 0.5vh;
+	}
+}
