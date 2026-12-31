@@ -1764,3 +1764,118 @@ model Fmt2026Draw {
   @@index([createdAt])
   @@index([voidedAt])
 }
+
+/// Khánh's appointment book. One row (id = "main"), created when the owner turns booking on in
+/// Studio; without it nothing can be booked. Every write to the tables below locks this row first.
+model BookingSchedule {
+  id           String               @id @default("main")
+  /// Mongo User._id of the admin who turned booking on. Only this account sees and answers requests.
+  ownerUserId  String
+  /// Where notifications to the owner go: the address of that account.
+  ownerEmail   String
+  /// False pauses new requests; what is already agreed stays.
+  accepting    Boolean              @default(true)
+  createdAt    DateTime             @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @db.Timestamptz(3)
+  windows      BookingWindow[]
+  appointments BookingAppointment[]
+}
+
+/// Free time the owner drew on the week calendar, in whole half-hours within one Vietnam day.
+/// The migration forbids overlaps.
+model BookingWindow {
+  id         String          @id @default(uuid())
+  scheduleId String
+  startAt    DateTime        @db.Timestamptz(3)
+  endAt      DateTime        @db.Timestamptz(3)
+  createdAt  DateTime        @default(now()) @db.Timestamptz(3)
+  schedule   BookingSchedule @relation(fields: [scheduleId], references: [id], onDelete: Cascade)
+
+  @@index([scheduleId, startAt])
+}
+
+/// A request to meet, and the appointment it becomes. Only CONFIRMED takes the time: the migration
+/// has an exclusion constraint, so two confirmed appointments can never overlap.
+model BookingAppointment {
+  id              String          @id @default(uuid())
+  scheduleId      String
+  /// Mongo User._id of the guest.
+  userId          String
+  displayName     String?
+  email           String
+  /// PENDING | CONFIRMED | DECLINED | CANCELLED. A past PENDING is read as expired.
+  status          String          @default("PENDING")
+  /// ONLINE | IN_PERSON: the guest proposes it, the owner may change it.
+  mode            String
+  /// Where the guest suggests meeting, for IN_PERSON.
+  suggestedPlace  String?
+  note            String?
+  startAt         DateTime        @db.Timestamptz(3)
+  endAt           DateTime        @db.Timestamptz(3)
+  /// A new time the guest asked for on a CONFIRMED appointment; the agreed one holds until it is approved.
+  proposedStartAt DateTime?       @db.Timestamptz(3)
+  proposedEndAt   DateTime?       @db.Timestamptz(3)
+  /// Meeting link or address from the owner.
+  place           String?
+  /// Goes up with every change; a write names the version it saw.
+  version         Int             @default(1)
+  /// GUEST | OWNER | SYSTEM, once DECLINED or CANCELLED.
+  closedBy        String?
+  /// Short message from the owner to the guest when declining or cancelling.
+  closeMessage    String?
+  closedAt        DateTime?       @db.Timestamptz(3)
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+  schedule        BookingSchedule @relation(fields: [scheduleId], references: [id], onDelete: Restrict)
+  changes         BookingChange[]
+  mails           BookingMail[]
+
+  @@index([userId, status])
+  @@index([scheduleId, status, startAt])
+}
+
+/// Who changed what. Also answers a repeated request: the same key returns the first result.
+/// Holds no note, email or meeting link.
+model BookingChange {
+  id             String              @id @default(uuid())
+  appointmentId  String?
+  actorId        String
+  operation      String
+  idempotencyKey String?
+  /// SHA-256 of the normalised input, to tell a retry from a reused key.
+  fingerprint    String?
+  fromStartAt    DateTime?           @db.Timestamptz(3)
+  toStartAt      DateTime?           @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @db.Timestamptz(3)
+  appointment    BookingAppointment? @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@unique([actorId, operation, idempotencyKey])
+  @@index([appointmentId, createdAt])
+}
+
+/// Outgoing mail, written in the same transaction as the change it reports and sent after it.
+model BookingMail {
+  id            String             @id @default(uuid())
+  appointmentId String
+  version       Int
+  /// See BOOKING_MAIL_EVENTS in src/features/booking/types.ts.
+  event         String
+  /// GUEST | OWNER
+  recipient     String
+  /// Times and place as they were, so a retry sends the same words. Never the guest's note.
+  payload       Json
+  /// QUEUED | SENDING | SENT | RETRY | FAILED | SUPERSEDED
+  state         String             @default("QUEUED")
+  attempts      Int                @default(0)
+  nextAttemptAt DateTime           @default(now()) @db.Timestamptz(3)
+  /// A sender that died is taken over once this has passed.
+  leaseUntil    DateTime?          @db.Timestamptz(3)
+  sentAt        DateTime?          @db.Timestamptz(3)
+  /// A short code such as HTTP_422, never the provider's answer.
+  errorCode     String?
+  createdAt     DateTime           @default(now()) @db.Timestamptz(3)
+  appointment   BookingAppointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@unique([appointmentId, version, event, recipient])
+  @@index([state, nextAttemptAt])
+}

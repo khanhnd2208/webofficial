@@ -37,6 +37,7 @@ const PRISMA_GENERATION = [
 	Prisma.ModelName.LearnSectionProgress,
 	Prisma.ModelName.UnreleasedQuizResponse,
 	Prisma.ModelName.Fmt2026Prize,
+	Prisma.ModelName.BookingAppointment,
 	'TeachingEnrollment.learningExperience.v2',
 	'TeachingGroupBoard.tutorialClassId.v1',
 	'TeachingGroup.maxSize.v1',
