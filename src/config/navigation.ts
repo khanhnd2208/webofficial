@@ -69,6 +69,7 @@ const SIGN_IN_REQUIRED_PREFIXES = [
 	'/my-space/teaching',
 	'/my-space/courses',
 	'/khoa-hoc',
+	'/dat-lich/cua-toi',
 ] as const;
 
 function matchesPrefix(pathname: string, prefix: string): boolean {
@@ -82,12 +83,14 @@ function courseOverviewPath(pathname: string): string | null {
 
 /**
  * The nearest page a signed-out visitor can read: the same one when it is public, a course's
- * overview for one of its lessons, otherwise the cover. Used by "Đăng xuất" and by "Quay lại" on
+ * overview for one of its lessons, the booking page for someone's own bookings, otherwise the cover. Used by "Đăng xuất" and by "Quay lại" on
  * the login page, so nobody is bounced straight into the login page they just left.
  */
 export function afterSignOutPath(location: string): string {
 	if (!isSignInRequiredPath(location)) return location;
-	return courseOverviewPath(location.split(/[?#]/)[0]) ?? routes.home;
+	const path = location.split(/[?#]/)[0];
+	if (matchesPrefix(path, routes.myBooking)) return routes.booking;
+	return courseOverviewPath(path) ?? routes.home;
 }
 
 /** True when a signed-out visitor opening this path would be sent to the login page. */
@@ -109,6 +112,8 @@ function isLopPath(pathname: string): boolean {
 /** Authenticated user menu */
 export const USER_MENU_LINKS: NavLink[] = [
 	{ href: routes.myCourses, label: 'Khóa học của tôi' },
+	/** Shown once booking has been turned on. */
+	{ href: routes.myBooking, label: 'Lịch hẹn của tôi' },
 	{ href: routes.account, label: 'Tài khoản' },
 ];
 
@@ -140,6 +145,8 @@ export function getSiteTrail(pathname: string): SiteCrumb[] {
 		return [{ label: 'Học tập' }];
 	}
 	if (path === routes.contact) return [{ label: 'Về tôi' }];
+	if (path === routes.booking) return [{ label: 'Đặt lịch' }];
+	if (path.startsWith(`${routes.booking}/`)) return [{ label: 'Đặt lịch', href: routes.booking }];
 	if (path === routes.login) return [{ label: 'Đăng nhập' }];
 	if (path === routes.account) return [{ label: 'Tài khoản' }];
 	if (path.startsWith(`${routes.account}/`)) {

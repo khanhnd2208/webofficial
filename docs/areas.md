@@ -39,11 +39,11 @@ My Class, bài test My Space, kho từ vựng, bài viết, lời nhắn và Luc
 
 ## Giới thiệu và khóa học (portfolio)
 
-Trang công khai, liên hệ, khóa học tự học, và các sự kiện đã xong.
+Trang công khai, liên hệ, đặt lịch, khóa học tự học, và các sự kiện đã xong.
 
-- `src/app/page.tsx`, `ve-toi`, `chinh-sach`, `khoa-hoc`
+- `src/app/page.tsx`, `ve-toi`, `dat-lich`, `chinh-sach`, `khoa-hoc`
 - `src/app/my-space/courses` (phục vụ `/khoa-hoc/*`)
-- `src/features/learn`, `inquiries`, `fmt2026`, `unreleased-quiz`, `unreleased-gift`
+- `src/features/learn`, `inquiries`, `booking`, `fmt2026`, `unreleased-quiz`, `unreleased-gift`
 - `src/components/learn`, `marketing`, `contact`
 - `src/content`, `content/learn`, `public/learn`, `src/app/learn.css`, `learn-book.css`, `personal-book.css`, `book-sheet.css`
 - API và admin tương ứng

@@ -57,13 +57,18 @@ export const AREAS = {
 	},
 	portfolio: {
 		title: 'Portfolio',
-		features: ['learn', 'inquiries', 'unreleased-quiz', 'unreleased-gift', 'fmt2026'],
+		features: ['learn', 'inquiries', 'booking', 'unreleased-quiz', 'unreleased-gift', 'fmt2026'],
 		components: ['learn', 'marketing', 'contact'],
 		paths: [
 			'src/app/page.tsx',
 			'src/app/opengraph-image.tsx',
 			'src/app/khoa-hoc',
 			'src/app/ve-toi',
+			'src/app/dat-lich',
+			'src/app/api/booking',
+			'src/app/api/admin/booking',
+			'src/app/admin/lich-hen',
+			'public/brand/booking',
 			'src/app/unreleased',
 			'src/app/unreleasedgift',
 			'src/app/api/unreleased-quiz',
@@ -98,6 +103,7 @@ export const AREAS = {
 		e2e: [
 			'e2e/editorial-premium.spec.ts',
 			'e2e/personal-book.spec.ts',
+			'e2e/booking.spec.ts',
 			'e2e/learn-reader.spec.ts',
 			'e2e/learn-studio.spec.ts',
 			'e2e/operating-focus.spec.ts',

@@ -75,6 +75,10 @@ export const routes = {
 		return `/my-space/teaching/${id}?${params.toString()}` as const;
 	},
 	contact: '/ve-toi',
+	/** Pick a free time to meet Khánh. Anyone may look; asking for one needs a sign-in. */
+	booking: '/dat-lich',
+	/** The guest's own request or appointment, to move or cancel. */
+	myBooking: '/dat-lich/cua-toi',
 	/** UNRELEASED workshop: pre-workshop quiz and registration. */
 	unreleased: '/unreleased',
 	/** UNRELEASED workshop: anonymous post-workshop feedback and gift. */
@@ -116,6 +120,7 @@ export const routes = {
 		home: '/admin',
 		archive: '/admin/archive',
 		inquiries: '/admin/inquiries',
+		booking: '/admin/lich-hen',
 		activeRecall: '/admin/tools/active-recall',
 		activeRecallNew: '/admin/tools/active-recall/new',
 		activeRecallEdit: (id: string) => `/admin/tools/active-recall/${id}` as const,

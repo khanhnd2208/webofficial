@@ -10,7 +10,7 @@ export const policies: PolicyPage[] = [
 		title: 'Chính sách bảo mật',
 		summary:
 			'Website thu thập dữ liệu gì khi bạn đọc bài, đăng nhập, học trong lớp hoặc gửi lời nhắn, ai xem được và bạn có thể yêu cầu gì.',
-		updatedAt: '2026-12-30',
+		updatedAt: '2027-01-01',
 		status: 'published',
 		legalReview: 'pending',
 		sections: [
@@ -27,6 +27,7 @@ export const policies: PolicyPage[] = [
 					'Khi bạn đăng nhập bằng Google, website nhận tên, email và ảnh đại diện. Website không nhận mật khẩu Google của bạn.',
 					'Website lưu ngày bạn đăng nhập. Trường, chuyên ngành, ngày sinh và lời giới thiệu trong hồ sơ là tùy chọn, bạn tự điền và tự sửa được.',
 					'Khi bạn gửi lời nhắn, website lưu tên, email, chủ đề, nội dung và những thông tin bạn điền thêm. Nếu bạn đã đăng nhập, lời nhắn được gắn với tài khoản và phản hồi gửi về email của tài khoản đó.',
+					'Khi bạn đặt lịch, website lưu tên và email của tài khoản, giờ bạn chọn, cách gặp, chỗ gặp bạn gợi ý và lời nhắn gửi kèm. Người khác chỉ thấy giờ nào không còn trống, không thấy ai đã đặt.',
 				],
 			},
 			{
@@ -61,7 +62,7 @@ export const policies: PolicyPage[] = [
 				body: [
 					'Cung cấp tài khoản, khóa học, trang lớp và tài liệu ôn tập.',
 					'Điểm danh, tính điểm, chia nhóm và hỗ trợ sinh viên trong lớp.',
-					'Đọc và trả lời lời nhắn.',
+					'Đọc và trả lời lời nhắn, sắp xếp lịch hẹn.',
 					'Hiểu phần nào của bài học hữu ích để cải thiện, và bảo vệ website khỏi lạm dụng.',
 				],
 			},
@@ -70,7 +71,7 @@ export const policies: PolicyPage[] = [
 				body: [
 					'Quản trị viên xem được dữ liệu trong hệ thống. Giảng viên chỉ mở được lớp mình phụ trách và không thấy ngày sinh, số điện thoại, email của sinh viên.',
 					'Máy chủ của website đặt tại Singapore. Bản sao lưu cơ sở dữ liệu được tạo hằng ngày và lưu thêm trên Google Drive. Vì vậy dữ liệu có thể được lưu ngoài Việt Nam.',
-					'Google xử lý việc đăng nhập. Resend chuyển email xác nhận và thông báo lời nhắn, gồm tên, email và phần tóm tắt nội dung.',
+					'Google xử lý việc đăng nhập. Resend chuyển email xác nhận và thông báo lời nhắn, gồm tên, email và phần tóm tắt nội dung. Resend cũng chuyển thư về lịch hẹn, gồm tên, email, giờ hẹn và link họp hoặc địa điểm.',
 					'Một số lá thư trong phần ôn tập có nhạc từ YouTube. Khi trình phát được tải, YouTube nhận dữ liệu kỹ thuật từ trình duyệt của bạn.',
 				],
 			},
@@ -78,7 +79,7 @@ export const policies: PolicyPage[] = [
 				heading: 'Bảo vệ và thời gian lưu',
 				body: [
 					'Kết nối tới website được mã hóa. Số điện thoại và email trong danh sách lớp được mã hóa khi ghi vào cơ sở dữ liệu. Không hệ thống nào an toàn tuyệt đối.',
-					'Dữ liệu tài khoản, lớp học và học tập được giữ khi còn cần cho những mục đích trên. Hiện chưa có lịch tự động xóa các dữ liệu này.',
+					'Dữ liệu tài khoản, lịch hẹn, lớp học và học tập được giữ khi còn cần cho những mục đích trên. Hiện chưa có lịch tự động xóa các dữ liệu này.',
 					'Lời nhắn đã đóng và không còn mục đích sử dụng có thể bị xóa sau 12 tháng.',
 					'Sau khi dữ liệu được xóa khỏi website, bản sao lưu cũ có thể vẫn còn dữ liệu đó. Bản sao lưu chỉ dùng để khôi phục khi có sự cố.',
 				],
@@ -135,7 +136,7 @@ export const policies: PolicyPage[] = [
 		slug: 'huy-doi-lich',
 		title: 'Hủy và đổi lịch',
 		summary: 'Cách xử lý khi cần hủy hoặc dời một buổi trao đổi, tư vấn hoặc workshop đã xác nhận.',
-		updatedAt: '2026-07-13',
+		updatedAt: '2027-01-01',
 		status: 'published',
 		legalReview: 'pending',
 		sections: [
@@ -144,6 +145,14 @@ export const policies: PolicyPage[] = [
 				body: [
 					'Thời gian cụ thể được xác nhận bằng văn bản (email) sau khi làm rõ phạm vi.',
 					'Vui lòng báo sớm nhất có thể khi cần đổi lịch.',
+				],
+			},
+			{
+				heading: 'Lịch đặt trên website',
+				body: [
+					'Yêu cầu đặt lịch chỉ thành lịch hẹn khi Khánh xác nhận qua email.',
+					'Bạn đổi giờ hoặc hủy ở trang Lịch hẹn của bạn, bất cứ lúc nào trước giờ hẹn. Khi xin đổi một lịch đã xác nhận, giờ cũ vẫn được giữ cho tới khi Khánh đồng ý giờ mới.',
+					'Nếu Khánh phải hủy, bạn sẽ nhận được email báo.',
 				],
 			},
 			{

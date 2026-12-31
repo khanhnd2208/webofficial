@@ -51,6 +51,7 @@ const ROUTE_META: AdminRouteMeta[] = [
 		label: 'Hộp thư liên hệ',
 		width: 'standard',
 	},
+	{ href: routes.admin.booking, label: 'Lịch hẹn', width: 'wide' },
 	{ href: routes.admin.activeRecall, label: 'Teaching', width: 'standard' },
 	{ href: routes.admin.learnCourses, label: 'Khóa học tự học', width: 'standard' },
 	{

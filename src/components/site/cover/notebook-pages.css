@@ -134,6 +134,10 @@ a.notebook-row:hover :is(.notebook-row-label, .notebook-row-end) {
 	margin-top: calc(56 * var(--u));
 }
 
+.notebook-booking {
+	margin-top: calc(26 * var(--u));
+}
+
 .notebook-message-link {
 	font-size: calc(46 * var(--u));
 	font-weight: 600;
