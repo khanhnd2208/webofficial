@@ -2,7 +2,7 @@ import { routes } from '@/config/routes';
 import { absoluteUrl, SITE_NAME } from '@/config/site';
 
 import type { BookingMailEvent, BookingMode, MailRecipient, TimeRange } from '../types';
-import { dayKey, dayLabel, durationLabel, minutesBetween, rangeLabel } from './time';
+import { MODE_LABELS, whenLabel } from './labels';
 
 interface MailFacts extends TimeRange {
 	mode: BookingMode;
@@ -25,11 +25,6 @@ export interface MailContent {
 	html: string;
 }
 
-export const MODE_LABELS: Record<BookingMode, string> = {
-	ONLINE: 'Gặp online',
-	IN_PERSON: 'Gặp trực tiếp',
-};
-
 function escapeHtml(value: string): string {
 	return value
 		.replace(/&/g, '&amp;')
@@ -37,11 +32,6 @@ function escapeHtml(value: string): string {
 		.replace(/>/g, '&gt;')
 		.replace(/"/g, '&quot;')
 		.replace(/'/g, '&#39;');
-}
-
-export function whenLabel({ startAt, endAt }: TimeRange): string {
-	const length = durationLabel(minutesBetween(startAt, endAt));
-	return `${rangeLabel(startAt, endAt)}, ${dayLabel(dayKey(startAt), { year: true })} (${length}, giờ Việt Nam)`;
 }
 
 interface Wording {

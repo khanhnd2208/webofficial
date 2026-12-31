@@ -1,6 +1,5 @@
 import { type NextRequest } from 'next/server';
 
-import { dayKey, weekStart } from '@/features/booking/domain/time';
 import { privateSuccess, readWrite, requireAccount } from '@/features/booking/http';
 import { dateSchema, scheduleSchema } from '@/features/booking/schemas';
 import { openSchedule, setAccepting } from '@/features/booking/services/ownerService';
@@ -14,8 +13,8 @@ import { withOwner } from './access';
 /** Another admin gets an empty answer that says whose it is not, so the page can explain itself. */
 export const GET = withAdmin(async (request: NextRequest, user) => {
 	const asked = new URL(request.url).searchParams.get('week');
-	const day = asked === null ? dayKey(Date.now()) : parseSchema(dateSchema, asked);
-	return privateSuccess(await getOverview(requireAccount(user).id, weekStart(day)));
+	const date = asked === null ? null : parseSchema(dateSchema, asked);
+	return privateSuccess(await getOverview(requireAccount(user).id, date));
 });
 
 export const POST = withOwner(async (request: NextRequest, user) => {

@@ -1,6 +1,6 @@
 import { atTime as parseTime } from '../domain/time';
 
-export const HOUR_MS = 60 * 60_000;
+export { HOUR_MS } from '../domain/time';
 
 /** A Vietnam time that must exist, for test fixtures. */
 export function atTime(day: string, time: string): number {

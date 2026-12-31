@@ -7,7 +7,8 @@ export const TIME_ZONE = 'Asia/Ho_Chi_Minh';
 export const SLOT_MINUTES = 30;
 export const SLOT_MS = SLOT_MINUTES * 60_000;
 export const DAY_MS = 24 * 60 * 60_000;
-const OFFSET_MS = 7 * 60 * 60_000;
+export const HOUR_MS = 60 * 60_000;
+const OFFSET_MS = 7 * HOUR_MS;
 
 const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 const WEEKDAYS_SHORT = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];

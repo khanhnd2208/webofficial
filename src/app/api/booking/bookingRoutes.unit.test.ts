@@ -220,13 +220,13 @@ describe('the owner’s side', () => {
 		expect(mocks.decideBooking).not.toHaveBeenCalled();
 	});
 
-	it('shows the week a date falls in and refuses a date that does not exist', async () => {
+	it('takes a date and refuses a date that does not exist', async () => {
 		mocks.getApiUser.mockResolvedValue(admin);
 		mocks.getOverview.mockResolvedValue({});
 		const get = (week: string) =>
 			overview(new NextRequest(`http://localhost:3000/api/admin/booking?week=${week}`));
 		expect((await get('2027-01-17')).status).toBe(200);
-		expect(mocks.getOverview).toHaveBeenCalledWith('a1', '2027-01-11');
+		expect(mocks.getOverview).toHaveBeenCalledWith('a1', '2027-01-17');
 		expect((await get('2027-02-30')).status).toBe(400);
 	});
 });

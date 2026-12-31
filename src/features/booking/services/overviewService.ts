@@ -4,7 +4,7 @@ import type { BookingAppointment, BookingMail, Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 
-import { DAY_MS, dayStart } from '../domain/time';
+import { DAY_MS, dayKey, dayStart, weekStart } from '../domain/time';
 import type {
 	AdminBooking,
 	AdminOverview,
@@ -35,19 +35,20 @@ function toAdminBooking(row: Row, now: number): AdminBooking {
 	};
 }
 
-/** Everything the Studio page shows, for the week starting on a Monday. */
+/** Everything the Studio page shows, for the week a date falls in; this week without one. */
 export async function getOverview(
 	userId: string,
-	weekStart: string,
+	date: string | null = null,
 	clock: Clock = Date.now,
 ): Promise<AdminOverview> {
 	const now = clock();
+	const monday = weekStart(date ?? dayKey(now));
 	const at = new Date(now);
 	const schedule = await prisma.bookingSchedule.findUnique({ where: { id: SCHEDULE_ID } });
 	const base = {
 		now: at.toISOString(),
 		mailReady: bookingMailConfig() !== null,
-		weekStart,
+		weekStart: monday,
 		windows: [],
 		week: [],
 		waiting: [],
@@ -57,7 +58,7 @@ export async function getOverview(
 	if (!schedule) return { ...base, schedule: null, isOwner: true };
 	if (schedule.ownerUserId !== userId) return { ...base, schedule: null, isOwner: false };
 
-	const from = dayStart(weekStart)!;
+	const from = dayStart(monday)!;
 	const inWeek = {
 		startAt: { lt: new Date(from + 7 * DAY_MS) },
 		endAt: { gt: new Date(from) },

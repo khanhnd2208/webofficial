@@ -46,12 +46,13 @@ const RANGE_ERRORS: Record<RangeProblem, [message: string, status: number, code:
 	TAKEN: ['Giờ này không còn trống. Bạn chọn giờ khác nhé.', 409, 'SLOT_TAKEN'],
 };
 
-export async function isBookingOpen(): Promise<boolean> {
+/** `started`: booking has been turned on, though it may be paused now. */
+export async function getBookingStatus(): Promise<{ open: boolean; started: boolean }> {
 	const schedule = await prisma.bookingSchedule.findUnique({
 		where: { id: SCHEDULE_ID },
 		select: { accepting: true },
 	});
-	return schedule?.accepting ?? false;
+	return { open: schedule?.accepting ?? false, started: schedule !== null };
 }
 
 /** @param movingUserId counts this guest's own agreed time as free, for choosing a new one. */
