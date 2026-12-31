@@ -139,6 +139,7 @@ export function destinationLabel(from: string): string | null {
 		return 'khóa học';
 	}
 	if (pathname.startsWith('/my-space/board-game')) return 'Fun';
+	if (pathname.startsWith('/dat-lich')) return 'trang đặt lịch';
 	if (pathname.startsWith('/lop/')) return 'trang lớp';
 	if (pathname.startsWith('/admin')) return 'khu quản trị';
 	if (pathname.startsWith('/tai-khoan')) return 'tài khoản';

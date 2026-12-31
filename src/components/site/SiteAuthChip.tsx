@@ -14,6 +14,7 @@ import {
 	afterSignOutPath,
 } from '@/config/navigation';
 import { routes } from '@/config/routes';
+import { useBookingStatus } from '@/features/booking/components/useBookingStatus';
 import { signOutTo } from '@/lib/auth/signOutTo';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
 import { rememberReturnPosition } from '@/lib/auth/returnPosition';
@@ -24,6 +25,7 @@ const MENU_ICONS: Record<string, IconName> = {
 	[routes.mySpaceTeaching]: 'school',
 	[routes.admin.home]: 'dashboard',
 	[routes.myCourses]: 'book',
+	[routes.myBooking]: 'calendar_month',
 	[routes.account]: 'person',
 };
 
@@ -76,6 +78,7 @@ export default function SiteAuthChip({
 	const router = useRouter();
 	const [signingIn, setSigningIn] = useState(false);
 	const [open, setOpen] = useState(false);
+	const booking = useBookingStatus(status === 'authenticated');
 	const rootRef = useRef<HTMLDivElement>(null);
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	const panelId = useId();
@@ -283,7 +286,11 @@ export default function SiteAuthChip({
 								Cá nhân
 							</p>
 						) : null}
-						<ul>{USER_MENU_LINKS.map(renderMenuItem)}</ul>
+						<ul>
+							{USER_MENU_LINKS.filter(
+								({ href }) => href !== routes.myBooking || booking.started,
+							).map(renderMenuItem)}
+						</ul>
 					</div>
 					<div className="border-t border-hairline py-1">
 						<button

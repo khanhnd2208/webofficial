@@ -1,5 +1,9 @@
+import Link from 'next/link';
+
 import { aboutCollaboration, aboutHero } from '@/content/about';
 import { contactChannels, contactPage } from '@/content/publicMarketing';
+import { routes } from '@/config/routes';
+import { useBookingStatus } from '@/features/booking/components/useBookingStatus';
 import type { InquiryType } from '@/features/inquiries/constants';
 
 import { CHAPTER_HREF } from './notebookAddress';
@@ -23,6 +27,7 @@ export default function AboutSpread({
 	turnLeaf: (leaf: Place['leaf']) => void;
 	onMessage: (topic?: InquiryType) => void;
 }) {
+	const { open: bookingOpen } = useBookingStatus();
 	return (
 		<Spread
 			chapter="about"
@@ -50,6 +55,14 @@ export default function AboutSpread({
 						<span className="notebook-ink notebook-ink-arrow" aria-hidden="true" />
 						<Handwriting text={contactPage.messageNote} ink="few-lines" />
 					</div>
+					{bookingOpen ? (
+						<p className="notebook-body notebook-booking">
+							{contactPage.bookingLead}{' '}
+							<Link className="notebook-link" href={routes.booking} data-testid="about-booking">
+								<span className="notebook-marked">{contactPage.bookingLabel}</span>
+							</Link>
+						</p>
+					) : null}
 					<PageFoot chapter="about" leaf={0} turnLeaf={turnLeaf} />
 				</>
 			}

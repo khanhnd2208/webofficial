@@ -14,6 +14,7 @@ export default function robots(): MetadataRoute.Robots {
 					'/dang-nhap',
 					'/tai-khoan',
 					'/tai-khoan/',
+					'/dat-lich/cua-toi',
 					'/api/',
 					'/dashboard',
 					'/archive',

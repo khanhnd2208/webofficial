@@ -93,6 +93,8 @@ describe('sign-in gates', () => {
 		expect(afterSignOutPath('/khoa-hoc/itm#bai-2')).toBe('/khoa-hoc/itm#bai-2');
 		expect(afterSignOutPath('/khoa-hoc/itm?s=1#ghi-chu')).toBe('/khoa-hoc/itm');
 		expect(afterSignOutPath('/tai-khoan')).toBe(routes.home);
+		expect(afterSignOutPath('/dat-lich/cua-toi')).toBe(routes.booking);
+		expect(afterSignOutPath('/dat-lich?gio=1&dai=30')).toBe('/dat-lich?gio=1&dai=30');
 		expect(afterSignOutPath('/gioi-thieu#dich-vu')).toBe('/gioi-thieu#dich-vu');
 	});
 });

@@ -18,6 +18,9 @@ export const contactPage = {
 	messageLabel: 'Gửi lời nhắn',
 	/** In Khánh's hand beside the message line. */
 	messageNote: 'vài dòng là đủ',
+	/** Shown only while booking is open. */
+	bookingLead: 'Muốn nói chuyện lâu hơn?',
+	bookingLabel: 'Đặt lịch với tôi',
 	channelsTitle: 'Liên hệ trực tiếp',
 	collaborationTitle: 'Những việc ta có thể cùng làm',
 } as const;

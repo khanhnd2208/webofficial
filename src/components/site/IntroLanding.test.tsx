@@ -111,7 +111,10 @@ describe('IntroLanding', () => {
 
 	it('keeps a signed-in learner in the book, with their own courses on the Học tập spread', async () => {
 		session.status = 'authenticated';
-		const request = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ data: SHELF }));
+		// A fresh answer per call: the shelf is not the only thing asked for.
+		const request = vi
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ data: SHELF }));
 		window.history.replaceState({}, '', '/ve-toi');
 		render(<IntroLanding courses={COURSES} />);
 
