@@ -16,7 +16,7 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 /** Midnight in Vietnam, far enough ahead that free time set by hand is unlikely to be there. */
 const DAY_START = Math.floor((Date.now() + 7 * HOUR) / DAY) * DAY - 7 * HOUR + 23 * DAY;
-const at = (hour: number, dayOffset = 0) => DAY_START + dayOffset * DAY + hour * HOUR;
+const at = (hour: number) => DAY_START + hour * HOUR;
 const DATE = new Date(DAY_START + 7 * HOUR).toISOString().slice(0, 10);
 
 const run = randomUUID().slice(0, 8);
@@ -53,14 +53,13 @@ test.beforeAll(async () => {
 	await data(await admin.post('/api/admin/booking', { data: {} }));
 	await data(await admin.patch('/api/admin/booking', { data: { accepting: true } }));
 	await closeAppointments();
-	for (const [from, to, day] of [
-		[9, 12, 0],
-		[14, 16, 0],
-		[9, 11, 1],
+	for (const [from, to] of [
+		[9, 12],
+		[14, 16],
 	]) {
 		await data(
 			await admin.post('/api/admin/booking/windows', {
-				data: { start: at(from, day), end: at(to, day), weeks: 1 },
+				data: { start: at(from), end: at(to), weeks: 1 },
 			}),
 		);
 	}
@@ -69,7 +68,7 @@ test.beforeAll(async () => {
 	);
 	windows.push(
 		...made
-			.filter(({ startAt }) => Date.parse(startAt) >= DAY_START && Date.parse(startAt) < at(0, 2))
+			.filter(({ startAt }) => Date.parse(startAt) >= DAY_START && Date.parse(startAt) < at(24))
 			.map(({ id }) => id),
 	);
 });
@@ -99,8 +98,8 @@ async function openAs(
 }
 
 /** The address that brings a chosen time back from signing in; the second value counts half-hours. */
-const choiceAt = (from: number, halves: number, day = 0) => {
-	const start = new Date(at(from, day) + 7 * HOUR).toISOString().slice(0, 16);
+const choiceAt = (from: number, halves: number) => {
+	const start = new Date(at(from) + 7 * HOUR).toISOString().slice(0, 16);
 	return `/dat-lich?gio=${encodeURIComponent(start)}&dai=${halves}`;
 };
 
@@ -206,7 +205,7 @@ test('agreeing to one request tells the others who asked for the same time', asy
 });
 
 test('an answer lost on the way does not lose or repeat the request', async ({ browser }) => {
-	const page = await openAs(browser, guest('An'), choiceAt(9, 1, 1));
+	const page = await openAs(browser, guest('An'), choiceAt(15.5, 1));
 	await page.route('**/api/booking/requests', async (route) => {
 		await route.fetch();
 		await route.abort();
