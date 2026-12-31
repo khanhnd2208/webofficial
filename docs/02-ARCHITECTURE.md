@@ -22,6 +22,7 @@ The application uses a hybrid data strategy:
 | --------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
 | Auth.js users/accounts, profiles, inquiries, streaks                                          | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
 | Self-paced courses, lessons, sections, progress, study sessions                               | PostgreSQL | `src/features/learn`                                                |
+| Bookings: the schedule, free time, appointments, their history and outgoing mail (`Booking*`)    | PostgreSQL | `src/features/booking`                                              |
 | Removed modules (My Class, My Space tests, vocabulary)                                         | PostgreSQL | None; tables stay in `prisma/schema.prisma`, no code reads them     |
 | Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; a course the admin ended, `TeachingCourse.endedAt`, is filtered the same way for good, except its letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
 
@@ -35,7 +36,7 @@ src/
 ├── app/                 Next.js pages, layouts and API route handlers
 │   ├── admin/           server-guarded Admin Studio
 │   ├── api/             HTTP boundary; auth and response wrappers
-│   ├── page.tsx, ve-toi/, chinh-sach/  public pages
+│   ├── page.tsx, ve-toi/, dat-lich/, chinh-sach/  public pages
 │   ├── khoa-hoc/        course catalog (readers are served by my-space/courses)
 │   ├── lop/, active-recall/  student class pages and revision
 │   ├── my-space/        teaching workspace and course readers
@@ -44,7 +45,7 @@ src/
 │                        shared UI: ui/, workspace/, forms/, site/, admin/, motion/
 ├── config/              routes, navigation, site metadata and shared constants
 ├── content/             editorial and marketing content kept separate from UI
-├── features/            vertical slices: teaching, active-recall, learn, inquiries;
+├── features/            vertical slices: teaching, active-recall, learn, inquiries, booking;
 │                        finished events: fmt2026, unreleased-*
 ├── lib/                 auth, database clients, API wrappers, validation and utilities
 ├── models/              Mongoose schemas for MongoDB-backed domains
@@ -124,7 +125,7 @@ with a closing note and answers 410 from its public APIs (`src/features/fmt2026/
 A module nobody uses is deleted instead: its URLs answer 404, its data stays, and
 `docs/archive/src-archived.md` names the last commit that has the code.
 
-`/admin` holds what only the admin does: messages, users, self-paced courses and statistics. Running
+`/admin` holds what only the admin does: messages, bookings, users, self-paced courses and statistics. Running
 a class (attendance, marks, the recall game) stays in `/my-space/teaching`, outside Admin, so that
 lecturers without the admin role can be let in there. The admin menu links to it and marks the link
 as leaving Admin.
@@ -135,6 +136,27 @@ database role is the source used by normal authorization checks.
 Every session checks that role again after five minutes (`src/lib/auth/roleFreshness.ts`), so a role
 given or taken in `/admin/users` reaches people who are already signed in. Someone who opens the
 teaching area right after becoming a lecturer gets it at once (`TeachingRoleGranted`).
+
+### Bookings
+
+`src/features/booking` holds the rules (`domain/`, pure and clock-free), the writes (`services/`),
+the guest pages (`components/`) and the Studio page (`studio/`).
+
+- **A request does not hold its time.** Only an approved appointment does. Approving one declines the
+  waiting requests that overlap it and tells those people. The limits (four hours ahead, four weeks
+  out, half-hour steps, one live request or appointment per account) are in `domain/rules.ts`.
+- **Every write locks the one `BookingSchedule` row** (`services/store.ts`) before it reads, so two
+  people cannot get the same time. Exclusion constraints in the migration are the second guard:
+  approved appointments cannot overlap, nor can free time.
+- **Sending twice is safe.** A request carries an idempotency key; every change names the `version`
+  it was made against, and an outdated one is refused.
+- **The owner is the admin account that turned booking on** (`BookingSchedule.ownerUserId`). Other
+  admins see an explanation. `src/app/api/admin/booking/access.ts` checks this on every call.
+- **Mail is written with the change it reports**, as `BookingMail` rows in the same transaction, and
+  sent after the response. `startBookingMailSweep` (`src/instrumentation.ts`) looks once a minute for
+  mail left over, retries at 1, 5, 30 and 120 minutes, then marks it failed for a manual resend in
+  Studio. It uses the inquiry mail settings. The guest's note is never put in mail.
+- Times are stored in UTC and always shown in Vietnam time, whatever the visitor's device says.
 
 ## 4. Database clients and boundaries
 

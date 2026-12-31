@@ -64,7 +64,7 @@ switches to (`Giao diện sáng` / `Giao diện tối`); the poetic names live i
 | Surface | Routes | Grammar |
 | --- | --- | --- |
 | **Notebook** (editorial) | `/`, `/ve-toi`, `/khoa-hoc`, `/dang-nhap` | [The notebook](#the-notebook) |
-| **Sheet** (editorial) | `/khoa-hoc?xem=tat-ca`, `/lop`, `/active-recall/**`, policies, account, closed events, errors and 404 | [A sheet of the book](#a-sheet-of-the-book) |
+| **Sheet** (editorial) | `/khoa-hoc?xem=tat-ca`, `/lop`, `/dat-lich`, `/active-recall/**`, policies, account, closed events, errors and 404 | [A sheet of the book](#a-sheet-of-the-book) |
 | **Courses** (editorial) | `/khoa-hoc/<slug>` overview and reader (`learn.css`, `.ln`; the notebook's look in `learn-book.css`) | The overview is a sheet. The reader is one long page of the same paper under a wooden bar, with the learner's choice of Sáng, Ngà or Tối |
 | **Teaching, student view** (editorial) | `/lop/<slug>` | Teaching components under `data-audience="student"` on a wide sheet: the book's paper, ink, leather brown and serif, 3px corners |
 | **Teaching, teacher view** | `/my-space/teaching/**` | Academic paper and teal, Inter, compact classroom tools, dedicated SVG icons |
@@ -130,6 +130,9 @@ page foot and the Dawn/Night toggle; `BookSheet` is the plain day-only version.
   `--surface-elevated` with a short shadow.
 - **What sticks while the page scrolls wears `.book-leaf`**, the same paper with its grain (and, on a
   phone, its warm edges); a flat colour shows as a lighter strip.
+- **Booking (`/dat-lich`) is a sheet with a margin**: the title and one picture on the left, the page's
+  one task on the right (`booking.module.css`). Times are half-hour tiles; tapping neighbours makes
+  the meeting longer. The time zone is always named, and a request says plainly that it is waiting.
 - **Fields are ruled lines** (`.book-field`), with the hint and error under them.
 - **Dialogs on these pages are paper too**; the colours reach them through `html:has(.book-desk)`.
 - The wood, board and grain (`desk.webp`, `board.webp`, `paper-grain.webp`) are drawn by
@@ -255,7 +258,11 @@ displayed in the browser top layer.
   `AdminBadge`, `AdminStat`, `AdminKpiStrip`, `AdminCard`, `AdminPagination`), `AdminDrawer`
   (unified Notion-style Side Peek also powering `AnalyticsDetailDrawer`), `AdminFilterBar`, `AdminEmptyState`, `AdminErrorState`, and
   loading skeletons.
-- Overview is a work queue: new inquiries, active classes, learning pulse, and a failed-notification
+- The booking calendar (`/admin/lich-hen`) uses three marks: free time is a green fill, a waiting
+  request a dashed amber outline, an agreed appointment solid blue. A mouse draws, moves and stretches
+  free time; touch and keyboard reach the same form by tapping or through **Thêm giờ trống**. Phones
+  show one day, with dots on the days that hold something.
+- Overview is a work queue: requests waiting for approval, new inquiries, active classes, learning pulse, and a failed-notification
   alert when one exists. Inbox status filters are counted links in the URL; search and topic submit
   together. A page past the end clamps back. Below 768px inbox rows become stacked cards.
 - Inquiry detail leads with reply and copy, one-step mark reviewing, suggested statuses, shared
