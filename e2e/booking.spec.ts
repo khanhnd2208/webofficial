@@ -256,7 +256,7 @@ test('free time is drawn, moved and removed on the Studio calendar', async ({ br
 	// Two weeks on is clear of both today and the other tests.
 	await page.getByRole('button', { name: 'Tuần sau' }).click();
 	await page.getByRole('button', { name: 'Tuần sau' }).click();
-	const calendar = page.getByTestId('booking-calendar');
+	const calendar = page.getByTestId('admin-shell').getByTestId('booking-calendar');
 	await expect
 		.poll(() => calendar.evaluate((element) => element.parentElement!.scrollTop))
 		.toBeGreaterThan(0);
