@@ -146,6 +146,12 @@ export default function BookingDesk({
 			if (id !== latest.current) return;
 			setBookings(mine);
 			setUnread(false);
+			// A lost reply may be reconciled only when the tab comes back online.
+			if (mine.current && sending.current) {
+				setAvailability(free);
+				setProblem(null);
+				return finishRequest();
+			}
 			showAvailability(free);
 		} catch (error) {
 			if (id !== latest.current) return;
@@ -229,7 +235,11 @@ export default function BookingDesk({
 				setChoice(null);
 				if (step === 'review') leave();
 			}
-			if (mine.current && step !== 'move') leave();
+			if (mine.current && step !== 'move') {
+				sending.current = null;
+				setDraft(EMPTY_DRAFT);
+				leave();
+			}
 		} catch {
 			// Still offline: the message is up, the form is as it was, and the key is kept.
 		}

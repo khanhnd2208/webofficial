@@ -104,23 +104,38 @@ describe('sending the request', () => {
 		expect(screen.getByText(/chưa được giữ riêng cho bạn/)).toBeInTheDocument();
 	});
 
-	it('starts a new request when the same time is booked again after cancellation', async () => {
-		const pending = bookingOf('09:00', '10:00');
-		mocks.request.mockResolvedValue(pending);
-		mocks.change.mockResolvedValue({ ...pending, state: 'CANCELLED' });
-		open({ choice: CHOICE });
-		send();
-		fireEvent.click(await screen.findByRole('button', { name: 'Hủy yêu cầu' }));
-		fireEvent.click(tile('Hủy lịch'));
-		await screen.findByText('Đã hủy lịch hẹn.');
-		fireEvent.click(tile('09:00 đến 09:30'));
-		fireEvent.click(tile('09:30 đến 10:00'));
-		fireEvent.click(tile('Tiếp tục'));
-		send();
-		await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' });
-		const [[first], [second]] = mocks.request.mock.calls;
-		expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
-	});
+	it.each(['response', 'later refresh'])(
+		'starts a new request after cancellation when first saved via %s',
+		async (via) => {
+			const pending = bookingOf('09:00', '10:00');
+			mocks.request.mockResolvedValue(pending);
+			mocks.change.mockResolvedValue({ ...pending, state: 'CANCELLED' });
+			if (via === 'later refresh') {
+				const offline = new BookingError('Mất kết nối.', 'OFFLINE');
+				mocks.request.mockRejectedValueOnce(offline);
+				mocks.mine
+					.mockRejectedValueOnce(offline)
+					.mockResolvedValueOnce({ current: pending, past: [] });
+			}
+			open({ choice: CHOICE });
+			send();
+			if (via === 'later refresh') {
+				await screen.findByRole('alert');
+				await waitFor(() => expect(tile('Gửi yêu cầu đặt lịch')).toBeEnabled());
+				fireEvent(document, new Event('visibilitychange'));
+			}
+			fireEvent.click(await screen.findByRole('button', { name: 'Hủy yêu cầu' }));
+			fireEvent.click(tile('Hủy lịch'));
+			await screen.findByText('Đã hủy lịch hẹn.');
+			fireEvent.click(tile('09:00 đến 09:30'));
+			fireEvent.click(tile('09:30 đến 10:00'));
+			fireEvent.click(tile('Tiếp tục'));
+			send();
+			await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' });
+			const [[first], [second]] = mocks.request.mock.calls;
+			expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+		},
+	);
 
 	it('keeps the words and the key when offline, so sending again cannot ask twice', async () => {
 		mocks.request.mockRejectedValue(new BookingError('Mất kết nối.', 'OFFLINE'));
