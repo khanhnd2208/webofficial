@@ -124,6 +124,7 @@ export default function BookingDesk({
 	}
 
 	function loseSession(message: string) {
+		sending.current = null;
 		if (page === 'mine') {
 			router.push(`${routes.login}?from=${encodeURIComponent(routes.myBooking)}`);
 			return;
@@ -222,8 +223,7 @@ export default function BookingDesk({
 			// The request went through and only its answer was lost.
 			if (step === 'review' && mine.current && error.code === 'OFFLINE') {
 				setProblem(null);
-				setJustSent(true);
-				return leave();
+				return finishRequest();
 			}
 			if (choice && !stillFree(choice, free)) {
 				setChoice(null);
@@ -235,6 +235,14 @@ export default function BookingDesk({
 		}
 	}
 
+	function finishRequest() {
+		sending.current = null;
+		setJustSent(true);
+		setDraft(EMPTY_DRAFT);
+		setChoice(null);
+		leave();
+	}
+
 	function send() {
 		if (!choice) return;
 		const content: Omit<NewRequest, 'idempotencyKey'> = { ...choice, ...draft };
@@ -243,15 +251,7 @@ export default function BookingDesk({
 			sending.current = { content: written, key: crypto.randomUUID() };
 		}
 		const { key } = sending.current;
-		void act(
-			() => bookingApi.request({ ...content, idempotencyKey: key }),
-			() => {
-				setJustSent(true);
-				setDraft(EMPTY_DRAFT);
-				setChoice(null);
-				leave();
-			},
-		);
+		void act(() => bookingApi.request({ ...content, idempotencyKey: key }), finishRequest);
 	}
 
 	async function startMove() {

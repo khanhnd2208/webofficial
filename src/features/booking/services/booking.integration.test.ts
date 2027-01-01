@@ -267,6 +267,36 @@ describe('changing one’s mind', () => {
 		expect((await getAvailability({}, clock)).slots).toHaveLength(5);
 	});
 
+	it('clears an old meeting link when approving a move without it', async () => {
+		const { id } = await ask('a', '09:00', '10:00');
+		await decideBooking(
+			OWNER.id,
+			id,
+			{ action: 'approve', version: 1, place: 'https://example.org/old' },
+			clock,
+		);
+		await changeOwnBooking(
+			'a',
+			id,
+			{ action: 'move', version: 2, start: at('10:00'), end: at('11:00') },
+			clock,
+		);
+		await decideBooking(
+			OWNER.id,
+			id,
+			{ action: 'approve', version: 3, mode: 'IN_PERSON', place: null },
+			clock,
+		);
+		expect((await getGuestBookings('a', clock)).current).toMatchObject({
+			mode: 'IN_PERSON',
+			place: null,
+		});
+		const mail = await prisma.bookingMail.findFirstOrThrow({
+			where: { appointmentId: id, event: 'MOVED' },
+		});
+		expect(mail.payload).toMatchObject({ place: null });
+	});
+
 	it('leaves everything as it was when the new time has gone meanwhile', async () => {
 		const { id } = await agreed('a', '09:00', '10:00');
 		await agreed('b', '10:00', '11:00');

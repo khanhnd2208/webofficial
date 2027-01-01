@@ -254,9 +254,11 @@ async function move(
 			},
 		},
 	});
-	await queueMail(tx, updated, waiting ? 'REQUEST_MOVED' : 'CHANGE_REQUESTED', ['OWNER'], {
-		previous: waiting ? row : undefined,
-	});
+	if (waiting) {
+		await queueMail(tx, updated, 'REQUEST_MOVED', ['GUEST', 'OWNER'], { previous: row });
+	} else {
+		await queueMail(tx, updated, 'CHANGE_REQUESTED', ['OWNER']);
+	}
 	return updated;
 }
 

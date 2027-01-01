@@ -48,6 +48,12 @@ const TO_GUEST: Partial<Record<BookingMailEvent, Wording>> = {
 		lead: 'Khánh đã nhận được yêu cầu của bạn. Giờ này chưa được giữ cho tới khi Khánh xác nhận; bạn sẽ nhận thêm một thư khi có câu trả lời.',
 		button: 'Xem yêu cầu',
 	},
+	REQUEST_MOVED: {
+		subject: 'Yêu cầu đặt lịch của bạn đã đổi giờ',
+		lead: 'Khánh đã nhận được yêu cầu với giờ mới. Giờ này chỉ được giữ sau khi Khánh xác nhận.',
+		timeLabel: 'Giờ mới',
+		button: 'Xem yêu cầu',
+	},
 	APPROVED: {
 		subject: 'Lịch hẹn của bạn đã được xác nhận',
 		lead: 'Khánh đã xác nhận lịch hẹn của bạn. Hẹn gặp bạn!',

@@ -155,7 +155,8 @@ the guest pages (`components/`) and the Studio page (`studio/`).
 - **Mail is written with the change it reports**, as `BookingMail` rows in the same transaction, and
   sent after the response. `startBookingMailSweep` (`src/instrumentation.ts`) looks once a minute for
   mail left over, retries at 1, 5, 30 and 120 minutes, then marks it failed for a manual resend in
-  Studio. It uses the inquiry mail settings. The guest's note is never put in mail.
+  Studio. Moving a pending request queues the revised time for both parties, superseding unsent
+  receipts for the previous time. It uses the inquiry mail settings. The guest's note is never put in mail.
 - Times are stored in UTC and always shown in Vietnam time, whatever the visitor's device says.
 
 ## 4. Database clients and boundaries

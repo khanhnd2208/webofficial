@@ -146,6 +146,21 @@ describe('booking mail', () => {
 		expect(new Set(sent.map(({ key }) => key)).size).toBe(2);
 	});
 
+	it('sends the updated waiting time to both people when the first receipt is delayed', async () => {
+		const { id } = await ask();
+		await changeOwnBooking(
+			'a',
+			id,
+			{ action: 'move', version: 1, start: at('10:00'), end: at('11:00') },
+			() => booked,
+		);
+		await prisma.bookingMail.updateMany({ data: { nextAttemptAt: new Date(booked) } });
+		await deliverDueMail(() => booked + 1);
+		expect(sent).toHaveLength(2);
+		expect(sent.flatMap((mail) => mail.to).sort()).toEqual(['a@example.com', 'owner@example.com']);
+		for (const mail of sent) expect(mail.text).toContain('10:00 – 11:00');
+	});
+
 	it('drops what a later change has made untrue', async () => {
 		const { id } = await ask();
 		await changeOwnBooking(
@@ -165,6 +180,7 @@ describe('booking mail', () => {
 		expect(await states()).toEqual([
 			'REQUESTED:GUEST:SUPERSEDED',
 			'REQUESTED:OWNER:SUPERSEDED',
+			'REQUEST_MOVED:GUEST:SUPERSEDED',
 			'REQUEST_MOVED:OWNER:SUPERSEDED',
 			'APPROVED:GUEST:SENT',
 		]);
