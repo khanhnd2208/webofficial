@@ -100,7 +100,8 @@ describe('sending the request', () => {
 		mocks.request.mockResolvedValue(bookingOf('09:00', '10:00'));
 		open({ choice: CHOICE });
 		send();
-		expect(await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' })).toHaveFocus();
+		const heading = await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' });
+		await waitFor(() => expect(heading).toHaveFocus());
 		expect(screen.getByText(/chưa được giữ riêng cho bạn/)).toBeInTheDocument();
 	});
 
