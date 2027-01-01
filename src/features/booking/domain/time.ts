@@ -114,6 +114,13 @@ export function durationLabel(minutes: number): string {
 	return [hours ? `${hours} giờ` : '', rest ? `${rest} phút` : ''].filter(Boolean).join(' ');
 }
 
+/** `Hôm nay`, `Ngày mai`, `Còn 5 ngày`: how far off a time is, in Vietnam days. */
+export function daysAwayLabel(now: Instant, at: Instant): string {
+	const days = Math.round((startOfDay(at) - startOfDay(now)) / DAY_MS);
+	if (days <= 0) return 'Hôm nay';
+	return days === 1 ? 'Ngày mai' : `Còn ${days} ngày`;
+}
+
 export function minutesBetween(startAt: Instant, endAt: Instant): number {
 	return Math.round((ms(endAt) - ms(startAt)) / 60_000);
 }

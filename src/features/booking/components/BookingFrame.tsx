@@ -2,7 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-import { Icon } from '@/components/ui/Icon';
 import { routes } from '@/config/routes';
 
 import styles from './booking.module.css';
@@ -53,21 +52,11 @@ export default function BookingFrame({
 						sizes="(max-width: 840px) 115px, 290px"
 						className={styles.picture}
 					/>
-					<ul className={styles.facts}>
-						<li>
-							<Icon name="schedule" size={18} />
-							Từ 30 phút
-						</li>
-						<li>
-							<Icon name="globe" size={18} />
-							Online hoặc trực tiếp
-						</li>
-					</ul>
 				</div>
 				<div className={styles.panel}>{children}</div>
 			</div>
 			<div className={styles.foot}>
-				<span>Giờ Việt Nam (UTC+7)</span>
+				<span>Giờ Việt Nam</span>
 				{showMineLink ? (
 					<Link href={routes.myBooking} className={styles.quietLink}>
 						Lịch hẹn của tôi

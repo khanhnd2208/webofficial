@@ -1,26 +1,16 @@
-/** The half-hours a guest has tapped, and how that choice survives a trip to Google. */
+/** The time a guest has chosen, and how that choice survives a trip to Google. */
 
 import { routes } from '@/config/routes';
 
-import { isDaySpan, type Span } from './rules';
+import { isDaySpan, longestRun, type Span } from './rules';
 import { atTime, clock, dayKey, SLOT_MS } from './time';
 
 const MAX_SLOTS = 48;
 
-/**
- * Tapping a half-hour next to the choice extends it; tapping one inside drops it and what follows
- * (or what comes before, for the first); tapping anywhere else starts again.
- */
-export function toggleSlot(choice: Span | null, slot: number): Span | null {
-	const only = { start: slot, end: slot + SLOT_MS };
-	if (!choice || dayKey(choice.start) !== dayKey(slot)) return only;
-	if (slot === choice.end) return { start: choice.start, end: only.end };
-	if (only.end === choice.start) return { start: slot, end: choice.end };
-	if (slot < choice.start || slot > choice.end) return only;
-	if (slot === choice.start) {
-		return only.end === choice.end ? null : { start: only.end, end: choice.end };
-	}
-	return { start: choice.start, end: slot };
+/** As many half-hours as wanted from this start, or as many as are free in a row. */
+export function spanFrom(start: number, wanted: number, free: ReadonlySet<number>): Span | null {
+	const count = Math.min(wanted, longestRun(start, free));
+	return count > 0 ? { start, end: start + count * SLOT_MS } : null;
 }
 
 export function slotsOf({ start, end }: Span): number[] {

@@ -27,7 +27,7 @@ import {
 } from '../domain/time';
 import type { OwnerDecisionInput } from '../schemas';
 import type { AdminBooking, AdminOverview, AdminWindow } from '../types';
-import BookingDetail from './BookingDetail';
+import BookingDetail, { recentPlaces } from './BookingDetail';
 import BookingList from './BookingList';
 import styles from './studio.module.css';
 import { studioApi } from './studioApi';
@@ -170,16 +170,17 @@ export default function BookingStudio({
 		});
 	}
 
-	function addTime(blocked: boolean) {
+	function addTime() {
 		const today = dayKey(now);
 		const target = day < today ? today : day;
-		const earliest = blocked ? now : bookableSpan(now).start;
-		const next = Math.ceil(earliest / SLOT_MS) * SLOT_MS;
+		const next = Math.ceil(bookableSpan(now).start / SLOT_MS) * SLOT_MS;
 		let start = Math.max(atTime(target, '09:00')!, next);
+		// Too late in the evening to be meant: offer the next morning.
 		if (dayKey(start) > target) start = atTime(dayKey(start), '09:00')!;
+		else if (start > atTime(target, '20:00')!) start = atTime(addDays(target, 1), '09:00')!;
 		const end = Math.min(start + HOUR_MS, startOfDay(start) + DAY_MS);
 		setProblem(null);
-		setOpen({ kind: 'window', blocked, window: null, span: { start, end } });
+		setOpen({ kind: 'window', window: null, span: { start, end } });
 	}
 
 	async function moveWindow(window: AdminWindow, span: Span) {
@@ -244,8 +245,8 @@ export default function BookingStudio({
 			!(await confirm({
 				title: 'Bỏ khung này và các tuần sau?',
 				description: open.window.blocked
-					? 'Các giờ trống bên dưới có thể được đặt lại. Những lần trước không đổi.'
-					: 'Các tuần sau có cùng ngày trong tuần và khung giờ cũng sẽ bị bỏ. Lịch đã duyệt vẫn giữ nguyên.',
+					? 'Giờ trống bên dưới sẽ mở lại.'
+					: 'Lịch đã duyệt vẫn giữ nguyên.',
 				confirmLabel: 'Bỏ các khung giờ',
 				tone: 'default',
 			}))
@@ -278,7 +279,7 @@ export default function BookingStudio({
 			!accepting &&
 			!(await confirm({
 				title: 'Tạm ngừng nhận lịch?',
-				description: 'Khách không gửi hoặc đổi giờ được nữa. Các lịch hẹn đã có vẫn giữ nguyên.',
+				description: 'Lịch hẹn đã có vẫn giữ nguyên.',
 				confirmLabel: 'Tạm ngừng',
 				tone: 'default',
 			}))
@@ -299,13 +300,9 @@ export default function BookingStudio({
 					{data.isOwner ? (
 						<>
 							<h2>Cho phép mọi người đặt lịch với bạn</h2>
+							<p>Bạn mở giờ trống, khách gửi yêu cầu, bạn duyệt.</p>
 							<p>
-								Khi bật, bạn vẽ giờ trống lên lịch tuần. Khách chọn giờ và gửi yêu cầu; giờ chỉ được
-								giữ khi bạn duyệt. Chưa có giờ trống thì chưa ai đặt được.
-							</p>
-							<p>
-								Thông báo sẽ hiển thị trên web cho <b>{email}</b>. Chỉ tài khoản này xem và duyệt
-								được.
+								Chỉ <b>{email}</b> xem và duyệt được.
 							</p>
 							{problem ? (
 								<p className={styles.problem} role="alert">
@@ -322,7 +319,6 @@ export default function BookingStudio({
 					) : (
 						<>
 							<h2>Lịch này thuộc về một tài khoản quản trị khác</h2>
-							<p>Chỉ tài khoản đã bật đặt lịch mới xem và duyệt được yêu cầu.</p>
 						</>
 					)}
 				</section>
@@ -354,9 +350,9 @@ export default function BookingStudio({
 		);
 	};
 	const tabs: [Tab, string, AdminBooking[], string][] = [
-		['waiting', 'Chờ duyệt', data.waiting, 'Không có yêu cầu nào đang chờ.'],
-		['upcoming', 'Sắp tới', data.upcoming, 'Chưa có lịch hẹn nào sắp tới.'],
-		['past', 'Đã qua', data.past, 'Chưa có lịch hẹn nào đã qua.'],
+		['waiting', 'Chờ duyệt', data.waiting, 'Không có yêu cầu chờ.'],
+		['upcoming', 'Sắp tới', data.upcoming, 'Chưa có lịch hẹn.'],
+		['past', 'Đã qua', data.past, 'Chưa có lịch hẹn.'],
 	];
 	const [, , listed, empty] = tabs.find(([key]) => key === tab)!;
 
@@ -369,7 +365,6 @@ export default function BookingStudio({
 						{accepting ? 'Đang nhận lịch' : 'Đang tạm ngừng'}
 					</AdminBadge>
 				}
-				description="Kéo hoặc chạm trên lịch để thêm giờ trống hoặc giờ bận. Chỉ lịch đã duyệt mới giữ chỗ."
 				actions={
 					<>
 						<AdminLink href={routes.booking} external icon="external" size="sm">
@@ -383,11 +378,8 @@ export default function BookingStudio({
 						>
 							{accepting ? 'Tạm ngừng nhận' : 'Nhận lịch lại'}
 						</AdminButton>
-						<AdminButton size="sm" tone="secondary" onClick={() => addTime(true)}>
-							Thêm giờ bận
-						</AdminButton>
-						<AdminButton size="sm" icon="plus" onClick={() => addTime(false)}>
-							Thêm giờ trống
+						<AdminButton size="sm" icon="plus" onClick={addTime}>
+							Thêm giờ
 						</AdminButton>
 					</>
 				}
@@ -410,6 +402,7 @@ export default function BookingStudio({
 					</div>
 					<BookingList
 						bookings={listed}
+						grouped={tab !== 'past'}
 						empty={empty}
 						onOpen={({ id }) => {
 							setProblem(null);
@@ -517,6 +510,7 @@ export default function BookingStudio({
 						key={`${shown.id}-${shown.version}`}
 						booking={shown}
 						waiting={data.waiting}
+						recentPlaces={recentPlaces(everything)}
 						now={now}
 						busy={busy}
 						problem={problem}

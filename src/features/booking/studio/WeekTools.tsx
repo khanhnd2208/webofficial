@@ -36,15 +36,16 @@ export default function WeekTools({
 		<div className={styles.weekTools}>
 			<details>
 				<summary>
-					Khách có thể đặt · {slots.length ? durationLabel(slots.length * 30) : 'Chưa có giờ'}
+					Khách có thể đặt ·{' '}
+					{slots.length
+						? durationLabel(slots.length * 30)
+						: data.schedule?.accepting
+							? 'Chưa có giờ'
+							: 'Đang tạm ngừng'}
 				</summary>
-				<p>
-					{!data.schedule?.accepting
-						? 'Bạn đang tạm ngừng nhận lịch.'
-						: !available.length
-							? 'Chọn “Thêm giờ trống” để mở lịch tuần này. Bạn có thể chặn giờ bận trước.'
-							: 'Trong tuần này, khách chỉ thấy giờ cách hiện tại ít nhất 4 tiếng, trong 28 ngày tới. Đã trừ giờ bận và lịch đã duyệt.'}
-				</p>
+				{windows.length && !groups.length && data.schedule?.accepting ? (
+					<p>Giờ đã mở quá sát (dưới 4 giờ), ngoài 28 ngày tới hoặc đã kín.</p>
+				) : null}
 				{groups.map(({ start, end }) => (
 					<div className={styles.range} key={start}>
 						<span>{dayLabel(dayKey(start))}</span>
@@ -52,10 +53,11 @@ export default function WeekTools({
 					</div>
 				))}
 			</details>
-			{windows.length ? (
+			{!windows.length ? (
+				<p className={styles.tip}>Kéo hoặc chạm trên lịch để mở giờ</p>
+			) : (
 				<details>
-					<summary>Quản lý {windows.length} khung giờ</summary>
-					<p>Chọn để sửa hoặc bỏ khung giờ, kể cả khi bị lịch khác che.</p>
+					<summary>Sửa {windows.length} khung giờ</summary>
 					{windows.map((w) => (
 						<button className={styles.range} type="button" onClick={() => onEdit(w)} key={w.id}>
 							<span>
@@ -65,7 +67,7 @@ export default function WeekTools({
 						</button>
 					))}
 				</details>
-			) : null}
+			)}
 		</div>
 	);
 }

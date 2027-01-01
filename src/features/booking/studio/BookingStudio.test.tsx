@@ -76,6 +76,18 @@ describe('answering requests', () => {
 		await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 	});
 
+	it('offers the last meeting link again instead of asking for it', async () => {
+		const earlier = adminBookingOf('Hà', '14:00', '15:00', {
+			state: 'CONFIRMED',
+			place: 'https://meet.example.com/room',
+		});
+		show(overviewOf({ waiting: [lan], upcoming: [earlier], week: [lan, earlier] }));
+		openRequest('Lan');
+		expect(screen.getByLabelText('Link họp')).toHaveValue('');
+		click('https://meet.example.com/room');
+		expect(screen.getByLabelText('Link họp')).toHaveValue('https://meet.example.com/room');
+	});
+
 	it('says how many others will be told before approving over them', async () => {
 		show(overviewOf({ waiting: [lan, minh], week: [lan, minh] }));
 		openRequest('Lan');
@@ -126,14 +138,16 @@ describe('free time without a mouse', () => {
 		show({ ...initial, windows: [...initial.windows, block], week: [held] });
 		fireEvent.click(screen.getByText(/Khách có thể đặt · 1 giờ/));
 		expect(screen.getByText('11:00 – 12:00')).toBeVisible();
-		fireEvent.click(screen.getByText('Quản lý 2 khung giờ'));
+		fireEvent.click(screen.getByText('Sửa 2 khung giờ'));
 		fireEvent.click(screen.getByRole('button', { name: /Mở.*09:00 – 12:00/ }));
 		expect(screen.getByRole('dialog', { name: 'Sửa giờ trống' })).toBeVisible();
 	});
 	it('blocks a weekly time before opening any windows', async () => {
 		show(overviewOf());
-		click('Thêm giờ bận');
+		click('Thêm giờ');
+		click('Giờ bận');
 		fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: DAY } });
+		fireEvent.change(screen.getByLabelText('Từ'), { target: { value: '09:00' } });
 		fireEvent.change(screen.getByLabelText('Lặp lại'), { target: { value: '3' } });
 		click('Chặn giờ này');
 		await waitFor(() =>
@@ -142,7 +156,7 @@ describe('free time without a mouse', () => {
 	});
 	it('adds a repeating window from the form', async () => {
 		show(overviewOf());
-		click('Thêm giờ trống');
+		click('Thêm giờ');
 		fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: DAY } });
 		fireEvent.change(screen.getByLabelText('Từ'), { target: { value: '14:00' } });
 		expect(screen.getByLabelText('Đến')).toHaveValue('15:00');

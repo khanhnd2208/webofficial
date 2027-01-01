@@ -6,6 +6,7 @@ import {
 	clock,
 	dayKey,
 	dayLabel,
+	daysAwayLabel,
 	dayStart,
 	durationLabel,
 	monthLabel,
@@ -33,6 +34,13 @@ describe('Vietnam time', () => {
 		expect(atTime('2027-01-11', '09:75')).toBeNull();
 		expect(atTime('2027-01-11', '24:30')).toBeNull();
 		expect(atTime('2027-01-11', '24:00')).toBe(dayStart('2027-01-12'));
+	});
+
+	it('counts days away by the Vietnam calendar, not by hours', () => {
+		const late = atTime('2027-01-11', '23:30')!;
+		expect(daysAwayLabel(late, atTime('2027-01-11', '23:59')!)).toBe('Hôm nay');
+		expect(daysAwayLabel(late, atTime('2027-01-12', '00:30')!)).toBe('Ngày mai');
+		expect(daysAwayLabel(late, atTime('2027-01-16', '08:00')!)).toBe('Còn 5 ngày');
 	});
 
 	it('starts the week on Monday', () => {

@@ -103,15 +103,12 @@ const choiceAt = (from: number, halves: number) => {
 	return `/dat-lich?gio=${encodeURIComponent(start)}&dai=${halves}`;
 };
 
-/** Turns to the test's day. The calendar opens on the first week that has free time. */
+/** Picks the test's day; every week with free time is on the page. */
 async function openDay(page: Page) {
 	const [, month, date] = DATE.split('-').map(Number);
 	const day = page
 		.getByRole('group', { name: 'Chọn ngày' })
 		.getByRole('button', { name: new RegExp(`, ${date} tháng ${month},`) });
-	const next = page.getByRole('button', { name: '7 ngày sau' });
-	await expect(next).toBeVisible();
-	while (!(await day.count())) await next.click();
 	await day.click();
 	await expect(day).toHaveAttribute('aria-pressed', 'true');
 }
@@ -129,23 +126,23 @@ test('a request is agreed, moved and cancelled, with both sides seeing every ste
 }) => {
 	const lan = await openAs(browser, guest('Lan'), '/dat-lich');
 	await openDay(lan);
-	await lan.getByRole('button', { name: '09:00 đến 09:30' }).click();
-	await lan.getByRole('button', { name: '09:30 đến 10:00' }).click();
-	await lan.getByRole('button', { name: '10:00 đến 10:30' }).click();
+	await lan.getByRole('button', { name: '09:00' }).click();
+	await lan.getByRole('button', { name: 'Thêm 30 phút' }).click();
+	await lan.getByRole('button', { name: 'Thêm 30 phút' }).click();
 	await expect(lan.getByText('09:00 – 10:30')).toBeVisible();
 	await lan.getByRole('button', { name: 'Tiếp tục' }).click();
-	await expect(lan.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeFocused();
-	await lan.getByRole('radio', { name: /Gặp trực tiếp/ }).check();
-	await lan.getByLabel(/Chỗ gặp bạn gợi ý/).fill('Thư viện trường');
+	await expect(lan.getByRole('heading', { name: '09:00 – 10:30' })).toBeFocused();
+	await lan.getByRole('radio', { name: /Trực tiếp/ }).check();
+	await lan.getByLabel(/Gặp ở đâu/).fill('Thư viện trường');
 	await lan.getByLabel(/Bạn muốn trao đổi điều gì/).fill('Đề tài khóa luận');
 
 	const sent: number[] = [];
 	lan.on('response', (response) => {
 		if (response.url().endsWith('/api/booking/requests')) sent.push(response.status());
 	});
-	await lan.getByRole('button', { name: 'Gửi yêu cầu đặt lịch' }).dblclick();
+	await lan.getByRole('button', { name: 'Gửi yêu cầu' }).dblclick();
 	await expect(lan.getByRole('heading', { name: 'Đã gửi yêu cầu' })).toBeVisible();
-	await expect(lan.getByText('Đang chờ tôi xác nhận')).toBeVisible();
+	await expect(lan.getByText('Chờ xác nhận')).toBeVisible();
 	expect(sent).toEqual([201]);
 
 	const studio = await openAs(browser, 'admin', '/admin/lich-hen');
@@ -161,7 +158,9 @@ test('a request is agreed, moved and cancelled, with both sides seeing every ste
 
 	await lan.getByRole('button', { name: 'Đổi giờ' }).click();
 	await openDay(lan);
-	await lan.getByRole('button', { name: '14:00 đến 14:30' }).click();
+	// The length of the meeting carries over to the new time.
+	await lan.getByRole('button', { name: '14:00' }).click();
+	await expect(lan.getByText('14:00 – 15:30')).toBeVisible();
 	await lan.getByRole('button', { name: 'Xin đổi sang giờ này' }).click();
 	await expect(lan.getByText(/Giờ cũ vẫn được giữ/)).toBeVisible();
 
@@ -177,13 +176,11 @@ test('a request is agreed, moved and cancelled, with both sides seeing every ste
 	await expect(move).toBeHidden();
 
 	await lan.goto('/dat-lich/cua-toi');
-	await expect(lan.getByText('14:00 – 14:30', { exact: true })).toBeVisible();
+	await expect(lan.getByText('14:00 – 15:30', { exact: true })).toBeVisible();
 	await expect(lan.getByText('Phòng 302, nhà A')).toBeVisible();
 	await lan.getByRole('button', { name: 'Hủy lịch hẹn' }).click();
 	await lan.getByRole('button', { name: 'Hủy lịch', exact: true }).click();
-	await expect(
-		lan.getByRole('heading', { name: 'Bạn chưa có lịch hẹn nào sắp tới' }),
-	).toBeVisible();
+	await expect(lan.getByRole('heading', { name: 'Bạn chưa có lịch hẹn' })).toBeVisible();
 });
 
 test('agreeing to one request tells the others who asked for the same time', async ({
@@ -192,7 +189,7 @@ test('agreeing to one request tells the others who asked for the same time', asy
 	const first = await openAs(browser, guest('Minh'), choiceAt(10, 2));
 	const second = await openAs(browser, guest('Hà'), choiceAt(10.5, 2));
 	for (const page of [first, second]) {
-		await page.getByRole('button', { name: 'Gửi yêu cầu đặt lịch' }).click();
+		await page.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 		await expect(page.getByRole('heading', { name: 'Đã gửi yêu cầu' })).toBeVisible();
 	}
 
@@ -207,8 +204,8 @@ test('agreeing to one request tells the others who asked for the same time', asy
 	await expect(first.getByRole('heading', { name: 'Hẹn gặp bạn!' })).toBeVisible();
 	await second.reload();
 	await openDay(second);
-	await expect(second.getByRole('button', { name: '10:30 đến 11:00' })).toHaveCount(0);
-	await expect(second.getByRole('button', { name: '11:00 đến 11:30' })).toBeVisible();
+	await expect(second.getByRole('button', { name: '10:30' })).toHaveCount(0);
+	await expect(second.getByRole('button', { name: '11:00' })).toBeVisible();
 });
 
 test('an answer lost on the way does not lose or repeat the request', async ({ browser }) => {
@@ -217,7 +214,7 @@ test('an answer lost on the way does not lose or repeat the request', async ({ b
 		await route.fetch();
 		await route.abort();
 	});
-	await page.getByRole('button', { name: 'Gửi yêu cầu đặt lịch' }).click();
+	await page.getByRole('button', { name: 'Gửi yêu cầu' }).click();
 	await expect(page.getByRole('heading', { name: 'Đã gửi yêu cầu' })).toBeVisible();
 	await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveCount(0);
 });
@@ -229,14 +226,14 @@ test('a visitor keeps the chosen time through sign-in, in any time zone', async 
 		userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Zalo iOS/1',
 	});
 	await openDay(page);
-	await page.getByRole('button', { name: '14:30 đến 15:00' }).click();
+	await page.getByRole('button', { name: '14:30' }).click();
 	const signIn = page.getByRole('link', { name: 'Đăng nhập bằng Google' });
 	const back = new URL((await signIn.getAttribute('href'))!, page.url()).searchParams.get('from');
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 
 	await addStudentSession(page.context(), guest('Bình'));
 	await page.goto(back!);
-	await expect(page.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Gửi yêu cầu' })).toBeVisible();
 	await expect(page.getByText('14:30 – 15:00')).toBeVisible();
 	await expect(page).toHaveURL(/\/dat-lich$/);
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
@@ -244,7 +241,7 @@ test('a visitor keeps the chosen time through sign-in, in any time zone', async 
 	// The phone's Back goes from the form to the calendar, not off the page.
 	await page.getByRole('button', { name: 'Chọn giờ khác' }).click();
 	await page.getByRole('button', { name: 'Tiếp tục' }).click();
-	await expect(page.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Gửi yêu cầu' })).toBeVisible();
 	await page.goBack();
 	await expect(page.getByRole('group', { name: 'Chọn ngày' })).toBeVisible();
 });
@@ -315,28 +312,23 @@ test('only the owner reaches the Studio page and its data', async ({ browser }) 
 	await expect(visitor).toHaveURL(/\/dang-nhap\?/);
 });
 
-test('a phone guest can switch durations and book a complete hour in one tap', async ({
+test('a phone guest sets the length beside the chosen time, and Back keeps both', async ({
 	browser,
 }) => {
 	const page = await openAs(browser, guest('Hoa'), '/dat-lich', {
 		viewport: { width: 375, height: 812 },
 	});
 	await openDay(page);
-	await page.getByRole('button', { name: '60 phút', exact: true }).click();
-	await expect(page.getByRole('button', { name: '11:30 đến 12:30' })).toHaveCount(0);
-	await page.getByRole('button', { name: '14:00 đến 15:00' }).click();
+	await page.getByRole('button', { name: '11:30' }).click();
+	await expect(page.getByRole('button', { name: 'Thêm 30 phút' })).toBeDisabled();
+	await page.getByRole('button', { name: '14:00' }).click();
+	await page.getByRole('button', { name: 'Thêm 30 phút' }).click();
 	await expect(page.getByText('14:00 – 15:00')).toBeVisible();
 	await page.getByRole('button', { name: 'Tiếp tục' }).click();
-	await expect(page.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Gửi yêu cầu' })).toBeVisible();
 	await page.goBack();
-	await expect(page.getByRole('button', { name: '60 phút', exact: true })).toHaveAttribute(
-		'aria-pressed',
-		'true',
-	);
-	await expect(page.getByRole('button', { name: '14:00 đến 15:00' })).toHaveAttribute(
-		'aria-pressed',
-		'true',
-	);
+	await expect(page.getByText('14:00 – 15:00')).toBeVisible();
+	await expect(page.getByRole('button', { name: '14:00' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('an owner can turn free time into a busy draft and preview its weekly repeats', async ({
@@ -345,14 +337,14 @@ test('an owner can turn free time into a busy draft and preview its weekly repea
 	const page = await openAs(browser, 'admin', '/admin/lich-hen', {
 		viewport: { width: 390, height: 844 },
 	});
-	await page.getByRole('button', { name: 'Thêm giờ trống' }).click();
+	await page.getByRole('button', { name: 'Thêm giờ', exact: true }).click();
 	const form = page.getByRole('dialog');
 	await form.getByRole('button', { name: 'Giờ bận', exact: true }).click();
 	await form.getByLabel('Ngày', { exact: true }).fill(DATE);
 	await form.getByLabel('Từ', { exact: true }).selectOption('09:00');
 	await form.getByLabel('Đến', { exact: true }).selectOption('10:00');
 	await form.getByLabel('Lặp lại').selectOption('3');
-	await expect(form.getByText(/3 lần, mỗi tuần một lần/)).toBeVisible();
+	await expect(form.getByText(/3 lần · đến/)).toBeVisible();
 	await expect(form.getByRole('button', { name: 'Chặn giờ này' })).toBeEnabled();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
