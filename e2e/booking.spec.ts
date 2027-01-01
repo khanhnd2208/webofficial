@@ -177,7 +177,7 @@ test('a request is agreed, moved and cancelled, with both sides seeing every ste
 	await expect(move).toBeHidden();
 
 	await lan.goto('/dat-lich/cua-toi');
-	await expect(lan.getByText('14:00 – 14:30')).toBeVisible();
+	await expect(lan.getByText('14:00 – 14:30', { exact: true })).toBeVisible();
 	await expect(lan.getByText('Phòng 302, nhà A')).toBeVisible();
 	await lan.getByRole('button', { name: 'Hủy lịch hẹn' }).click();
 	await lan.getByRole('button', { name: 'Hủy lịch', exact: true }).click();
@@ -292,7 +292,7 @@ test('pausing hides the ways in and keeps existing appointments', async ({ brows
 	const studio = await openAs(browser, 'admin', '/admin/lich-hen');
 	await studio.getByRole('button', { name: 'Tạm ngừng nhận' }).click();
 	await studio.getByTestId('admin-confirm-accept').click();
-	await expect(studio.getByText('Đang tạm ngừng')).toBeVisible();
+	await expect(studio.getByText('Đang tạm ngừng', { exact: true })).toBeVisible();
 
 	const visitor = await openAs(browser, guest('Vy'), '/dat-lich');
 	await expect(visitor.getByRole('heading', { name: 'Hiện tôi chưa nhận lịch mới' })).toBeVisible();
@@ -313,4 +313,46 @@ test('only the owner reaches the Studio page and its data', async ({ browser }) 
 	expect((await page.request.get('/api/admin/booking')).status()).toBe(403);
 	const visitor = await openAs(browser, null, '/dat-lich/cua-toi');
 	await expect(visitor).toHaveURL(/\/dang-nhap\?/);
+});
+
+test('a phone guest can switch durations and book a complete hour in one tap', async ({
+	browser,
+}) => {
+	const page = await openAs(browser, guest('Hoa'), '/dat-lich', {
+		viewport: { width: 375, height: 812 },
+	});
+	await openDay(page);
+	await page.getByRole('button', { name: '60 phút', exact: true }).click();
+	await expect(page.getByRole('button', { name: '11:30 đến 12:30' })).toHaveCount(0);
+	await page.getByRole('button', { name: '14:00 đến 15:00' }).click();
+	await expect(page.getByText('14:00 – 15:00')).toBeVisible();
+	await page.getByRole('button', { name: 'Tiếp tục' }).click();
+	await expect(page.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeVisible();
+	await page.goBack();
+	await expect(page.getByRole('button', { name: '60 phút', exact: true })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	);
+	await expect(page.getByRole('button', { name: '14:00 đến 15:00' })).toHaveAttribute(
+		'aria-pressed',
+		'true',
+	);
+});
+
+test('an owner can turn free time into a busy draft and preview its weekly repeats', async ({
+	browser,
+}) => {
+	const page = await openAs(browser, 'admin', '/admin/lich-hen', {
+		viewport: { width: 390, height: 844 },
+	});
+	await page.getByRole('button', { name: 'Thêm giờ trống' }).click();
+	const form = page.getByRole('dialog');
+	await form.getByRole('button', { name: 'Giờ bận', exact: true }).click();
+	await form.getByLabel('Ngày', { exact: true }).fill(DATE);
+	await form.getByLabel('Từ', { exact: true }).selectOption('09:00');
+	await form.getByLabel('Đến', { exact: true }).selectOption('10:00');
+	await form.getByLabel('Lặp lại').selectOption('3');
+	await expect(form.getByText(/3 lần, mỗi tuần một lần/)).toBeVisible();
+	await expect(form.getByRole('button', { name: 'Chặn giờ này' })).toBeEnabled();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

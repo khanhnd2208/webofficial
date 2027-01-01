@@ -132,7 +132,7 @@ page foot and the Dawn/Night toggle; `BookSheet` is the plain day-only version.
   phone, its warm edges); a flat colour shows as a lighter strip.
 - **Booking (`/dat-lich`) is a sheet with a margin**: the title and one picture on the left, the page's
   one task on the right (`booking.module.css`). Times are half-hour tiles; tapping neighbours makes
-  the meeting longer. The time zone is always named, and a request says plainly that it is waiting.
+  the meeting longer. The 30, 60 and 90 minute presets show only starts with enough consecutive time. Changing weeks clears the selection. An empty week offers a jump to the first available day. The time zone is always named, and a request says plainly that it is waiting.
 - **Fields are ruled lines** (`.book-field`), with the hint and error under them.
 - **Dialogs on these pages are paper too**; the colours reach them through `html:has(.book-desk)`.
 - The wood, board and grain (`desk.webp`, `board.webp`, `paper-grain.webp`) are drawn by
@@ -261,7 +261,7 @@ displayed in the browser top layer.
 - The booking calendar (`/admin/lich-hen`) uses four marks: hatched private busy time above green availability, free time is a green fill, a waiting
   request a dashed amber outline, an agreed appointment solid blue. A mouse draws, moves and stretches
   free time; touch and keyboard reach the same form by tapping or through **Thêm giờ trống** or **Thêm giờ bận**. Phones
-  show one day, with dots on the days that hold something. The detail drawer lets the owner confirm
+  show one day, with dots on the days that hold something. The week summary shows bookable ranges after lead time, busy blocks and approvals. A separate window list keeps covered times editable. The drawer switches between free and busy for new spans, preserves duration when moving the start and previews the last recurrence. Removing future occurrences requires confirmation. The detail drawer lets the owner confirm
   the meeting format and place alongside a new time. The expandable web inbox also appears on the booking sheet and in the account menu. Link and address drafts stay separate.
 - Overview is a work queue: requests waiting for approval, new inquiries, active classes, learning pulse, and a failed-notification
   alert when one exists. Inbox status filters are counted links in the URL; search and topic submit

@@ -67,6 +67,7 @@ export default function BookingDesk({
 	const [problem, setProblem] = useState<string | null>(initialChoice && !choice ? GONE : null);
 	const [done, setDone] = useState<string | null>(null);
 	const [draft, setDraft] = useState(EMPTY_DRAFT);
+	const [duration, setDuration] = useState(0);
 	const [busy, setBusy] = useState(false);
 	const [justSent, setJustSent] = useState(false);
 	const inApp = useSyncExternalStore(
@@ -186,6 +187,11 @@ export default function BookingDesk({
 			window.removeEventListener('popstate', back);
 		};
 	}, []);
+	useEffect(() => {
+		if (view !== 'current' && view !== 'full' && view !== 'paused') return;
+		const sync = window.setInterval(() => onReturn(), 45000);
+		return () => window.clearInterval(sync);
+	}, [view]);
 
 	const shownView = useRef(view);
 	useEffect(() => {
@@ -306,10 +312,7 @@ export default function BookingDesk({
 	}
 
 	const leads: Record<typeof view, [lead: string, picture: Picture]> = {
-		pick: [
-			'Bạn chọn một giờ thuận tiện nhé. Tôi sẽ xem và trả lời trong mục Lịch hẹn của tôi.',
-			'cups',
-		],
+		pick: ['Chọn giờ và gửi yêu cầu. Tôi sẽ xác nhận trong mục Lịch hẹn của tôi.', 'cups'],
 		move: ['Bạn chọn giờ mới phù hợp hơn nhé.', 'cups'],
 		review: ['Bạn có thể viết trước đôi dòng để tôi chuẩn bị cho buổi gặp.', 'notebook'],
 		current: [
@@ -331,7 +334,7 @@ export default function BookingDesk({
 		</p>
 	) : null;
 	const chosen = choice ? (
-		<p className={styles.chosen}>
+		<p className={styles.chosen} aria-live="polite">
 			<b>{rangeLabel(choice.start, choice.end)}</b>
 			<span>
 				{dayLabel(dayKey(choice.start))} · {durationLabel(minutesBetween(choice.start, choice.end))}
@@ -377,6 +380,8 @@ export default function BookingDesk({
 					{alert}
 					{availability?.slots.length ? (
 						<TimePicker
+							length={duration}
+							setLength={setDuration}
 							availability={availability}
 							choice={choice}
 							onChoose={(next) => {

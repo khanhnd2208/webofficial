@@ -11,13 +11,16 @@ import { Toast } from '@/components/ui/Dialog';
 import { routes } from '@/config/routes';
 import { AdminApiError } from '@/lib/admin/client';
 
-import type { Span } from '../domain/rules';
+import { bookableSpan, type Span } from '../domain/rules';
 import {
 	addDays,
 	atTime,
 	dayKey,
 	dayOfMonth,
 	HOUR_MS,
+	SLOT_MS,
+	startOfDay,
+	DAY_MS,
 	monthLabel,
 	weekdayShort,
 	weekStart,
@@ -30,6 +33,7 @@ import styles from './studio.module.css';
 import { studioApi } from './studioApi';
 import WeekCalendar from './WeekCalendar';
 import BookingInbox from '../components/BookingInbox';
+import WeekTools from './WeekTools';
 import WindowForm from './WindowForm';
 
 const REFRESH_MS = 60_000;
@@ -99,11 +103,15 @@ export default function BookingStudio({
 	}
 
 	async function show(nextDay: string) {
+		if (weekStart(nextDay) === week) {
+			setDay(nextDay);
+			return;
+		}
 		setDay(nextDay);
-		if (weekStart(nextDay) === week) return;
 		try {
 			await load(weekStart(nextDay));
 		} catch (error) {
+			setDay((current) => (current === nextDay ? data.weekStart : current));
 			setToast(messageOf(error));
 		}
 	}
@@ -151,6 +159,27 @@ export default function BookingStudio({
 		}
 		setProblem(null);
 		setOpen({ kind: 'window', window: null, span });
+	}
+
+	function editWindow(window: AdminWindow) {
+		setProblem(null);
+		setOpen({
+			kind: 'window',
+			window,
+			span: { start: Date.parse(window.startAt), end: Date.parse(window.endAt) },
+		});
+	}
+
+	function addTime(blocked: boolean) {
+		const today = dayKey(now);
+		const target = day < today ? today : day;
+		const earliest = blocked ? now : bookableSpan(now).start;
+		const next = Math.ceil(earliest / SLOT_MS) * SLOT_MS;
+		let start = Math.max(atTime(target, '09:00')!, next);
+		if (dayKey(start) > target) start = atTime(dayKey(start), '09:00')!;
+		const end = Math.min(start + HOUR_MS, startOfDay(start) + DAY_MS);
+		setProblem(null);
+		setOpen({ kind: 'window', blocked, window: null, span: { start, end } });
 	}
 
 	async function moveWindow(window: AdminWindow, span: Span) {
@@ -202,12 +231,26 @@ export default function BookingStudio({
 					? 'Đã thêm giờ bận.'
 					: 'Đã mở giờ trống.',
 		);
-		if (ok) close();
+		if (ok) {
+			close();
+			await show(dayKey(span.start));
+		}
 	}
-
 	async function removeWindow(following: boolean) {
 		if (open?.kind !== 'window' || !open.window) return;
 		const { id } = open.window;
+		if (
+			following &&
+			!(await confirm({
+				title: 'Bỏ khung này và các tuần sau?',
+				description: open.window.blocked
+					? 'Các giờ trống bên dưới có thể được đặt lại. Những lần trước không đổi.'
+					: 'Các tuần sau có cùng ngày trong tuần và khung giờ cũng sẽ bị bỏ. Lịch đã duyệt vẫn giữ nguyên.',
+				confirmLabel: 'Bỏ các khung giờ',
+				tone: 'default',
+			}))
+		)
+			return;
 		if (
 			await act(
 				() => (open.window?.blocked ? studioApi.removeBusy : studioApi.removeWindow)(id, following),
@@ -289,6 +332,7 @@ export default function BookingStudio({
 	}
 
 	const { accepting } = data.schedule;
+	const changingWeek = data.weekStart !== week;
 	/** On a phone only one day shows, so the day buttons say what the others hold. */
 	const marks = (key: string) => {
 		const on = ({ startAt }: { startAt: string }) => dayKey(startAt) === key;
@@ -325,7 +369,7 @@ export default function BookingStudio({
 						{accepting ? 'Đang nhận lịch' : 'Đang tạm ngừng'}
 					</AdminBadge>
 				}
-				description="Kéo hoặc chạm trên lịch để mở giờ trống. Khách gửi yêu cầu, giờ chỉ được giữ khi bạn duyệt."
+				description="Kéo hoặc chạm trên lịch để thêm giờ trống hoặc giờ bận. Chỉ lịch đã duyệt mới giữ chỗ."
 				actions={
 					<>
 						<AdminLink href={routes.booking} external icon="external" size="sm">
@@ -339,31 +383,10 @@ export default function BookingStudio({
 						>
 							{accepting ? 'Tạm ngừng nhận' : 'Nhận lịch lại'}
 						</AdminButton>
-						<AdminButton
-							size="sm"
-							tone="secondary"
-							onClick={() => {
-								const start = atTime(day < dayKey(now) ? dayKey(now) : day, '09:00')!;
-								setProblem(null);
-								setOpen({
-									kind: 'window',
-									blocked: true,
-									window: null,
-									span: { start, end: start + HOUR_MS },
-								});
-							}}
-						>
+						<AdminButton size="sm" tone="secondary" onClick={() => addTime(true)}>
 							Thêm giờ bận
 						</AdminButton>
-						<AdminButton
-							size="sm"
-							icon="plus"
-							onClick={() => {
-								const start = atTime(day < dayKey(now) ? dayKey(now) : day, '09:00')!;
-								setProblem(null);
-								setOpen({ kind: 'window', window: null, span: { start, end: start + HOUR_MS } });
-							}}
-						>
+						<AdminButton size="sm" icon="plus" onClick={() => addTime(false)}>
 							Thêm giờ trống
 						</AdminButton>
 					</>
@@ -412,49 +435,51 @@ export default function BookingStudio({
 							<Icon name="chevron_right" size={18} />
 						</button>
 					</div>
-					{narrow ? (
-						<div className={styles.dayPicker} role="group" aria-label="Chọn ngày">
-							{days.map((key) => (
-								<button
-									key={key}
-									type="button"
-									aria-pressed={key === day}
-									onClick={() => setDay(key)}
-								>
-									{weekdayShort(key)} <b>{dayOfMonth(key)}</b>
-									{marks(key)}
-								</button>
-							))}
-						</div>
-					) : null}
-					<WeekCalendar
-						key={narrow ? 'day' : 'week'}
-						days={narrow ? [day] : days}
-						now={now}
-						windows={data.windows}
-						bookings={data.week}
-						busy={busy}
-						onDraw={draw}
-						onMoveWindow={(window, span) => void moveWindow(window, span)}
-						onOpenWindow={(window) => {
-							setProblem(null);
-							setOpen({
-								kind: 'window',
-								window,
-								span: { start: Date.parse(window.startAt), end: Date.parse(window.endAt) },
-							});
-						}}
-						onOpenBooking={({ id }) => {
-							setProblem(null);
-							setOpen({ kind: 'booking', id });
-						}}
-					/>
-					<ul className={styles.legend}>
-						<li data-kind="blocked">Giờ bận</li>
-						<li data-kind="free">Giờ trống</li>
-						<li data-kind="PENDING">Chờ duyệt</li>
-						<li data-kind="CONFIRMED">Đã duyệt</li>
-					</ul>
+					{changingWeek ? (
+						<p role="status" className={styles.preview}>
+							Đang tải lịch tuần…
+						</p>
+					) : (
+						<>
+							<WeekTools key={data.weekStart} data={data} onEdit={editWindow} />
+							{narrow ? (
+								<div className={styles.dayPicker} role="group" aria-label="Chọn ngày">
+									{days.map((key) => (
+										<button
+											key={key}
+											type="button"
+											aria-pressed={key === day}
+											onClick={() => setDay(key)}
+										>
+											{weekdayShort(key)} <b>{dayOfMonth(key)}</b>
+											{marks(key)}
+										</button>
+									))}
+								</div>
+							) : null}
+							<WeekCalendar
+								key={narrow ? 'day' : 'week'}
+								days={narrow ? [day] : days}
+								now={now}
+								windows={data.windows}
+								bookings={data.week}
+								busy={busy}
+								onDraw={draw}
+								onMoveWindow={(window, span) => void moveWindow(window, span)}
+								onOpenWindow={editWindow}
+								onOpenBooking={({ id }) => {
+									setProblem(null);
+									setOpen({ kind: 'booking', id });
+								}}
+							/>
+							<ul className={styles.legend}>
+								<li data-kind="blocked">Giờ bận</li>
+								<li data-kind="free">Giờ trống</li>
+								<li data-kind="PENDING">Chờ duyệt</li>
+								<li data-kind="CONFIRMED">Đã duyệt</li>
+							</ul>
+						</>
+					)}
 				</section>
 			</div>
 
@@ -478,6 +503,8 @@ export default function BookingStudio({
 					<WindowForm
 						key={open.window?.id ?? 'new'}
 						span={open.span}
+						now={now}
+						onKindChange={(blocked) => setOpen({ ...open, blocked })}
 						blocked={open.blocked || open.window?.blocked}
 						existing={open.window !== null}
 						busy={busy}

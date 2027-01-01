@@ -114,6 +114,22 @@ describe('answering requests', () => {
 });
 
 describe('free time without a mouse', () => {
+	it('previews availability after subtracting busy time and lets owners edit covered windows', () => {
+		const initial = overviewOf();
+		const held = adminBookingOf('Hà', '10:00', '11:00', { state: 'CONFIRMED' });
+		const block = {
+			id: 'b',
+			blocked: true,
+			startAt: new Date(atTime(DAY, '09:00')).toISOString(),
+			endAt: held.startAt,
+		};
+		show({ ...initial, windows: [...initial.windows, block], week: [held] });
+		fireEvent.click(screen.getByText(/Khách có thể đặt · 1 giờ/));
+		expect(screen.getByText('11:00 – 12:00')).toBeVisible();
+		fireEvent.click(screen.getByText('Quản lý 2 khung giờ'));
+		fireEvent.click(screen.getByRole('button', { name: /Mở.*09:00 – 12:00/ }));
+		expect(screen.getByRole('dialog', { name: 'Sửa giờ trống' })).toBeVisible();
+	});
 	it('blocks a weekly time before opening any windows', async () => {
 		show(overviewOf());
 		click('Thêm giờ bận');
@@ -129,6 +145,8 @@ describe('free time without a mouse', () => {
 		click('Thêm giờ trống');
 		fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: DAY } });
 		fireEvent.change(screen.getByLabelText('Từ'), { target: { value: '14:00' } });
+		expect(screen.getByLabelText('Đến')).toHaveValue('15:00');
+		fireEvent.change(screen.getByLabelText('Đến'), { target: { value: '13:00' } });
 		expect(screen.getByRole('alert')).toHaveTextContent('Giờ kết thúc phải sau');
 		fireEvent.change(screen.getByLabelText('Đến'), { target: { value: '24:00' } });
 		fireEvent.change(screen.getByLabelText('Lặp lại'), { target: { value: '4' } });
@@ -142,6 +160,8 @@ describe('free time without a mouse', () => {
 		show(overviewOf());
 		fireEvent.click(screen.getByRole('button', { name: /^Giờ trống 09:00 – 12:00/ }));
 		click('Bỏ cả các tuần sau');
+		expect(api.removeWindow).not.toHaveBeenCalled();
+		click('Bỏ các khung giờ');
 		await waitFor(() => expect(api.removeWindow).toHaveBeenCalledWith('w1', true));
 	});
 });
