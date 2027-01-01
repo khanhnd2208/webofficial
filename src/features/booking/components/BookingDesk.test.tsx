@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { atTime } from '../testing/clock';
@@ -59,7 +59,7 @@ function open({
 }
 
 const tile = (name: string) => screen.getByRole('button', { name });
-const send = () => fireEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu đặt lịch' }));
+const send = () => fireEvent.click(screen.getByRole('button', { name: 'Gửi yêu cầu' }));
 
 beforeEach(() => {
 	vi.clearAllMocks();
@@ -68,48 +68,52 @@ beforeEach(() => {
 });
 
 describe('choosing a time', () => {
-	it('only offers consecutive starts for a chosen duration', () => {
+	it('moves the start with one tap and keeps the length wanted', () => {
 		open();
-		fireEvent.click(tile('60 phút'));
-		expect(screen.queryByRole('button', { name: '14:00 đến 15:00' })).toBeNull();
-		fireEvent.click(tile('09:30 đến 10:30'));
+		fireEvent.click(tile('09:00'));
+		fireEvent.click(tile('Thêm 30 phút'));
+		expect(screen.getByText('09:00 – 10:00')).toBeVisible();
+		fireEvent.click(tile('14:00'));
+		expect(screen.getByText('14:00 – 14:30')).toBeVisible();
+		fireEvent.click(tile('09:30'));
 		expect(screen.getByText('09:30 – 10:30')).toBeVisible();
-		fireEvent.click(tile('90 phút'));
-		expect(tile('09:00 đến 10:30')).toHaveAttribute('aria-pressed', 'false');
+		expect(tile('09:00')).toHaveAttribute('aria-pressed', 'false');
 	});
-	it('never leaves a previous week selected in an empty week', () => {
+
+	it('never lets the meeting run past the free time', () => {
 		open();
-		fireEvent.click(tile('09:00 đến 09:30'));
-		fireEvent.click(tile('7 ngày sau'));
+		fireEvent.click(tile('10:00'));
+		expect(tile('Thêm 30 phút')).toBeDisabled();
+		expect(tile('Bớt 30 phút')).toBeDisabled();
+		fireEvent.click(tile('10:00'));
 		expect(screen.queryByRole('button', { name: 'Tiếp tục' })).toBeNull();
-		expect(screen.queryByRole('button', { name: '09:00 đến 09:30' })).toBeNull();
-		fireEvent.click(screen.getByRole('button', { name: /Đến ngày còn trống/ }));
-		expect(tile('09:00 đến 09:30')).toBeEnabled();
 	});
-	it('grows with neighbouring half-hours and starts over with one that is apart', () => {
-		open();
-		fireEvent.click(tile('09:00 đến 09:30'));
-		fireEvent.click(tile('09:30 đến 10:00'));
-		expect(screen.getByText('09:00 – 10:00')).toBeInTheDocument();
-		fireEvent.click(tile('14:00 đến 14:30'));
-		expect(screen.getByText('14:00 – 14:30')).toBeInTheDocument();
-		expect(tile('09:00 đến 09:30')).toHaveAttribute('aria-pressed', 'false');
+
+	it('shows every week with room at once and skips the empty ones', () => {
+		const far = atTime('2027-02-03', '15:00');
+		open({ availability: { ...FREE, slots: [...FREE.slots, far] } });
+		const days = within(screen.getByRole('group', { name: 'Chọn ngày' })).getAllByRole('button');
+		expect(days).toHaveLength(14);
+		fireEvent.click(tile('09:00'));
+		fireEvent.click(tile('Thứ Tư, 3 tháng 2, còn 1 khung giờ'));
+		expect(screen.queryByRole('button', { name: 'Tiếp tục' })).toBeNull();
+		expect(tile('15:00')).toBeEnabled();
 	});
 
 	it('carries the chosen time through sign-in', () => {
 		open({ account: null });
-		fireEvent.click(tile('10:00 đến 10:30'));
+		fireEvent.click(tile('10:00'));
 		const href = screen.getByRole('link', { name: 'Google' }).getAttribute('href')!;
 		expect(new URL(href, 'http://localhost').searchParams.get('gio')).toBe('2027-01-13T10:00');
 	});
 
 	it('goes straight to the request when the time is brought back, unless it has gone', () => {
 		const { unmount } = open({ choice: CHOICE });
-		expect(screen.getByRole('heading', { name: 'Kiểm tra yêu cầu' })).toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: '09:00 – 10:00' })).toBeInTheDocument();
 		unmount();
 		open({ choice: CHOICE, availability: availabilityOf(['14:00']) });
 		expect(screen.getByRole('alert')).toHaveTextContent('không còn trống');
-		expect(tile('14:00 đến 14:30')).toBeInTheDocument();
+		expect(tile('14:00')).toBeInTheDocument();
 	});
 });
 
@@ -120,7 +124,7 @@ describe('sending the request', () => {
 		send();
 		const heading = await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' });
 		await waitFor(() => expect(heading).toHaveFocus());
-		expect(screen.getByText(/chưa được giữ riêng cho bạn/)).toBeInTheDocument();
+		expect(screen.getByText(/chỉ được giữ khi tôi xác nhận/)).toBeInTheDocument();
 	});
 
 	it.each(['response', 'later refresh'])(
@@ -140,14 +144,13 @@ describe('sending the request', () => {
 			send();
 			if (via === 'later refresh') {
 				await screen.findByRole('alert');
-				await waitFor(() => expect(tile('Gửi yêu cầu đặt lịch')).toBeEnabled());
+				await waitFor(() => expect(tile('Gửi yêu cầu')).toBeEnabled());
 				fireEvent(document, new Event('visibilitychange'));
 			}
 			fireEvent.click(await screen.findByRole('button', { name: 'Hủy yêu cầu' }));
 			fireEvent.click(tile('Hủy lịch'));
 			await screen.findByText('Đã hủy lịch hẹn.');
-			fireEvent.click(tile('09:00 đến 09:30'));
-			fireEvent.click(tile('09:30 đến 10:00'));
+			fireEvent.click(tile('09:00'));
 			fireEvent.click(tile('Tiếp tục'));
 			send();
 			await screen.findByRole('heading', { name: 'Đã gửi yêu cầu' });
@@ -184,9 +187,9 @@ describe('sending the request', () => {
 		mocks.availability.mockResolvedValue(availabilityOf(['14:00']));
 		open({ choice: CHOICE });
 		send();
-		expect(await screen.findByRole('button', { name: '14:00 đến 14:30' })).toBeInTheDocument();
+		expect(await screen.findByRole('button', { name: '14:00' })).toBeInTheDocument();
 		expect(screen.getByRole('alert')).toHaveTextContent('không còn trống');
-		expect(screen.queryByRole('button', { name: '09:00 đến 09:30' })).not.toBeInTheDocument();
+		expect(screen.queryByRole('button', { name: '09:00' })).not.toBeInTheDocument();
 	});
 
 	it('asks to sign in again, with the time still chosen, when the session has ended', async () => {

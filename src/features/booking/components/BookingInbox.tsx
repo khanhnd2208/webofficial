@@ -57,7 +57,7 @@ export default function BookingInbox({ revision }: { revision?: number | string 
 				}
 			}}
 		>
-			<summary>Thông báo lịch hẹn {latest !== seen ? <strong>Mới</strong> : null}</summary>
+			<summary>Thông báo {latest !== seen ? <strong>Mới</strong> : null}</summary>
 			<ul>
 				{items.map((item) => (
 					<li key={item.id}>

@@ -10,14 +10,15 @@ import { routes } from '@/config/routes';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
 import { startGoogleSignIn } from '@/lib/auth/startGoogleSignIn';
 
-import { choiceHref, isFree } from '../domain/choice';
+import { choiceHref, isFree, slotsOf, spanFrom } from '../domain/choice';
 import type { Span } from '../domain/rules';
-import { dayKey, dayLabel, durationLabel, minutesBetween, rangeLabel } from '../domain/time';
+import { minutesBetween, SLOT_MINUTES } from '../domain/time';
 import type { Availability, GuestBooking, GuestBookings } from '../types';
 import styles from './booking.module.css';
 import { bookingApi, BookingError, type NewRequest } from './bookingClient';
 import BookingInbox from './BookingInbox';
 import BookingFrame, { type Picture } from './BookingFrame';
+import ChosenBar from './ChosenBar';
 import CurrentBooking from './CurrentBooking';
 import PastBookings from './PastBookings';
 import ReviewForm, { type Draft } from './ReviewForm';
@@ -67,7 +68,8 @@ export default function BookingDesk({
 	const [problem, setProblem] = useState<string | null>(initialChoice && !choice ? GONE : null);
 	const [done, setDone] = useState<string | null>(null);
 	const [draft, setDraft] = useState(EMPTY_DRAFT);
-	const [duration, setDuration] = useState(0);
+	/** Half-hours wanted, kept while trying other start times. */
+	const [length, setLength] = useState(choice ? slotsOf(choice).length : 1);
 	const [busy, setBusy] = useState(false);
 	const [justSent, setJustSent] = useState(false);
 	const inApp = useSyncExternalStore(
@@ -278,6 +280,9 @@ export default function BookingDesk({
 		try {
 			setAvailability(await bookingApi.availability(true));
 			setChoice(null);
+			if (current) {
+				setLength(minutesBetween(current.startAt, current.endAt) / SLOT_MINUTES);
+			}
 			enter('move');
 		} catch (error) {
 			await recover(error);
@@ -312,17 +317,17 @@ export default function BookingDesk({
 	}
 
 	const leads: Record<typeof view, [lead: string, picture: Picture]> = {
-		pick: ['Chọn giờ và gửi yêu cầu. Tôi sẽ xác nhận trong mục Lịch hẹn của tôi.', 'cups'],
-		move: ['Bạn chọn giờ mới phù hợp hơn nhé.', 'cups'],
-		review: ['Bạn có thể viết trước đôi dòng để tôi chuẩn bị cho buổi gặp.', 'notebook'],
+		pick: ['Chọn một giờ, tôi sẽ xác nhận.', 'cups'],
+		move: ['Chọn giờ mới phù hợp hơn nhé.', 'cups'],
+		review: ['Viết đôi dòng để tôi chuẩn bị nhé.', 'notebook'],
 		current: [
 			current?.state === 'CONFIRMED'
-				? 'Cảm ơn bạn đã dành thời gian. Hẹn gặp bạn trong buổi trò chuyện tới.'
-				: 'Cảm ơn bạn. Tôi sẽ xem yêu cầu và trả lời sớm.',
+				? 'Cảm ơn bạn đã dành thời gian.'
+				: 'Cảm ơn bạn. Tôi sẽ trả lời sớm.',
 			'letter',
 		],
-		none: ['Nơi bạn xem, đổi hoặc hủy lịch hẹn với tôi.', 'quiet'],
-		error: ['Bạn chọn một giờ thuận tiện nhé.', 'quiet'],
+		none: ['Xem, đổi hoặc hủy lịch tại đây.', 'quiet'],
+		error: ['Bạn thử lại sau ít phút nhé.', 'quiet'],
 		paused: ['Tôi mở lịch theo từng đợt.', 'quiet'],
 		full: ['Tôi mở lịch theo từng đợt.', 'quiet'],
 	};
@@ -333,21 +338,13 @@ export default function BookingDesk({
 			{problem}
 		</p>
 	) : null;
-	const chosen = choice ? (
-		<p className={styles.chosen} aria-live="polite">
-			<b>{rangeLabel(choice.start, choice.end)}</b>
-			<span>
-				{dayLabel(dayKey(choice.start))} · {durationLabel(minutesBetween(choice.start, choice.end))}
-			</span>
-		</p>
-	) : null;
-	const nothing = (title: string, words: string, action: React.ReactNode) => (
+	const nothing = (title: string, words: string | null, action: React.ReactNode) => (
 		<div className={styles.nothing}>
 			{alert}
 			<h2 ref={headingRef} tabIndex={-1} className={styles.heading}>
 				{title}
 			</h2>
-			<p className={styles.words}>{words}</p>
+			{words ? <p className={styles.words}>{words}</p> : null}
 			{action}
 		</div>
 	);
@@ -361,7 +358,10 @@ export default function BookingDesk({
 			picture={picture}
 			showMineLink={page === 'book' && email !== null && !current}
 		>
-			{email ? <BookingInbox key={email} revision={current?.version ?? view} /> : null}
+			{/* News about a closed request; a live one shows its own state, and steps need no news. */}
+			{email && !current && !done && view !== 'review' ? (
+				<BookingInbox key={email} revision={view} />
+			) : null}
 			<p role="status" className={done ? styles.done : 'sr-only'}>
 				{done}
 			</p>
@@ -380,8 +380,7 @@ export default function BookingDesk({
 					{alert}
 					{availability?.slots.length ? (
 						<TimePicker
-							length={duration}
-							setLength={setDuration}
+							length={length}
 							availability={availability}
 							choice={choice}
 							onChoose={(next) => {
@@ -393,51 +392,48 @@ export default function BookingDesk({
 					) : (
 						<p className={styles.words}>Hiện không còn giờ trống nào khác.</p>
 					)}
-					<div className={`${styles.confirm} book-leaf`} data-chosen={choice ? '' : undefined}>
-						{chosen}
-						{!choice ? (
-							<button
-								type="button"
-								className={`book-button ${styles.wide} ${styles.idle}`}
-								disabled
-							>
-								Chọn giờ để tiếp tục
-							</button>
-						) : view === 'move' ? (
-							<button
-								type="button"
-								className={`book-button ${styles.wide}`}
-								onClick={move}
-								disabled={busy}
-							>
-								{busy
-									? 'Đang gửi…'
-									: current?.state === 'CONFIRMED'
-										? 'Xin đổi sang giờ này'
-										: 'Đổi sang giờ này'}
-							</button>
-						) : email ? (
-							<button
-								type="button"
-								className={`book-button ${styles.wide}`}
-								onClick={() => enter('review')}
-							>
-								Tiếp tục
-							</button>
-						) : inApp ? (
-							<Link
-								href={`${routes.login}?from=${encodeURIComponent(choiceHref(choice))}`}
-								className={`book-button ${styles.wide}`}
-							>
-								Đăng nhập bằng Google
-							</Link>
-						) : (
-							<SignInWithGoogleButton redirectTo={choiceHref(choice)} />
-						)}
-						{!email ? (
-							<p className={styles.caption}>Bạn cần đăng nhập Google để gửi yêu cầu.</p>
-						) : null}
-					</div>
+					{choice && availability ? (
+						<ChosenBar
+							choice={choice}
+							slots={availability.slots}
+							onLength={(next) => {
+								setLength(next);
+								setChoice(spanFrom(choice.start, next, new Set(availability.slots)));
+							}}
+						>
+							{view === 'move' ? (
+								<button
+									type="button"
+									className={`book-button ${styles.wide}`}
+									onClick={move}
+									disabled={busy}
+								>
+									{busy
+										? 'Đang gửi…'
+										: current?.state === 'CONFIRMED'
+											? 'Xin đổi sang giờ này'
+											: 'Đổi sang giờ này'}
+								</button>
+							) : email ? (
+								<button
+									type="button"
+									className={`book-button ${styles.wide}`}
+									onClick={() => enter('review')}
+								>
+									Tiếp tục
+								</button>
+							) : inApp ? (
+								<Link
+									href={`${routes.login}?from=${encodeURIComponent(choiceHref(choice))}`}
+									className={`book-button ${styles.wide}`}
+								>
+									Đăng nhập bằng Google
+								</Link>
+							) : (
+								<SignInWithGoogleButton redirectTo={choiceHref(choice)} />
+							)}
+						</ChosenBar>
+					) : null}
 				</>
 			) : null}
 			{view === 'review' && choice && email ? (
@@ -458,11 +454,10 @@ export default function BookingDesk({
 					onSend={send}
 				/>
 			) : null}
-			{view === 'current' && current && email ? (
+			{view === 'current' && current ? (
 				<CurrentBooking
 					key={`${current.id}-${current.version}`}
 					booking={current}
-					email={email}
 					now={now}
 					justSent={justSent}
 					busy={busy}
@@ -475,8 +470,8 @@ export default function BookingDesk({
 			) : null}
 			{view === 'none'
 				? nothing(
-						'Bạn chưa có lịch hẹn nào sắp tới',
-						'Khi bạn gửi yêu cầu, nó sẽ hiện ở đây.',
+						'Bạn chưa có lịch hẹn',
+						null,
 						<Link href={routes.booking} className="book-button">
 							Đặt lịch
 						</Link>,
@@ -485,25 +480,15 @@ export default function BookingDesk({
 			{view === 'error'
 				? nothing(
 						'Chưa tải được lịch',
-						'Bạn thử lại sau ít phút nhé.',
+						null,
 						<button type="button" className="book-button" onClick={() => window.location.reload()}>
 							Thử lại
 						</button>,
 					)
 				: null}
-			{view === 'paused'
-				? nothing(
-						'Hiện tôi chưa nhận lịch mới',
-						'Nếu cần trao đổi, bạn cứ viết cho tôi vài dòng.',
-						write,
-					)
-				: null}
+			{view === 'paused' ? nothing('Hiện tôi chưa nhận lịch mới', null, write) : null}
 			{view === 'full'
-				? nothing(
-						'Bốn tuần tới chưa có giờ trống',
-						'Bạn quay lại sau, hoặc viết cho tôi vài dòng để hẹn giờ khác nhé.',
-						write,
-					)
+				? nothing('Bốn tuần tới chưa có giờ trống', 'Viết cho tôi để hẹn giờ khác nhé.', write)
 				: null}
 			{page === 'mine' && view !== 'move' ? <PastBookings past={past} /> : null}
 		</BookingFrame>

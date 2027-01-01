@@ -1,15 +1,15 @@
 'use client';
 
-import { useState, type ReactNode, type Ref } from 'react';
+import { useState, type Ref } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
 
 import { calendarHref, placeHref } from '../domain/choice';
-import { MODE_LABELS, whenLabel } from '../domain/labels';
-import { dayKey, dayLabel, durationLabel, minutesBetween, rangeLabel } from '../domain/time';
+import { dayKey, dayLabel, daysAwayLabel, rangeLabel } from '../domain/time';
 import type { GuestBooking } from '../types';
 import styles from './booking.module.css';
-import Lines from './Lines';
+import { MODE_ICONS, MODE_NAMES } from './modes';
+import When from './When';
 
 export function PlaceText({ place }: { place: string }) {
 	const href = placeHref(place);
@@ -21,10 +21,23 @@ export function PlaceText({ place }: { place: string }) {
 	);
 }
 
+/** Where a request stands, drawn instead of explained. */
+function Progress() {
+	return (
+		<ol className={styles.progress}>
+			<li data-done="">
+				<Icon name="check" size={14} />
+				Đã gửi
+			</li>
+			<li aria-current="step">Chờ xác nhận</li>
+			<li>Gặp nhau</li>
+		</ol>
+	);
+}
+
 /** The request or appointment still ahead: how it stands, and the way to move or cancel it. */
 export default function CurrentBooking({
 	booking,
-	email,
 	now,
 	justSent,
 	busy,
@@ -35,7 +48,6 @@ export default function CurrentBooking({
 	onCancel,
 }: {
 	booking: GuestBooking;
-	email: string;
 	now: number;
 	justSent: boolean;
 	busy: boolean;
@@ -49,71 +61,74 @@ export default function CurrentBooking({
 	const [asking, setAsking] = useState(false);
 	const waiting = booking.state === 'PENDING';
 	const started = new Date(booking.startAt).getTime() <= now;
-
-	const rows: [string, ReactNode][] = [
-		['Ngày', dayLabel(dayKey(booking.startAt), { year: true })],
-		['Giờ Việt Nam', rangeLabel(booking.startAt, booking.endAt)],
-		['Thời lượng', durationLabel(minutesBetween(booking.startAt, booking.endAt))],
-		['Cách gặp', MODE_LABELS[booking.mode]],
-	];
-	if (booking.place) {
-		rows.push([
-			booking.mode === 'ONLINE' ? 'Link họp' : 'Địa điểm',
-			<PlaceText key="place" place={booking.place} />,
-		]);
-	} else if (booking.suggestedPlace && booking.mode === 'IN_PERSON') {
-		rows.push(['Chỗ bạn gợi ý', booking.suggestedPlace]);
-	}
+	const suggested = booking.mode === 'IN_PERSON' ? booking.suggestedPlace : null;
 
 	return (
 		<div className={styles.current}>
-			<p className={waiting ? styles.waiting : styles.confirmed}>
-				<Icon name={waiting ? 'schedule' : 'check_circle'} size={20} />
-				{waiting ? 'Đang chờ tôi xác nhận' : 'Đã xác nhận'}
-			</p>
 			<h2 ref={headingRef} tabIndex={-1} className={styles.heading}>
 				{!waiting ? 'Hẹn gặp bạn!' : justSent ? 'Đã gửi yêu cầu' : 'Yêu cầu của bạn'}
 			</h2>
-			<Lines rows={rows} />
+			{waiting ? (
+				<Progress />
+			) : (
+				<p className={styles.confirmed}>
+					<Icon name="check_circle" size={20} />
+					Đã xác nhận · {started ? 'Đang diễn ra' : daysAwayLabel(now, booking.startAt)}
+				</p>
+			)}
+
+			<div className={styles.ticket}>
+				<When startAt={booking.startAt} endAt={booking.endAt} />
+				<p className={styles.where}>
+					<Icon name={MODE_ICONS[booking.mode]} size={20} />
+					<span>
+						{booking.place ? (
+							<PlaceText place={booking.place} />
+						) : (
+							<>
+								{MODE_NAMES[booking.mode]}
+								{suggested ? ` · ${suggested}` : ''}
+							</>
+						)}
+					</span>
+				</p>
+				{booking.state === 'CONFIRMED' && !started ? (
+					<a
+						href={calendarHref(booking.startAt, booking.endAt, booking.place)}
+						target="_blank"
+						rel="noopener noreferrer"
+						className={styles.calendarLink}
+					>
+						<Icon name="calendar_month" size={20} />
+						<span>Thêm vào Google Calendar</span>
+					</a>
+				) : null}
+			</div>
+
 			{booking.proposed ? (
 				<div className={styles.proposal}>
 					<p>
-						Bạn xin đổi sang <b>{whenLabel(booking.proposed)}</b>. Giờ cũ vẫn được giữ cho tới khi
-						tôi xác nhận.
+						Chờ đổi sang{' '}
+						<b>
+							{rangeLabel(booking.proposed.startAt, booking.proposed.endAt)},{' '}
+							{dayLabel(dayKey(booking.proposed.startAt))}
+						</b>
+						. Giờ cũ vẫn được giữ.
 					</p>
 					<button type="button" className={styles.quietLink} onClick={onKeep} disabled={busy}>
 						Thôi, giữ giờ cũ
 					</button>
 				</div>
 			) : null}
-			<p className={styles.words}>
-				{waiting ? 'Giờ này chưa được giữ riêng cho bạn cho tới khi tôi xác nhận. ' : ''}Xem thông
-				báo và thông tin cuộc hẹn trên web bằng tài khoản{' '}
-				<span className={styles.email}>{email}</span>.
-			</p>
-			{booking.state === 'CONFIRMED' ? (
-				<a
-					href={calendarHref(booking.startAt, booking.endAt, booking.place)}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="book-link"
-				>
-					Thêm vào Google Calendar
-				</a>
-			) : null}
+			{waiting ? <p className={styles.words}>Giờ này chỉ được giữ khi tôi xác nhận.</p> : null}
 			{problem ? (
 				<p role="alert" className="book-notice">
 					{problem}
 				</p>
 			) : null}
-			{started ? (
-				<p className={styles.words}>Buổi hẹn đã bắt đầu nên không đổi hoặc hủy được nữa.</p>
-			) : asking ? (
+			{started ? null : asking ? (
 				<div className={styles.ask} role="group" aria-label="Xác nhận hủy">
-					<p>
-						<b>{waiting ? 'Hủy yêu cầu này?' : 'Hủy lịch hẹn này?'}</b> Giờ này sẽ dành cho người
-						khác.
-					</p>
+					<b>{waiting ? 'Hủy yêu cầu này?' : 'Hủy lịch hẹn này?'}</b>
 					<div className={styles.actions}>
 						<button type="button" className="book-button" onClick={onCancel} disabled={busy}>
 							{busy ? 'Đang hủy…' : 'Hủy lịch'}

@@ -3,12 +3,14 @@
 import { useId, useState } from 'react';
 
 import { AdminButton } from '@/components/admin/AdminPrimitives';
+import { Icon } from '@/components/ui/Icon';
 
 import { PlaceText } from '../components/CurrentBooking';
-import { MODE_LABELS, whenLabel } from '../domain/labels';
+import { MODE_LABELS } from '../domain/labels';
 import { MESSAGE_MAX, overlaps, PLACE_MAX } from '../domain/rules';
 import type { OwnerDecisionInput } from '../schemas';
-import { BOOKING_MODES, type AdminBooking, type TimeRange } from '../types';
+import { dayKey, dayLabel, durationLabel, minutesBetween, rangeLabel } from '../domain/time';
+import { BOOKING_MODES, type AdminBooking, type BookingMode, type TimeRange } from '../types';
 import { StateBadge } from './BookingList';
 import styles from './studio.module.css';
 
@@ -25,11 +27,32 @@ export function rivals(booking: AdminBooking, waiting: readonly AdminBooking[]):
 	);
 }
 
+/** The link or address given last for each way of meeting, to offer again. */
+export function recentPlaces(
+	bookings: readonly AdminBooking[],
+): Partial<Record<BookingMode, string>> {
+	const places: Partial<Record<BookingMode, string>> = {};
+	for (const booking of [...bookings].sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+		if (booking.place) places[booking.mode] ??= booking.place;
+	}
+	return places;
+}
+
+function TimeText({ startAt, endAt }: TimeRange) {
+	return (
+		<span className={styles.when}>
+			<b>{rangeLabel(startAt, endAt)}</b>
+			{dayLabel(dayKey(startAt))} · {durationLabel(minutesBetween(startAt, endAt))}
+		</span>
+	);
+}
+
 type Panel = 'main' | 'decline' | 'cancel';
 
 export default function BookingDetail({
 	booking,
 	waiting,
+	recentPlaces: recent,
 	now,
 	busy,
 	problem,
@@ -37,6 +60,7 @@ export default function BookingDetail({
 }: {
 	booking: AdminBooking;
 	waiting: AdminBooking[];
+	recentPlaces: Partial<Record<BookingMode, string>>;
 	now: number;
 	busy: boolean;
 	problem: string | null;
@@ -62,6 +86,9 @@ export default function BookingDetail({
 	const approve = () =>
 		onDecide({ action: 'approve', version, mode, place: place.trim() || null }, others);
 
+	const closed = !pending && !agreed;
+	const offer = (mode === 'IN_PERSON' && booking.suggestedPlace) || recent[mode];
+
 	const meeting = (
 		<>
 			<div className={styles.field}>
@@ -85,10 +112,19 @@ export default function BookingDetail({
 					value={place}
 					maxLength={PLACE_MAX * 2}
 					autoComplete="off"
-					placeholder={mode === 'ONLINE' ? 'https://meet.google.com/…' : 'Địa chỉ hoặc phòng'}
+					placeholder="Có thể điền sau"
 					onChange={(event) => setPlaces({ ...places, [mode]: event.target.value })}
 				/>
-				<small>Khách nhận được thông tin này trên web. Có thể để trống và điền sau.</small>
+				{offer && !place ? (
+					<button
+						type="button"
+						className={styles.suggest}
+						onClick={() => setPlaces({ ...places, [mode]: offer })}
+					>
+						<Icon name="add" size={16} />
+						<span>{offer}</span>
+					</button>
+				) : null}
 			</div>
 		</>
 	);
@@ -100,11 +136,9 @@ export default function BookingDetail({
 				rows={3}
 				value={message}
 				maxLength={MESSAGE_MAX}
+				placeholder="Không bắt buộc"
 				onChange={(event) => setMessage(event.target.value)}
 			/>
-			<small>
-				Không bắt buộc. {message.length}/{MESSAGE_MAX} ký tự.
-			</small>
 		</div>
 	);
 
@@ -115,18 +149,26 @@ export default function BookingDetail({
 			</p>
 			<dl>
 				<dt>{booking.proposed ? 'Giờ đang giữ' : 'Thời gian'}</dt>
-				<dd>{whenLabel(booking)}</dd>
+				<dd>
+					<TimeText {...booking} />
+				</dd>
 				{booking.proposed ? (
 					<>
 						<dt>Khách xin đổi sang</dt>
-						<dd>{whenLabel(booking.proposed)}</dd>
+						<dd>
+							<TimeText {...booking.proposed} />
+						</dd>
 					</>
 				) : null}
-				<dt>Khách muốn</dt>
-				<dd>
-					{MODE_LABELS[booking.mode]}
-					{booking.suggestedPlace ? `, gợi ý: ${booking.suggestedPlace}` : ''}
-				</dd>
+				{closed || booking.suggestedPlace ? (
+					<>
+						<dt>Khách muốn</dt>
+						<dd>
+							{MODE_LABELS[booking.mode]}
+							{booking.suggestedPlace ? ` · ${booking.suggestedPlace}` : ''}
+						</dd>
+					</>
+				) : null}
 				{booking.place ? (
 					<>
 						<dt>{booking.mode === 'ONLINE' ? 'Link họp' : 'Địa điểm'}</dt>
@@ -135,12 +177,12 @@ export default function BookingDetail({
 						</dd>
 					</>
 				) : null}
-				<dt>Lời nhắn</dt>
-				<dd className={styles.note}>{booking.note ?? 'Không có'}</dd>
-				<dt>Email</dt>
-				<dd>
-					<a href={`mailto:${booking.email}`}>{booking.email}</a>
-				</dd>
+				{booking.note ? (
+					<>
+						<dt>Lời nhắn</dt>
+						<dd className={styles.note}>{booking.note}</dd>
+					</>
+				) : null}
 				{booking.closeMessage ? (
 					<>
 						<dt>Bạn đã nhắn</dt>
@@ -158,11 +200,7 @@ export default function BookingDetail({
 			{panel === 'main' && pending ? (
 				<div className={styles.form}>
 					{meeting}
-					{others ? (
-						<p className={styles.warning}>
-							{others} yêu cầu khác trùng giờ này. Khi bạn duyệt, họ sẽ được báo chọn giờ khác.
-						</p>
-					) : null}
+					{others ? <p className={styles.warning}>{others} yêu cầu khác trùng giờ này.</p> : null}
 					<div className={styles.buttons}>
 						<AdminButton icon="check" pending={busy} onClick={approve}>
 							Duyệt
@@ -177,11 +215,7 @@ export default function BookingDetail({
 			{panel === 'main' && agreed && booking.proposed ? (
 				<div className={styles.form}>
 					{meeting}
-					{others ? (
-						<p className={styles.warning}>
-							{others} yêu cầu khác trùng giờ mới. Khi bạn đồng ý, họ sẽ được báo chọn giờ khác.
-						</p>
-					) : null}
+					{others ? <p className={styles.warning}>{others} yêu cầu khác trùng giờ mới.</p> : null}
 					<div className={styles.buttons}>
 						<AdminButton icon="check" pending={busy} onClick={approve}>
 							Đồng ý đổi giờ

@@ -29,10 +29,13 @@ export function StateBadge({ booking }: { booking: AdminBooking }) {
 
 export default function BookingList({
 	bookings,
+	grouped,
 	empty,
 	onOpen,
 }: {
 	bookings: AdminBooking[];
+	/** The list holds one state, named above it, so only the exceptions carry a badge. */
+	grouped: boolean;
 	empty: string;
 	onOpen: (booking: AdminBooking) => void;
 }) {
@@ -49,7 +52,7 @@ export default function BookingList({
 								{dayLabel(dayKey(time.startAt))}, {rangeLabel(time.startAt, time.endAt)}
 							</span>
 							<span className={styles.tags}>
-								<StateBadge booking={booking} />
+								{!grouped || booking.proposed ? <StateBadge booking={booking} /> : null}
 								<AdminBadge>{MODE_LABELS[booking.mode]}</AdminBadge>
 								{booking.state === 'CONFIRMED' && !booking.place ? (
 									<AdminBadge tone="warning">

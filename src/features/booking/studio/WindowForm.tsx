@@ -88,9 +88,6 @@ export default function WindowForm({
 					</button>
 				</div>
 			) : null}
-			{blocked ? (
-				<p>Khách không thể đặt giờ bận, kể cả khi bạn mở giờ trống trùng với khoảng này.</p>
-			) : null}
 			<div className={styles.field}>
 				<label htmlFor={`${id}-day`}>Ngày</label>
 				<input
@@ -141,7 +138,7 @@ export default function WindowForm({
 						<option value={1}>Chỉ ngày này</option>
 						{Array.from({ length: MAX_REPEAT_WEEKS - 1 }, (_, index) => index + 2).map((count) => (
 							<option key={count} value={count}>
-								Hằng tuần, trong {count} tuần
+								Hằng tuần, {count} tuần
 							</option>
 						))}
 					</select>
@@ -154,20 +151,17 @@ export default function WindowForm({
 					</strong>
 					{weeks > 1 ? (
 						<p>
-							{weeks} lần, mỗi tuần một lần · Kết thúc {dayLabel(last, { year: true })}
+							{weeks} lần · đến {dayLabel(last, { year: true })}
 						</p>
 					) : null}
 					{!blocked && start < limits.start ? (
 						<p>
-							Khách chỉ đặt được trước ít nhất 4 giờ.{' '}
 							{end <= limits.start
-								? 'Lần này sẽ không hiện với khách.'
-								: 'Phần quá sát giờ sẽ bị ẩn.'}
+								? 'Khách không thấy: còn dưới 4 giờ.'
+								: 'Phần còn dưới 4 giờ sẽ bị ẩn.'}
 						</p>
 					) : null}
-					{!blocked && start >= limits.end ? (
-						<p>Khách sẽ thấy khung này khi còn trong 28 ngày tới.</p>
-					) : null}
+					{!blocked && start >= limits.end ? <p>Khách thấy khi còn trong 28 ngày.</p> : null}
 				</div>
 			) : null}
 			{problem ? (
@@ -180,11 +174,7 @@ export default function WindowForm({
 			</AdminButton>
 			{existing ? (
 				<div className={styles.removal}>
-					<p>
-						{blocked
-							? 'Bỏ giờ bận sẽ mở lại phần giờ trống bị che.'
-							: 'Lịch hẹn đã duyệt không bị ảnh hưởng khi bạn bỏ giờ trống.'}
-					</p>
+					{blocked ? null : <p>Lịch đã duyệt vẫn giữ nguyên.</p>}
 					<AdminButton
 						type="button"
 						tone="secondary"

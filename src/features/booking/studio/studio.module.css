@@ -620,6 +620,10 @@
 	color: var(--foreground-secondary);
 	margin: 0 0 6px;
 }
+.weekTools .tip {
+	margin: 0;
+	padding: 12px 0;
+}
 .range {
 	display: flex;
 	flex-wrap: wrap;
@@ -679,4 +683,29 @@ button.range:hover {
 		min-height: 44px;
 		font-size: 16px;
 	}
+}
+.suggest {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	min-height: 32px;
+	font-size: 13px;
+	text-align: left;
+	color: var(--accent);
+}
+.suggest span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.suggest:hover span {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.when b {
+	display: block;
+	font-size: 18px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
