@@ -19,6 +19,7 @@ export const BOOKING_MAIL_EVENTS = [
 	'REQUEST_MOVED',
 	/** The guest asks to move an agreed appointment. To the owner. */
 	'CHANGE_REQUESTED',
+	'CHANGE_WITHDRAWN',
 	'APPROVED',
 	'DECLINED',
 	/** Another request got the time. */
@@ -34,7 +35,6 @@ export const BOOKING_MAIL_EVENTS = [
 ] as const;
 export type BookingMailEvent = (typeof BOOKING_MAIL_EVENTS)[number];
 export type MailRecipient = 'GUEST' | 'OWNER';
-export type MailState = 'QUEUED' | 'SENDING' | 'SENT' | 'RETRY' | 'FAILED' | 'SUPERSEDED';
 
 export interface TimeRange {
 	startAt: string;
@@ -78,22 +78,14 @@ export interface GuestBookings {
 }
 
 export interface AdminWindow extends TimeRange {
+	blocked?: boolean;
 	id: string;
-}
-
-export interface AdminMail {
-	id: string;
-	recipient: MailRecipient;
-	event: BookingMailEvent;
-	state: MailState;
 }
 
 export interface AdminBooking extends GuestBooking {
 	displayName: string | null;
 	email: string;
 	createdAt: string;
-	/** Mail that did not get through and needs the owner's hand. */
-	failedMails: AdminMail[];
 }
 
 export interface AdminOverview {
@@ -102,7 +94,7 @@ export interface AdminOverview {
 	schedule: { accepting: boolean; ownerEmail: string } | null;
 	/** False when another admin account owns the schedule. */
 	isOwner: boolean;
-	mailReady: boolean;
+
 	weekStart: string;
 	windows: AdminWindow[];
 	/** Requests and appointments that fall in the week shown. */

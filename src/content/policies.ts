@@ -71,7 +71,7 @@ export const policies: PolicyPage[] = [
 				body: [
 					'Quản trị viên xem được dữ liệu trong hệ thống. Giảng viên chỉ mở được lớp mình phụ trách và không thấy ngày sinh, số điện thoại, email của sinh viên.',
 					'Máy chủ của website đặt tại Singapore. Bản sao lưu cơ sở dữ liệu được tạo hằng ngày và lưu thêm trên Google Drive. Vì vậy dữ liệu có thể được lưu ngoài Việt Nam.',
-					'Google xử lý việc đăng nhập. Resend chuyển email xác nhận và thông báo lời nhắn, gồm tên, email và phần tóm tắt nội dung. Resend cũng chuyển thư về lịch hẹn, gồm tên, email, giờ hẹn và link họp hoặc địa điểm.',
+					'Google xử lý việc đăng nhập. Resend chuyển email xác nhận và thông báo lời nhắn, gồm tên, email và phần tóm tắt nội dung. Thông báo đặt lịch chỉ hiển thị trên website cho tài khoản liên quan.',
 					'Một số lá thư trong phần ôn tập có nhạc từ YouTube. Khi trình phát được tải, YouTube nhận dữ liệu kỹ thuật từ trình duyệt của bạn.',
 				],
 			},
@@ -150,7 +150,7 @@ export const policies: PolicyPage[] = [
 			{
 				heading: 'Lịch đặt trên website',
 				body: [
-					'Yêu cầu đặt lịch chỉ thành lịch hẹn khi Khánh xác nhận qua email.',
+					'Yêu cầu đặt lịch chỉ thành lịch hẹn khi Khánh xác nhận trên website.',
 					'Bạn đổi giờ hoặc hủy ở trang Lịch hẹn của bạn, bất cứ lúc nào trước giờ hẹn. Khi xin đổi một lịch đã xác nhận, giờ cũ vẫn được giữ cho tới khi Khánh đồng ý giờ mới.',
 					'Nếu Khánh phải hủy, bạn sẽ nhận được email báo.',
 				],

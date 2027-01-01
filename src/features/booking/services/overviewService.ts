@@ -1,24 +1,17 @@
 import 'server-only';
 
-import type { BookingAppointment, BookingMail, Prisma } from '@prisma/client';
+import type { BookingAppointment, Prisma } from '@prisma/client';
 
 import { prisma } from '@/lib/prisma';
 
 import { DAY_MS, dayKey, dayStart, weekStart } from '../domain/time';
-import type {
-	AdminBooking,
-	AdminOverview,
-	BookingMailEvent,
-	MailRecipient,
-	MailState,
-} from '../types';
-import { bookingMailConfig } from './mailSender';
+import type { AdminBooking, AdminOverview } from '../types';
 import { proposalOf, SCHEDULE_ID, toGuestBooking, toRange, type Clock } from './store';
 
 const LIST_LIMIT = 100;
 const PAST_LIMIT = 50;
 
-type Row = BookingAppointment & { mails: BookingMail[] };
+type Row = BookingAppointment;
 
 function toAdminBooking(row: Row, now: number): AdminBooking {
 	return {
@@ -26,12 +19,6 @@ function toAdminBooking(row: Row, now: number): AdminBooking {
 		displayName: row.displayName,
 		email: row.email,
 		createdAt: row.createdAt.toISOString(),
-		failedMails: row.mails.map((mail) => ({
-			id: mail.id,
-			recipient: mail.recipient as MailRecipient,
-			event: mail.event as BookingMailEvent,
-			state: mail.state as MailState,
-		})),
 	};
 }
 
@@ -47,7 +34,7 @@ export async function getOverview(
 	const schedule = await prisma.bookingSchedule.findUnique({ where: { id: SCHEDULE_ID } });
 	const base = {
 		now: at.toISOString(),
-		mailReady: bookingMailConfig() !== null,
+
 		weekStart: monday,
 		windows: [],
 		week: [],
@@ -72,12 +59,12 @@ export async function getOverview(
 			where,
 			orderBy: { startAt: order },
 			take,
-			include: { mails: { where: { state: 'FAILED' } } },
 		});
 		return rows;
 	};
-	const [windows, week, waiting, upcoming, past] = await Promise.all([
+	const [windows, blocks, week, waiting, upcoming, past] = await Promise.all([
 		prisma.bookingWindow.findMany({ where: inWeek, orderBy: { startAt: 'asc' } }),
+		prisma.bookingBusy.findMany({ where: inWeek, orderBy: { startAt: 'asc' } }),
 		list({ ...inWeek, status: { in: ['PENDING', 'CONFIRMED'] } }),
 		list({
 			startAt: { gt: at },
@@ -95,7 +82,10 @@ export async function getOverview(
 		...base,
 		schedule: { accepting: schedule.accepting, ownerEmail: schedule.ownerEmail },
 		isOwner: true,
-		windows: windows.map((row) => ({ id: row.id, ...toRange(row) })),
+		windows: [
+			...windows.map((row) => ({ id: row.id, ...toRange(row) })),
+			...blocks.map((row) => ({ id: row.id, blocked: true, ...toRange(row) })),
+		],
 		week: show(week),
 		waiting: show(waiting.filter((row) => row.status === 'PENDING' || proposalOf(row, now))),
 		upcoming: show(upcoming),

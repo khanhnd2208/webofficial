@@ -52,7 +52,6 @@ export function adminBookingOf(
 		displayName: name,
 		email: 'khach@example.com',
 		createdAt: NOW,
-		failedMails: [],
 		...more,
 	};
 }
@@ -62,7 +61,6 @@ export function overviewOf(more: Partial<AdminOverview> = {}): AdminOverview {
 		now: NOW,
 		schedule: { accepting: true, ownerEmail: 'chu@example.com' },
 		isOwner: true,
-		mailReady: true,
 		weekStart: '2027-01-11',
 		windows: [{ id: 'w1', startAt: iso('09:00'), endAt: iso('12:00') }],
 		week: [],

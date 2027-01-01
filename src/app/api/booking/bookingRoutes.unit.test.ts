@@ -27,7 +27,6 @@ vi.mock('next/server', async (load) => ({
 }));
 vi.mock('@/lib/apiAuth', () => ({ getApiUser: mocks.getApiUser }));
 vi.mock('@/lib/inquiryRateLimit', () => ({ assertScopedRateLimit: mocks.assertScopedRateLimit }));
-vi.mock('@/features/booking/services/mailSender', () => ({ deliverDueMailQuietly: vi.fn() }));
 vi.mock('@/features/booking/services/guestService', () => ({
 	requestBooking: mocks.requestBooking,
 	changeOwnBooking: mocks.changeOwnBooking,

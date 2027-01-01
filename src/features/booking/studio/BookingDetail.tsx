@@ -2,7 +2,7 @@
 
 import { useId, useState } from 'react';
 
-import { AdminBadge, AdminButton } from '@/components/admin/AdminPrimitives';
+import { AdminButton } from '@/components/admin/AdminPrimitives';
 
 import { PlaceText } from '../components/CurrentBooking';
 import { MODE_LABELS, whenLabel } from '../domain/labels';
@@ -34,7 +34,6 @@ export default function BookingDetail({
 	busy,
 	problem,
 	onDecide,
-	onRetryMail,
 }: {
 	booking: AdminBooking;
 	waiting: AdminBooking[];
@@ -42,7 +41,6 @@ export default function BookingDetail({
 	busy: boolean;
 	problem: string | null;
 	onDecide: (decision: OwnerDecisionInput, others: number) => void;
-	onRetryMail: (id: string) => void;
 }) {
 	const id = useId();
 	const [panel, setPanel] = useState<Panel>('main');
@@ -90,7 +88,7 @@ export default function BookingDetail({
 					placeholder={mode === 'ONLINE' ? 'https://meet.google.com/…' : 'Địa chỉ hoặc phòng'}
 					onChange={(event) => setPlaces({ ...places, [mode]: event.target.value })}
 				/>
-				<small>Khách nhận được thông tin này qua email. Có thể để trống và điền sau.</small>
+				<small>Khách nhận được thông tin này trên web. Có thể để trống và điền sau.</small>
 			</div>
 		</>
 	);
@@ -151,20 +149,6 @@ export default function BookingDetail({
 				) : null}
 			</dl>
 
-			{booking.failedMails.map((mail) => (
-				<div key={mail.id} className={styles.failed}>
-					<AdminBadge tone="danger">Thư lỗi</AdminBadge>
-					<span>Thư báo cho {mail.recipient === 'GUEST' ? 'khách' : 'bạn'} chưa gửi được.</span>
-					<AdminButton
-						size="sm"
-						tone="secondary"
-						pending={busy}
-						onClick={() => onRetryMail(mail.id)}
-					>
-						Gửi lại
-					</AdminButton>
-				</div>
-			))}
 			{problem ? (
 				<p className={styles.problem} role="alert">
 					{problem}

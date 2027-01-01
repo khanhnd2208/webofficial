@@ -17,7 +17,7 @@ import {
 import { dayKey } from '../domain/time';
 import type { GuestChangeInput, RequestInput } from '../schemas';
 import type { Availability, GuestBooking, GuestBookings } from '../types';
-import { queueMail } from './mailQueue';
+import { recordNotice } from './mailQueue';
 import {
 	activeWhere,
 	loadCalendar,
@@ -186,7 +186,7 @@ export async function requestBooking(
 				},
 			},
 		});
-		await queueMail(tx, row, 'REQUESTED', ['GUEST', 'OWNER']);
+		await recordNotice(tx, row, 'REQUESTED', ['GUEST', 'OWNER']);
 		return { booking: toGuestBooking(row, now), created: true };
 	}, clock);
 }
@@ -255,17 +255,17 @@ async function move(
 		},
 	});
 	if (waiting) {
-		await queueMail(tx, updated, 'REQUEST_MOVED', ['GUEST', 'OWNER'], { previous: row });
+		await recordNotice(tx, updated, 'REQUEST_MOVED', ['GUEST', 'OWNER'], { previous: row });
 	} else {
-		await queueMail(tx, updated, 'CHANGE_REQUESTED', ['OWNER']);
+		await recordNotice(tx, updated, 'CHANGE_REQUESTED', ['OWNER']);
 	}
 	return updated;
 }
 
-/** Takes back a proposed new time. The owner's mail about it is dropped if it has not left. */
+/** Takes back a proposed new time. */
 async function keepTime(tx: Tx, row: BookingAppointment): Promise<BookingAppointment> {
 	if (!row.proposedStartAt) return row;
-	return tx.bookingAppointment.update({
+	const updated = await tx.bookingAppointment.update({
 		where: { id: row.id },
 		data: {
 			proposedStartAt: null,
@@ -276,6 +276,8 @@ async function keepTime(tx: Tx, row: BookingAppointment): Promise<BookingAppoint
 			},
 		},
 	});
+	await recordNotice(tx, updated, 'CHANGE_WITHDRAWN', ['OWNER']);
+	return updated;
 }
 
 async function cancel(tx: Tx, row: BookingAppointment, now: number): Promise<BookingAppointment> {
@@ -293,6 +295,6 @@ async function cancel(tx: Tx, row: BookingAppointment, now: number): Promise<Boo
 			},
 		},
 	});
-	await queueMail(tx, updated, 'CANCELLED_BY_GUEST', ['GUEST', 'OWNER']);
+	await recordNotice(tx, updated, 'CANCELLED_BY_GUEST', ['GUEST', 'OWNER']);
 	return updated;
 }

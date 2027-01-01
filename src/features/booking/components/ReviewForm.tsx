@@ -141,7 +141,7 @@ export default function ReviewForm({
 			<button type="submit" className={`book-button ${styles.wide}`} disabled={busy}>
 				{busy ? 'Đang gửi…' : 'Gửi yêu cầu đặt lịch'}
 			</button>
-			<p className={styles.caption}>Lịch chỉ chắc chắn khi tôi xác nhận qua email.</p>
+			<p className={styles.caption}>Lịch chỉ chắc chắn khi tôi xác nhận trên web.</p>
 		</form>
 	);
 }

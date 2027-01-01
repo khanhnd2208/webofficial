@@ -78,7 +78,10 @@ export async function loadCalendar(
 		},
 		select,
 	});
-	return { windows: windows.map(toSpan), busy: busy.map(toSpan) };
+	return {
+		windows: windows.map(toSpan),
+		busy: [...busy, ...(await db.bookingBusy.findMany({ where: touching, select }))].map(toSpan),
+	};
 }
 
 /** Still holds the guest's one place: a request that can be answered, or a meeting not yet over. */

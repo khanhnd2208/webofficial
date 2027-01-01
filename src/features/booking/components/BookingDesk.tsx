@@ -16,6 +16,7 @@ import { dayKey, dayLabel, durationLabel, minutesBetween, rangeLabel } from '../
 import type { Availability, GuestBooking, GuestBookings } from '../types';
 import styles from './booking.module.css';
 import { bookingApi, BookingError, type NewRequest } from './bookingClient';
+import BookingInbox from './BookingInbox';
 import BookingFrame, { type Picture } from './BookingFrame';
 import CurrentBooking from './CurrentBooking';
 import PastBookings from './PastBookings';
@@ -305,7 +306,10 @@ export default function BookingDesk({
 	}
 
 	const leads: Record<typeof view, [lead: string, picture: Picture]> = {
-		pick: ['Bạn chọn một giờ thuận tiện nhé. Tôi sẽ xem và trả lời qua email.', 'cups'],
+		pick: [
+			'Bạn chọn một giờ thuận tiện nhé. Tôi sẽ xem và trả lời trong mục Lịch hẹn của tôi.',
+			'cups',
+		],
 		move: ['Bạn chọn giờ mới phù hợp hơn nhé.', 'cups'],
 		review: ['Bạn có thể viết trước đôi dòng để tôi chuẩn bị cho buổi gặp.', 'notebook'],
 		current: [
@@ -354,6 +358,7 @@ export default function BookingDesk({
 			picture={picture}
 			showMineLink={page === 'book' && email !== null && !current}
 		>
+			{email ? <BookingInbox key={email} revision={current?.version ?? view} /> : null}
 			<p role="status" className={done ? styles.done : 'sr-only'}>
 				{done}
 			</p>

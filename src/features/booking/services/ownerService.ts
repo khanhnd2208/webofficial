@@ -6,7 +6,7 @@ import { AppError } from '@/lib/appError';
 import { prisma } from '@/lib/prisma';
 
 import type { OwnerDecisionInput } from '../schemas';
-import { queueMail } from './mailQueue';
+import { recordNotice } from './mailQueue';
 import {
 	proposalOf,
 	SCHEDULE_ID,
@@ -45,14 +45,6 @@ export async function setAccepting(accepting: boolean): Promise<void> {
 	await withLockedSchedule((tx) =>
 		tx.bookingSchedule.update({ where: { id: SCHEDULE_ID }, data: { accepting } }),
 	);
-}
-
-export async function retryMail(id: string, clock: Clock = Date.now): Promise<void> {
-	const { count } = await prisma.bookingMail.updateMany({
-		where: { id, state: 'FAILED' },
-		data: { state: 'QUEUED', attempts: 0, nextAttemptAt: new Date(clock()), errorCode: null },
-	});
-	if (count === 0) throw new AppError('Thư này không còn cần gửi lại.', 409, 'STALE_VERSION');
 }
 
 /** @returns how many other people were told their time is gone. */
@@ -108,6 +100,8 @@ async function approve(step: Step, input: Input<'approve'>): Promise<number> {
 	const time = proposal ?? { startAt: row.startAt, endAt: row.endAt };
 	const overlapping = { startAt: { lt: time.endAt }, endAt: { gt: time.startAt } };
 
+	if (await tx.bookingBusy.findFirst({ where: overlapping }))
+		throw new AppError('Giờ này đã được đánh dấu bận.', 409, 'SLOT_TAKEN');
 	const clash = await tx.bookingAppointment.findFirst({
 		where: { ...overlapping, status: 'CONFIRMED', id: { not: row.id } },
 	});
@@ -134,7 +128,7 @@ async function approve(step: Step, input: Input<'approve'>): Promise<number> {
 			},
 		},
 	});
-	await queueMail(tx, updated, proposal ? 'MOVED' : 'APPROVED', ['GUEST'], {
+	await recordNotice(tx, updated, proposal ? 'MOVED' : 'APPROVED', ['GUEST'], {
 		previous: proposal ? row : undefined,
 	});
 	return releaseOthers(step, time);
@@ -166,7 +160,7 @@ async function releaseOthers(
 				},
 			},
 		});
-		await queueMail(tx, updated, 'TAKEN', ['GUEST']);
+		await recordNotice(tx, updated, 'TAKEN', ['GUEST']);
 	}
 
 	const proposals = await tx.bookingAppointment.findMany({
@@ -200,7 +194,7 @@ async function dropProposal(
 			},
 		},
 	});
-	await queueMail(tx, updated, 'CHANGE_DECLINED', ['GUEST'], { message });
+	await recordNotice(tx, updated, 'CHANGE_DECLINED', ['GUEST'], { message });
 }
 
 async function decline(step: Step, message: string | null): Promise<void> {
@@ -242,7 +236,7 @@ async function close(
 		},
 	});
 	const event = status === 'DECLINED' ? 'DECLINED' : 'CANCELLED_BY_OWNER';
-	await queueMail(tx, updated, event, ['GUEST'], { message });
+	await recordNotice(tx, updated, event, ['GUEST'], { message });
 }
 
 /** Sets how to meet. The guest hears of it only when something changed. */
@@ -259,5 +253,5 @@ async function setPlace(step: Step, { mode, place }: Input<'place'>): Promise<vo
 			changes: { create: { actorId: ownerId, operation: 'SET_PLACE', fromStartAt: row.startAt } },
 		},
 	});
-	await queueMail(tx, updated, 'PLACE', ['GUEST']);
+	await recordNotice(tx, updated, 'PLACE', ['GUEST']);
 }
