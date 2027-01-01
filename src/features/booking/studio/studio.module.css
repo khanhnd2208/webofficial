@@ -595,3 +595,88 @@
 .dayPicker i > [data-kind='blocked'] {
 	background: var(--foreground-secondary);
 }
+.weekTools {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	border-bottom: 1px solid var(--border);
+	padding: 0 14px;
+	background: var(--surface-hover);
+	font-size: 13px;
+}
+.weekTools details[open] {
+	width: 100%;
+	padding-bottom: 10px;
+}
+.weekTools summary {
+	cursor: pointer;
+	line-height: 1.5;
+	padding: 12px 0;
+	color: var(--accent);
+	font-weight: 600;
+}
+.weekTools p,
+.preview p {
+	color: var(--foreground-secondary);
+	margin: 0 0 6px;
+}
+.range {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px 12px;
+	align-items: center;
+	justify-content: space-between;
+	width: 100%;
+	min-height: 44px;
+	padding: 6px 8px;
+	border-top: 1px solid var(--border);
+	font-variant-numeric: tabular-nums;
+}
+button.range {
+	color: var(--accent);
+	background: var(--surface);
+}
+button.range:hover {
+	background: var(--surface-active);
+}
+.kind {
+	display: flex;
+	gap: 4px;
+	background: var(--surface-hover);
+	padding: 4px;
+	width: 100%;
+	border-radius: var(--admin-r-md);
+}
+.kind button {
+	min-height: 42px;
+	border-radius: var(--admin-r-sm);
+	flex: 1;
+	font-weight: 600;
+}
+.kind button[aria-pressed='true'] {
+	background: var(--accent);
+	color: var(--accent-foreground);
+}
+.preview {
+	border-left: 3px solid var(--accent);
+	padding: 10px 14px;
+	width: 100%;
+	font-size: 14px;
+	background: var(--surface-hover);
+}
+.preview p {
+	margin: 6px 0 0;
+}
+@media (max-width: 760px) {
+	.weekBar > button[aria-label],
+	.dayPicker button {
+		min-height: 44px;
+	}
+	.weekBar > button[aria-label] {
+		width: 44px;
+	}
+	.field :is(input, select, textarea) {
+		min-height: 44px;
+		font-size: 16px;
+	}
+}

@@ -254,6 +254,7 @@
 }
 
 .time {
+	scroll-margin-block: 100px 180px;
 	min-height: 46px;
 	border: 1px solid var(--border-strong);
 	border-radius: 3px;
@@ -727,13 +728,31 @@
 		bottom: 0;
 		z-index: 1;
 		margin-inline: -20px -16px;
-		padding: 14px 16px max(14px, env(safe-area-inset-bottom)) 20px;
+		padding: 8px 16px max(8px, env(safe-area-inset-bottom)) 20px;
 	}
 }
 
 @container booking (width < 330px) {
 	.days {
-		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+	}
+	.day {
+		font-size: 0.8125rem;
+		min-height: 58px;
+		padding: 5px 0;
+	}
+	.day b {
+		font-size: 1.125rem;
+	}
+	.dayHead {
+		flex-wrap: wrap;
+		gap: 3px 10px;
+	}
+	.chosen {
+		margin-bottom: 6px;
+	}
+	.chosen span {
+		font-size: 0.875rem;
 	}
 
 	.modes {
@@ -749,4 +768,37 @@
 	.mode {
 		transition: none;
 	}
+}
+
+.duration {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 3px;
+	padding: 3px;
+	margin: 0 0 16px;
+	border: 1px solid var(--border-strong);
+	border-radius: 6px;
+}
+.duration button,
+.emptyWeek button {
+	min-height: 44px;
+	color: var(--accent);
+	font-weight: 600;
+	font-size: clamp(0.8125rem, 3.6vw, 0.9375rem);
+	border-radius: 4px;
+}
+.duration button[aria-pressed='true'] {
+	background: var(--cloth);
+	color: var(--on-cloth);
+}
+.duration button:hover:not([aria-pressed='true']) {
+	background: var(--hairline);
+}
+.emptyWeek {
+	padding: 24px 0 4px;
+	text-align: center;
+}
+.emptyWeek button {
+	text-decoration: underline;
+	text-underline-offset: 4px;
 }

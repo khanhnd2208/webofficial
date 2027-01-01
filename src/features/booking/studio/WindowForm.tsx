@@ -4,8 +4,18 @@ import { useId, useState, type FormEvent } from 'react';
 
 import { AdminButton } from '@/components/admin/AdminPrimitives';
 
-import { MAX_REPEAT_WEEKS, type Span } from '../domain/rules';
-import { atTime, clock, dayKey, minutesLabel, SLOT_MINUTES } from '../domain/time';
+import { bookableSpan, MAX_REPEAT_WEEKS, OWNER_HORIZON_DAYS, type Span } from '../domain/rules';
+import {
+	addDays,
+	dayLabel,
+	durationLabel,
+	minutesBetween,
+	atTime,
+	clock,
+	dayKey,
+	minutesLabel,
+	SLOT_MINUTES,
+} from '../domain/time';
 import styles from './studio.module.css';
 
 const TIMES = Array.from({ length: (24 * 60) / SLOT_MINUTES + 1 }, (_, index) =>
@@ -15,6 +25,8 @@ const TIMES = Array.from({ length: (24 * 60) / SLOT_MINUTES + 1 }, (_, index) =>
 /** Date, from, to: the same fields to add free time and to change it. */
 export default function WindowForm({
 	span,
+	now,
+	onKindChange,
 	existing,
 	blocked,
 	busy,
@@ -23,6 +35,8 @@ export default function WindowForm({
 	onRemove,
 }: {
 	span: Span;
+	now: number;
+	onKindChange: (blocked: boolean) => void;
 	existing: boolean;
 	blocked?: boolean;
 	busy: boolean;
@@ -38,7 +52,24 @@ export default function WindowForm({
 
 	const start = atTime(day, from);
 	const end = atTime(day, to);
-	const valid = start !== null && end !== null && start < end;
+	const last = start === null ? null : addDays(day, (weeks - 1) * 7);
+	const limits = bookableSpan(now);
+	const error =
+		start === null || end === null || start >= end
+			? 'Giờ kết thúc phải sau giờ bắt đầu.'
+			: end <= now
+				? 'Khoảng giờ này đã qua. Hãy chọn giờ khác.'
+				: last && last >= addDays(dayKey(now), OWNER_HORIZON_DAYS)
+					? 'Lần cuối vượt giới hạn 180 ngày. Hãy giảm số tuần.'
+					: null;
+	const valid = start !== null && end !== null && !error;
+	function moveStart(value: string) {
+		const before = TIMES.indexOf(from);
+		const after = TIMES.indexOf(value);
+		const length = Math.max(1, TIMES.indexOf(to) - before);
+		setFrom(value);
+		setTo(TIMES[Math.min(TIMES.length - 1, after + length)]);
+	}
 
 	function save(event: FormEvent) {
 		event.preventDefault();
@@ -47,6 +78,16 @@ export default function WindowForm({
 
 	return (
 		<form className={styles.form} onSubmit={save}>
+			{!existing ? (
+				<div className={styles.kind} role="group" aria-label="Loại khung giờ">
+					<button type="button" aria-pressed={!blocked} onClick={() => onKindChange(false)}>
+						Giờ trống
+					</button>
+					<button type="button" aria-pressed={!!blocked} onClick={() => onKindChange(true)}>
+						Giờ bận
+					</button>
+				</div>
+			) : null}
 			{blocked ? (
 				<p>Khách không thể đặt giờ bận, kể cả khi bạn mở giờ trống trùng với khoảng này.</p>
 			) : null}
@@ -55,6 +96,8 @@ export default function WindowForm({
 				<input
 					id={`${id}-day`}
 					type="date"
+					min={dayKey(now)}
+					max={addDays(dayKey(now), OWNER_HORIZON_DAYS - 1)}
 					value={day}
 					required
 					onChange={(event) => setDay(event.target.value)}
@@ -63,7 +106,11 @@ export default function WindowForm({
 			<div className={styles.pair}>
 				<div className={styles.field}>
 					<label htmlFor={`${id}-from`}>Từ</label>
-					<select id={`${id}-from`} value={from} onChange={(event) => setFrom(event.target.value)}>
+					<select
+						id={`${id}-from`}
+						value={from}
+						onChange={(event) => moveStart(event.target.value)}
+					>
 						{TIMES.slice(0, -1).map((time) => (
 							<option key={time}>{time}</option>
 						))}
@@ -80,7 +127,7 @@ export default function WindowForm({
 			</div>
 			{valid ? null : (
 				<p className={styles.problem} role="alert">
-					Giờ kết thúc phải sau giờ bắt đầu.
+					{error}
 				</p>
 			)}
 			{existing ? null : (
@@ -100,6 +147,29 @@ export default function WindowForm({
 					</select>
 				</div>
 			)}
+			{valid && last ? (
+				<div className={styles.preview} aria-live="polite">
+					<strong>
+						{dayLabel(day)} · {durationLabel(minutesBetween(start, end))}
+					</strong>
+					{weeks > 1 ? (
+						<p>
+							{weeks} lần, mỗi tuần một lần · Kết thúc {dayLabel(last, { year: true })}
+						</p>
+					) : null}
+					{!blocked && start < limits.start ? (
+						<p>
+							Khách chỉ đặt được trước ít nhất 4 giờ.{' '}
+							{end <= limits.start
+								? 'Lần này sẽ không hiện với khách.'
+								: 'Phần quá sát giờ sẽ bị ẩn.'}
+						</p>
+					) : null}
+					{!blocked && start >= limits.end ? (
+						<p>Khách sẽ thấy khung này khi còn trong 28 ngày tới.</p>
+					) : null}
+				</div>
+			) : null}
 			{problem ? (
 				<p className={styles.problem} role="alert">
 					{problem}

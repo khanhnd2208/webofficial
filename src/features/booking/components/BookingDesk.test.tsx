@@ -68,6 +68,24 @@ beforeEach(() => {
 });
 
 describe('choosing a time', () => {
+	it('only offers consecutive starts for a chosen duration', () => {
+		open();
+		fireEvent.click(tile('60 phút'));
+		expect(screen.queryByRole('button', { name: '14:00 đến 15:00' })).toBeNull();
+		fireEvent.click(tile('09:30 đến 10:30'));
+		expect(screen.getByText('09:30 – 10:30')).toBeVisible();
+		fireEvent.click(tile('90 phút'));
+		expect(tile('09:00 đến 10:30')).toHaveAttribute('aria-pressed', 'false');
+	});
+	it('never leaves a previous week selected in an empty week', () => {
+		open();
+		fireEvent.click(tile('09:00 đến 09:30'));
+		fireEvent.click(tile('7 ngày sau'));
+		expect(screen.queryByRole('button', { name: 'Tiếp tục' })).toBeNull();
+		expect(screen.queryByRole('button', { name: '09:00 đến 09:30' })).toBeNull();
+		fireEvent.click(screen.getByRole('button', { name: /Đến ngày còn trống/ }));
+		expect(tile('09:00 đến 09:30')).toBeEnabled();
+	});
 	it('grows with neighbouring half-hours and starts over with one that is apart', () => {
 		open();
 		fireEvent.click(tile('09:00 đến 09:30'));
