@@ -11,7 +11,7 @@ Sources of truth: `src/config/routes.ts` (paths, `PUBLIC_REDIRECTS`, `LEARN_COUR
 | `/` | Main entry: the notebook, open at its cover, with the two doors **Về tôi** and **Học tập** |
 | `/ve-toi` | The notebook open at **Về tôi**: about and contact. `?type=<topic>` and `#contact-form` open the message sheet. `/lien-he`, `/gioi-thieu`, `/du-an`, `/dich-vu` and the other retired portfolio pages redirect here |
 | `/dat-lich` | Đặt lịch: pick free half-hours in the next four weeks, sign in with Google, send a request. It is only held once Khánh approves it. Someone with a request or appointment ahead sees that instead. `?gio=2027-01-13T09:00&dai=2` brings a chosen time (Vietnam time, count of half-hours) back from signing in |
-| `/dat-lich/cua-toi` | Lịch hẹn của bạn: the current one, to move or cancel, and past ones. Needs an account |
+| `/dat-lich/cua-toi` | Lịch hẹn của bạn: the current one, to move or cancel, past ones and web alerts from `/api/booking/notifications`. Needs an account |
 | `/chinh-sach/[slug]` | Required policies |
 | `/khoa-hoc` | Signed out: the notebook open at **Học tập** (classes opened on this device, open courses, how to study). Signed in, the same spread lists the learner's own courses with progress; `?xem=tat-ca` is the full list with covers and search |
 | `/khoa-hoc/[slug]` | Course reader (served by `/my-space/courses/[slug]`, which also works). A course listed in `src/config/endedCourses.ts` (now `itm`, `hrm`) shows only "Tạm biệt và hẹn gặp lại" and leaves the `/khoa-hoc` lists; Studio still opens it |
@@ -62,7 +62,7 @@ Old addresses `/admin/teaching/*` and `/admin/tools/active-recall/*` redirect in
 | `/tai-khoan` | Account |
 | `/admin/learn-courses` | Every self-paced course: create one, open Studio, see its status. The old `/khoa-hoc?xem=quan-ly` leads an admin here |
 | `/khoa-hoc/[slug]/studio` | Learn Studio, the course editor (served by `/my-space/courses/[slug]/studio`, which also works) |
-| `/admin/lich-hen` | Lịch hẹn: draw free time on a week calendar, approve or decline requests, set the link or address, pause booking. Only the admin account that turned booking on can use it. APIs: `/api/admin/booking/**`; the guest's are `/api/booking/**` |
+| `/admin/lich-hen` | Lịch hẹn: draw free time, block one or more weeks via `/api/admin/booking/busy`, approve or decline requests, set the link or address, pause booking. Only the admin account that turned booking on can use it. APIs: `/api/admin/booking/**`; the guest's are `/api/booking/**` |
 | `/admin/*` | Administration; the sidebar lists active modules from `src/config/moduleRegistry.ts` (inbox, bookings, users, teaching, courses, statistics), finished events under `/admin/archive` |
 | `/api/*` | Backend APIs |
 

@@ -180,9 +180,10 @@ export default function WeekCalendar({
 										key={window.id}
 										type="button"
 										className={styles.window}
+										data-blocked={window.blocked}
 										style={place(spanOf(window))}
 										data-ghost={(drag?.moved && drag.window?.id === window.id) || undefined}
-										aria-label={`Giờ trống ${rangeLabel(window.startAt, window.endAt)}, ${dayLabel(day)}. Mở để sửa`}
+										aria-label={`${window.blocked ? 'Giờ bận' : 'Giờ trống'} ${rangeLabel(window.startAt, window.endAt)}, ${dayLabel(day)}. Mở để sửa`}
 										onPointerDown={(event) => begin(event, 'move', window)}
 										onClick={(event) => {
 											event.stopPropagation();
@@ -191,7 +192,9 @@ export default function WeekCalendar({
 										}}
 									>
 										<i data-edge="start" onPointerDown={(event) => begin(event, 'start', window)} />
-										{labelHidden(window) ? null : (
+										{window.blocked ? (
+											<span>Bận · {rangeLabel(window.startAt, window.endAt)}</span>
+										) : labelHidden(window) ? null : (
 											<span>{rangeLabel(window.startAt, window.endAt)}</span>
 										)}
 										<i data-edge="end" onPointerDown={(event) => begin(event, 'end', window)} />

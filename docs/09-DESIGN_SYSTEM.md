@@ -258,11 +258,11 @@ displayed in the browser top layer.
   `AdminBadge`, `AdminStat`, `AdminKpiStrip`, `AdminCard`, `AdminPagination`), `AdminDrawer`
   (unified Notion-style Side Peek also powering `AnalyticsDetailDrawer`), `AdminFilterBar`, `AdminEmptyState`, `AdminErrorState`, and
   loading skeletons.
-- The booking calendar (`/admin/lich-hen`) uses three marks: free time is a green fill, a waiting
+- The booking calendar (`/admin/lich-hen`) uses four marks: hatched private busy time above green availability, free time is a green fill, a waiting
   request a dashed amber outline, an agreed appointment solid blue. A mouse draws, moves and stretches
-  free time; touch and keyboard reach the same form by tapping or through **Thêm giờ trống**. Phones
+  free time; touch and keyboard reach the same form by tapping or through **Thêm giờ trống** or **Thêm giờ bận**. Phones
   show one day, with dots on the days that hold something. The detail drawer lets the owner confirm
-  the meeting format and place alongside a new time. Link and address drafts stay separate.
+  the meeting format and place alongside a new time. The expandable web inbox also appears on the booking sheet and in the account menu. Link and address drafts stay separate.
 - Overview is a work queue: requests waiting for approval, new inquiries, active classes, learning pulse, and a failed-notification
   alert when one exists. Inbox status filters are counted links in the URL; search and topic submit
   together. A page past the end clamps back. Below 768px inbox rows become stacked cards.

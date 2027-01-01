@@ -87,13 +87,8 @@ export default function CurrentBooking({
 				</div>
 			) : null}
 			<p className={styles.words}>
-				{waiting
-					? 'Giờ này chưa được giữ riêng cho bạn cho tới khi tôi xác nhận. Tôi sẽ trả lời qua email '
-					: booking.place
-						? 'Mọi thay đổi được báo qua email '
-						: booking.mode === 'ONLINE'
-							? 'Tôi sẽ gửi link họp trước giờ hẹn, qua email '
-							: 'Tôi sẽ báo địa điểm trước giờ hẹn, qua email '}
+				{waiting ? 'Giờ này chưa được giữ riêng cho bạn cho tới khi tôi xác nhận. ' : ''}Xem thông
+				báo và thông tin cuộc hẹn trên web bằng tài khoản{' '}
 				<span className={styles.email}>{email}</span>.
 			</p>
 			{booking.state === 'CONFIRMED' ? (

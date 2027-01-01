@@ -56,7 +56,6 @@ export default function BookingList({
 										{booking.mode === 'ONLINE' ? 'Chưa có link' : 'Chưa có địa điểm'}
 									</AdminBadge>
 								) : null}
-								{booking.failedMails.length ? <AdminBadge tone="danger">Thư lỗi</AdminBadge> : null}
 							</span>
 						</button>
 					</li>

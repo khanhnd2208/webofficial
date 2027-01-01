@@ -103,3 +103,78 @@ export async function cutFreeTime(tx: Tx, cut: Span): Promise<void> {
 		});
 	}
 }
+
+async function checkBusy(tx: Tx, span: Span, now: number, except?: string) {
+	assertDrawable(span, now);
+	const overlap = { startAt: { lt: new Date(span.end) }, endAt: { gt: new Date(span.start) } };
+	if (
+		await tx.bookingBusy.findFirst({
+			where: { ...overlap, ...(except ? { id: { not: except } } : {}) },
+		})
+	)
+		throw new AppError('Đã có giờ bận trong khoảng này. Hãy chọn giờ khác.', 409, 'SLOT_TAKEN');
+	const conflict = await tx.bookingAppointment.findFirst({
+		where: {
+			OR: [
+				{ ...overlap, status: 'CONFIRMED' },
+				{ ...overlap, status: 'PENDING', startAt: { ...overlap.startAt, gt: new Date(now) } },
+				{
+					status: 'CONFIRMED',
+					proposedStartAt: { ...overlap.startAt, gt: new Date(now) },
+					proposedEndAt: overlap.endAt,
+				},
+			],
+		},
+	});
+	if (conflict)
+		throw new AppError(
+			'Trùng lịch đã duyệt hoặc yêu cầu đang chờ. Hãy xử lý lịch hẹn trước.',
+			409,
+			'SLOT_TAKEN',
+		);
+}
+
+export async function addBusy({ start, end, weeks }: WindowCreateInput, clock: Clock = Date.now) {
+	const seriesId = crypto.randomUUID();
+	await withLockedSchedule(async (tx, _schedule, now) => {
+		for (let week = 0; week < weeks; week++) {
+			const span = { start: start + week * WEEK_MS, end: end + week * WEEK_MS };
+			await checkBusy(tx, span, now);
+			await tx.bookingBusy.create({
+				data: { scheduleId: SCHEDULE_ID, seriesId, ...toDates(span) },
+			});
+		}
+	}, clock);
+}
+
+async function findBusy(tx: Tx, id: string) {
+	const row = await tx.bookingBusy.findUnique({ where: { id } });
+	if (!row) throw new AppError('Giờ bận đã thay đổi. Hãy tải lại lịch.', 409, 'STALE_VERSION');
+	return row;
+}
+
+export async function updateBusy(id: string, span: WindowUpdateInput, clock: Clock = Date.now) {
+	await withLockedSchedule(async (tx, _schedule, now) => {
+		const row = await findBusy(tx, id);
+		await checkBusy(tx, span, now, id);
+		await tx.bookingBusy.update({
+			where: { id },
+			data: {
+				...toDates(span),
+				seriesId:
+					startOfDay(span.start) === startOfDay(row.startAt.getTime())
+						? row.seriesId
+						: crypto.randomUUID(),
+			},
+		});
+	}, clock);
+}
+
+export async function removeBusy(id: string, following: boolean) {
+	await withLockedSchedule(async (tx) => {
+		const row = await findBusy(tx, id);
+		await tx.bookingBusy.deleteMany({
+			where: following ? { seriesId: row.seriesId, startAt: { gte: row.startAt } } : { id },
+		});
+	});
+}

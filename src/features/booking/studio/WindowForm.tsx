@@ -16,6 +16,7 @@ const TIMES = Array.from({ length: (24 * 60) / SLOT_MINUTES + 1 }, (_, index) =>
 export default function WindowForm({
 	span,
 	existing,
+	blocked,
 	busy,
 	problem,
 	onSave,
@@ -23,6 +24,7 @@ export default function WindowForm({
 }: {
 	span: Span;
 	existing: boolean;
+	blocked?: boolean;
 	busy: boolean;
 	problem: string | null;
 	onSave: (span: Span, weeks: number) => void;
@@ -45,6 +47,9 @@ export default function WindowForm({
 
 	return (
 		<form className={styles.form} onSubmit={save}>
+			{blocked ? (
+				<p>Khách không thể đặt giờ bận, kể cả khi bạn mở giờ trống trùng với khoảng này.</p>
+			) : null}
 			<div className={styles.field}>
 				<label htmlFor={`${id}-day`}>Ngày</label>
 				<input
@@ -101,11 +106,15 @@ export default function WindowForm({
 				</p>
 			) : null}
 			<AdminButton type="submit" pending={busy} disabled={!valid}>
-				{existing ? 'Lưu' : 'Mở giờ trống'}
+				{existing ? 'Lưu' : blocked ? 'Chặn giờ này' : 'Mở giờ trống'}
 			</AdminButton>
 			{existing ? (
 				<div className={styles.removal}>
-					<p>Lịch hẹn đã duyệt không bị ảnh hưởng khi bạn bỏ giờ trống.</p>
+					<p>
+						{blocked
+							? 'Bỏ giờ bận sẽ mở lại phần giờ trống bị che.'
+							: 'Lịch hẹn đã duyệt không bị ảnh hưởng khi bạn bỏ giờ trống.'}
+					</p>
 					<AdminButton
 						type="button"
 						tone="secondary"

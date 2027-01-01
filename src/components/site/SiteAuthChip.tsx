@@ -14,6 +14,7 @@ import {
 	afterSignOutPath,
 } from '@/config/navigation';
 import { routes } from '@/config/routes';
+import BookingInbox from '@/features/booking/components/BookingInbox';
 import { useBookingStatus } from '@/features/booking/components/useBookingStatus';
 import { signOutTo } from '@/lib/auth/signOutTo';
 import { inAppBrowserName } from '@/lib/auth/inAppBrowser';
@@ -285,6 +286,11 @@ export default function SiteAuthChip({
 							<p className="px-3.5 pb-1 pt-0.5 text-caption font-semibold text-ink-secondary">
 								Cá nhân
 							</p>
+						) : null}
+						{booking.started ? (
+							<div className="px-3.5">
+								<BookingInbox key={session.user.id} />
+							</div>
 						) : null}
 						<ul>
 							{USER_MENU_LINKS.filter(

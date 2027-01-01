@@ -22,7 +22,7 @@ The application uses a hybrid data strategy:
 | --------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------- |
 | Auth.js users/accounts, profiles, inquiries, streaks                                          | MongoDB    | Native MongoClient, Mongoose models and `src/services`              |
 | Self-paced courses, lessons, sections, progress, study sessions                               | PostgreSQL | `src/features/learn`                                                |
-| Bookings: the schedule, free time, appointments, their history and outgoing mail (`Booking*`)    | PostgreSQL | `src/features/booking`                                              |
+| Bookings: the schedule, free and busy time, appointments, history and web notices (`Booking*`)    | PostgreSQL | `src/features/booking`                                              |
 | Removed modules (My Class, My Space tests, vocabulary)                                         | PostgreSQL | None; tables stay in `prisma/schema.prisma`, no code reads them     |
 | Teaching courses and classes, Active Recall decks, Case Study, lecturer letters (`RecallLetter`, first opens per anonymous browser in `RecallLetterOpen`), scheduled closing of a course's Active Recall (`TeachingCourse.recallClosedFrom`/`recallClosedUntil`, applied as a filter in every learner read; a course the admin ended, `TeachingCourse.endedAt`, is filtered the same way for good, except its letters) | PostgreSQL | Prisma-backed services in `src/features/teaching` and `src/features/active-recall` |
 
@@ -152,11 +152,12 @@ the guest pages (`components/`) and the Studio page (`studio/`).
   it was made against, and an outdated one is refused.
 - **The owner is the admin account that turned booking on** (`BookingSchedule.ownerUserId`). Other
   admins see an explanation. `src/app/api/admin/booking/access.ts` checks this on every call.
-- **Mail is written with the change it reports**, as `BookingMail` rows in the same transaction, and
-  sent after the response. `startBookingMailSweep` (`src/instrumentation.ts`) looks once a minute for
-  mail left over, retries at 1, 5, 30 and 120 minutes, then marks it failed for a manual resend in
-  Studio. Moving a pending request queues the revised time for both parties, superseding unsent
-  receipts for the previous time. It uses the inquiry mail settings. The guest's note is never put in mail.
+- Owners can block time independently of free windows. A weekly series of up to 12 occurrences
+  shares a series ID. New blocks must avoid confirmed appointments, pending requests and live
+  proposals. Availability subtracts blocks, and approval rechecks them under the same lock.
+- The transaction writes web notifications to the existing BookingMail table with state WEB.
+  The inbox returns the latest 20 events for the guest or the owning admin. No booking email
+  sender, retry endpoint or sweep runs, including for legacy rows.
 - Times are stored in UTC and always shown in Vietnam time, whatever the visitor's device says.
 
 ## 4. Database clients and boundaries

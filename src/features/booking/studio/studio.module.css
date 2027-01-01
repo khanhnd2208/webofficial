@@ -20,15 +20,6 @@
 	background: var(--surface);
 }
 
-.mailOff {
-	margin-bottom: 16px;
-	padding: 12px 16px;
-	border: 1px solid var(--warning-border);
-	border-radius: var(--admin-r-md);
-	background: var(--warning-subtle);
-	color: var(--warning);
-}
-
 /* ── First visit ──────────────────────────────────────────────────────── */
 .start {
 	max-width: 40rem;
@@ -590,4 +581,17 @@
 	.dayNames {
 		display: none;
 	}
+}
+
+.window[data-blocked='true'] {
+	left: 10%;
+	z-index: 1;
+	color: var(--foreground);
+	border: 1px solid var(--foreground-secondary);
+	background:
+		repeating-linear-gradient(135deg, transparent 0 5px, var(--border) 5px 7px), var(--surface);
+}
+[data-kind='blocked']:is(.legend li)::before,
+.dayPicker i > [data-kind='blocked'] {
+	background: var(--foreground-secondary);
 }

@@ -13,10 +13,10 @@ const api = vi.hoisted(() => ({
 	open: vi.fn(),
 	setAccepting: vi.fn(),
 	addWindow: vi.fn(),
+	addBusy: vi.fn(),
 	updateWindow: vi.fn(),
 	removeWindow: vi.fn(),
 	decide: vi.fn(),
-	retryMail: vi.fn(),
 }));
 vi.mock('./studioApi', () => ({ studioApi: api }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
@@ -81,7 +81,7 @@ describe('answering requests', () => {
 		openRequest('Lan');
 		click('Duyệt');
 		const accept = await screen.findByTestId('admin-confirm-accept');
-		expect(screen.getByText(/^1 yêu cầu khác trùng giờ sẽ nhận thư/)).toBeInTheDocument();
+		expect(screen.getByText(/^1 yêu cầu khác trùng giờ sẽ nhận thông báo/)).toBeInTheDocument();
 		expect(api.decide).not.toHaveBeenCalled();
 		fireEvent.click(accept);
 		await waitFor(() => expect(api.decide).toHaveBeenCalledOnce());
@@ -111,21 +111,19 @@ describe('answering requests', () => {
 			),
 		);
 	});
-
-	it('sends failed mail again', async () => {
-		const mail = { id: 'm1', recipient: 'GUEST', event: 'APPROVED', state: 'FAILED' } as const;
-		const agreed = adminBookingOf('Hà', '09:00', '10:00', {
-			state: 'CONFIRMED',
-			failedMails: [mail],
-		});
-		show(overviewOf({ upcoming: [agreed], week: [agreed] }));
-		openRequest('Hà');
-		click('Gửi lại');
-		await waitFor(() => expect(api.retryMail).toHaveBeenCalledWith('m1'));
-	});
 });
 
 describe('free time without a mouse', () => {
+	it('blocks a weekly time before opening any windows', async () => {
+		show(overviewOf());
+		click('Thêm giờ bận');
+		fireEvent.change(screen.getByLabelText('Ngày'), { target: { value: DAY } });
+		fireEvent.change(screen.getByLabelText('Lặp lại'), { target: { value: '3' } });
+		click('Chặn giờ này');
+		await waitFor(() =>
+			expect(api.addBusy).toHaveBeenCalledWith(atTime(DAY, '09:00'), atTime(DAY, '10:00'), 3),
+		);
+	});
 	it('adds a repeating window from the form', async () => {
 		show(overviewOf());
 		click('Thêm giờ trống');

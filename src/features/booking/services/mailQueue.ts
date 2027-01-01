@@ -5,7 +5,7 @@ import type { BookingAppointment, Prisma } from '@prisma/client';
 import type { BookingMailEvent, BookingMode, MailRecipient, TimeRange } from '../types';
 import { toRange, type Tx } from './store';
 
-/** What the mail says, frozen when it was queued so a retry sends the same words. */
+/** Snapshot for the in-app inbox. */
 export interface MailPayload extends TimeRange {
 	mode: BookingMode;
 	place: string | null;
@@ -17,8 +17,8 @@ export interface MailPayload extends TimeRange {
 	message?: string;
 }
 
-/** Writes the mail next to the change it reports: both are saved, or neither is. */
-export async function queueMail(
+/** Writes the notification next to the change it reports: both are saved, or neither is. */
+export async function recordNotice(
 	tx: Tx,
 	row: BookingAppointment,
 	event: BookingMailEvent,
@@ -37,6 +37,7 @@ export async function queueMail(
 	};
 	await tx.bookingMail.createMany({
 		data: recipients.map((recipient) => ({
+			state: 'WEB',
 			appointmentId: row.id,
 			version: row.version,
 			event,

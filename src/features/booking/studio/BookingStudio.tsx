@@ -29,17 +29,19 @@ import BookingList from './BookingList';
 import styles from './studio.module.css';
 import { studioApi } from './studioApi';
 import WeekCalendar from './WeekCalendar';
+import BookingInbox from '../components/BookingInbox';
 import WindowForm from './WindowForm';
 
 const REFRESH_MS = 60_000;
 const NARROW = '(max-width: 760px)';
 
 type Open =
-	| { kind: 'window'; window: AdminWindow | null; span: Span }
+	| { kind: 'window'; blocked?: boolean; window: AdminWindow | null; span: Span }
 	| { kind: 'booking'; id: string }
 	| null;
 const MARK_NAMES = {
 	free: 'có giờ trống',
+	blocked: 'có giờ bận',
 	PENDING: 'có yêu cầu chờ',
 	CONFIRMED: 'có lịch hẹn',
 };
@@ -47,7 +49,7 @@ const MARK_NAMES = {
 type Tab = 'waiting' | 'upcoming' | 'past';
 
 const DONE: Record<OwnerDecisionInput['action'], string> = {
-	approve: 'Đã duyệt. Khách sẽ nhận được thư.',
+	approve: 'Đã duyệt. Khách sẽ nhận thông báo trên web.',
 	decline: 'Đã trả lời khách.',
 	cancel: 'Đã hủy và báo khách.',
 	place: 'Đã lưu và báo khách.',
@@ -163,8 +165,13 @@ export default function BookingStudio({
 			windows: data.windows.map((item) => (item.id === window.id ? moved : item)),
 		});
 		const ok = await act(
-			() => studioApi.updateWindow(window.id, span.start, span.end),
-			'Đã đổi giờ trống.',
+			() =>
+				(window.blocked ? studioApi.updateBusy : studioApi.updateWindow)(
+					window.id,
+					span.start,
+					span.end,
+				),
+			window.blocked ? 'Đã đổi giờ bận.' : 'Đã đổi giờ trống.',
 		);
 		if (ok) return;
 		setData((current) => (current.windows.includes(moved) ? before : current));
@@ -181,9 +188,19 @@ export default function BookingStudio({
 		const ok = await act(
 			() =>
 				window
-					? studioApi.updateWindow(window.id, span.start, span.end)
-					: studioApi.addWindow(span.start, span.end, weeks),
-			window ? 'Đã đổi giờ trống.' : 'Đã mở giờ trống.',
+					? (window.blocked ? studioApi.updateBusy : studioApi.updateWindow)(
+							window.id,
+							span.start,
+							span.end,
+						)
+					: (open.blocked ? studioApi.addBusy : studioApi.addWindow)(span.start, span.end, weeks),
+			window
+				? window.blocked
+					? 'Đã đổi giờ bận.'
+					: 'Đã đổi giờ trống.'
+				: open.blocked
+					? 'Đã thêm giờ bận.'
+					: 'Đã mở giờ trống.',
 		);
 		if (ok) close();
 	}
@@ -191,14 +208,20 @@ export default function BookingStudio({
 	async function removeWindow(following: boolean) {
 		if (open?.kind !== 'window' || !open.window) return;
 		const { id } = open.window;
-		if (await act(() => studioApi.removeWindow(id, following), 'Đã bỏ giờ trống.')) close();
+		if (
+			await act(
+				() => (open.window?.blocked ? studioApi.removeBusy : studioApi.removeWindow)(id, following),
+				open.window.blocked ? 'Đã bỏ giờ bận.' : 'Đã bỏ giờ trống.',
+			)
+		)
+			close();
 	}
 
 	async function decide(booking: AdminBooking, decision: OwnerDecisionInput, others: number) {
 		if (decision.action === 'approve' && others > 0) {
 			const agreed = await confirm({
 				title: 'Duyệt lịch hẹn này?',
-				description: `${others} yêu cầu khác trùng giờ sẽ nhận thư báo chọn giờ khác.`,
+				description: `${others} yêu cầu khác trùng giờ sẽ nhận thông báo chọn giờ khác.`,
 				confirmLabel: 'Duyệt',
 				tone: 'default',
 			});
@@ -238,7 +261,7 @@ export default function BookingStudio({
 								giữ khi bạn duyệt. Chưa có giờ trống thì chưa ai đặt được.
 							</p>
 							<p>
-								Thư báo có yêu cầu mới sẽ gửi tới <b>{email}</b>. Chỉ tài khoản này xem và duyệt
+								Thông báo sẽ hiển thị trên web cho <b>{email}</b>. Chỉ tài khoản này xem và duyệt
 								được.
 							</p>
 							{problem ? (
@@ -270,7 +293,8 @@ export default function BookingStudio({
 	const marks = (key: string) => {
 		const on = ({ startAt }: { startAt: string }) => dayKey(startAt) === key;
 		const kinds: (keyof typeof MARK_NAMES)[] = [
-			...(data.windows.some(on) ? (['free'] as const) : []),
+			...(data.windows.some((w) => !w.blocked && on(w)) ? (['free'] as const) : []),
+			...(data.windows.some((w) => w.blocked && on(w)) ? (['blocked'] as const) : []),
 			...(['PENDING', 'CONFIRMED'] as const).filter((state) =>
 				data.week.some((item) => item.state === state && on(item)),
 			),
@@ -317,6 +341,22 @@ export default function BookingStudio({
 						</AdminButton>
 						<AdminButton
 							size="sm"
+							tone="secondary"
+							onClick={() => {
+								const start = atTime(day < dayKey(now) ? dayKey(now) : day, '09:00')!;
+								setProblem(null);
+								setOpen({
+									kind: 'window',
+									blocked: true,
+									window: null,
+									span: { start, end: start + HOUR_MS },
+								});
+							}}
+						>
+							Thêm giờ bận
+						</AdminButton>
+						<AdminButton
+							size="sm"
 							icon="plus"
 							onClick={() => {
 								const start = atTime(day < dayKey(now) ? dayKey(now) : day, '09:00')!;
@@ -329,12 +369,7 @@ export default function BookingStudio({
 					</>
 				}
 			/>
-			{data.mailReady ? null : (
-				<p className={styles.mailOff} role="status">
-					Chưa gửi được email vì máy chủ thiếu cấu hình thư. Thư sẽ chờ và tự gửi khi có cấu hình.
-				</p>
-			)}
-
+			<BookingInbox revision={data.now} />
 			<div className={styles.layout}>
 				<section className={styles.side} aria-label="Danh sách lịch hẹn">
 					<div className={styles.tabs} role="group" aria-label="Lọc lịch hẹn">
@@ -415,6 +450,7 @@ export default function BookingStudio({
 						}}
 					/>
 					<ul className={styles.legend}>
+						<li data-kind="blocked">Giờ bận</li>
 						<li data-kind="free">Giờ trống</li>
 						<li data-kind="PENDING">Chờ duyệt</li>
 						<li data-kind="CONFIRMED">Đã duyệt</li>
@@ -427,8 +463,12 @@ export default function BookingStudio({
 				title={
 					open?.kind === 'window'
 						? open.window
-							? 'Sửa giờ trống'
-							: 'Thêm giờ trống'
+							? open.window.blocked
+								? 'Sửa giờ bận'
+								: 'Sửa giờ trống'
+							: open.blocked
+								? 'Thêm giờ bận'
+								: 'Thêm giờ trống'
 						: (shown?.displayName ?? shown?.email ?? '')
 				}
 				subtitle={open?.kind === 'window' ? 'Giờ Việt Nam' : shown?.email}
@@ -438,6 +478,7 @@ export default function BookingStudio({
 					<WindowForm
 						key={open.window?.id ?? 'new'}
 						span={open.span}
+						blocked={open.blocked || open.window?.blocked}
 						existing={open.window !== null}
 						busy={busy}
 						problem={problem}
@@ -453,7 +494,6 @@ export default function BookingStudio({
 						busy={busy}
 						problem={problem}
 						onDecide={(decision, others) => void decide(shown, decision, others)}
-						onRetryMail={(id) => void act(() => studioApi.retryMail(id), 'Đang gửi lại thư.')}
 					/>
 				) : null}
 			</AdminDrawer>

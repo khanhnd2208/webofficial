@@ -15,7 +15,15 @@ import {
 } from './guestService';
 import { decideBooking, openSchedule, setAccepting } from './ownerService';
 import { getOverview } from './overviewService';
-import { addWindow, removeWindow, updateWindow } from './windowService';
+import { notifications } from './notifications';
+import {
+	addBusy,
+	removeBusy,
+	updateBusy,
+	addWindow,
+	removeWindow,
+	updateWindow,
+} from './windowService';
 
 vi.mock('server-only', () => ({}));
 
@@ -445,5 +453,39 @@ describe('the owner’s calendar', () => {
 		expect(mine.waiting).toHaveLength(1);
 		expect(mine.waiting[0].note).toBe('Riêng tư');
 		expect(mine.windows).toHaveLength(1);
+	});
+});
+
+describe('private busy time and notifications', () => {
+	it('keeps recurring blocks even when free time is added later', async () => {
+		await addBusy({ start: at('13:00'), end: at('14:00'), weeks: 3 }, clock);
+		await addWindow({ start: at('12:00'), end: at('15:00'), weeks: 3 }, clock);
+		const rows = await prisma.bookingBusy.findMany({ orderBy: { startAt: 'asc' } });
+		expect(rows).toHaveLength(3);
+		for (const row of rows)
+			expect((await getAvailability({}, clock)).slots).not.toContain(row.startAt.getTime());
+		await expect(ask('a', '12:30', '13:30')).rejects.toEqual(code('SLOT_TAKEN'));
+		await updateBusy(rows[0].id, { start: at('14:00'), end: at('15:00') }, clock);
+		await removeBusy(rows[1].id, true);
+		expect(await prisma.bookingBusy.count()).toBe(1);
+		expect((await getAvailability({}, clock)).slots).toContain(at('13:00'));
+		await removeBusy(rows[0].id, false);
+		expect((await getAvailability({}, clock)).slots).toContain(at('14:00'));
+	});
+	it('serializes busy time against guest requests', async () => {
+		const block = () => addBusy({ start: at('09:00'), end: at('10:00'), weeks: 1 }, clock);
+		const result = await settled([ask('a', '09:00', '10:00'), block()]);
+		expect(result).toEqual({ ok: 1, codes: ['SLOT_TAKEN'] });
+	});
+	it('protects confirmed bookings and limits web notices to their recipients', async () => {
+		await agreed('a', '09:00', '10:00');
+		await expect(
+			addBusy({ start: at('09:30'), end: at('10:30'), weeks: 2 }, clock),
+		).rejects.toEqual(code('SLOT_TAKEN'));
+		expect(await notifications('a', false)).toHaveLength(2);
+		expect(await notifications('b', true)).toHaveLength(0);
+		expect(await notifications(OWNER.id, false)).toHaveLength(0);
+		expect(await notifications(OWNER.id, true)).toMatchObject([{ href: '/admin/lich-hen' }]);
+		expect(await prisma.bookingMail.count({ where: { state: { not: 'WEB' } } })).toBe(0);
 	});
 });
