@@ -167,11 +167,18 @@ test('a request is agreed, moved and cancelled, with both sides seeing every ste
 
 	await studio.reload();
 	const move = await openRequest(studio, 'Khách Lan');
+	await expect(move.getByLabel('Địa điểm')).toHaveValue('Phòng 204, nhà C');
+	await move.getByLabel('Cách gặp').selectOption('ONLINE');
+	await expect(move.getByLabel('Link họp')).toHaveValue('');
+	await move.getByLabel('Cách gặp').selectOption('IN_PERSON');
+	await expect(move.getByLabel('Địa điểm')).toHaveValue('Phòng 204, nhà C');
+	await move.getByLabel('Địa điểm').fill('Phòng 302, nhà A');
 	await move.getByRole('button', { name: 'Đồng ý đổi giờ' }).click();
 	await expect(move).toBeHidden();
 
 	await lan.goto('/dat-lich/cua-toi');
 	await expect(lan.getByText('14:00 – 14:30')).toBeVisible();
+	await expect(lan.getByText('Phòng 302, nhà A')).toBeVisible();
 	await lan.getByRole('button', { name: 'Hủy lịch hẹn' }).click();
 	await lan.getByRole('button', { name: 'Hủy lịch', exact: true }).click();
 	await expect(
@@ -249,7 +256,7 @@ test('free time is drawn, moved and removed on the Studio calendar', async ({ br
 	// Two weeks on is clear of both today and the other tests.
 	await page.getByRole('button', { name: 'Tuần sau' }).click();
 	await page.getByRole('button', { name: 'Tuần sau' }).click();
-	const calendar = page.getByTestId('booking-calendar');
+	const calendar = page.getByTestId('admin-shell').getByTestId('booking-calendar');
 	await expect
 		.poll(() => calendar.evaluate((element) => element.parentElement!.scrollTop))
 		.toBeGreaterThan(0);

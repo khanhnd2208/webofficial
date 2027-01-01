@@ -47,7 +47,12 @@ export default function BookingDetail({
 	const id = useId();
 	const [panel, setPanel] = useState<Panel>('main');
 	const [mode, setMode] = useState(booking.mode);
-	const [place, setPlace] = useState(booking.place ?? '');
+	const [places, setPlaces] = useState({
+		ONLINE: '',
+		IN_PERSON: '',
+		[booking.mode]: booking.place ?? '',
+	});
+	const place = places[mode];
 	const [message, setMessage] = useState('');
 	const [removeTime, setRemoveTime] = useState(true);
 
@@ -83,11 +88,9 @@ export default function BookingDetail({
 					maxLength={PLACE_MAX * 2}
 					autoComplete="off"
 					placeholder={mode === 'ONLINE' ? 'https://meet.google.com/…' : 'Địa chỉ hoặc phòng'}
-					onChange={(event) => setPlace(event.target.value)}
+					onChange={(event) => setPlaces({ ...places, [mode]: event.target.value })}
 				/>
-				<small>
-					Khách nhận được thông tin này qua email.{pending ? ' Có thể để trống và điền sau.' : ''}
-				</small>
+				<small>Khách nhận được thông tin này qua email. Có thể để trống và điền sau.</small>
 			</div>
 		</>
 	);
@@ -189,6 +192,7 @@ export default function BookingDetail({
 
 			{panel === 'main' && agreed && booking.proposed ? (
 				<div className={styles.form}>
+					{meeting}
 					{others ? (
 						<p className={styles.warning}>
 							{others} yêu cầu khác trùng giờ mới. Khi bạn đồng ý, họ sẽ được báo chọn giờ khác.

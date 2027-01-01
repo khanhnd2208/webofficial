@@ -124,6 +124,7 @@ export default function BookingDesk({
 	}
 
 	function loseSession(message: string) {
+		sending.current = null;
 		if (page === 'mine') {
 			router.push(`${routes.login}?from=${encodeURIComponent(routes.myBooking)}`);
 			return;
@@ -145,6 +146,12 @@ export default function BookingDesk({
 			if (id !== latest.current) return;
 			setBookings(mine);
 			setUnread(false);
+			// A lost reply may be reconciled only when the tab comes back online.
+			if (mine.current && sending.current) {
+				setAvailability(free);
+				setProblem(null);
+				return finishRequest();
+			}
 			showAvailability(free);
 		} catch (error) {
 			if (id !== latest.current) return;
@@ -222,17 +229,28 @@ export default function BookingDesk({
 			// The request went through and only its answer was lost.
 			if (step === 'review' && mine.current && error.code === 'OFFLINE') {
 				setProblem(null);
-				setJustSent(true);
-				return leave();
+				return finishRequest();
 			}
 			if (choice && !stillFree(choice, free)) {
 				setChoice(null);
 				if (step === 'review') leave();
 			}
-			if (mine.current && step !== 'move') leave();
+			if (mine.current && step !== 'move') {
+				sending.current = null;
+				setDraft(EMPTY_DRAFT);
+				leave();
+			}
 		} catch {
 			// Still offline: the message is up, the form is as it was, and the key is kept.
 		}
+	}
+
+	function finishRequest() {
+		sending.current = null;
+		setJustSent(true);
+		setDraft(EMPTY_DRAFT);
+		setChoice(null);
+		leave();
 	}
 
 	function send() {
@@ -243,15 +261,7 @@ export default function BookingDesk({
 			sending.current = { content: written, key: crypto.randomUUID() };
 		}
 		const { key } = sending.current;
-		void act(
-			() => bookingApi.request({ ...content, idempotencyKey: key }),
-			() => {
-				setJustSent(true);
-				setDraft(EMPTY_DRAFT);
-				setChoice(null);
-				leave();
-			},
-		);
+		void act(() => bookingApi.request({ ...content, idempotencyKey: key }), finishRequest);
 	}
 
 	async function startMove() {

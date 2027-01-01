@@ -122,7 +122,7 @@ async function approve(step: Step, input: Input<'approve'>): Promise<number> {
 			proposedStartAt: null,
 			proposedEndAt: null,
 			mode: input.mode ?? row.mode,
-			place: input.place ?? row.place,
+			place: input.place,
 			version: { increment: 1 },
 			changes: {
 				create: {

@@ -261,7 +261,8 @@ displayed in the browser top layer.
 - The booking calendar (`/admin/lich-hen`) uses three marks: free time is a green fill, a waiting
   request a dashed amber outline, an agreed appointment solid blue. A mouse draws, moves and stretches
   free time; touch and keyboard reach the same form by tapping or through **Thêm giờ trống**. Phones
-  show one day, with dots on the days that hold something.
+  show one day, with dots on the days that hold something. The detail drawer lets the owner confirm
+  the meeting format and place alongside a new time. Link and address drafts stay separate.
 - Overview is a work queue: requests waiting for approval, new inquiries, active classes, learning pulse, and a failed-notification
   alert when one exists. Inbox status filters are counted links in the URL; search and topic submit
   together. A page past the end clamps back. Below 768px inbox rows become stacked cards.
